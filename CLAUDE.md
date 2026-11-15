@@ -6,6 +6,13 @@ Rebranding van de HUBO-website, ontwikkeld vanaf twee plekken die synchroniseren
 
 Gebouwd in kleine rondes, test-first, met een demo na elke ronde.
 
+## Start van elke chat (op elk toestel)
+1. Haal de repo op: `git pull` (laptop) of de verse checkout (cloud). Chatgeheugen en Project-documenten zijn nooit de bron van waarheid.
+2. Lees `docs/NOTES.md`. Daar staat de huidige stap van de acht stappen, de volgende actie en welke bestanden je nog moet lezen. Laad niets extra.
+3. Zegt Ilian "next step" of "volgende stap"? Voer `.claude/commands/next.md` uit.
+4. Sluit elke werksessie af met een bijgewerkte `docs/NOTES.md` en nieuwe feedback in `docs/project/feedback.md`, zodat de volgende chat zonder dit gesprek verder kan.
+Chat zonder repo? Zie `docs/wow/start-prompt.md`.
+
 ## Structuur
 - `src/`: de website (gewone statische HTML/CSS/JS). Bekijken: open `src/index.html` of draai `python3 -m http.server -d src`.
 - `src/css/styles.css`: design tokens (kleuren, lettertypes) staan in `:root`. Pas de huisstijl daar eerst aan.
@@ -19,7 +26,7 @@ Gebouwd in kleine rondes, test-first, met een demo na elke ronde.
 
 ## Hoe we werken
 De volledige werkwijze staat in `docs/wow/way-of-working.md`. Jargon uitgelegd: `docs/wow/woordenlijst.md`.
-Lees aan het begin van elke sessie `docs/NOTES.md`, `docs/project/prd.md` (wat we bouwen) en `docs/project/backlog.md` (wat er te doen is).
+Lees aan het begin van elke sessie `docs/NOTES.md`; de rest laad je alleen als NOTES erom vraagt.
 
 ## Regels die altijd gelden
 1. **Test eerst (TDD).** Schrijf een falende test, toon dat hij faalt (rood), schrijf de minimale code (groen), ruim daarna op (refactor). Geen productiecode zonder test.
