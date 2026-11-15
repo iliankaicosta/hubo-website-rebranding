@@ -8,7 +8,7 @@ Gebouwd in kleine rondes, test-first, met een demo na elke ronde.
 
 ## Start van elke chat (op elk toestel)
 1. Haal de repo op: `git pull` (laptop) of de verse checkout (cloud). Chatgeheugen en Project-documenten zijn nooit de bron van waarheid.
-2. Lees `docs/NOTES.md`. Daar staat de huidige stap van de zeven, de volgende actie en welke bestanden je nog moet lezen. Laad niets extra.
+2. Lees `docs/NOTES.md`. Daar staat de huidige stap van de acht stappen, de volgende actie en welke bestanden je nog moet lezen. Laad niets extra.
 3. Zegt Ilian "next step" of "volgende stap"? Voer `.claude/commands/next.md` uit.
 4. Sluit elke werksessie af met een bijgewerkte `docs/NOTES.md` en nieuwe feedback in `docs/project/feedback.md`, zodat de volgende chat zonder dit gesprek verder kan.
 Chat zonder repo? Zie `docs/wow/start-prompt.md`.

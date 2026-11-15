@@ -4,6 +4,10 @@
 **Doel in één zin:**
 **Status:** Voorstel / Goedgekeurd / Bezig / Afgerond
 
+## Demo-doel
+Wat Ilian in de eerstvolgende review gaat zien, in gewone taal, en hoe hij het bekijkt (link of commando):
+-
+
 ## Gekozen stories
 | Story | Titel | Afhankelijk van | Model en effort | Branch |
 | --- | --- | --- | --- | --- |
