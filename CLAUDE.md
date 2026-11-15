@@ -26,6 +26,7 @@ Chat zonder repo? Zie `docs/wow/start-prompt.md`.
 
 ## Hoe we werken
 De volledige werkwijze staat in `docs/wow/way-of-working.md`. Jargon uitgelegd: `docs/wow/woordenlijst.md`.
+De stappen staan op drie plekken die gelijk moeten blijven: `docs/NOTES.md` (bron), `docs/wow/way-of-working.md` en `README.md`. Wijzig je de stappen, werk dan alle drie bij en noteer het in `docs/wow/wow-changelog.md`.
 Lees aan het begin van elke sessie `docs/NOTES.md`; de rest laad je alleen als NOTES erom vraagt.
 
 ## Regels die altijd gelden
