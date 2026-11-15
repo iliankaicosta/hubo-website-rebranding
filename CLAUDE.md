@@ -1,24 +1,59 @@
 # HUBO Website Rebranding
 
-Rebrand of the HUBO website. Developed from two places that sync through GitHub:
-- Desktop: Claude Code inside VS Code on the owner's MacBook.
-- Mobile: Claude chats (Claude app / claude.ai/code) working on this repo.
+Rebranding van de HUBO-website, ontwikkeld vanaf twee plekken die synchroniseren via GitHub:
+- Laptop: Claude Code in VS Code op Ilians MacBook.
+- Onderweg: Claude-chats (Claude-app of claude.ai/code) die aan deze repo werken.
 
-## Structure
-- `src/` – the website (plain static HTML/CSS/JS; open `src/index.html` or run `python3 -m http.server -d src`)
-- `src/css/styles.css` – design tokens live in `:root` (colors, fonts). Change the brand there first.
-- `src/assets/images/` – site images
-- `brand/` – brand guidelines, logos, source files (reference only, not served)
-- `docs/` – notes, decisions, content drafts
+Gebouwd in kleine rondes, test-first, met een demo na elke ronde.
 
-## Rules
-- Keep it simple: no build step or framework unless the owner asks.
-- Mobile-first, responsive, accessible (alt text, contrast, semantic HTML).
-- Use the CSS variables in `:root`; don't hardcode brand colors elsewhere.
-- Small, focused commits with clear messages.
+## Structuur
+- `src/`: de website (gewone statische HTML/CSS/JS). Bekijken: open `src/index.html` of draai `python3 -m http.server -d src`.
+- `src/css/styles.css`: design tokens (kleuren, lettertypes) staan in `:root`. Pas de huisstijl daar eerst aan.
+- `src/assets/images/`: afbeeldingen van de site.
+- `brand/`: huisstijl, logo's en bronbestanden (alleen referentie, wordt niet getoond op de site).
+- `tests/`: automatische tests (Vitest met jsdom).
+- `docs/NOTES.md`: beslissingen en open TODO's, zodat elke sessie de context oppikt.
+- `docs/project/`: **wat we bouwen**: PRD, backlog, interviewnotities, rondes en demo's.
+- `docs/wow/`: **hoe we werken** (way of working): werkwijze, woordenlijst, setup-runbook, changelog en sjablonen. Houd dit gescheiden van `docs/project/`.
+- `.claude/` en `.github/`: agents, skills, commando's, PR-sjabloon en CI van de werkwijze.
 
-## Workflow (important for sync)
-- `main` is the stable, deployable branch. Don't commit broken work to it.
-- Mobile/cloud sessions work on a branch (`claude/<topic>`) and open a PR.
-- Desktop: run `git pull` before starting, `git push` when done.
-- Record decisions and open TODOs in `docs/NOTES.md` so any session can pick up context.
+## Hoe we werken
+De volledige werkwijze staat in `docs/wow/way-of-working.md`. Jargon uitgelegd: `docs/wow/woordenlijst.md`.
+Lees aan het begin van elke sessie `docs/NOTES.md`, `docs/project/prd.md` (wat we bouwen) en `docs/project/backlog.md` (wat er te doen is).
+
+## Regels die altijd gelden
+1. **Test eerst (TDD).** Schrijf een falende test, toon dat hij faalt (rood), schrijf de minimale code (groen), ruim daarna op (refactor). Geen productiecode zonder test.
+2. **Klein werken.** Eén story per branch, één gedrag per commit.
+3. **Tests moeten groen zijn** vóór elke commit en vóór elke pull request.
+4. **Nooit rechtstreeks op `main`.** `main` is de stabiele, werkende versie. Werk op een branch, maak een pull request en wacht op akkoord van Ilian.
+5. **Nooit** geheimen, sleutels of wachtwoorden in de repo. Gebruik `.env` (staat in `.gitignore`).
+6. **Geen force-push**, geen geschiedenis herschrijven, geen bestanden verwijderen buiten de huidige story.
+7. **Twijfel je over wat gevraagd wordt?** Stel één duidelijke vraag in plaats van te gokken.
+
+## Technische regels
+- Houd het eenvoudig: geen build-stap of framework, tenzij Ilian erom vraagt. Test-tooling (Vitest) is alleen voor ontwikkeling en telt niet als build-stap.
+- Mobile-first, responsive en toegankelijk (alt-teksten, contrast, semantische HTML).
+- Gebruik de CSS-variabelen in `:root`; zet merkkleuren nergens anders hard in de code.
+- Kleine, gerichte commits met een duidelijke boodschap.
+
+## Synchroniseren tussen laptop en cloud
+- Branches: `feature/<korte-naam>` op de laptop, `claude/<korte-naam>` in cloudsessies. Altijd een pull request naar `main`.
+- Laptop: `git pull` voor je begint, `git push` als je klaar bent.
+- Beslissingen en open TODO's komen in `docs/NOTES.md`.
+
+## Rapportage na elke taak (max. 5 regels)
+- Wat is gedaan, in gewone taal.
+- Teststatus (aantal groen/rood).
+- Branch of PR-link.
+- Wat Ilian nu moet beslissen of controleren.
+
+## Taal en stijl
+- Gesprekken en documenten in het Nederlands, eenvoudig en zonder onuitgelegd jargon. Gebruik termen uit `docs/wow/woordenlijst.md`.
+- Code, bestandsnamen en commentaar in het Engels.
+- Commitberichten: korte Engelse zin in de gebiedende wijs ("Add search bar").
+
+## Commando's
+- Site bekijken: `python3 -m http.server -d src` en open http://localhost:8000
+- Eenmalig installeren: `npm install`
+- Tests draaien: `npm test`
+- Tests blijven draaien tijdens het werken: `npm run test:watch`
