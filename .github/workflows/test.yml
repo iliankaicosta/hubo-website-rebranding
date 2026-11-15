@@ -1,0 +1,31 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for a Node project
+        id: has_node
+        run: |
+          if [ -f package.json ]; then echo "found=true" >> "$GITHUB_OUTPUT"; else echo "found=false" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/setup-node@v4
+        if: steps.has_node.outputs.found == 'true'
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install
+        if: steps.has_node.outputs.found == 'true'
+        run: npm ci
+
+      - name: Unit tests
+        if: steps.has_node.outputs.found == 'true'
+        run: npm test
