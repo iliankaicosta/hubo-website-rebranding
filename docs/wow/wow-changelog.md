@@ -5,3 +5,4 @@ Elke wijziging aan de werkwijze komt hier te staan, nieuwste bovenaan. Commits h
 | Datum | Wijziging | Reden |
 | --- | --- | --- |
 | 2026-11-15 | Eerste versie: fasen, agents, skills, commando's, runbook | Start van het project |
+| 2026-11-15 | Startprotocol: NOTES.md als stand, `/next`, feedbacklog, startinstructie voor chats zonder repo | Elke nieuwe chat moet met "next step" kunnen verdergaan |
