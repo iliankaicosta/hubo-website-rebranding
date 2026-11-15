@@ -6,32 +6,32 @@ Geschreven voor Ilian, die met jargon nog aan het wennen is. Elke term staat uit
 ## 1. Het idee in één alinea
 Je werkt in rondes van 1 tot 3 dagen. Aan het begin interviewt Claude jou, zodat er een PRD (productdocument) en een backlog (lijst van stories) ontstaan. Elke ronde kies jij een paar stories, Claude bouwt ze test-first, een aparte reviewer controleert, en je krijgt een demo. Jij beslist op vaste momenten. Alles staat in de repo, dus je kunt vanaf je laptop of je telefoon verder.
 
-## 2. De fasen
+## 2. De acht stappen
+De bron van waarheid voor de stappen is `docs/NOTES.md` (daar leest Claude ze). Hieronder staat dezelfde volgorde met uitleg. Voor het begin is er eenmalig een **Setup** (stap 0): de omgeving staat en `npm test` werkt op je laptop en in de cloud (`docs/wow/setup-runbook.md`).
 
-| # | Fase | Doel | Jouw beslismoment | Output (bestand) |
+| # | Stap | Doel | Jouw beslismoment | Output (bestand) |
 | --- | --- | --- | --- | --- |
-| 0 | Setup | Omgeving staat, repo gekoppeld | Werkt `npm test` op laptop en in de cloud? | `docs/wow/setup-runbook.md` |
-| 1 | Interview | Claude achterhaalt wat je wilt | Klopt de samenvatting van jouw antwoorden? | `docs/project/interview-notes.md` |
-| 2 | PRD | Wat we bouwen, voor wie, waarom en wat niet | PRD goedkeuren | `docs/project/prd.md` |
-| 3 | Backlog | Use cases, stories en test cases | Volgorde en omvang goedkeuren | `docs/project/backlog.md` |
-| 4 | Rondeplan | Kies 2 tot 5 stories voor deze ronde | Rondeplan goedkeuren | `docs/project/rondes/ronde-NN.md` |
-| 5 | Bouwen (TDD) | Per story: rood, groen, refactor | Alleen bij vragen of blokkades | Branch met commits |
-| 6 | Review | Onafhankelijke controle voor samenvoegen | Pull request goedkeuren of terugsturen | PR met review-commentaar |
-| 7 | Demo | Werkend resultaat zien en bijsturen | Doorgaan, bijsturen of stoppen | `docs/project/demos/ronde-NN.md` |
-| 8 | Retro | Wat leerden we, wat passen we aan in de werkwijze | Aanpassingen aan de werkwijze goedkeuren | Wijzigingen in `.claude/` en `docs/` |
+| 1 | Onderzoek en interview | Claude achterhaalt wat je wilt | Klopt de samenvatting? | `docs/project/interview-notes.md` |
+| 2 | PRD verfijnen | Wat we bouwen, voor wie, waarom en wat niet, met eerste use cases en stories | PRD goedkeuren | `docs/project/prd.md` |
+| 3 | Backlog | Use cases, stories en test cases op volgorde | Volgorde en omvang goedkeuren | `docs/project/backlog.md` |
+| 4 | Planning | 2 tot 5 stories kiezen en vastleggen wat je in de eerstvolgende review gaat zien (demo-doel) | Rondeplan en demo-doel goedkeuren | `docs/project/rondes/ronde-NN.md` |
+| 5 | Uitwerken | Acceptatiecriteria en test cases per gekozen story | Test cases goedkeuren | `docs/project/backlog.md` |
+| 6 | Bouwen (TDD) | Per story: rood, groen, refactor | Alleen bij vragen of blokkades | Branch met commits |
+| 7 | Review en demo | Onafhankelijke controle en een werkend resultaat zien | Pull request goedkeuren of terugsturen; doorgaan, bijsturen of stoppen | PR met review-commentaar, `docs/project/demos/ronde-NN.md` |
+| 8 | Feedback verwerken | Elke opmerking vastleggen en in de volgende stap verwerken | Verwerking per stap | `docs/project/feedback.md` |
 
-Fase 1 en 2 doe je één keer per project (en opnieuw bij grote wijzigingen). Fase 3 tot 8 herhaal je elke ronde.
+Stap 1 tot 3 doe je één keer per project (en opnieuw bij grote wijzigingen). Stap 4 tot 8 herhaal je elke ronde. Stap 8 loopt door alle andere stappen heen. De werkwijze zelf verbeter je met `/retro` (zie sectie 7).
 
 ## 3. Wie, welk model, hoeveel denkwerk
 
 **Model** betekent hoe krachtig en duur Claude is. **Effort** betekent hoe diep het nadenkt. Hogere keuzes zijn beter bij moeilijke beslissingen en onnodig duur bij simpele klussen.
 
-| Fase | Agent of skill | Model | Effort | Waarom |
+| Stap | Agent of skill | Model | Effort | Waarom |
 | --- | --- | --- | --- | --- |
 | Interview | skill `prd-interview` | Opus | Hoog | Goede vragen stellen en doorvragen vraagt de meeste scherpte |
 | PRD schrijven | skill `prd-interview` (tweede deel) | Opus | Midden | Samenvatten en structureren van wat jij zei |
 | Backlog maken | skill `backlog-from-prd` | Opus | Midden | Goed knippen in kleine, testbare stories |
-| Rondeplan | commando `/start-ronde`, agent `planner` | Sonnet | Midden | Kiezen en ordenen, in plan mode (alleen plannen) |
+| Planning en demo-doel (stap 4) | commando `/start-ronde`, agent `planner` | Sonnet | Midden | Kiezen en ordenen, in plan mode (alleen plannen) |
 | Test schrijven (rood) | agent `test-writer` | Sonnet | Midden | Tests moeten precies de story beschrijven |
 | Bouwen (groen, refactor) | agent `builder` | Sonnet | Midden | Allrounder voor code |
 | Kleine klussen (tekst, kleuren, README) | agent `builder` met kleine opdracht | Haiku | Laag | Snel en goedkoop |
@@ -81,9 +81,9 @@ Een story is pas klaar (Definition of Done) als:
 - **Wat project-specifiek is** (PRD, backlog, rondes, demo's, branding) wis je in de kopie. **Wat algemeen is** (agents, skills, commando's, woordenlijst, runbook) blijft.
 
 ## 8. Eerste ronde in de praktijk
-1. Start `/start-ronde` en beantwoord de interviewvragen (skill `prd-interview`).
+1. Zeg "next step" in een chat op de repo. Claude start het interview (skill `prd-interview`).
 2. Keur de PRD goed.
 3. Laat de backlog genereren (skill `backlog-from-prd`) en keur hem goed.
-4. Kies samen 2 tot 3 stories als ronde 1.
-5. Laat Claude bouwen, review doen en een demo maken.
+4. Laat `/start-ronde` 2 tot 3 stories kiezen en het demo-doel opschrijven; keur dat goed.
+5. Werk de gekozen stories uit met test cases; laat Claude daarna bouwen, review doen en een demo maken.
 6. Doe de retro en pas de werkwijze aan.
