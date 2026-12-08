@@ -4,11 +4,11 @@ Dit bestand is het startpunt van elke chat, op elk toestel. Het zegt waar we zij
 Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.claude/commands/next.md`).
 
 ## Nu
-- **Huidige stap:** 1 (onderzoeksfase en PRD-interview)
-- **Status:** nog niet gestart
-- **Volgende actie:** skill `prd-interview` starten, blok A, vraag 1: "Welk probleem lost de nieuwe website op voor Hubo?"
-- **Lees nu ook:** `docs/project/interview-notes.md`, `docs/project/prd.md`, `docs/project/feedback.md`
-- **Open vragen aan Ilian:** (geen)
+- **Huidige stap:** 3 (backlog opstellen); stap 1 en 2 zijn vervangen door de briefing
+- **Status:** concept-PRD en concept-backlog staan klaar op branch `claude/briefing-prd-backlog`, wachten op akkoord van Ilian
+- **Volgende actie:** Ilian keurt PRD (`docs/project/prd.md`) en backlog (`docs/project/backlog.md`) goed of geeft feedback. Daarna `/start-ronde` met als eerste Demo-doel UC-00 (huisstijl en gedeelde componenten) plus de home.
+- **Lees nu ook:** `docs/project/prd.md`, `docs/project/backlog.md`, `docs/project/feedback.md`
+- **Open vragen aan Ilian:** (1) logo, kleuren en lettertypes in `brand/` zetten; (2) datum Eindjury; (3) site in het Nederlands; (4) GitHub Pages als demo-link; (5) mockdata vrij te verzinnen?
 
 ## De acht stappen
 Elke stap eindigt met een beslismoment van Ilian. Pas na zijn akkoord gaat de stand hierboven naar de volgende stap.
@@ -39,6 +39,7 @@ Na stap 7 begint een nieuwe ronde: terug naar stap 4 met de volgende stories. Ve
 - Horizon 2 wordt in het Engels gepresenteerd. Controleer in het interview welke taal de site-inhoud krijgt.
 
 ## Beslissingen
+- 2026-12-08: scope is een klikbaar prototype met mockdata: 5 desktoppagina's (home, klusplanner, mijn klusplan, winkel en advies, zoekresultaten) en 4 mobiele winkelschermen, perfect uitgewerkt. Geen volledige website. De briefing staat in `docs/project/briefing-flow.md`.
 - Werkwijze (WoW) staat in `docs/wow/`, projectdocumenten in `docs/project/`.
 - Elke chat start vanuit de repo; chatgeheugen is nooit de bron van waarheid.
 
