@@ -39,9 +39,12 @@ Na stap 7 begint een nieuwe ronde: terug naar stap 4 met de volgende stories. Ve
 - Horizon 2 wordt in het Engels gepresenteerd. Controleer in het interview welke taal de site-inhoud krijgt.
 
 ## Beslissingen
+- 2026-12-10: eerste aanzet gebouwd voor het consult van 2026-12-11: 5 desktoppagina's (home, planner, klusplan, winkel, zoeken) en de mobiele winkelmodus (4 schermen), met voorbeelddata. Branch `claude/eerste-aanzet-website`. Tokens in `styles.css` zijn tijdelijk tot het logo en de huisstijl in `brand/` staan.
 - Werkwijze (WoW) staat in `docs/wow/`, projectdocumenten in `docs/project/`.
 - Elke chat start vanuit de repo; chatgeheugen is nooit de bron van waarheid.
 
 ## Andere TODO's
 - [ ] Logo en huisstijl in `brand/` zetten (Ilian maakt het logo)
-- [ ] Kleur- en lettertype-tokens in `src/css/styles.css`
+- [ ] Echte kleur- en lettertype-tokens in `src/css/styles.css` (nu tijdelijke waarden)
+- [ ] Feedback van het consult (2026-12-11) in `docs/project/feedback.md` zetten en verwerken
+- [ ] Echte video's, foto's en het logo met animatie toevoegen
