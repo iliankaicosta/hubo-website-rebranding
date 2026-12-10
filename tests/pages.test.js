@@ -40,9 +40,9 @@ describe('home page content', () => {
     expect(html).toContain('Doe-het-zelf, maar niet alleen');
     expect(html).toContain('Jouw project verdient meer dan materiaal');
   });
-  it('has both calls to action', () => {
-    expect(html).toContain('Werk mijn project uit');
-    expect(html).toContain('Praat met mijn winkel');
+  it('has one main call to action in the hero (decided after consult feedback: less crowded)', () => {
+    expect(html).toContain('Maak mijn plan');
+    expect(html).not.toContain('Praat met mijn winkel');
   });
 });
 
@@ -52,7 +52,7 @@ describe('brand tokens', () => {
     for (const t of ['--color-primary', '--color-accent', '--font-body', '--space-m']) expect(css).toContain(t);
   });
   it('does not hardcode hex colors outside :root', () => {
-    const outside = css.replace(/:root\s*\{[^}]*\}/, '');
+    const outside = css.replace(/:root[^{]*\{[^}]*\}/g, '');
     expect(outside.match(/#[0-9a-fA-F]{3,8}\b/g) || []).toEqual([]);
   });
 });
@@ -67,5 +67,22 @@ describe('home page, premium layer', () => {
   });
   it('loads the effects script', () => {
     expect(page.querySelector('script[type="module"][src="js/effects.js"]')).not.toBeNull();
+  });
+});
+
+describe('home hero: one clear action', () => {
+  const html = readFileSync(resolve(process.cwd(), 'src/index.html'), 'utf8');
+  const page = new DOMParser().parseFromString(html, 'text/html');
+  it('has a prompt to describe your project that leads to the planner', () => {
+    const form = page.querySelector('form#project-prompt');
+    expect(form).not.toBeNull();
+    expect(form.getAttribute('action')).toBe('planner.html');
+    const ta = form.querySelector('textarea[name="beschrijving"]');
+    expect(ta).not.toBeNull();
+    expect(page.querySelector(`label[for="${ta.id}"]`)).not.toBeNull();
+  });
+  it('keeps the product search out of the hero (it lives in the header)', () => {
+    expect(page.querySelector('.hero .big-search')).toBeNull();
+    expect(page.querySelector('.float-card')).toBeNull();
   });
 });

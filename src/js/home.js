@@ -41,3 +41,12 @@ if (play && caption) {
     play.setAttribute('aria-pressed', 'true');
   });
 }
+
+const prompt = document.getElementById('beschrijving');
+document.querySelectorAll('[data-example]').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    if (!prompt) return;
+    prompt.value = chip.dataset.example;
+    prompt.focus();
+  });
+});

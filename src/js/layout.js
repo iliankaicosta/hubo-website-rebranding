@@ -1,5 +1,6 @@
 import { count, items, clear } from './cart.js';
 import { getProduct, eur } from './data.js';
+import { loadTheme, toggleTheme } from './theme.js';
 
 const MENU = [
   { key: 'home', label: 'Home', href: 'index.html' },
@@ -38,6 +39,10 @@ export function renderNav(current = '', cartCount = 0) {
   <button class="cart-btn" type="button" data-open-cart aria-label="Mandje, ${cartCount} producten">
     <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M3 4h2l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L19.5 8H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.5" fill="currentColor"/><circle cx="17" cy="19" r="1.5" fill="currentColor"/></svg>
     <span class="cart-count">${cartCount}</span>
+  </button>
+  <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Schakel naar licht thema">
+    <svg class="i-sun" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="i-moon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" fill="currentColor"/></svg>
   </button>
 </div>`;
 }
@@ -94,6 +99,8 @@ export function mountLayout(doc = document) {
     footer.innerHTML = renderFooter();
   }
 
+  loadTheme(doc);
+
   let dialog = doc.getElementById('cart-dialog');
   if (!dialog) {
     dialog = doc.createElement('dialog');
@@ -125,6 +132,7 @@ export function mountLayout(doc = document) {
       dialog.showModal?.();
     } else if (t.matches('[data-close-cart]')) dialog.close?.();
     else if (t.matches('[data-clear-cart]')) clear();
+    else if (t.matches('[data-theme-toggle]')) toggleTheme(doc);
     else if (t.matches('.menu-toggle')) {
       const open = t.getAttribute('aria-expanded') !== 'true';
       t.setAttribute('aria-expanded', String(open));

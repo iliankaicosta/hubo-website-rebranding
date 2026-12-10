@@ -174,3 +174,11 @@ $('back').addEventListener('click', () => {
 });
 
 render();
+
+// Beschrijving uit de prompt op de home: in dit prototype tonen we ze alleen. Later leest een slimme assistent ze uit.
+const note = document.getElementById('prompt-note');
+const described = new URLSearchParams(globalThis.location?.search || '').get('beschrijving');
+if (note && described && described.trim()) {
+  note.textContent = `Jouw project: "${described.trim().slice(0, 300)}". Geef hieronder de maten en je stijl door, dan maken we je plan op maat (in dit prototype gebeurt dat met voorbeelddata).`;
+  note.hidden = false;
+}

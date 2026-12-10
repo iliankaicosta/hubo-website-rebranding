@@ -31,6 +31,15 @@ describe('navigation', () => {
   });
 });
 
+describe('header', () => {
+  const doc = new DOMParser().parseFromString(`<body>${renderNav('home', 0)}</body>`, 'text/html');
+  it('has a light/dark switch with an accessible name', () => {
+    const b = doc.querySelector('button[data-theme-toggle]');
+    expect(b).not.toBeNull();
+    expect(b.getAttribute('aria-label')).toMatch(/licht|donker/i);
+  });
+});
+
 describe('footer', () => {
   it('links to the store mode on the phone', () => {
     const doc = new DOMParser().parseFromString(`<body>${renderFooter()}</body>`, 'text/html');

@@ -21,16 +21,18 @@
           <p class="eyebrow">HUBO, jouw kluspartner</p>
           <h1 id="hero-title" aria-label="Doe-het-zelf, maar niet alleen"><span class="word" style="--i:0" aria-hidden="true"><span>Doe-het-zelf,</span></span> <span class="word" style="--i:1" aria-hidden="true"><span>maar</span></span> <span class="word accent" style="--i:2" aria-hidden="true"><span>niet</span></span> <span class="word accent" style="--i:3" aria-hidden="true"><span>alleen</span></span></h1>
           <p class="lead">Jouw project verdient meer dan materiaal.</p>
-          <p>Slimme tools, lokale vakmensen en echte adviseurs. Samen maken we van jouw idee een plan dat je zelf kan uitvoeren.</p>
-          <form class="big-search" role="search" action="zoeken.html" method="get">
-            <label class="sr-only" for="home-q">Wat zoek je?</label>
-            <input id="home-q" name="q" type="search" placeholder="Wat zoek je? Bv. schroeven voor gipsplaat" autocomplete="off">
-            <button class="btn" type="submit">Zoek</button>
+          <form class="prompt" id="project-prompt" action="planner.html" method="get">
+            <label class="prompt-label" for="beschrijving">Beschrijf je project en krijg een plan op maat</label>
+            <textarea id="beschrijving" name="beschrijving" rows="3" placeholder="Bv. Ik wil mijn slaapkamer van 4 bij 5 meter nachtblauw verven, maar ik heb dit nog nooit gedaan."></textarea>
+            <div class="prompt-row">
+              <div class="chips" role="group" aria-label="Voorbeelden">
+                <button class="chip" type="button" data-example="Ik wil mijn slaapkamer verven, maar ik weet niet waar ik moet beginnen.">Slaapkamer verven</button>
+                <button class="chip" type="button" data-example="Ik wil een terras aanleggen van 3 bij 4 meter.">Terras aanleggen</button>
+                <button class="chip" type="button" data-example="Ik wil mijn badkamer opfrissen met nieuwe voegen en een nieuwe kraan.">Badkamer opfrissen</button>
+              </div>
+              <button class="btn btn-large" type="submit" data-magnet>Maak mijn plan</button>
+            </div>
           </form>
-          <div class="cta-row">
-            <a class="btn btn-large" href="planner.html" data-magnet>Werk mijn project uit</a>
-            <a class="btn btn-large btn-secondary" href="winkel.html" data-magnet>Praat met mijn winkel</a>
-          </div>
         </div>
         <div class="stage" data-parallax>
           <div class="video-card" aria-label="Voorbeeldvideo: een klant en een adviseur werken samen aan een plan">
@@ -50,8 +52,6 @@
             </button>
             <p class="caption-bar" id="caption" aria-live="polite">Ondertitel: "Vertel maar, wat wil je maken?"</p>
           </div>
-          <div class="float-card fc-1" aria-hidden="true"><span class="dot">&#10003;</span><span>Klusplan klaar<strong>Slaapkamer 5 × 4 m · € 130</strong></span></div>
-          <div class="float-card fc-2" aria-hidden="true"><span class="dot">MP</span><span>Marie is online<strong>"Ik kijk graag mee."</strong></span></div>
         </div>
       </div>
     </section>
