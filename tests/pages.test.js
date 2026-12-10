@@ -1,0 +1,58 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const pages = ['index', 'planner', 'klusplan', 'winkel', 'zoeken', 'winkelmodus'];
+
+describe.each(pages)('%s.html', (name) => {
+  const html = readFileSync(resolve(process.cwd(), `src/${name}.html`), 'utf8');
+  const page = new DOMParser().parseFromString(html, 'text/html');
+
+  it('has a HUBO title, a language and a viewport', () => {
+    expect(page.title).toMatch(/HUBO/);
+    expect(page.documentElement.lang).toBe('nl');
+    expect(page.querySelector('meta[name="viewport"]')).not.toBeNull();
+  });
+
+  it('has exactly one h1 and one main', () => {
+    expect(page.querySelectorAll('h1')).toHaveLength(1);
+    expect(page.querySelectorAll('main#main')).toHaveLength(1);
+  });
+
+  it('uses the shared stylesheet and script', () => {
+    expect(page.querySelector('link[href="css/styles.css"]')).not.toBeNull();
+    expect(page.querySelector('script[type="module"][src="js/layout.js"]')).not.toBeNull();
+  });
+
+  it('has the header and footer placeholders', () => {
+    expect(page.querySelector('[data-site-header]')).not.toBeNull();
+    expect(page.querySelector('[data-site-footer]')).not.toBeNull();
+  });
+
+  it('gives every image an alt text', () => {
+    for (const img of page.querySelectorAll('img')) expect(img.hasAttribute('alt')).toBe(true);
+  });
+});
+
+describe('home page content', () => {
+  const html = readFileSync(resolve(process.cwd(), 'src/index.html'), 'utf8');
+  it('states the baseline and the value proposition', () => {
+    expect(html).toContain('Doe-het-zelf, maar niet alleen');
+    expect(html).toContain('Jouw project verdient meer dan materiaal');
+  });
+  it('has both calls to action', () => {
+    expect(html).toContain('Werk mijn project uit');
+    expect(html).toContain('Praat met mijn winkel');
+  });
+});
+
+describe('brand tokens', () => {
+  const css = readFileSync(resolve(process.cwd(), 'src/css/styles.css'), 'utf8');
+  it('defines the tokens in :root', () => {
+    for (const t of ['--color-primary', '--color-accent', '--font-body', '--space-m']) expect(css).toContain(t);
+  });
+  it('does not hardcode hex colors outside :root', () => {
+    const outside = css.replace(/:root\s*\{[^}]*\}/, '');
+    expect(outside.match(/#[0-9a-fA-F]{3,8}\b/g) || []).toEqual([]);
+  });
+});

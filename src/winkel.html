@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Winkels en advies | HUBO</title>
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/layout.js"></script>
+  <script type="module" src="js/winkel.js"></script>
+</head>
+<body>
+  <header data-site-header data-current="winkels"></header>
+  <main id="main" class="container section">
+    <p class="eyebrow">Echte mensen maken het verschil</p>
+    <h1>Winkels, advies en vakmensen</h1>
+    <p class="lead">Kies je winkel, boek een adviseur of vind een vakman die verderwerkt op hetzelfde plan.</p>
+
+    <div class="store-grid section">
+      <div>
+        <h2>Kies je winkel</h2>
+        <div class="map" id="map" role="group" aria-label="Kaart met winkels (voorbeeld)"></div>
+      </div>
+      <div>
+        <ul class="store-list" id="store-list"></ul>
+        <div class="card" id="store-detail" aria-live="polite" style="margin-top:var(--space-m)"></div>
+      </div>
+    </div>
+
+    <section id="adviseurs" aria-labelledby="adv-title" class="section">
+      <h2 id="adv-title">Jouw adviseurs</h2>
+      <div class="people" id="advisers"></div>
+      <div id="appointment" role="status"></div>
+    </section>
+
+    <section aria-labelledby="pro-title" class="section">
+      <h2 id="pro-title">Lokale vakmensen en gespecialiseerde handelaars</h2>
+      <div class="people" id="pros"></div>
+    </section>
+
+    <section id="klusbox" aria-labelledby="box-title" class="section">
+      <div class="block block-red">
+        <h2 id="box-title">Reserveer mijn klusbox</h2>
+        <p>We zetten alles uit je klusplan klaar in jouw winkel, of leveren het per fase aan huis. Zo hoef je niets te zoeken en kom je niets tekort.</p>
+        <button class="btn btn-large" type="button" id="reserve">Reserveer mijn klusbox</button>
+        <div id="reserve-result" role="status"></div>
+      </div>
+    </section>
+  </main>
+  <footer data-site-footer></footer>
+</body>
+</html>

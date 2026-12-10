@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Winkelmodus op je gsm | HUBO</title>
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/layout.js"></script>
+  <script type="module" src="js/winkelmodus.js"></script>
+</head>
+<body>
+  <header data-site-header data-current="winkels"></header>
+  <main id="main" class="container section">
+    <p class="eyebrow">In de winkel</p>
+    <h1>Winkelmodus op je gsm</h1>
+    <p class="lead">Je klusplan gaat mee de winkel in: een expert ziet je plan, je volgt de looproute en controleert elk product met de barcode.</p>
+    <div class="phone-wrap">
+      <ol class="phone-tabs" id="tabs" aria-label="De vier schermen"></ol>
+      <div class="phone" role="group" aria-label="Voorbeeld van de app op een gsm">
+        <div class="phone-bar"><span class="logo"><span class="logo-word" aria-hidden="true">H<span class="logo-u">U</span>BO</span><span class="sr-only">HUBO</span></span><span id="bar-store"></span></div>
+        <section class="screen" id="screen-1" aria-labelledby="t1"></section>
+        <section class="screen" id="screen-2" aria-labelledby="t2"></section>
+        <section class="screen" id="screen-3" aria-labelledby="t3"></section>
+        <section class="screen" id="screen-4" aria-labelledby="t4"></section>
+      </div>
+    </div>
+  </main>
+  <footer data-site-footer></footer>
+</body>
+</html>

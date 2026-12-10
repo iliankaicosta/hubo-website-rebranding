@@ -6,8 +6,8 @@ const html = readFileSync(resolve(process.cwd(), 'src/index.html'), 'utf8');
 const page = new DOMParser().parseFromString(html, 'text/html');
 
 describe('index.html baseline', () => {
-  it('has the page title HUBO', () => {
-    expect(page.title).toBe('HUBO');
+  it('has a page title with HUBO', () => {
+    expect(page.title).toMatch(/^HUBO/);
   });
 
   it('has exactly one main heading', () => {

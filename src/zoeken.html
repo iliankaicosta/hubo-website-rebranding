@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zoekresultaten | HUBO</title>
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/layout.js"></script>
+  <script type="module" src="js/zoeken.js"></script>
+</head>
+<body>
+  <header data-site-header data-current="producten"></header>
+  <main id="main" class="container section">
+    <h1>Producten zoeken</h1>
+    <form class="big-search" role="search" action="zoeken.html" method="get" style="border:2px solid var(--color-line)">
+      <label class="sr-only" for="main-q">Wat zoek je?</label>
+      <input id="main-q" name="q" type="search" placeholder="Wat zoek je? Bv. schroeven voor gipsplaat" autocomplete="off">
+      <button class="btn" type="submit">Zoek</button>
+    </form>
+    <div class="search-grid">
+      <form class="card filters" id="filters" aria-label="Filters">
+        <h2>Filters</h2>
+        <div class="field">
+          <label for="f-store">Mijn winkel</label>
+          <select id="f-store"></select>
+        </div>
+        <div class="field">
+          <label class="check-row"><input type="checkbox" id="f-stock"> Alleen op voorraad</label>
+        </div>
+        <div class="field">
+          <label for="f-price">Maximumprijs</label>
+          <select id="f-price">
+            <option value="">Geen limiet</option>
+            <option value="10">Tot € 10</option>
+            <option value="25">Tot € 25</option>
+            <option value="50">Tot € 50</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-size">Maat (bv. 18 cm)</label>
+          <input id="f-size" type="text" style="width:100%;min-height:44px;border:2px solid var(--color-line);border-radius:var(--radius-m);padding:0 var(--space-m);font:inherit">
+        </div>
+      </form>
+      <section aria-labelledby="results-title">
+        <h2 id="results-title" aria-live="polite"></h2>
+        <ul class="product-list" id="results"></ul>
+        <div class="empty" id="empty" hidden>
+          <h3>Daar vonden we niets voor</h3>
+          <p>Probeer een korter woord, of laat een adviseur meezoeken.</p>
+          <a class="btn btn-secondary" href="winkel.html#adviseurs">Hulp nodig? Vraag advies</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer data-site-footer></footer>
+</body>
+</html>
