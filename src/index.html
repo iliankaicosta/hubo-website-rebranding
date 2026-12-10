@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HUBO | Doe-het-zelf, maar niet alleen</title>
-  <meta name="claude:search" content="Klikbaar prototype van een rebranded doe-het-zelfwebsite met een klusplanner, een klusplan met materiaallijst en prijs, winkel- en adviespagina, zoekresultaten en een winkelmodus voor op de gsm. Blauw en rood, blokvormige kaarten. Voorbeelddata, geen echte winkel.">
+  <meta name="claude:search" content="Klikbaar prototype van een rebranded doe-het-zelfwebsite met een klusplanner, een klusplan met materiaallijst en prijs, winkel- en adviespagina, zoekresultaten en een winkelmodus voor op de gsm. Donker, premium design met het echte HUBO-logo (rode U), animaties die reageren op de cursor. Voorbeelddata, geen echte winkel.">
   <meta name="description" content="HUBO is jouw persoonlijke kluspartner: digitale tools, lokale vakmensen en echt advies op één plek.">
-  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/images/favicon.png" type="image/png">
   <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/layout.js"></script>
   <script type="module" src="js/home.js"></script>
+  <script type="module" src="js/effects.js"></script>
 </head>
 <body>
   <header data-site-header data-current="home"></header>
@@ -17,66 +18,75 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div>
+          <p class="eyebrow">HUBO, jouw kluspartner</p>
+          <h1 id="hero-title" aria-label="Doe-het-zelf, maar niet alleen"><span class="word" style="--i:0" aria-hidden="true"><span>Doe-het-zelf,</span></span> <span class="word" style="--i:1" aria-hidden="true"><span>maar</span></span> <span class="word accent" style="--i:2" aria-hidden="true"><span>niet</span></span> <span class="word accent" style="--i:3" aria-hidden="true"><span>alleen</span></span></h1>
+          <p class="lead">Jouw project verdient meer dan materiaal.</p>
+          <p>Slimme tools, lokale vakmensen en echte adviseurs. Samen maken we van jouw idee een plan dat je zelf kan uitvoeren.</p>
           <form class="big-search" role="search" action="zoeken.html" method="get">
             <label class="sr-only" for="home-q">Wat zoek je?</label>
             <input id="home-q" name="q" type="search" placeholder="Wat zoek je? Bv. schroeven voor gipsplaat" autocomplete="off">
             <button class="btn" type="submit">Zoek</button>
           </form>
-          <p class="eyebrow">HUBO, jouw kluspartner</p>
-          <h1 id="hero-title">Doe-het-zelf, maar niet alleen</h1>
-          <p class="lead">Jouw project verdient meer dan materiaal.</p>
-          <p>Slimme tools, lokale vakmensen en echte adviseurs. Samen maken we van jouw idee een plan dat je zelf kan uitvoeren.</p>
           <div class="cta-row">
-            <a class="btn btn-large" href="planner.html">Werk mijn project uit</a>
-            <a class="btn btn-large btn-secondary" href="winkel.html">Praat met mijn winkel</a>
+            <a class="btn btn-large" href="planner.html" data-magnet>Werk mijn project uit</a>
+            <a class="btn btn-large btn-secondary" href="winkel.html" data-magnet>Praat met mijn winkel</a>
           </div>
         </div>
-        <div class="video-card" aria-label="Voorbeeldvideo: een klant en een adviseur werken samen aan een plan">
-          <svg class="scene" viewBox="0 0 400 250" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-            <rect width="400" height="250" style="fill:var(--color-primary-dark)"/>
-            <rect x="30" y="140" width="340" height="110" rx="8" style="fill:var(--color-primary)"/>
-            <circle cx="140" cy="92" r="28" style="fill:var(--color-surface)"/>
-            <rect x="104" y="124" width="72" height="90" rx="26" style="fill:var(--color-surface)"/>
-            <circle cx="262" cy="92" r="28" style="fill:var(--color-accent)"/>
-            <rect x="226" y="124" width="72" height="90" rx="26" style="fill:var(--color-accent)"/>
-            <rect x="170" y="164" width="60" height="42" rx="6" style="fill:var(--color-bg)"/>
-            <rect x="180" y="174" width="40" height="5" rx="2" style="fill:var(--color-primary)"/>
-            <rect x="180" y="185" width="28" height="5" rx="2" style="fill:var(--color-line)"/>
-          </svg>
-          <button class="play" type="button" id="play-video" aria-pressed="false" aria-label="Video afspelen (voorbeeld)">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="32" height="32"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-          </button>
-          <p class="caption-bar" id="caption" aria-live="polite">Ondertitel: "Vertel maar, wat wil je maken?"</p>
+        <div class="stage" data-parallax>
+          <div class="video-card" aria-label="Voorbeeldvideo: een klant en een adviseur werken samen aan een plan">
+            <svg class="scene" viewBox="0 0 400 250" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+              <rect width="400" height="250" style="fill:var(--color-navy)"/>
+              <rect x="30" y="140" width="340" height="110" rx="8" style="fill:var(--color-primary-soft)"/>
+              <circle cx="140" cy="92" r="28" style="fill:var(--color-cream)"/>
+              <rect x="104" y="124" width="72" height="90" rx="26" style="fill:var(--color-cream)"/>
+              <circle cx="262" cy="92" r="28" style="fill:var(--color-accent)"/>
+              <rect x="226" y="124" width="72" height="90" rx="26" style="fill:var(--color-accent)"/>
+              <rect x="170" y="164" width="60" height="42" rx="6" style="fill:var(--color-surface)"/>
+              <rect x="180" y="174" width="40" height="5" rx="2" style="fill:var(--color-primary)"/>
+              <rect x="180" y="185" width="28" height="5" rx="2" style="fill:var(--color-line)"/>
+            </svg>
+            <button class="play" type="button" id="play-video" aria-pressed="false" aria-label="Video afspelen (voorbeeld)">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="32" height="32"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            </button>
+            <p class="caption-bar" id="caption" aria-live="polite">Ondertitel: "Vertel maar, wat wil je maken?"</p>
+          </div>
+          <div class="float-card fc-1" aria-hidden="true"><span class="dot">&#10003;</span><span>Klusplan klaar<strong>Slaapkamer 5 × 4 m · € 130</strong></span></div>
+          <div class="float-card fc-2" aria-hidden="true"><span class="dot">MP</span><span>Marie is online<strong>"Ik kijk graag mee."</strong></span></div>
         </div>
       </div>
     </section>
 
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Doe-het-zelf, maar niet alleen</span><span><i></i>Jouw project verdient meer dan materiaal</span><span><i></i>Doe-het-zelf, maar niet alleen</span><span><i></i>Jouw project verdient meer dan materiaal</span><span><i></i></span>
+        <span>Doe-het-zelf, maar niet alleen</span><span><i></i>Jouw project verdient meer dan materiaal</span><span><i></i>Doe-het-zelf, maar niet alleen</span><span><i></i>Jouw project verdient meer dan materiaal</span><span><i></i></span>
+      </div>
+    </div>
+
     <section class="section container" aria-labelledby="ingangen">
-      <p class="eyebrow">Drie ingangen, één doel</p>
-      <h2 id="ingangen">Waar sta jij nu?</h2>
+      <div class="section-head" data-reveal><p class="count">01 &mdash; DRIE INGANGEN, &Eacute;&Eacute;N DOEL</p><h2 id="ingangen">Waar sta jij nu?</h2></div>
       <div class="path-grid">
-        <a class="path-card" href="planner.html"><span class="num" aria-hidden="true">1</span><strong>Ik heb een project</strong><span>Vertel ons je ruimte en zie meteen je klusplan met materiaal, prijs en stappen.</span></a>
-        <a class="path-card" href="#projecten"><span class="num" aria-hidden="true">2</span><strong>Ik zoek inspiratie</strong><span>Bekijk voorbeeldprojecten en stappenplannen, en maak er jouw plan van.</span></a>
-        <a class="path-card" href="zoeken.html"><span class="num" aria-hidden="true">3</span><strong>Ik weet wat ik nodig heb</strong><span>Zoek rechtstreeks. Je ziet meteen wat in jouw winkel op voorraad is.</span></a>
+        <a class="path-card" href="planner.html" data-tilt="5" data-spot data-reveal style="--d:0"><span class="pill">Start hier</span><span class="arrow" aria-hidden="true">&rarr;</span><span class="big-num" aria-hidden="true">01</span><strong>Ik heb een project</strong><span class="text">Vertel ons je ruimte en zie meteen je klusplan met materiaal, prijs en stappen.</span></a>
+        <a class="path-card" href="#projecten" data-tilt="5" data-spot data-reveal style="--d:1"><span class="pill">Inspiratie</span><span class="arrow" aria-hidden="true">&rarr;</span><span class="big-num" aria-hidden="true">02</span><strong>Ik zoek inspiratie</strong><span class="text">Bekijk voorbeeldprojecten en stappenplannen, en maak er jouw plan van.</span></a>
+        <a class="path-card" href="zoeken.html" data-tilt="5" data-spot data-reveal style="--d:2"><span class="pill">Snel zoeken</span><span class="arrow" aria-hidden="true">&rarr;</span><span class="big-num" aria-hidden="true">03</span><strong>Ik weet wat ik nodig heb</strong><span class="text">Zoek rechtstreeks. Je ziet meteen wat in jouw winkel op voorraad is.</span></a>
       </div>
     </section>
 
     <section class="section container" aria-labelledby="categorieen">
-      <h2 id="categorieen">Rechtstreeks naar je producten</h2>
-      <div class="tile-row" id="categories"></div>
+      <div class="section-head" data-reveal><p class="count">02 &mdash; PRODUCTEN</p><h2 id="categorieen">Rechtstreeks naar je producten</h2></div>
+      <div class="tile-row" id="categories" data-reveal></div>
     </section>
 
     <section class="section container" id="projecten" aria-labelledby="projecten-titel">
-      <p class="eyebrow">Voorbeeldprojecten</p>
-      <h2 id="projecten-titel">Een goed idee verdient goede hulp</h2>
-      <div class="project-grid" id="projects"></div>
+      <div class="section-head" data-reveal><p class="count">03 &mdash; VOORBEELDPROJECTEN</p><h2 id="projecten-titel">Een goed idee verdient goede hulp</h2></div>
+      <div class="project-grid" id="projects" data-reveal></div>
     </section>
 
     <section class="section container" aria-labelledby="omni">
-      <div class="block block-red">
+      <div class="block block-red" data-reveal>
         <h2 id="omni">Eén plan, online en in de winkel</h2>
         <p>Je klusplan gaat met je mee. In de winkel scan je de QR-code, een adviseur ziet je plan (alleen met jouw toestemming) en je hoeft je verhaal niet opnieuw te doen.</p>
-        <p><a class="btn btn-secondary" href="winkelmodus.html">Bekijk de winkelmodus op je gsm</a></p>
+        <p><a class="btn btn-secondary" href="winkelmodus.html" data-magnet>Bekijk de winkelmodus op je gsm</a></p>
       </div>
     </section>
   </main>

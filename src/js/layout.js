@@ -10,7 +10,12 @@ const MENU = [
 ];
 
 export function logoHTML() {
-  return '<span class="logo-word" aria-hidden="true">H<span class="logo-u">U</span>BO</span><span class="sr-only">HUBO</span>';
+  return '<span class="logo-mark" aria-hidden="true">'
+    + '<img class="logo-letter l-h" src="assets/images/logo-letters.png" alt="" width="1400" height="539">'
+    + '<img class="logo-letter l-b" src="assets/images/logo-letters.png" alt="" width="1400" height="539">'
+    + '<img class="logo-letter l-o" src="assets/images/logo-letters.png" alt="" width="1400" height="539">'
+    + '<img class="logo-u" src="assets/images/logo-u.png" alt="" width="1400" height="539">'
+    + '</span><span class="sr-only">HUBO</span>';
 }
 
 export function renderNav(current = '', cartCount = 0) {

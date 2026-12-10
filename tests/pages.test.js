@@ -56,3 +56,16 @@ describe('brand tokens', () => {
     expect(outside.match(/#[0-9a-fA-F]{3,8}\b/g) || []).toEqual([]);
   });
 });
+
+describe('home page, premium layer', () => {
+  const html = readFileSync(resolve(process.cwd(), 'src/index.html'), 'utf8');
+  const page = new DOMParser().parseFromString(html, 'text/html');
+  it('has a slogan marquee that screen readers skip', () => {
+    const m = page.querySelector('.marquee');
+    expect(m).not.toBeNull();
+    expect(m.getAttribute('aria-hidden')).toBe('true');
+  });
+  it('loads the effects script', () => {
+    expect(page.querySelector('script[type="module"][src="js/effects.js"]')).not.toBeNull();
+  });
+});
