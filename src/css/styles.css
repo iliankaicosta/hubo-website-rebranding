@@ -87,7 +87,7 @@ ul { padding-left: 1.2rem; }
 .skip-link:focus { top: var(--space-s); }
 
 .container { width: 100%; max-width: var(--max-width); margin: 0 auto; padding: 0 var(--space-m); }
-.section { padding: var(--space-xl) 0; }
+.section { padding-block: var(--space-xl); }
 .eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.78rem; font-weight: 700; color: var(--color-link); margin-bottom: var(--space-s); }
 
 /* Logo: echte logobestanden. De U zit in een eigen laag zodat hij kan vallen en kantelen. */
@@ -145,7 +145,7 @@ ul { padding-left: 1.2rem; }
 .theme-btn .i-sun { display: none; }
 html[data-theme='light'] .theme-btn .i-sun { display: block; }
 html[data-theme='light'] .theme-btn .i-moon { display: none; }
-@media (max-width: 599px) { .btn-start { display: none; } .header-search .btn { display: none; } }
+@media (max-width: 599px) { .header-inner { gap: var(--space-s); } .site-header .logo-mark { width: 6.2rem; } .theme-btn { width: 44px; height: 44px; } .cart-btn { min-width: 44px; min-height: 44px; } .btn-start { display: none; } .header-search .btn { display: none; } }
 .cart-btn { position: relative; order: 4; min-width: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); border: 2px solid var(--color-line); background: var(--color-surface); border-radius: 999px; color: var(--color-text); cursor: pointer; font: inherit; font-weight: 700; padding: 0 var(--space-m); }
 .cart-btn:hover { border-color: var(--color-primary); }
 .cart-count { min-width: 1.4rem; height: 1.4rem; display: inline-grid; place-items: center; border-radius: 999px; background: var(--color-primary); color: var(--color-on-dark); font-size: 0.8rem; padding: 0 4px; }
@@ -240,7 +240,6 @@ html[data-theme='light'] .theme-btn .i-moon { display: none; }
 .marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 .marquee span { font-size: clamp(1.6rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; padding-right: 1.6rem; color: var(--color-heading); }
-.marquee span:nth-child(even) { color: transparent; -webkit-text-stroke: 1.5px var(--color-link); }
 .marquee i { display: inline-block; width: 0.5em; height: 0.5em; margin-right: 1.6rem; vertical-align: middle; border-radius: 50%; background: var(--color-accent); }
 @keyframes marquee { to { transform: translateX(-50%); } }
 

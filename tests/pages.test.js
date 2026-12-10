@@ -86,3 +86,15 @@ describe('home hero: one clear action', () => {
     expect(page.querySelector('.float-card')).toBeNull();
   });
 });
+
+describe('mobile margins and marquee', () => {
+  const css = readFileSync(resolve(process.cwd(), 'src/css/styles.css'), 'utf8');
+  it('.section only sets vertical padding, so .container keeps its side margin', () => {
+    const rule = css.match(/\n\.section\s*\{([^}]*)\}/)[1];
+    expect(rule).not.toMatch(/padding:\s*[^;]*\s0\s*;/);
+    expect(rule).toMatch(/padding-block/);
+  });
+  it('marquee text is solid, not outlined', () => {
+    expect(css).not.toMatch(/text-stroke/);
+  });
+});
