@@ -23,10 +23,10 @@ export function roomSVG({ width = 3.5, length = 4, color = 'salie' } = {}) {
   <polygon points="${fx1},${fy1} ${bx1},${y1} ${bx1},${y2} ${fx1},${fy2}" fill-opacity="0.14" style="fill:var(--color-text)"/>
   <polygon class="wall" points="${bx2},${y1} ${fx2},${fy1} ${fx2},${fy2} ${bx2},${y2}" style="fill:${hex}"/>
   <polygon points="${bx2},${y1} ${fx2},${fy1} ${fx2},${fy2} ${bx2},${y2}" fill-opacity="0.07" style="fill:var(--color-text)"/>
-  <rect x="${200 - 28}" y="${y1 + 20}" width="56" height="48" rx="3" style="fill:var(--color-surface);stroke:var(--color-primary);stroke-width:4"/>
+  <rect x="${200 - 28}" y="${y1 + 20}" width="56" height="48" style="fill:var(--color-surface);stroke:var(--color-primary);stroke-width:4"/>
   <line x1="200" y1="${y1 + 20}" x2="200" y2="${y1 + 68}" style="stroke:var(--color-primary);stroke-width:3"/>
-  <rect x="${bx1 + 12}" y="${y2 - 34}" width="${Math.min(backW * 0.45, 80)}" height="34" rx="4" style="fill:var(--color-primary)"/>
-  <rect x="${bx1 + 12}" y="${y2 - 46}" width="${Math.min(backW * 0.45, 80)}" height="14" rx="4" style="fill:var(--color-surface);stroke:var(--color-line);stroke-width:2"/>
+  <rect x="${bx1 + 12}" y="${y2 - 34}" width="${Math.min(backW * 0.45, 80)}" height="34" style="fill:var(--color-primary)"/>
+  <rect x="${bx1 + 12}" y="${y2 - 46}" width="${Math.min(backW * 0.45, 80)}" height="14" style="fill:var(--color-surface);stroke:var(--color-line);stroke-width:2"/>
   <line x1="${bx1}" y1="${y2}" x2="${bx2}" y2="${y2}" style="stroke:var(--color-surface);stroke-width:5"/>
   <text x="200" y="250" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--color-text)">${w.toFixed(1).replace('.', ',')} × ${l.toFixed(1).replace('.', ',')} m</text>
 </svg>`;

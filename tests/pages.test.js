@@ -98,3 +98,16 @@ describe('mobile margins and marquee', () => {
     expect(css).not.toMatch(/text-stroke/);
   });
 });
+
+describe('square corners', () => {
+  const css = readFileSync(resolve(process.cwd(), 'src/css/styles.css'), 'utf8');
+  it('uses square corners everywhere, except the phone mock-up that shows a real device', () => {
+    const rules = css.split('}').filter((r) => /border-radius\s*:/.test(r) && !/\.phone\b/.test(r.split('{')[0]));
+    const bad = rules.flatMap((r) => [...r.matchAll(/border-radius\s*:\s*([^;]+)/g)].map((m) => m[1].trim()))
+      .filter((v) => !/^(0|0px|var\(--radius-[sml]\))$/.test(v));
+    expect(bad).toEqual([]);
+  });
+  it('sets the radius tokens to 0', () => {
+    for (const t of ['--radius-s', '--radius-m', '--radius-l']) expect(css).toMatch(new RegExp(`${t}:\\s*0;`));
+  });
+});
