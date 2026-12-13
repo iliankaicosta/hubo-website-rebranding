@@ -32,3 +32,7 @@ Algemene tekst is zwart (`#000000`, token `--color-black`). Dit is een keuze van
 
 ## Wat de pdf niet zegt (nog te beslissen met Ilian)
 - Extra grijstinten, hoeverhouding van marges, minimale logogrootte en vrije ruimte rond het logo.
+
+## Beslissingen van Ilian (niet in de pdf)
+- 2026-12-13: de footer toont het witte logo met rode U (#E61F3B) op de blauwe merkkleur (#263573). Het brandbook noemt voor donker alleen "wit logo op zwarte achtergrond"; Ilian keurde blauw goed.
+
