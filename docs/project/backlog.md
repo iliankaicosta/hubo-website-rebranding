@@ -35,13 +35,13 @@ Test cases:
 
 ### US-01.2: Menu, sticky projectknop en footer
 **Als** bezoeker **wil ik** een kort menu met altijd de knop "Start een project", **zodat ik** overal verder kan.
-**PRD:** §3 (menu, sticky knop) · **Status:** Klaar om te bouwen · **Ronde:** ronde 1
+**PRD:** §3 (menu, sticky knop) · **Status:** In review · **Ronde:** ronde 1
 
 Acceptatiecriteria:
-- [ ] Menu bevat Home, Mijn project, Inspiratie en uitleg, Producten, Winkels en advies.
-- [ ] De knop "Start een project" blijft zichtbaar bij scrollen.
-- [ ] Op mobiel opent het menu via een knop en is bedienbaar met toetsenbord.
-- [ ] Een footer staat op elke pagina.
+- [x] Menu bevat Home, Mijn project, Inspiratie en uitleg, Producten, Winkels en advies.
+- [x] De knop "Start een project" blijft zichtbaar bij scrollen.
+- [x] Op mobiel opent het menu via een knop en is bedienbaar met toetsenbord.
+- [x] Een footer staat op elke pagina.
 
 Test cases:
 - TC-01.2.a: Gegeven een pagina, wanneer ik de nav lees, dan staan de vijf menu-items erin.
