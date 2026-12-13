@@ -87,7 +87,7 @@ Er is nog geen demo van ronde 1 beschikbaar als bron, maar de consultfeedback va
 ## Open vraag aan Ilian: foto-upload en LiDAR-scan
 De consultfeedback wil een foto-upload en een LiDAR-scan (iPhone) als invoer voor de klusplanner. Dat staat niet in de PRD en kost veel: LiDAR werkt alleen in een echte iPhone-app (niet in een gewone webpagina) en een foto omzetten in maten vraagt een slim model.
 - Ons voorstel voor ronde 2: niet bouwen. Wel in de ruimtestap de keuze "Ik vul de maten in" en "Een adviseur helpt me". Een derde optie "Foto of scan van je ruimte (binnenkort)" kan als uitgeschakelde keuze met uitleg, zodat de jury het idee ziet zonder dat we iets nepwerkends tonen.
-- Jouw keuze: MVP (past dan niet meer voor 1 januari 2027 zonder iets anders te schrappen), later, of nooit. Zeg je "later", dan komt het in de lijst "Ideeën voor later" in de backlog.
+- Besluit Ilian (2026-12-13): later. Staat in "Ideeën voor later" in de backlog; we bouwen het niet in deze ronde.
 
 ## Niet in deze ronde (bewust)
 - US-03.4 (klusplan bouwt zich blok per blok op) en US-03.5 (Mijn klusplan): het plan zelf, de materiaallijst met voorraad, de stappen, de richtprijs en de knoppen. Komt in ronde 3.
@@ -104,7 +104,7 @@ De consultfeedback wil een foto-upload en een LiDAR-scan (iPhone) als invoer voo
 - Beelden: het stockbeeld moet door Ilian goedgekeurd worden. Daarvoor gebruiken we eerst plaatshouders, anders blokkeert de ronde.
 - Test-first bij tekenwerk: de SVG-uitvoer testen we op getallen en `aria-label`, niet op uiterlijk. Ilian toetst het uiterlijk in de demo.
 - Het prototype (PR #7 (tag `prototype-eerste-aanzet`)) wordt niet gemerged. Alleen ideeën en logica worden hergebruikt en elk stuk wordt opnieuw test-first gebouwd, in onze huisstijl (Clother Black, Evert PE Variable, ons logo).
-- Adobe Fonts-kit uit ronde 1: staat nog open als Ilian die niet heeft aangeleverd.
+- Adobe Fonts-kit: staat er al (`okf7pkx`), geen risico meer.
 
 ## Voorlopige volgorde voor de volgende rondes
 Ronde 3 (klusplan afmaken en camerarisico), ongeveer 3 dagen:

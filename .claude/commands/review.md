@@ -1,13 +1,13 @@
 ---
 description: Laat de reviewer-agent een branch of pull request onafhankelijk controleren
-argument-hint: <PR-nummer, branchnaam of story-ID>
+argument-hint: <story-ID, commitbereik of ronde>
 model: opus
 ---
 
 Laat de agent `reviewer` de wijzigingen van $ARGUMENTS controleren.
 
-1. Haal de branch of PR op (`gh pr checkout` of `git switch`).
-2. Start de agent `reviewer` met de story-ID (of de stories van de ronde) en de vraag om het oordeel in het vaste formaat. Bij een ronde-PR beoordeelt hij per story.
-3. Plaats het resultaat als commentaar op de PR (`gh pr comment`).
-4. Vat samen in maximaal 5 regels en vraag Ilian: goedkeuren, laten aanpassen of afkeuren?
-5. Voeg zelf **niets** samen. Alleen Ilian geeft akkoord om te mergen.
+1. Bepaal de te controleren commits op `main` (bijvoorbeeld `git log origin/main..HEAD` of de commits van de story).
+2. Start de agent `reviewer` met de story-ID (of de stories van de ronde) en de vraag om het oordeel in het vaste formaat. Bij een ronde beoordeelt hij per story.
+3. Zet het resultaat in je antwoord. Ilian doet geen codereview, dus vertaal bevindingen naar gewone taal.
+4. Vat samen in maximaal 5 regels en vraag Ilian: pushen, laten aanpassen of terugdraaien?
+5. Push alleen na groene tests en geen ernstige punten. Het functionele akkoord op de demo is aan Ilian.

@@ -16,8 +16,8 @@ De bron van waarheid voor de stappen is `docs/NOTES.md` (daar leest Claude ze). 
 | 3 | Backlog | Use cases, stories en test cases op volgorde | Volgorde en omvang goedkeuren | `docs/project/backlog.md` |
 | 4 | Planning | 2 tot 5 stories kiezen en vastleggen wat je in de eerstvolgende review gaat zien (demo-doel) | Rondeplan en demo-doel goedkeuren | `docs/project/rondes/ronde-NN.md` |
 | 5 | Uitwerken | Acceptatiecriteria en test cases per gekozen story | Test cases goedkeuren | `docs/project/backlog.md` |
-| 6 | Bouwen (TDD) | Per story: rood, groen, refactor | Alleen bij vragen of blokkades | Branch met commits |
-| 7 | Review en demo | Onafhankelijke controle en een werkend resultaat zien | Pull request goedkeuren of terugsturen; doorgaan, bijsturen of stoppen | PR met review-commentaar, `docs/project/demos/ronde-NN.md` |
+| 6 | Bouwen (TDD) | Per story: rood, groen, refactor | Alleen bij vragen of blokkades | Commits op `main` |
+| 7 | Review en demo | Onafhankelijke controle en een werkend resultaat zien | Functionele review van de demo: doorgaan, bijsturen of stoppen | Review door de reviewer-agent, `docs/project/demos/ronde-NN.md` |
 | 8 | Feedback verwerken | Elke opmerking vastleggen en in de volgende stap verwerken | Verwerking per stap | `docs/project/feedback.md` |
 
 Stap 1 tot 3 doe je één keer per project (en opnieuw bij grote wijzigingen). Stap 4 tot 8 herhaal je elke ronde. Stap 8 loopt door alle andere stappen heen. De werkwijze zelf verbeter je met `/retro` (zie sectie 7).
@@ -47,14 +47,14 @@ Een model wissel je in Claude Code met `/model`. Effort stel je in via hetzelfde
 | --- | --- | --- |
 | Hoe | VS Code met de Claude Code-extensie | Claude Code op het web (claude.ai/code) of in de Claude-app, gekoppeld aan GitHub |
 | Omgeving | Je eigen Mac | Een tijdelijke omgeving van Claude die de repo kloont |
-| Goed voor | Bouwen, debuggen, designwerk bekijken in de browser | Interviewen, backlog bijwerken, kleine stories, reviews lezen, PR's goedkeuren |
-| Overdracht | `git push` | Claude pusht een branch en opent een PR |
+| Goed voor | Bouwen, debuggen, designwerk bekijken in de browser | Interviewen, backlog bijwerken, kleine stories, reviews lezen, demo's functioneel beoordelen |
+| Overdracht | `git push` | Claude commit en pusht op `main` |
 
 Regels voor soepel wisselen:
 1. **Alles staat in de repo.** Plannen, beslissingen, backlog en demo-notities zijn bestanden, geen losse chatgesprekken.
-2. **Eén branch en één PR per ronde.** Zo blijft het aantal PR's klein en het overzicht helder. Binnen de ronde bouw je story voor story, elke story eigen commits en een eigen vinkje in de PR-beschrijving. Werk van laptop en telefoon kruist niet, omdat je altijd eerst `git pull` doet.
+2. **Geen branches, geen PR's.** Je werkt met lokale commits op `main` en pusht ze. Binnen de ronde bouw je story voor story, elke story eigen commits. Werk van laptop en telefoon kruist niet, omdat je altijd eerst `git pull` doet.
 3. **Voor je op de laptop begint:** `git pull`. Voor je weggaat: `git push`.
-4. **Een PR is je checkpoint.** Onderweg keur je een PR goed of stuur je hem terug met een opmerking.
+4. **Een mijlpaal-tag is je checkpoint.** Na je functionele akkoord op de demo krijgt de stand een tag (bijvoorbeeld `mijlpaal-M2`). Zo kun je altijd terug naar de laatst goedgekeurde versie.
 5. **De cloudomgeving moet vanaf nul werken:** `npm install` gevolgd door `npm test` slaagt op een verse kloon, zonder lokale bestanden.
 
 ## 5. Kwaliteitspoorten
@@ -64,11 +64,11 @@ Een story is pas klaar (Definition of Done) als:
 - [ ] `npm test` is volledig groen, ook de oude tests.
 - [ ] De reviewer-agent heeft gekeken en alle ernstige punten zijn opgelost.
 - [ ] De code volgt de huisstijl in `brand/`.
-- [ ] De PR van de ronde heeft een duidelijke beschrijving (per story een vinkje) en jij hebt goedgekeurd.
+- [ ] Jij hebt de demo functioneel goedgekeurd (geen codereview nodig).
 - [ ] De backlog en, indien nodig, de PRD zijn bijgewerkt.
 
 ## 6. Hoe je volgt en bijstuurt
-- **Na elke taak** meldt Claude in maximaal 5 regels wat is gedaan, de teststatus, de branch en wat jij moet beslissen.
+- **Na elke taak** meldt Claude in maximaal 5 regels wat is gedaan, de teststatus, de commits en wat jij moet beslissen.
 - **Je kunt altijd ingrijpen:** typ "stop" of druk op Esc, of stuur een nieuwe opdracht.
 - **Plan mode (Shift+Tab)** gebruik je als je eerst een plan wilt zien voordat Claude iets wijzigt.
 - **Bijsturen kost weinig** zolang het in de PRD, backlog of rondeplan gebeurt. Bijsturen midden in de code is duurder. Daarom zijn de beslismomenten vóór het bouwen.

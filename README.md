@@ -24,7 +24,7 @@ Jij beslist aan het einde van elke stap. Zonder jouw akkoord gaat Claude niet ve
 | 4 | Planning | Claude kiest de stories voor de volgende ronde en zegt wat je in de eerstvolgende review zult zien (het demo-doel) | Is dit wat je wilt zien? |
 | 5 | Uitwerken | Elke gekozen story krijgt een afvinklijst en test cases | Test cases kloppen |
 | 6 | Bouwen, test-first | Eerst een falende test, dan de code, dan opruimen | Alleen bij vragen |
-| 7 | Review en demo | Een tweede Claude controleert, jij krijgt een demo en een pull request | PR goedgekeurd |
+| 7 | Review en demo | Een tweede Claude controleert de code, jij krijgt een demo en doet de functionele review | Demo functioneel goedgekeurd |
 | 8 | Feedback verwerken | Loopt door alle stappen: elke opmerking van jou wordt vastgelegd en verwerkt | Verwerking per stap |
 
 Na stap 7 begint de volgende ronde bij stap 4. Verandert het doel, dan ga je terug naar stap 1 of 2.
@@ -54,7 +54,7 @@ De volledige uitleg (model en effort per stap, kwaliteitspoorten, bijsturen) sta
 
 ## Vaste afspraken (kort)
 - Eerst een falende test, dan pas de code. Tests moeten groen zijn voor elke commit.
-- Nooit rechtstreeks op `main`: werk op een branch en maak een pull request. Jij geeft akkoord.
+- Werk rechtstreeks op `main` met lokale commits en push daarna. Geen branches of pull requests. Een tweede Claude controleert de code; jij doet alleen functionele review.
 - Geen geheimen in de repo.
 - Gesprekken en documenten in eenvoudig Nederlands; code en commitberichten in het Engels.
 - De volledige lijst staat in `CLAUDE.md`.
