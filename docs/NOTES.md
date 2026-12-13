@@ -5,10 +5,10 @@ Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.
 
 ## Nu
 - **Huidige stap:** 7 (review en demo van ronde 1)
-- **Status:** stap 6 klaar: alle vier stories van ronde 1 gebouwd (US-01.1 PR #13, US-01.2 PR #14, US-02.1 PR #15, US-03.1 PR #16), 48 van 48 tests groen, backlog op "In review". De PR's staan gestapeld (elk bouwt op de vorige) en `main` is nog niet bijgewerkt: merge #8 t/m #16 in volgorde. Review en demo nog niet gedaan.
-- **Volgende actie:** `/review` (agent `reviewer`, Opus hoog) op de PR's van ronde 1, ernstige punten oplossen, daarna `/demo` (Sonnet laag) naar `docs/project/demos/ronde-01.md`, getoetst aan het Demo-doel in `docs/project/rondes/ronde-01.md`.
-- **Lees nu ook:** `docs/project/rondes/ronde-01.md`, `docs/project/backlog.md`, `docs/project/feedback.md`
-- **Open vragen aan Ilian:** (1) footertekst "© HUBO. Alle rechten voorbehouden." ok? (2) copy zoekbalk ("Zoek in HUBO", "Zoek een product, klus of winkel", "Zoek") ok? (3) rode primaire en blauwe secundaire knop ok? (4) stockbeeld voor de hero kiezen. (5) verzonnen mockdata (winkels Gent en Mechelen, adviseurs Sofie, Joren, Amina) ok?
+- **Status:** ronde 1 staat op `main` (PR #17 gemerged, 48 van 48 tests groen). Rondeplan 2 is goedgekeurd (`docs/project/rondes/ronde-02.md`, bron voor hergebruik: PR #7, niet mergen). Review en demo van ronde 1 lopen nu.
+- **Volgende actie:** `/review` (reviewer-agent) op de code van ronde 1, daarna `/demo` naar `docs/project/demos/ronde-01.md` en toetsen aan het Demo-doel. Daarna stap 5 voor ronde 2 (test cases US-03.2, US-03.3, US-02.2), dan bouwen. Werkwijze-afspraak (voorstel, wacht op akkoord): één PR per ronde in plaats van één per story.
+- **Lees nu ook:** `docs/project/rondes/ronde-01.md`, `docs/project/rondes/ronde-02.md`, `docs/project/feedback.md`
+- **Open vragen aan Ilian:** (1) footertekst ok? (2) copy zoekbalk ok? (3) rode hoofdknop en blauwe tweede knop ok? (4) stockbeeld voor de hero (consult: echte beelden met mensen). (5) verzonnen mockdata ok? (6) foto-upload en LiDAR: niet bouwen of toch MVP? (7) PR #7 sluiten na ronde 2 en branch opruimen? PR #19 (consultfeedback) wacht op merge.
 
 ## De acht stappen
 Elke stap eindigt met een beslismoment van Ilian. Pas na zijn akkoord gaat de stand hierboven naar de volgende stap.
