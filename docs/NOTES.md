@@ -5,10 +5,10 @@ Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.
 
 ## Nu
 - **Huidige stap:** 3 (backlog opstellen met stories)
-- **Status:** stap 2 klaar: PRD goedgekeurd door Ilian op 2026-12-13 (voorstellen bij de open vragen zijn beslissingen). Stap 3 nog niet gestart.
-- **Volgende actie:** skill `backlog-from-prd` uitvoeren: UC's, stories en test cases in `docs/project/backlog.md`; denk aan de deadline 1 januari 2027 en houd de volgorde klein en demobaar. Daarna vraagt Ilian akkoord op volgorde en omvang.
-- **Lees nu ook:** `docs/project/prd.md`, `docs/project/website-flow-en-opbouw.md` (wireframes), `brand/brandbook.md`, `docs/project/backlog.md`, `docs/project/feedback.md`
-- **Open vragen aan Ilian:** (geen; camerascan wordt eerst als kleine proef onderzocht)
+- **Status:** backlog geschreven (5 UC's, 16 stories, test cases) in `docs/project/backlog.md`; wacht op akkoord van Ilian op volgorde en omvang.
+- **Volgende actie:** bij akkoord stap 4: `/start-ronde` (agent `planner`) met de Demo-doel-sectie. Bij feedback: backlog aanpassen.
+- **Lees nu ook:** `docs/project/backlog.md`, `docs/project/prd.md`, `docs/project/feedback.md`, `docs/wow/way-of-working.md` (alleen voor stap 4 nodig)
+- **Open vragen aan Ilian:** (geen)
 
 ## De acht stappen
 Elke stap eindigt met een beslismoment van Ilian. Pas na zijn akkoord gaat de stand hierboven naar de volgende stap.
