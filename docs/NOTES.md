@@ -4,9 +4,9 @@ Dit bestand is het startpunt van elke chat, op elk toestel. Het zegt waar we zij
 Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.claude/commands/next.md`).
 
 ## Nu
-- **Huidige stap:** 7 (demo van ronde 1: wacht op feedback van Ilian)
-- **Status:** review van ronde 1 gedaan (kleine aanpassingen, niets blokkeert) en demo geschreven in `docs/project/demos/ronde-01.md`. Wacht op Ilians feedback na het bekijken van de site. Rondeplan 2 is goedgekeurd (in deze PR). Beslissing: blauwe footer met wit logo is goed (staat in `brand/brandbook.md`).
-- **Volgende actie:** Ilian bekijkt de site (`python3 -m http.server -d src`, http://localhost:8000, desktop en 390 px) en beantwoordt de drie vragen onderaan de demo. Daarna: voorwerk ronde 2 (dode CSS-regel plus test herschrijven, menu zonder JavaScript, beide test-first), stap 5 test cases voor US-03.2, US-03.3, US-02.2, en bouwen. Voorstel werkwijze: één PR per ronde.
+- **Huidige stap:** 6/7 (tussenstop T1 gebouwd en gereviewd; wacht op functioneel akkoord van Ilian; ronde 1 demo staat nog open)
+- **Status:** T1 klaar op `main`: online publicatie (workflow `pages.yml`), pagina's Inspiratie en Producten als 'komt eraan', `aria-current`, skip link, menu werkt zonder JavaScript. 104 tests groen. De site is pas online nadat GitHub Pages is aangezet (Settings, Pages, Source: GitHub Actions). Beslissingen: storymap met Attract/Interact/Sale en Basis/Cool/Straf; US-03.4 naar Cool; werken op `main` zonder branches.
+- **Volgende actie:** (1) Ilian zet GitHub Pages aan, opent de link op zijn gsm en klikt het menu door (TC-01.3.e). (2) Daarna T2: rondeplan 2 opnieuw maken volgens de storymap (US-03.2 en US-03.3; US-02.2 is nu Cool), test cases uit de backlog, bouwen. (3) De demo van ronde 1 (drie vragen) blijft openstaan.
 - **Site online:** https://iliankaicosta.github.io/hubo-website-rebranding/ (GitHub Pages; ververst na elke push met groene tests).
 - **Projectplan:** `docs/project/storymap.md` (storymap: kolommen Attract, Interact, Sale; rijen Basis, Cool, Straf met tussenstops T0 tot T5 tot 1 januari 2027; visueel in `storymap.html`; werk de status daar bij na elke ronde). Let op: `rondes/ronde-02.md` is nog gemaakt voor de oude indeling (bevat US-02.2, die nu in Cool zit); pas het aan bij de start van ronde 2.
 - **Lees nu ook:** `docs/project/storymap.md`, `docs/project/demos/ronde-01.md`, `docs/project/rondes/ronde-02.md`, `docs/project/feedback.md`

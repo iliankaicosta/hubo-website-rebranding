@@ -85,9 +85,9 @@ Van eerst naar laatst. Basis blijft altijd staan.
 | Attract | Basis | US-01.1 | Ik herken HUBO meteen aan kleur, lettertype en logo | B, E, I | - | gebouwd, wacht op akkoord |
 | Attract | Basis | US-01.2 | Ik navigeer met het menu en de knop 'Start een project' | B, E, I | - | gebouwd, wacht op akkoord |
 | Attract | Basis | US-02.1 | Ik zie op de home wat HUBO voor mij doet en kies mijn ingang | B, E, I | - | gebouwd, wacht op akkoord |
-| Attract | Basis | US-01.3 | Ik open de site via een link, ook op mijn gsm | B, E, I | 15 dec | nieuwe story |
-| Attract | Basis | US-01.4 | Ik kom nooit op een dode link: 'komt eraan'-pagina's | B, E, I | 15 dec | nieuwe story |
-| Attract | Basis | US-01.5 | Alles werkt met toetsenbord, goed contrast en animaties die uit kunnen (geldt voor de hele site) | B, E, I | 27 dec | nieuwe story |
+| Attract | Basis | US-01.3 | Ik open de site via een link, ook op mijn gsm | B, E, I | 15 dec | gebouwd, wacht op akkoord |
+| Attract | Basis | US-01.4 | Ik kom nooit op een dode link: 'komt eraan'-pagina's | B, E, I | 15 dec | gebouwd, wacht op akkoord |
+| Attract | Basis | US-01.5 | Alles werkt met toetsenbord, goed contrast en animaties die uit kunnen (geldt voor de hele site) | B, E, I | 27 dec | te bouwen |
 | Attract | Cool | US-02.2 | Ik laat me inspireren door voorbeeldprojecten en start er één | I | 30 dec | te bouwen |
 | Attract | Straf | - | Een echte pagina 'Inspiratie en uitleg' met voorbeelden en video's | I | - | idee, nog geen story |
 | Attract | Straf | - | Een slimme zoekbalk: beschrijf je project en krijg een startplan | B, E | - | idee, nog geen story |
@@ -96,7 +96,7 @@ Van eerst naar laatst. Basis blijft altijd staan.
 | Interact | Basis | US-03.3 | Ik zie mijn ruimte live meetekenen | B | 18 dec | te bouwen |
 | Interact | Basis | US-04.1 | Ik kies mijn winkel, ontmoet de adviseurs en maak een afspraak (concept) | B, E, I | 24 dec | te bouwen |
 | Interact | Cool | US-03.4 | Mijn klusplan bouwt zich blok per blok op (wauw-effect) | B | 30 dec | te bouwen |
-| Interact | Cool | US-03.6 | Ik sla als ervaren klusser de vragen over en zie direct mijn lijst | E | 30 dec | nieuwe story |
+| Interact | Cool | US-03.6 | Ik sla als ervaren klusser de vragen over en zie direct mijn lijst | E | 30 dec | te bouwen |
 | Interact | Cool | US-04.2 | Ik vind een lokale vakman of handelaar | B | 30 dec | te bouwen |
 | Interact | Straf | - | Foto of LiDAR-scan van mijn ruimte (besloten: later, hooguit als uitgeschakelde keuze 'binnenkort') | B | - | later (besloten) |
 | Sale | Basis | US-05.3 | Ik test of de camerascan werkt op mijn toestel | E | 21 dec | te bouwen |

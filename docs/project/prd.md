@@ -38,9 +38,9 @@ De kern in één zin: een klikbaar front-end prototype met mockdata, rond het kl
 - Mobiel (winkelflow, 4 schermen): QR-code van het klusplan zodat de medewerker het plan kan bekijken met toestemming van de klant; looproute en rayon per product; echte barcodescan met de camera om het juiste item te controleren; bevestiging en voortgang.
 - Menu met sticky knop "Start een project", gedeelde componenten (navigatie, CTA-knoppen, klusplanblokken, footer).
 - Toegankelijkheid: grote knoppen, sterk contrast, eenvoudige taal, bediening met toetsenbord, animaties uitzetbaar.
-- Wauw-effect: het klusplan bouwt zich blok per blok op terwijl de klant antwoordt.
 
 ### Mag wachten
+- Wauw-effect: het klusplan bouwt zich blok per blok op terwijl de klant antwoordt (US-03.4, rij Cool in de storymap; besluit Ilian 2026-12-13).
 - Zoekresultaten en AI-zoekbalk (op de home alleen als vorm).
 - Productpagina en winkelmandje.
 - Pagina "Inspiratie en uitleg".
@@ -69,3 +69,4 @@ De kern in één zin: een klikbaar front-end prototype met mockdata, rond het kl
 | --- | --- | --- |
 | 2026-12-13 | Eerste volledige versie vanuit de interviewnotities | Stap 2 van de werkwijze |
 | 2026-12-13 | Goedgekeurd door Ilian, voorstellen bij open vragen gelden | Akkoord stap 2 |
+| 2026-12-13 | Wauw-effect (US-03.4) verhuisd van onmisbaar naar rij Cool; vier stories toegevoegd aan de backlog (US-01.3, US-01.4, US-01.5, US-03.6) | Besluit Ilian bij de storymap |

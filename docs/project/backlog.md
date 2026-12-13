@@ -7,7 +7,7 @@ Afspraak: alle tekst is Nederlands, alle gegevens zijn mockdata, kleuren en lett
 ## Overzicht
 | UC | Titel | Stories | MVP | Status |
 | --- | --- | --- | --- | --- |
-| UC-01 | Basis van de site (huisstijl, menu, footer, online, toegankelijkheid) | 5 | ja | Klaar om te bouwen (US-01.3 tot US-01.5: test cases ter goedkeuring) |
+| UC-01 | Basis van de site (huisstijl, menu, footer, online, toegankelijkheid) | 5 | ja | In review (US-01.1 tot US-01.4), Klaar om te bouwen (US-01.5) |
 | UC-02 | Een bezoeker start vanaf de home | 2 | ja | Klaar om te bouwen (US-02.1) |
 | UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 6 | ja | In review (US-03.1) |
 | UC-04 | Een bezoeker zoekt winkel, advies en vakmensen | 2 | ja | Idee |
@@ -51,13 +51,13 @@ Test cases:
 
 ### US-01.3: Online link (GitHub Pages)
 **Als** Ilian **wil ik** de site via een link kunnen openen, ook op mijn gsm, **zodat ik** altijd kan tonen wat er staat en de camerascan (die https nodig heeft) kan testen.
-**PRD:** §5 (hosting op GitHub Pages) · **Status:** Idee (test cases ter goedkeuring) · **Ronde:** M1 (ronde 1b)
+**PRD:** §5 (hosting op GitHub Pages) · **Status:** In review · **Ronde:** T1 (ronde 1b)
 
 Acceptatiecriteria:
 - [ ] De map `src/` wordt automatisch gepubliceerd op GitHub Pages na elke push naar `main`, maar alleen als alle tests groen zijn.
-- [ ] De link staat in `README.md` en `docs/NOTES.md`.
-- [ ] De site werkt onder een submap-adres (`.../hubo-website-rebranding/`): alle links en verwijzingen zijn relatief, niet beginnend met `/`.
-- [ ] Alles wordt via https geladen (geen `http://`-verwijzingen).
+- [x] De link staat in `README.md` en `docs/NOTES.md`.
+- [x] De site werkt onder een submap-adres (`.../hubo-website-rebranding/`): alle links en verwijzingen zijn relatief, niet beginnend met `/`.
+- [x] Alles wordt via https geladen (geen `http://`-verwijzingen).
 
 Test cases:
 - TC-01.3.a: Gegeven alle HTML-bestanden in `src/`, wanneer ik `href`, `src` en `url(...)` lees, dan begint geen enkele lokale verwijzing met `/` (dus geen `/css/styles.css`).
@@ -68,14 +68,14 @@ Test cases:
 
 ### US-01.4: "Komt eraan"-pagina's en navigatie zonder dode links
 **Als** bezoeker **wil ik** dat elk menu-item naar een nette pagina leidt, **zodat ik** nooit op een kapotte of lege plek terechtkom.
-**PRD:** §3 (volledig menu) · **Status:** Idee (test cases ter goedkeuring) · **Ronde:** M1 (ronde 1b) · **Bron:** review ronde 1 (`href="#"`, `aria-current`, drie keer gekopieerde header)
+**PRD:** §3 (volledig menu) · **Status:** In review · **Ronde:** T1 (ronde 1b) · **Bron:** review ronde 1 (`href="#"`, `aria-current`, drie keer gekopieerde header)
 
 Acceptatiecriteria:
-- [ ] Er zijn de pagina's `producten.html` en `inspiratie.html` met menu, footer, een titel, een korte uitleg ("Dit deel van de demo komt eraan") en een knop terug naar de home en naar "Werk mijn project uit".
-- [ ] Geen enkele pagina bevat `href="#"`.
-- [ ] Het menu-item van de huidige pagina heeft `aria-current="page"`.
-- [ ] Het menu en de footer zijn op alle pagina's hetzelfde (afgezien van `aria-current`).
-- [ ] Eerst een "Naar de inhoud"-link voor wie met het toetsenbord werkt (ook nodig voor US-01.5).
+- [x] Er zijn de pagina's `producten.html` en `inspiratie.html` met menu, footer, een titel, een korte uitleg ("Dit deel van de demo komt eraan") en een knop terug naar de home en naar "Werk mijn project uit".
+- [x] Geen enkele pagina bevat `href="#"`.
+- [x] Het menu-item van de huidige pagina heeft `aria-current="page"`.
+- [x] Het menu en de footer zijn op alle pagina's hetzelfde (afgezien van `aria-current`).
+- [x] Eerst een "Naar de inhoud"-link voor wie met het toetsenbord werkt (ook nodig voor US-01.5).
 
 Test cases:
 - TC-01.4.a: Gegeven alle HTML-bestanden in `src/`, wanneer ik de links lees, dan staat er nergens `href="#"` en verwijst elke lokale link naar een bestaand bestand.
@@ -87,7 +87,7 @@ Test cases:
 
 ### US-01.5: Toegankelijkheid en bijschaven
 **Als** bezoeker met een beperking of een gsm **wil ik** een site die goed leesbaar en bedienbaar is, **zodat ik** hem zonder hulp kan gebruiken.
-**PRD:** §3 (toegankelijkheid) · **Status:** Idee (test cases ter goedkeuring) · **Ronde:** M5 (ronde 5)
+**PRD:** §3 (toegankelijkheid) · **Status:** Klaar om te bouwen · **Ronde:** T5 (ronde 5)
 
 Acceptatiecriteria:
 - [ ] Elke pagina heeft `lang="nl"`, één `h1`, en de gebieden `nav`, `main` en `footer`.
@@ -221,7 +221,7 @@ Test cases:
 
 ### US-03.6: Ervaren klusser slaat de vragen over
 **Als** ervaren klusser **wil ik** de vragen overslaan en direct mijn materiaallijst zien, **zodat ik** niet door een stappenplan hoef dat ik niet nodig heb.
-**PRD:** §2 (ervaren klusser) · **Status:** Idee (test cases ter goedkeuring) · **Ronde:** M3 (ronde 3, na US-03.5) · **Afhankelijk van:** US-03.2, US-03.5. Eerst weg bij tijdsdruk na US-04.2.
+**PRD:** §2 (ervaren klusser) · **Status:** Klaar om te bouwen · **Ronde:** Cool (30 dec, na US-03.5) · **Afhankelijk van:** US-03.2, US-03.5. Eerst weg bij tijdsdruk na US-04.2.
 
 Acceptatiecriteria:
 - [ ] Op stap 1 van de klusplanner staat een link "Ik weet wat ik doe: sla de vragen over" (met toetsenbord bereikbaar).
