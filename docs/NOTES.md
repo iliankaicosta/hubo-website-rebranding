@@ -4,11 +4,11 @@ Dit bestand is het startpunt van elke chat, op elk toestel. Het zegt waar we zij
 Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.claude/commands/next.md`).
 
 ## Nu
-- **Huidige stap:** 6 (stories bouwen, test-first)
-- **Status:** stap 5 klaar: test cases van US-01.1, US-01.2, US-02.1 en US-03.1 goedgekeurd door Ilian; status "Klaar om te bouwen". Bouwen nog niet gestart.
-- **Volgende actie:** `/bouw-story` voor US-01.1 (branch `claude/huisstijl-tokens`), daarna US-01.2, US-02.1, US-03.1 (volgorde in `docs/project/rondes/ronde-01.md`). Test-first: agents `test-writer` dan `builder`. Eerst `npm install` als de tests nog niet draaien.
-- **Lees nu ook:** `docs/project/rondes/ronde-01.md`, `docs/project/backlog.md` (alleen de story), `brand/brandbook.md`, `src/css/styles.css`, `src/index.html`
-- **Open vragen aan Ilian:** (geen). Hero-beeld is in ronde 1 een plaatshouder.
+- **Huidige stap:** 7 (review en demo van ronde 1)
+- **Status:** stap 6 klaar: alle vier stories van ronde 1 gebouwd (US-01.1 PR #13, US-01.2 PR #14, US-02.1 PR #15, US-03.1 PR #16), 48 van 48 tests groen, backlog op "In review". De PR's staan gestapeld (elk bouwt op de vorige) en `main` is nog niet bijgewerkt: merge #8 t/m #16 in volgorde. Review en demo nog niet gedaan.
+- **Volgende actie:** `/review` (agent `reviewer`, Opus hoog) op de PR's van ronde 1, ernstige punten oplossen, daarna `/demo` (Sonnet laag) naar `docs/project/demos/ronde-01.md`, getoetst aan het Demo-doel in `docs/project/rondes/ronde-01.md`.
+- **Lees nu ook:** `docs/project/rondes/ronde-01.md`, `docs/project/backlog.md`, `docs/project/feedback.md`
+- **Open vragen aan Ilian:** (1) footertekst "© HUBO. Alle rechten voorbehouden." ok? (2) copy zoekbalk ("Zoek in HUBO", "Zoek een product, klus of winkel", "Zoek") ok? (3) rode primaire en blauwe secundaire knop ok? (4) stockbeeld voor de hero kiezen. (5) verzonnen mockdata (winkels Gent en Mechelen, adviseurs Sofie, Joren, Amina) ok?
 
 ## De acht stappen
 Elke stap eindigt met een beslismoment van Ilian. Pas na zijn akkoord gaat de stand hierboven naar de volgende stap.
