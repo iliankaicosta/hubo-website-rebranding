@@ -52,7 +52,7 @@ Een model wissel je in Claude Code met `/model`. Effort stel je in via hetzelfde
 
 Regels voor soepel wisselen:
 1. **Alles staat in de repo.** Plannen, beslissingen, backlog en demo-notities zijn bestanden, geen losse chatgesprekken.
-2. **Eén story per branch.** Zo kruisen werk van laptop en telefoon elkaar nooit.
+2. **Eén branch en één PR per ronde.** Zo blijft het aantal PR's klein en het overzicht helder. Binnen de ronde bouw je story voor story, elke story eigen commits en een eigen vinkje in de PR-beschrijving. Werk van laptop en telefoon kruist niet, omdat je altijd eerst `git pull` doet.
 3. **Voor je op de laptop begint:** `git pull`. Voor je weggaat: `git push`.
 4. **Een PR is je checkpoint.** Onderweg keur je een PR goed of stuur je hem terug met een opmerking.
 5. **De cloudomgeving moet vanaf nul werken:** `npm install` gevolgd door `npm test` slaagt op een verse kloon, zonder lokale bestanden.
@@ -64,7 +64,7 @@ Een story is pas klaar (Definition of Done) als:
 - [ ] `npm test` is volledig groen, ook de oude tests.
 - [ ] De reviewer-agent heeft gekeken en alle ernstige punten zijn opgelost.
 - [ ] De code volgt de huisstijl in `brand/`.
-- [ ] De PR heeft een duidelijke beschrijving en jij hebt goedgekeurd.
+- [ ] De PR van de ronde heeft een duidelijke beschrijving (per story een vinkje) en jij hebt goedgekeurd.
 - [ ] De backlog en, indien nodig, de PRD zijn bijgewerkt.
 
 ## 6. Hoe je volgt en bijstuurt

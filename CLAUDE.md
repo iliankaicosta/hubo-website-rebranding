@@ -31,7 +31,7 @@ Lees aan het begin van elke sessie `docs/NOTES.md`; de rest laad je alleen als N
 
 ## Regels die altijd gelden
 1. **Test eerst (TDD).** Schrijf een falende test, toon dat hij faalt (rood), schrijf de minimale code (groen), ruim daarna op (refactor). Geen productiecode zonder test.
-2. **Klein werken.** Eén story per branch, één gedrag per commit.
+2. **Klein werken.** Eén branch en één pull request per ronde. Binnen die branch bouw je story voor story, met één gedrag per commit en tests groen na elke story.
 3. **Tests moeten groen zijn** vóór elke commit en vóór elke pull request.
 4. **Nooit rechtstreeks op `main`.** `main` is de stabiele, werkende versie. Werk op een branch, maak een pull request en wacht op akkoord van Ilian.
 5. **Nooit** geheimen, sleutels of wachtwoorden in de repo. Gebruik `.env` (staat in `.gitignore`).
@@ -46,7 +46,7 @@ Lees aan het begin van elke sessie `docs/NOTES.md`; de rest laad je alleen als N
 - Kleine, gerichte commits met een duidelijke boodschap.
 
 ## Synchroniseren tussen laptop en cloud
-- Branches: `feature/<korte-naam>` op de laptop, `claude/<korte-naam>` in cloudsessies. Altijd een pull request naar `main`.
+- Branches: `feature/ronde-NN` op de laptop, `claude/ronde-NN` in cloudsessies (NN = rondenummer). Eén pull request per ronde naar `main`, geopend bij de eerste story en bijgewerkt per story. Losse documentwijzigingen (werkwijze, huisstijlbesluit) mogen een eigen kleine PR krijgen.
 - Laptop: `git pull` voor je begint, `git push` als je klaar bent.
 - Beslissingen en open TODO's komen in `docs/NOTES.md`.
 
