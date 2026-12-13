@@ -1,0 +1,122 @@
+// US-02.1 Home met hero en ingangen
+//
+// Testable conventions (the build must follow these):
+// - Hero: <section class="hero"> on index.html with the h1 "Doe-het-zelf, maar niet alleen"
+//   (the only h1 on the page) and the subtitle <p class="hero-sub">
+//   "Jouw project verdient meer dan materiaal".
+// - Primary button: <a class="btn-primary"> "Werk mijn project uit" -> klusplanner.html, inside the hero.
+// - Secondary button: <a class="btn-secondary"> "Praat met mijn winkel" -> winkel.html, inside the hero.
+// - Search bar: <form class="search"> with <input type="search">. After a submit (Enter) with text,
+//   an element [role="status"] shows a message that mentions "voorbeeld" (no real search).
+//   Without text no message is required. The submit handler must prevent the page from navigating.
+// - Hero image: <img> inside .hero with a non-empty alt (placeholder in round 1).
+// - klusplanner.html and winkel.html exist in src/ and contain the main nav (5 items)
+//   and footer.site-footer.
+import { describe, it, expect } from 'vitest';
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { JSDOM } from 'jsdom';
+
+const src = resolve(process.cwd(), 'src');
+const mainJs = readFileSync(resolve(src, 'js/main.js'), 'utf8');
+
+const MENU_ITEMS = ['Home', 'Mijn project', 'Inspiratie en uitleg', 'Producten', 'Winkels en advies'];
+
+function load(file) {
+  const html = readFileSync(resolve(src, file), 'utf8');
+  const dom = new JSDOM(html, { runScripts: 'outside-only' });
+  dom.window.eval(mainJs);
+  dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+  return dom.window;
+}
+
+function submit(window, form) {
+  form.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+}
+
+describe('US-02.1 home met hero en ingangen', () => {
+  it('TC-02.1.a: the home h1 says "Doe-het-zelf, maar niet alleen"', () => {
+    const { document } = load('index.html');
+    const h1 = document.querySelector('section.hero h1');
+    expect(h1).not.toBeNull();
+    expect(h1.textContent.trim()).toBe('Doe-het-zelf, maar niet alleen');
+    expect(document.querySelectorAll('h1').length).toBe(1);
+  });
+
+  it('TC-02.1.a: the hero subtitle says "Jouw project verdient meer dan materiaal"', () => {
+    const { document } = load('index.html');
+    const sub = document.querySelector('section.hero p.hero-sub');
+    expect(sub).not.toBeNull();
+    expect(sub.textContent.trim()).toBe('Jouw project verdient meer dan materiaal');
+  });
+
+  it('TC-02.1.b: the primary button "Werk mijn project uit" leads to the klusplanner', () => {
+    const { document } = load('index.html');
+    const a = document.querySelector('section.hero a.btn-primary');
+    expect(a).not.toBeNull();
+    expect(a.textContent.trim()).toBe('Werk mijn project uit');
+    expect(a.getAttribute('href')).toMatch(/(^|\/)klusplanner\.html$/);
+  });
+
+  it('TC-02.1.c: the secondary button "Praat met mijn winkel" leads to the winkel page', () => {
+    const { document } = load('index.html');
+    const a = document.querySelector('section.hero a.btn-secondary');
+    expect(a).not.toBeNull();
+    expect(a.textContent.trim()).toBe('Praat met mijn winkel');
+    expect(a.getAttribute('href')).toMatch(/(^|\/)winkel\.html$/);
+  });
+
+  it('TC-02.1.d: the search bar is a form with a search field', () => {
+    const { document } = load('index.html');
+    const input = document.querySelector('form.search input[type="search"]');
+    expect(input).not.toBeNull();
+  });
+
+  it('TC-02.1.d: typing text and pressing Enter shows a message that searching is still an example', () => {
+    const window = load('index.html');
+    const { document } = window;
+    const form = document.querySelector('form.search');
+    expect(form).not.toBeNull();
+    form.querySelector('input[type="search"]').value = 'verf';
+    submit(window, form);
+    const status = document.querySelector('[role="status"]');
+    expect(status).not.toBeNull();
+    expect(status.textContent).toMatch(/voorbeeld/i);
+  });
+
+  it('TC-02.1.d: the search submit does not navigate away from the page', () => {
+    const window = load('index.html');
+    const form = window.document.querySelector('form.search');
+    expect(form).not.toBeNull();
+    form.querySelector('input[type="search"]').value = 'verf';
+    const event = new window.Event('submit', { bubbles: true, cancelable: true });
+    form.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('TC-02.1.e: the hero image has a non-empty alt text', () => {
+    const { document } = load('index.html');
+    const img = document.querySelector('.hero img');
+    expect(img).not.toBeNull();
+    expect((img.getAttribute('alt') || '').trim().length).toBeGreaterThan(0);
+  });
+
+  it.each(['klusplanner.html', 'winkel.html'])('TC-02.1.f: %s exists', (file) => {
+    expect(existsSync(resolve(src, file))).toBe(true);
+  });
+
+  it.each(['klusplanner.html', 'winkel.html'])('TC-02.1.f: %s shows the menu with five items', (file) => {
+    const { document } = load(file);
+    const nav = document.querySelector('nav[aria-label="Hoofdmenu"]');
+    expect(nav).not.toBeNull();
+    const labels = [...nav.querySelectorAll('a')].map((a) => a.textContent.trim());
+    for (const item of MENU_ITEMS) expect(labels, `missing ${item}`).toContain(item);
+  });
+
+  it.each(['klusplanner.html', 'winkel.html'])('TC-02.1.f: %s shows the footer', (file) => {
+    const { document } = load(file);
+    const footer = document.body.querySelector('footer.site-footer');
+    expect(footer).not.toBeNull();
+    expect(footer.textContent.trim().length).toBeGreaterThan(0);
+  });
+});
