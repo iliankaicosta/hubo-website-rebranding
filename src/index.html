@@ -13,7 +13,7 @@
   <script type="module" src="js/effects.js"></script>
 </head>
 <body>
-  <header data-site-header data-current="home"></header>
+  <header data-site-header data-current="home"><noscript><nav aria-label="Hoofdmenu"><a href="index.html">Home</a> · <a href="planner.html">Mijn project</a> · <a href="zoeken.html">Producten</a> · <a href="winkel.html">Winkels en advies</a></nav></noscript></header>
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-grid">
@@ -23,7 +23,7 @@
           <p class="lead">Jouw project verdient meer dan materiaal.</p>
           <form class="prompt" id="project-prompt" action="planner.html" method="get">
             <label class="prompt-label" for="beschrijving">Beschrijf je project en krijg een plan op maat</label>
-            <textarea id="beschrijving" name="beschrijving" rows="3" placeholder="Bv. Ik wil mijn slaapkamer van 4 bij 5 meter nachtblauw verven, maar ik heb dit nog nooit gedaan."></textarea>
+            <textarea id="beschrijving" name="beschrijving" rows="3" required placeholder="Bv. Ik wil mijn slaapkamer van 4 bij 5 meter nachtblauw verven, maar ik heb dit nog nooit gedaan."></textarea>
             <div class="prompt-row">
               <div class="chips" role="group" aria-label="Voorbeelden">
                 <button class="chip" type="button" data-example="Ik wil mijn slaapkamer verven, maar ik weet niet waar ik moet beginnen.">Slaapkamer verven</button>
@@ -90,6 +90,6 @@
       </div>
     </section>
   </main>
-  <footer data-site-footer></footer>
+  <footer data-site-footer><noscript><p>HUBO, doe-het-zelf maar niet alleen. Prototype met voorbeelddata (Studio Yonnin). Zet JavaScript aan voor de volledige site.</p></noscript></footer>
 </body>
 </html>

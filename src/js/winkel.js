@@ -20,7 +20,7 @@ function renderStores() {
   const ok = plan.materials.filter((m) => m.inStock).length;
   $('store-detail').innerHTML = `<h3>${s.name}</h3><p>${s.address}, ${s.city}<br>Open: ${s.hours}</p>
 <p><span class="badge ${ok === plan.materials.length ? 'badge-ok' : 'badge-warn'}">${ok} van ${plan.materials.length} producten uit je klusplan op voorraad</span></p>
-<p><a href="klusplan.html">Bekijk mijn klusplan met deze winkel</a></p>`;
+<p><a class="link-block" href="klusplan.html">Bekijk mijn klusplan met deze winkel</a></p>`;
 }
 
 $('advisers').innerHTML = ADVISERS.map(

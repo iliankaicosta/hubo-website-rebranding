@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const pages = ['index', 'planner', 'klusplan', 'winkel', 'zoeken', 'winkelmodus'];
@@ -109,5 +109,51 @@ describe('square corners', () => {
   });
   it('sets the radius tokens to 0', () => {
     for (const t of ['--radius-s', '--radius-m', '--radius-l']) expect(css).toMatch(new RegExp(`${t}:\\s*0;`));
+  });
+});
+
+describe('audit fixes', () => {
+  const css = readFileSync(resolve(process.cwd(), 'src/css/styles.css'), 'utf8');
+  const pagesList = ['index', 'planner', 'klusplan', 'winkel', 'zoeken', 'winkelmodus'];
+  const doc = (n) => new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `src/${n}.html`), 'utf8'), 'text/html');
+  const lum = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const token = (name, scope = ':root {') => css.slice(css.indexOf(scope)).match(new RegExp(`${name}:\\s*(#[0-9a-f]{6})`))[1];
+
+  it('white text on the primary colour is readable (4.5:1) in both themes', () => {
+    expect(contrast('#ffffff', token('--color-primary'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#ffffff', token('--color-primary', ":root[data-theme='light']"))).toBeGreaterThanOrEqual(4.5);
+  });
+  it('footer note is readable: not drawn in the line colour', () => {
+    expect(css).not.toMatch(/\.footer-note\s*\{[^}]*var\(--color-line\)/);
+  });
+  it('every page has a meta description', () => {
+    for (const n of pagesList) expect(doc(n).querySelector('meta[name="description"]'), n).not.toBeNull();
+  });
+  it('home title says what HUBO is', () => {
+    expect(doc('index').title).toMatch(/Doe-het-zelf/);
+  });
+  it('the project prompt cannot be sent empty', () => {
+    expect(doc('index').querySelector('#beschrijving').hasAttribute('required')).toBe(true);
+  });
+  it('tap targets are at least 44px', () => {
+    expect(css).toMatch(/\.chip\s*\{[^}]*min-height:\s*44px/);
+    expect(css).toMatch(/\.theme-btn\s*\{[^}]*flex:\s*none/);
+    expect(css).toMatch(/\.check-row\s*\{[^}]*min-height:\s*44px/);
+    expect(css).toMatch(/\.site-footer a[^{]*\{[^}]*min-height:\s*44px/);
+  });
+  it('loads Inter from our own files', () => {
+    const files = [...css.matchAll(/url\('\.\.\/assets\/fonts\/([^']+)'\)/g)].map((m) => m[1]);
+    expect(files.length).toBeGreaterThanOrEqual(4);
+    for (const f of files) expect(existsSync(resolve(process.cwd(), 'src/assets/fonts', f)), f).toBe(true);
+  });
+  it('menu and footer have a plain-link fallback without JavaScript', () => {
+    for (const n of pagesList) {
+      expect(doc(n).querySelector('[data-site-header] noscript a[href="index.html"]'), n).not.toBeNull();
+      expect(doc(n).querySelector('[data-site-footer] noscript'), n).not.toBeNull();
+    }
   });
 });
