@@ -28,6 +28,89 @@ Bovenaan de **route van de bezoeker** (van links naar rechts). Elke rij eronder 
 
 **Later, bewust niet nu:** pagina "Inspiratie en uitleg", zoekresultaten en AI-zoekbalk, productpagina en mandje, account en bewaren, Engelse versie, medewerkersscherm. Foto-upload en LiDAR: later (besloten op 2026-12-13).
 
+## De stappen van de bezoeker
+De tabel hierboven laat alleen story-nummers zien. Hier staat per kolom wat de bezoeker concreet doet, voor wie, en welke story het dekt. Zo zie je gaten. Een visuele versie staat in [`storymap.html`](storymap.html) (open in de browser of in VS Code met Live Server).
+
+<!-- steps:start (gegenereerd uit de visuele versie, `storymap.html`) -->
+
+Profielen: **B** beginnende klusser, **E** ervaren klusser, **I** inspiratiezoeker. Status: gebouwd (wacht op akkoord), nog te bouwen, of **nieuw** (voorgestelde story, nog niet in de backlog).
+
+### Overal (Basis, kwaliteit en online)
+
+| Stap van de bezoeker | Profiel | Story | Mijlpaal | Status |
+| --- | --- | --- | --- | --- |
+| Ik herken HUBO meteen aan kleur, lettertype en logo | B, E, I | US-01.1 | M0 | gebouwd, wacht op akkoord |
+| Ik navigeer met het menu en de knop 'Start een project' | B, E, I | US-01.2 | M0 | gebouwd, wacht op akkoord |
+| Ik open de site online via een link, ook op mijn gsm | B, E, I | US-01.3 | M1 | nieuwe story, wacht op akkoord |
+| Ik kan alles bedienen met toetsenbord, met goed contrast en animaties die uit kunnen | B, E, I | US-01.5 | M5 | nieuwe story, wacht op akkoord |
+
+### Ontdekken (Home)
+
+| Stap van de bezoeker | Profiel | Story | Mijlpaal | Status |
+| --- | --- | --- | --- | --- |
+| Ik zie meteen wat HUBO voor mij doet | B, E, I | US-02.1 | M0 | gebouwd, wacht op akkoord |
+| Ik kies: mijn project uitwerken of praten met mijn winkel | B, I | US-02.1 | M0 | gebouwd, wacht op akkoord |
+| Ik laat me inspireren door voorbeeldprojecten | I | US-02.2 | M2 | nog te bouwen |
+| Ik zoek snel een product (alleen als vorm, echte zoekfunctie later) | E | US-02.1 | M0 | gebouwd, wacht op akkoord |
+| Ik klik op Producten of Inspiratie en uitleg en zie een nette 'komt eraan'-pagina | B, E, I | US-01.4 | M1 | nieuwe story, wacht op akkoord |
+
+### Project uitwerken (Klusplanner)
+
+| Stap van de bezoeker | Profiel | Story | Mijlpaal | Status |
+| --- | --- | --- | --- | --- |
+| Ik kies mijn project, of kom er binnen via de home | B, I | US-03.2 | M2 | nog te bouwen |
+| Ik vul de maten van mijn ruimte in en krijg uitleg bij een fout | B | US-03.2 | M2 | nog te bouwen |
+| Ik zie mijn ruimte live meetekenen | B | US-03.3 | M2 | nog te bouwen |
+| Ik kies stijl en kleur (live kleur is een extra) | B | US-03.3 | M2 | nog te bouwen |
+| Ik geef aan hoe ervaren ik ben | B, E | US-03.2 | M2 | nog te bouwen |
+| Ik twijfel en vraag een adviseur (uitweg naar een mens) | B | US-03.2 | M2 | nog te bouwen |
+| Ik sla de vragen over en ga direct naar mijn materiaallijst | E | US-03.6 | M3 | nieuwe story, wacht op akkoord |
+
+### Mijn klusplan (Resultaat)
+
+| Stap van de bezoeker | Profiel | Story | Mijlpaal | Status |
+| --- | --- | --- | --- | --- |
+| Ik zie mijn plan blok per blok groeien | B | US-03.4 | M3 | nog te bouwen |
+| Ik lees materiaal met prijs en voorraad in mijn winkel | B, E | US-03.5 | M3 | nog te bouwen |
+| Ik bekijk de stappen met een uitlegvideo (mock) | B | US-03.5 | M3 | nog te bouwen |
+| Ik zie de richtprijs | B, E | US-03.5 | M3 | nog te bouwen |
+| Ik reserveer een klusbox of bewaar mijn plan (concept) | B | US-03.5 | M3 | nog te bouwen |
+| Ik krijg een QR-code van mijn plan | B | US-03.5 | M3 | nog te bouwen |
+| Ik vraag advies of een vakman | B | US-03.5 | M3 | nog te bouwen |
+
+### Winkel en advies (Winkelpagina)
+
+| Stap van de bezoeker | Profiel | Story | Mijlpaal | Status |
+| --- | --- | --- | --- | --- |
+| Ik kies mijn winkel en zie adres en openingsuren | B, E, I | US-04.1 | M4 | nog te bouwen |
+| Ik ontmoet de adviseurs (foto, expertise) | B | US-04.1 | M4 | nog te bouwen |
+| Ik maak een afspraak (concept) | B | US-04.1 | M4 | nog te bouwen |
+| Ik vind een lokale vakman of handelaar (valt eerst weg bij tijdsdruk) | B | US-04.2 | M4 | nog te bouwen |
+
+### In de winkel (Mobiel)
+
+| Stap van de bezoeker | Profiel | Story | Mijlpaal | Status |
+| --- | --- | --- | --- | --- |
+| Ik test of de camerascan werkt op mijn toestel (proef) | E | US-05.3 | M3 | nog te bouwen |
+| Ik toon mijn plan via QR aan de medewerker, met mijn toestemming | B | US-05.1 | M4 | nog te bouwen |
+| Ik roep een expert | B | US-05.1 | M4 | nog te bouwen |
+| Ik volg de looproute: gang en rek per product | B, E | US-05.2 | M4 | nog te bouwen |
+| Ik scan een product en zie of het klopt met mijn plan | B, E | US-05.4 | M5 | nog te bouwen |
+| Ik bevestig en zie '4 van 12 in je kar' | B, E | US-05.5 | M5 | nog te bouwen |
+| Ik reken mijn lijst af (concept) | B, E | US-05.5 | M5 | nog te bouwen |
+
+<!-- steps:end -->
+
+## Gaten die de stappen lieten zien: vier voorgestelde stories
+Deze stonden nog niet in de backlog. Ze komen er pas in na jouw akkoord (met acceptatiecriteria en test cases, stap 5).
+
+| Story | Wat | Waarom | Mijlpaal | Omvang |
+| --- | --- | --- | --- | --- |
+| US-01.3 Online link | De site draait op GitHub Pages, ook op je gsm | "Altijd te presenteren" en de camerascan heeft https nodig | M1 | klein |
+| US-01.4 "Komt eraan"-pagina's | Producten en Inspiratie en uitleg tonen een nette pagina in plaats van `href="#"` | Geen kapotte plekken (en een punt uit de review van ronde 1) | M1 | klein |
+| US-03.6 Ervaren klusser slaat vragen over | Wie "ervaren" kiest, ziet direct een compacte materiaallijst | Het tweede profiel uit het consult had nog geen route | M3 | middel, eerst weg bij tijdsdruk na US-04.2 |
+| US-01.5 Toegankelijkheid en bijschaven | Eén controle op toetsenbord, contrast, verminderde beweging en 390 px | Eis uit de PRD; nu verspreid over stories, zo wordt het één keer afgesloten | M5 | middel |
+
 ## Tijdlijn
 Elke mijlpaal is een ronde (één branch, één PR, zie `CLAUDE.md`). Datums zijn streefdata; de middenperiode valt in de kerstvakantie, dus ik reken daar met minder tempo.
 
@@ -96,4 +179,5 @@ Van eerst naar laatst. Het minimum hierboven blijft altijd staan.
 | Datum | Wijziging | Reden |
 | --- | --- | --- |
 | 2026-12-13 | Eerste versie | Verzoek van Ilian om met mijlpalen naar 1 januari te werken |
+| 2026-12-13 | Stappen per kolom, visuele versie `storymap.html` en vier voorgestelde stories toegevoegd | Verzoek van Ilian om de storymap uit te werken |
 | 2026-12-13 | Beslissingen verwerkt: LiDAR later, 1 tot 2 uur review per dag, beelden doorlopend, fontkit al aanwezig | Antwoorden van Ilian |
