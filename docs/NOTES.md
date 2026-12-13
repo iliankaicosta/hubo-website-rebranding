@@ -4,10 +4,10 @@ Dit bestand is het startpunt van elke chat, op elk toestel. Het zegt waar we zij
 Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.claude/commands/next.md`).
 
 ## Nu
-- **Huidige stap:** 3 (backlog opstellen met stories)
-- **Status:** backlog geschreven (5 UC's, 16 stories, test cases) in `docs/project/backlog.md`; wacht op akkoord van Ilian op volgorde en omvang.
-- **Volgende actie:** bij akkoord stap 4: `/start-ronde` (agent `planner`) met de Demo-doel-sectie. Bij feedback: backlog aanpassen.
-- **Lees nu ook:** `docs/project/backlog.md`, `docs/project/prd.md`, `docs/project/feedback.md`, `docs/wow/way-of-working.md` (alleen voor stap 4 nodig)
+- **Huidige stap:** 4 (planning: wat tonen we in de eerstvolgende review?)
+- **Status:** stap 3 klaar: backlog (5 UC's, 16 stories) goedgekeurd door Ilian. Stap 4 nog niet gestart.
+- **Volgende actie:** `/start-ronde` met agent `planner`: kies stories uit `docs/project/backlog.md`, schrijf `docs/project/rondes/ronde-01.md` met sectie "Demo-doel" en vraag akkoord. Houd rekening met de deadline 1 januari 2027.
+- **Lees nu ook:** `docs/project/backlog.md`, `docs/project/prd.md`, `docs/project/feedback.md`, `docs/wow/way-of-working.md`
 - **Open vragen aan Ilian:** (geen)
 
 ## De acht stappen
