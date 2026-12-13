@@ -7,9 +7,9 @@ Afspraak: alle tekst is Nederlands, alle gegevens zijn mockdata, kleuren en lett
 ## Overzicht
 | UC | Titel | Stories | MVP | Status |
 | --- | --- | --- | --- | --- |
-| UC-01 | Basis van de site (huisstijl, menu, footer) | 2 | ja | Klaar om te bouwen |
+| UC-01 | Basis van de site (huisstijl, menu, footer, online, toegankelijkheid) | 5 | ja | Klaar om te bouwen (US-01.3 tot US-01.5: test cases ter goedkeuring) |
 | UC-02 | Een bezoeker start vanaf de home | 2 | ja | Klaar om te bouwen (US-02.1) |
-| UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 5 | ja | In review (US-03.1) |
+| UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 6 | ja | In review (US-03.1) |
 | UC-04 | Een bezoeker zoekt winkel, advies en vakmensen | 2 | ja | Idee |
 | UC-05 | Een klant gebruikt zijn klusplan in de winkel (mobiel) | 5 | ja | Idee |
 
@@ -48,6 +48,65 @@ Test cases:
 - TC-01.2.b: Gegeven de nav, wanneer ik de CSS lees, dan heeft de knop "Start een project" `position: sticky` of `fixed`.
 - TC-01.2.c: Gegeven een smal scherm, wanneer ik de menuknop activeer (klik of Enter), dan toont het menu en wordt `aria-expanded` waar.
 - TC-01.2.d: Gegeven elke pagina, wanneer ik de body lees, dan bevat hij een footer.
+
+### US-01.3: Online link (GitHub Pages)
+**Als** Ilian **wil ik** de site via een link kunnen openen, ook op mijn gsm, **zodat ik** altijd kan tonen wat er staat en de camerascan (die https nodig heeft) kan testen.
+**PRD:** §5 (hosting op GitHub Pages) · **Status:** Idee (test cases ter goedkeuring) · **Ronde:** M1 (ronde 1b)
+
+Acceptatiecriteria:
+- [ ] De map `src/` wordt automatisch gepubliceerd op GitHub Pages na elke push naar `main`, maar alleen als alle tests groen zijn.
+- [ ] De link staat in `README.md` en `docs/NOTES.md`.
+- [ ] De site werkt onder een submap-adres (`.../hubo-website-rebranding/`): alle links en verwijzingen zijn relatief, niet beginnend met `/`.
+- [ ] Alles wordt via https geladen (geen `http://`-verwijzingen).
+
+Test cases:
+- TC-01.3.a: Gegeven alle HTML-bestanden in `src/`, wanneer ik `href`, `src` en `url(...)` lees, dan begint geen enkele lokale verwijzing met `/` (dus geen `/css/styles.css`).
+- TC-01.3.b: Gegeven alle HTML- en CSS-bestanden, wanneer ik zoek naar `http://`, dan vind ik niets (alleen `https://`).
+- TC-01.3.c: Gegeven `.github/workflows/`, wanneer ik het Pages-bestand lees, dan publiceert het de map `src` en draait het pas na de stap die `npm test` uitvoert.
+- TC-01.3.d: Gegeven `README.md` en `docs/NOTES.md`, wanneer ik ze lees, dan staat de link naar de gepubliceerde site erin.
+- TC-01.3.e (handmatig, in de demo): Gegeven de link op een gsm, wanneer Ilian hem opent, dan laden de pagina's, het logo en de lettertypes.
+
+### US-01.4: "Komt eraan"-pagina's en navigatie zonder dode links
+**Als** bezoeker **wil ik** dat elk menu-item naar een nette pagina leidt, **zodat ik** nooit op een kapotte of lege plek terechtkom.
+**PRD:** §3 (volledig menu) · **Status:** Idee (test cases ter goedkeuring) · **Ronde:** M1 (ronde 1b) · **Bron:** review ronde 1 (`href="#"`, `aria-current`, drie keer gekopieerde header)
+
+Acceptatiecriteria:
+- [ ] Er zijn de pagina's `producten.html` en `inspiratie.html` met menu, footer, een titel, een korte uitleg ("Dit deel van de demo komt eraan") en een knop terug naar de home en naar "Werk mijn project uit".
+- [ ] Geen enkele pagina bevat `href="#"`.
+- [ ] Het menu-item van de huidige pagina heeft `aria-current="page"`.
+- [ ] Het menu en de footer zijn op alle pagina's hetzelfde (afgezien van `aria-current`).
+- [ ] Eerst een "Naar de inhoud"-link voor wie met het toetsenbord werkt (ook nodig voor US-01.5).
+
+Test cases:
+- TC-01.4.a: Gegeven alle HTML-bestanden in `src/`, wanneer ik de links lees, dan staat er nergens `href="#"` en verwijst elke lokale link naar een bestaand bestand.
+- TC-01.4.b: Gegeven het menu, wanneer ik de vijf items lees, dan wijzen ze naar `index.html`, `klusplanner.html`, `inspiratie.html`, `producten.html` en `winkel.html`.
+- TC-01.4.c: Gegeven `producten.html` en `inspiratie.html`, wanneer ik ze lees, dan hebben ze één `h1`, de tekst "komt eraan", een link naar de home en een link naar de klusplanner.
+- TC-01.4.d: Gegeven elke pagina, wanneer ik het menu lees, dan heeft precies één item `aria-current="page"` en dat is het item van die pagina.
+- TC-01.4.e: Gegeven alle pagina's, wanneer ik de `nav` en de `footer` vergelijk (zonder `aria-current`), dan zijn ze op elke pagina gelijk.
+- TC-01.4.f: Gegeven elke pagina, wanneer ik het eerste focusbare element lees, dan is het een link "Naar de inhoud" die naar het `main`-gebied wijst.
+
+### US-01.5: Toegankelijkheid en bijschaven
+**Als** bezoeker met een beperking of een gsm **wil ik** een site die goed leesbaar en bedienbaar is, **zodat ik** hem zonder hulp kan gebruiken.
+**PRD:** §3 (toegankelijkheid) · **Status:** Idee (test cases ter goedkeuring) · **Ronde:** M5 (ronde 5)
+
+Acceptatiecriteria:
+- [ ] Elke pagina heeft `lang="nl"`, één `h1`, en de gebieden `nav`, `main` en `footer`.
+- [ ] Koppen slaan geen niveau over (`h1`, dan `h2`, enzovoort).
+- [ ] Elke afbeelding heeft een alt-tekst (leeg bij pure sier) en elk invoerveld een gekoppeld label.
+- [ ] Tekst en achtergrond halen minstens contrast 4,5 op 1 (de gebruikte paren uit de tokens).
+- [ ] Knoppen en links die je aantikt zijn minstens 44 px hoog.
+- [ ] Bij `prefers-reduced-motion` staan alle animaties en overgangen uit.
+- [ ] Geen horizontaal scrollen op 390 px.
+
+Test cases:
+- TC-01.5.a: Gegeven elke pagina, wanneer ik de structuur lees, dan staan `lang="nl"`, precies één `h1`, en een `nav`, `main` en `footer` erin.
+- TC-01.5.b: Gegeven elke pagina, wanneer ik de koppen op volgorde lees, dan springt het niveau nooit met meer dan één omlaag.
+- TC-01.5.c: Gegeven elke pagina, wanneer ik alle `img` en invoervelden tel, dan heeft elke `img` een `alt` en elk veld een `label` of `aria-label`.
+- TC-01.5.d: Gegeven de tokens in `:root`, wanneer ik de gebruikte tekst-achtergrondparen bereken (zwart op wit, wit op blauw, wit op rood, blauw op wit), dan is elk contrast minstens 4,5.
+- TC-01.5.e: Gegeven `styles.css`, wanneer ik de knopstijlen lees, dan hebben `.btn-primary` en `.btn-secondary` een `min-height` van minstens 44 px.
+- TC-01.5.f: Gegeven `styles.css`, wanneer ik zoek naar `animation` en `transition`, dan staat elk in een regel die onder `@media (prefers-reduced-motion: reduce)` wordt uitgezet.
+- TC-01.5.g (handmatig, in de demo): Gegeven elke pagina op 390 px, wanneer Ilian scrolt, dan is er geen horizontale schuifbalk en blijft alles leesbaar en aantikbaar.
+- TC-01.5.h (handmatig, in de demo): Gegeven alleen het toetsenbord, wanneer Ilian door de hele flow tabt, dan is overal te zien waar de focus staat en kan hij elke stap afronden.
 
 ## UC-02: Een bezoeker start vanaf de home
 Een bezoeker begrijpt in één blik wat HUBO biedt en kiest een ingang.
@@ -159,6 +218,27 @@ Test cases:
 - TC-03.5.b: Gegeven de richtprijs, wanneer ik de regels optel, dan klopt het totaal.
 - TC-03.5.c: Gegeven "Reserveer mijn klusbox", wanneer ik klik, dan zie ik een conceptmelding en geen betaalformulier.
 - TC-03.5.d: Gegeven de pagina, wanneer ik zoek naar de QR-code, dan staat er één met een alt-tekst.
+
+### US-03.6: Ervaren klusser slaat de vragen over
+**Als** ervaren klusser **wil ik** de vragen overslaan en direct mijn materiaallijst zien, **zodat ik** niet door een stappenplan hoef dat ik niet nodig heb.
+**PRD:** §2 (ervaren klusser) · **Status:** Idee (test cases ter goedkeuring) · **Ronde:** M3 (ronde 3, na US-03.5) · **Afhankelijk van:** US-03.2, US-03.5. Eerst weg bij tijdsdruk na US-04.2.
+
+Acceptatiecriteria:
+- [ ] Op stap 1 van de klusplanner staat een link "Ik weet wat ik doe: sla de vragen over" (met toetsenbord bereikbaar).
+- [ ] De korte route vraagt alleen project en maten ("stap 1 van 2" en "stap 2 van 2") en zet het niveau op "ervaren".
+- [ ] Het resultaat is Mijn klusplan met de materiaallijst bovenaan, het totaal erbij, en de stappen ingeklapt.
+- [ ] Dezelfde rekenregels als de gewone route: geen tweede berekening.
+- [ ] Ongeldige maten geven dezelfde foutmelding als in de gewone route.
+- [ ] De uitweg naar een adviseur blijft zichtbaar.
+
+Test cases:
+- TC-03.6.a: Gegeven stap 1 van de planner, wanneer ik de pagina lees, dan staat er een link "sla de vragen over" die ik met Tab kan bereiken.
+- TC-03.6.b: Gegeven de korte route, wanneer ik hem start, dan staat er "stap 1 van 2" en daarna "stap 2 van 2", en komen stijl en ervaring niet voor.
+- TC-03.6.c: Gegeven project P en maten 300 en 400, wanneer ik de materiaallijst van de korte route vergelijk met die van de gewone route met dezelfde invoer, dan zijn de producten en hoeveelheden gelijk.
+- TC-03.6.d: Gegeven het resultaat van de korte route, wanneer ik de pagina lees, dan staat de materiaallijst vóór de stappen en zijn de stappen een gesloten `details`-blok.
+- TC-03.6.e: Gegeven lege of ongeldige maten in de korte route, wanneer ik op "Volgende" klik, dan blijf ik op de stap en zie ik dezelfde foutmelding als in de gewone route.
+- TC-03.6.f: Gegeven de korte route doorlopen, wanneer ik de opgeslagen antwoorden lees, dan staat het niveau op "ervaren".
+- TC-03.6.g: Gegeven het resultaat, wanneer ik zoek naar "adviseur", dan staat er een link naar de winkelpagina.
 
 ## UC-04: Winkel, advies en vakmensen
 Een bezoeker vindt zijn winkel, een adviseur en een lokale vakman.
