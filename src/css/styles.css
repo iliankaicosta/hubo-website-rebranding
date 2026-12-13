@@ -1,8 +1,85 @@
 :root {
-  /* Brand tokens: update from brand/ guidelines */
-  --color-bg: #ffffff;
-  --color-text: #111111;
-  --color-accent: #0055ff;
-  --font-body: system-ui, sans-serif;
+  /* Brand tokens from brand/Brandbook_HUBO.pdf. Do not hardcode these values elsewhere. */
+  --color-white: #ffffff;
+  --color-red: #e61f3b;
+  --color-blue: #263573;
+
+  /* Semantic roles. General text color is black (decided by Ilian, not in the brandbook). */
+  --color-bg: var(--color-white);
+  --color-black: #000000;
+  --color-text: var(--color-black);
+  --color-accent: var(--color-red);
+
+  /* Adobe Fonts kit: loaded in index.html (use.typekit.net/okf7pkx.css). */
+  --font-heading: "clother", system-ui, sans-serif;
+  --font-body: "evert-pe-variable", "Evert PE Variable", system-ui, sans-serif;
 }
 body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); }
+h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); font-weight: 900; }
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: var(--color-bg);
+}
+.site-header img { display: block; height: 48px; width: auto; }
+.btn-start {
+  margin-left: auto;
+  padding: 12px 20px;
+  background: var(--color-accent);
+  color: var(--color-white);
+  font-family: var(--font-heading);
+  font-weight: 900;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.menu-toggle {
+  padding: 12px 16px;
+  background: var(--color-blue);
+  color: var(--color-white);
+  font: inherit;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.site-header nav { flex-basis: 100%; }
+.menu { display: none; margin: 0; padding: 0; list-style: none; }
+.menu.is-open { display: block; }
+.menu a { display: block; padding: 12px 0; color: var(--color-text); text-decoration: none; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+.on-dark a:focus-visible { outline-color: var(--color-white); }
+.site-footer { padding: 24px 16px; }
+.site-footer img { display: block; height: 40px; width: auto; }
+@media (min-width: 48em) {
+  .menu-toggle { display: none; }
+  .site-header nav { flex-basis: auto; order: 1; }
+  .btn-start { order: 2; margin-left: 0; }
+  .site-header .logo-link { margin-right: auto; }
+  .menu { display: flex; gap: 24px; }
+  .menu a { padding: 8px 0; }
+}
+.on-dark { background: var(--color-blue); color: var(--color-white); }
+.on-dark .logo { content: url("../assets/images/logo-hubo-white.svg"); }
+.search { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; }
+.search label { flex-basis: 100%; font-weight: 700; }
+.search input { flex: 1 1 12em; min-height: 48px; padding: 0 12px; font: inherit; border: 2px solid var(--color-blue); border-radius: 4px; }
+.search button { min-height: 48px; padding: 0 20px; background: var(--color-blue); color: var(--color-white); font: inherit; font-weight: 700; border: 0; border-radius: 4px; cursor: pointer; }
+.search-status { flex-basis: 100%; margin: 0; color: var(--color-blue); }
+.hero { padding: 24px 16px; }
+.hero h1 { margin: 0 0 8px; font-size: 2rem; color: var(--color-blue); }
+.hero-sub { margin: 0 0 24px; font-size: 1.25rem; }
+.hero-actions { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+.btn-primary, .btn-secondary { display: block; box-sizing: border-box; min-height: 56px; padding: 16px 24px; font-family: var(--font-heading); font-weight: 900; font-size: 1.125rem; text-align: center; text-decoration: none; border: 3px solid var(--color-accent); border-radius: 4px; }
+.btn-primary { background: var(--color-accent); color: var(--color-white); }
+.btn-secondary { background: var(--color-white); color: var(--color-blue); border-color: var(--color-blue); }
+.hero img { display: block; width: 100%; height: auto; border-radius: 4px; }
+@media (min-width: 48em) {
+  .hero h1 { font-size: 3rem; }
+  .hero-actions { flex-direction: row; }
+  .btn-primary, .btn-secondary { display: inline-block; }
+}

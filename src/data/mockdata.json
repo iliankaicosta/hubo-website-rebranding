@@ -1,0 +1,246 @@
+{
+  "projects": [
+    {
+      "id": "muur-schilderen",
+      "name": "Een muur schilderen",
+      "materials": [
+        {
+          "productId": "p01",
+          "quantity": 1
+        },
+        {
+          "productId": "p02",
+          "quantity": 1
+        },
+        {
+          "productId": "p03",
+          "quantity": 2
+        },
+        {
+          "productId": "p04",
+          "quantity": 2
+        },
+        {
+          "productId": "p05",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "laminaat-leggen",
+      "name": "Laminaat leggen in de living",
+      "materials": [
+        {
+          "productId": "p06",
+          "quantity": 8
+        },
+        {
+          "productId": "p07",
+          "quantity": 2
+        },
+        {
+          "productId": "p08",
+          "quantity": 6
+        }
+      ]
+    },
+    {
+      "id": "rek-ophangen",
+      "name": "Een wandrek ophangen",
+      "materials": [
+        {
+          "productId": "p09",
+          "quantity": 1
+        },
+        {
+          "productId": "p10",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "badkamer-betegelen",
+      "name": "Een badkamermuur betegelen",
+      "materials": [
+        {
+          "productId": "p11",
+          "quantity": 6
+        },
+        {
+          "productId": "p12",
+          "quantity": 2
+        },
+        {
+          "productId": "p13",
+          "quantity": 1
+        },
+        {
+          "productId": "p14",
+          "quantity": 1
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": "p01",
+      "name": "Muurverf mat wit 10 L",
+      "barcode": "5400900000110",
+      "price": 54.95,
+      "aisle": "3",
+      "shelf": "B2",
+      "stock": 24
+    },
+    {
+      "id": "p02",
+      "name": "Voorstrijk muren 5 L",
+      "barcode": "5400900001483",
+      "price": 29.95,
+      "aisle": "3",
+      "shelf": "B1",
+      "stock": 18
+    },
+    {
+      "id": "p03",
+      "name": "Verfroller 18 cm met beugel",
+      "barcode": "5400900002855",
+      "price": 6.95,
+      "aisle": "3",
+      "shelf": "C4",
+      "stock": 40
+    },
+    {
+      "id": "p04",
+      "name": "Afplaktape 50 m",
+      "barcode": "5400900004224",
+      "price": 3.49,
+      "aisle": "3",
+      "shelf": "C2",
+      "stock": 65
+    },
+    {
+      "id": "p05",
+      "name": "Afdekfolie 4 x 5 m",
+      "barcode": "5400900005597",
+      "price": 2.99,
+      "aisle": "3",
+      "shelf": "C3",
+      "stock": 50
+    },
+    {
+      "id": "p06",
+      "name": "Laminaat eiken grijs 2,2 m² per pak",
+      "barcode": "5400900006969",
+      "price": 19.95,
+      "aisle": "5",
+      "shelf": "A1",
+      "stock": 120
+    },
+    {
+      "id": "p07",
+      "name": "Ondervloer 5 mm 10 m²",
+      "barcode": "5400900008338",
+      "price": 24.5,
+      "aisle": "5",
+      "shelf": "A3",
+      "stock": 35
+    },
+    {
+      "id": "p08",
+      "name": "Plinten wit 240 cm",
+      "barcode": "5400900009700",
+      "price": 7.25,
+      "aisle": "5",
+      "shelf": "A5",
+      "stock": 80
+    },
+    {
+      "id": "p09",
+      "name": "Wandrek hout 80 cm",
+      "barcode": "5400900011079",
+      "price": 21.95,
+      "aisle": "7",
+      "shelf": "D2",
+      "stock": 15
+    },
+    {
+      "id": "p10",
+      "name": "Schroeven en pluggen set 120 stuks",
+      "barcode": "5400900012441",
+      "price": 8.95,
+      "aisle": "7",
+      "shelf": "E1",
+      "stock": 60
+    },
+    {
+      "id": "p11",
+      "name": "Wandtegel wit 30 x 60 cm per m²",
+      "barcode": "5400900013813",
+      "price": 22.5,
+      "aisle": "6",
+      "shelf": "F2",
+      "stock": 200
+    },
+    {
+      "id": "p12",
+      "name": "Tegellijm flexibel 25 kg",
+      "barcode": "5400900015183",
+      "price": 18.95,
+      "aisle": "6",
+      "shelf": "F4",
+      "stock": 42
+    },
+    {
+      "id": "p13",
+      "name": "Voegmortel grijs 5 kg",
+      "barcode": "5400900016555",
+      "price": 11.95,
+      "aisle": "6",
+      "shelf": "F5",
+      "stock": 0
+    },
+    {
+      "id": "p14",
+      "name": "Tegelkruisjes 3 mm 200 stuks",
+      "barcode": "5400900017927",
+      "price": 2.49,
+      "aisle": "6",
+      "shelf": "F6",
+      "stock": 75
+    }
+  ],
+  "stores": [
+    {
+      "id": "s1",
+      "name": "HUBO Voorbeeldstad",
+      "address": "Kleistraat 12, 9000 Gent",
+      "openingHours": "Ma-za 9u-18u, zondag gesloten"
+    },
+    {
+      "id": "s2",
+      "name": "HUBO Proefdorp",
+      "address": "Marktlaan 45, 2800 Mechelen",
+      "openingHours": "Ma-vr 8u30-18u30, za 9u-17u, zondag gesloten"
+    }
+  ],
+  "advisors": [
+    {
+      "id": "a1",
+      "name": "Sofie",
+      "expertise": "Verf en wandafwerking",
+      "storeId": "s1"
+    },
+    {
+      "id": "a2",
+      "name": "Joren",
+      "expertise": "Vloeren en plinten",
+      "storeId": "s1"
+    },
+    {
+      "id": "a3",
+      "name": "Amina",
+      "expertise": "Tegelwerk en badkamers",
+      "storeId": "s2"
+    }
+  ]
+}
