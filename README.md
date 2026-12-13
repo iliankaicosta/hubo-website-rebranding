@@ -2,6 +2,8 @@
 
 Een rebranding van de Hubo-website, gebouwd in korte rondes met Claude: eerst plannen en interviewen, dan test-first bouwen, dan een review met demo. Alles staat in deze repo, dus je kunt vanaf je laptop of je telefoon verder.
 
+**De site bekijken:** [https://iliankaicosta.github.io/hubo-website-rebranding/](https://iliankaicosta.github.io/hubo-website-rebranding/) (wordt automatisch bijgewerkt na elke push met groene tests).
+
 **Waar staan we nu?** Open [`docs/NOTES.md`](docs/NOTES.md). Daar staat de huidige stap en wat er als volgende gebeurt.
 
 ## Verdergaan in één woord

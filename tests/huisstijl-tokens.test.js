@@ -21,11 +21,15 @@ describe('US-01.1 huisstijl in tokens', () => {
     }
   });
 
-  it('criterium 3: a .on-dark class puts the white logo on a blue background', () => {
+  it('criterium 3: a .on-dark class gives a blue background and the footer shows the white logo', () => {
     const css = readFileSync(resolve(src, 'css/styles.css'), 'utf8');
     const rule = css.match(/\.on-dark\s*{([^}]*)}/)?.[1] ?? '';
     expect(rule).toMatch(/background(-color)?\s*:\s*var\(--color-blue\)/);
-    expect(css).toContain('logo-hubo-white.svg');
+    for (const file of readdirSync(src).filter((f) => f.endsWith('.html'))) {
+      const page = new DOMParser().parseFromString(readFileSync(resolve(src, file), 'utf8'), 'text/html');
+      const img = page.querySelector('footer.on-dark img');
+      expect(img?.getAttribute('src'), `${file} footer logo`).toBe('assets/images/logo-hubo-white.svg');
+    }
   });
 
   it('TC-01.1.d: every logo image on every page has alt text "HUBO"', () => {

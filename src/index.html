@@ -4,25 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HUBO</title>
+  <script>document.documentElement.classList.add('js');</script>
   <link rel="stylesheet" href="https://use.typekit.net/okf7pkx.css">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <a href="#inhoud" class="skip-link">Naar de inhoud</a>
   <header class="site-header">
     <a href="./" class="logo-link"><img src="assets/images/logo-hubo.svg" alt="HUBO"></a>
     <a href="klusplanner.html" class="btn-start">Start een project</a>
     <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-menu">Menu</button>
     <nav aria-label="Hoofdmenu">
       <ul id="main-menu" class="menu">
-        <li><a href="./">Home</a></li>
+        <li><a href="./" aria-current="page">Home</a></li>
         <li><a href="klusplanner.html">Mijn project</a></li>
-        <li><a href="#">Inspiratie en uitleg</a></li>
-        <li><a href="#">Producten</a></li>
+        <li><a href="inspiratie.html">Inspiratie en uitleg</a></li>
+        <li><a href="producten.html">Producten</a></li>
         <li><a href="winkel.html">Winkels en advies</a></li>
       </ul>
     </nav>
   </header>
-  <main>
+  <main id="inhoud">
     <form class="search" role="search">
       <label for="site-search">Zoek in HUBO</label>
       <input type="search" id="site-search" name="q" placeholder="Zoek een product, klus of winkel">
