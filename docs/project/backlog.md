@@ -263,6 +263,7 @@ Test cases:
 - TC-05.5.c: Gegeven "Reken mijn lijst af", wanneer ik klik, dan zie ik een conceptmelding en geen betaalformulier.
 
 ## Ideeën voor later
+- Foto-upload en LiDAR-scan als invoer van de klusplanner (besloten: later, 2026-12-13)
 - Zoekresultaten en echte AI-zoekbalk
 - Productpagina en winkelmandje
 - Pagina "Inspiratie en uitleg" (voorbeeldprojecten, stappenplannen, video's)

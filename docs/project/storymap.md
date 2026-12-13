@@ -26,7 +26,7 @@ Bovenaan de **route van de bezoeker** (van links naar rechts). Elke rij eronder 
 | **M5 Scannen en afronden** | echte beelden, toegankelijkheidscontrole, bijschaven | | | | | US-05.4 scanner controleert keuze, US-05.5 bevestiging en voortgang |
 | **Buffer en oplevering** | niets nieuws, alleen herstellen en oefenen | | | | | |
 
-**Later, bewust niet nu:** pagina "Inspiratie en uitleg", zoekresultaten en AI-zoekbalk, productpagina en mandje, account en bewaren, Engelse versie, medewerkersscherm. Foto-upload en LiDAR wacht op jouw beslissing (zie onderaan).
+**Later, bewust niet nu:** pagina "Inspiratie en uitleg", zoekresultaten en AI-zoekbalk, productpagina en mandje, account en bewaren, Engelse versie, medewerkersscherm. Foto-upload en LiDAR: later (besloten op 2026-12-13).
 
 ## Tijdlijn
 Elke mijlpaal is een ronde (één branch, één PR, zie `CLAUDE.md`). Datums zijn streefdata; de middenperiode valt in de kerstvakantie, dus ik reken daar met minder tempo.
@@ -80,19 +80,20 @@ Van eerst naar laatst. Het minimum hierboven blijft altijd staan.
 | Risico | Aanpak |
 | --- | --- |
 | Camerascan werkt niet op elk toestel | Proef al in M3, niet pas op het eind. Terugval staat hierboven. |
-| Beelden goedkeuren duurt te lang | Plaatshouders met alt-tekst tot jij kiest. Beeldkeuze in M1 voorleggen, niet in M5. |
+| Beelden goedkeuren duurt te lang | Plaatshouders met alt-tekst tot jij kiest. Beelden doorlopend voorleggen, niet pas in M5. |
 | Mockdata voelt nep | Eén bestand `mockdata.json`; in M2 uitbreiden met stappen, tijd en beelden; in M5 nalezen op geloofwaardigheid. |
 | Kerstvakantie (23 tot 27 december) | M4 heeft de meeste speling; vakmensen (US-04.2) is daar de buffer. |
 | Eén grote laatste PR | Vermijden: één PR per mijlpaal, dus `main` blijft presentabel. |
-| Adobe Fonts-kit staat nog open | Zonder kit valt de site terug op een systeemlettertype; liever vóór M2 aanleveren. |
+| Weinig reviewtijd (1 tot 2 uur per dag, niet dagelijks) | Eén review-moment per mijlpaal met maximaal drie vragen; Claude bundelt vragen en bouwt door. |
 
-## Beslissingen die ik van jou nodig heb
-1. **Foto-upload en LiDAR-scan:** MVP, later of nooit? Mijn advies: later (past niet in 19 dagen zonder iets anders te schrappen). In M2 tonen we hooguit een uitgeschakelde keuze "binnenkort".
-2. **Beschikbaarheid:** hoeveel uur per dag kun je reviewen en testen in de kerstperiode? Zo weet ik of de datums van M4 en M5 realistisch blijven.
-3. **Beelden:** vóór M2 de keuze voor het hero-beeld en de vier projectbeelden (ik stel voor, jij keurt goed).
-4. **Adobe Fonts-kit:** levert Ilian die aan, ja of nee, en wanneer?
+## Beslissingen van Ilian (2026-12-13)
+1. **Foto-upload en LiDAR-scan: later.** Niet in dit plan. Komt in "Ideeën voor later" in de backlog.
+2. **Beschikbaarheid: 1 tot 2 uur per dag voor review, niet elke dag.** Gevolg: per mijlpaal één review-moment van ongeveer 1 tot 2 uur (demo bekijken, drie vragen beantwoorden, akkoord geven). Claude bouwt door tussen de reviews en wacht niet op elk detail. Een dag zonder review vertraagt niets, een mijlpaal zonder review wel; sla je er een over, dan meld ik dat meteen en schuift de rest mee.
+3. **Beelden: doorlopend goedkeuren, bij elke aanpassing.** Claude stelt beelden voor in de demo van elke mijlpaal (of eerder, in het gesprek) en Ilian keurt goed of wijst af. Tot een beeld goedgekeurd is, staat er een plaatshouder met alt-tekst. Geen aparte beeldronde aan het eind.
+4. **Adobe Fonts-kit: staat er al** (`https://use.typekit.net/okf7pkx.css`, geladen in alle pagina's). Geen actie meer.
 
 ## Wijzigingen aan dit plan
 | Datum | Wijziging | Reden |
 | --- | --- | --- |
 | 2026-12-13 | Eerste versie | Verzoek van Ilian om met mijlpalen naar 1 januari te werken |
+| 2026-12-13 | Beslissingen verwerkt: LiDAR later, 1 tot 2 uur review per dag, beelden doorlopend, fontkit al aanwezig | Antwoorden van Ilian |
