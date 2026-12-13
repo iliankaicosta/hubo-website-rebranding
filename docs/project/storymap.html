@@ -18,21 +18,23 @@ header p{margin:0;opacity:.85}
 .legend{margin-left:auto;display:flex;gap:12px;flex-wrap:wrap;font-size:13px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .wrap{overflow-x:auto;padding:16px 24px 40px}
-.grid{display:grid;grid-template-columns:150px repeat(var(--n),minmax(210px,1fr));gap:8px;min-width:1500px}
-.h{font-weight:800;padding:10px;background:var(--blue);color:#fff;border-radius:4px}
-.h small{display:block;font-weight:400;opacity:.8}
-.rowlbl{padding:10px;border-radius:4px;background:var(--soft);font-weight:700;border-left:6px solid var(--c)}
-.rowlbl small{display:block;font-weight:400;color:#555}
+.grid{display:grid;grid-template-columns:170px repeat(3,minmax(280px,1fr));gap:10px;min-width:1100px}
+.h{font-weight:800;padding:12px;background:var(--blue);color:#fff;border-radius:4px;font-size:1.1rem}
+.h small{display:block;font-weight:400;opacity:.85;font-size:.8rem}
+.rowlbl{padding:12px;border-radius:4px;background:var(--soft);font-weight:800;border-left:8px solid var(--c)}
+.rowlbl small{display:block;font-weight:400;color:#444;margin-top:4px}
 .cell{display:flex;flex-direction:column;gap:6px;min-height:20px}
 .card{background:#fff;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:4px;padding:8px 10px}
-.card.new{border-style:dashed;border-left-style:solid;background:#fffbea}
+.card.new{background:#fffbea;border-top-style:dashed;border-right-style:dashed;border-bottom-style:dashed}
+.card.idea,.card.later{background:var(--soft);border-top-style:dashed;border-right-style:dashed;border-bottom-style:dashed;color:#444}
 .card.dim{opacity:.25}
 .meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:12px}
 .chip{padding:1px 6px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
 .chip.s{background:var(--blue);color:#fff;border-color:var(--blue)}
 .chip.ok{background:#e6f4ec;color:var(--ok);border-color:#b9dfc9}
 .chip.nw{background:#fff0b3;border-color:#e6cf66}
-.empty{border:1px dashed var(--line);border-radius:4px;min-height:20px}
+.chip.d{background:#fff;font-weight:700}
+.empty{border:1px dashed var(--line);border-radius:4px;min-height:40px;color:#777;font-size:13px;padding:8px}
 footer{padding:0 24px 24px;color:#555;font-size:13px}
 @media print{.bar{position:static}}
 </style>
@@ -40,293 +42,243 @@ footer{padding:0 24px 24px;color:#555;font-size:13px}
 <body>
 <header>
  <h1>HUBO storymap tot 1 januari 2027</h1>
- <p>Kolommen: de route van de bezoeker. Rijen: mijlpalen. Elke rij is een versie die je kunt tonen.</p>
+ <p>Kolommen: de flow waarvoor de site geoptimaliseerd is (Attract, Interact, Sale). Rijen: de mijlpalen (Basis, Cool, Straf). Elke rij is af een versie die je kunt tonen.</p>
 </header>
 <div class="bar" id="bar"></div>
 <div class="wrap"><div class="grid" id="grid"></div></div>
-<footer>Bron: <code>docs/project/storymap.md</code> en <code>backlog.md</code>. Gele kaarten met "nieuw" zijn voorstellen die Ilian nog goedkeurt. Pas de gegevens aan in het blok <code>data</code> onderaan dit bestand.</footer>
+<footer>Bron: <code>docs/project/storymap.md</code> en <code>backlog.md</code>. Gele kaarten (nieuw) zijn stories die nog in de backlog moeten; grijze gestippelde kaarten zijn ideeën zonder story of bewust later. Pas de gegevens aan in het blok <code>data</code> onderaan dit bestand.</footer>
 <script id="data" type="application/json">
 {
- "milestones": {
-  "M0": "Fundament (klaar, 13 dec)",
-  "M1": "Online en netjes (15 dec)",
-  "M2": "Start een project (18 dec)",
-  "M3": "Jouw klusplan (22 dec)",
-  "M4": "Samen met je winkel (27 dec)",
-  "M5": "Scannen en afronden (30 dec)"
+ "tiers": {
+  "basis": {
+   "t": "Basis",
+   "d": "Alles wat essentieel is om in orde te zijn: het minimum voor de Eindjury. Klaar op 27 dec."
+  },
+  "cool": {
+   "t": "Cool",
+   "d": "Bijzaak, maar het maakt de site warmer en sterker. Klaar op 30 dec."
+  },
+  "straf": {
+   "t": "Straf",
+   "d": "Echt straf als het lukt. Bonus tot 1 jan, valt eerst weg."
+  }
  },
  "cols": [
   {
-   "t": "Overal",
-   "d": "Basis, kwaliteit en online",
+   "t": "Attract",
+   "d": "Trek de bezoeker aan en maak de belofte duidelijk",
    "s": [
     [
      "Ik herken HUBO meteen aan kleur, lettertype en logo",
      "US-01.1",
-     "M0",
+     "basis",
      "review",
-     "BEI"
+     "BEI",
+     ""
     ],
     [
      "Ik navigeer met het menu en de knop 'Start een project'",
      "US-01.2",
-     "M0",
+     "basis",
      "review",
-     "BEI"
+     "BEI",
+     ""
     ],
     [
-     "Ik open de site online via een link, ook op mijn gsm",
+     "Ik zie op de home wat HUBO voor mij doet en kies mijn ingang",
+     "US-02.1",
+     "basis",
+     "review",
+     "BEI",
+     ""
+    ],
+    [
+     "Ik open de site via een link, ook op mijn gsm",
      "US-01.3",
-     "M1",
+     "basis",
      "new",
-     "BEI"
+     "BEI",
+     "15 dec"
     ],
     [
-     "Ik kan alles bedienen met toetsenbord, met goed contrast en animaties die uit kunnen",
-     "US-01.5",
-     "M5",
-     "new",
-     "BEI"
-    ]
-   ]
-  },
-  {
-   "t": "Ontdekken",
-   "d": "Home",
-   "s": [
-    [
-     "Ik zie meteen wat HUBO voor mij doet",
-     "US-02.1",
-     "M0",
-     "review",
-     "BEI"
-    ],
-    [
-     "Ik kies: mijn project uitwerken of praten met mijn winkel",
-     "US-02.1",
-     "M0",
-     "review",
-     "BI"
-    ],
-    [
-     "Ik laat me inspireren door voorbeeldprojecten",
-     "US-02.2",
-     "M2",
-     "todo",
-     "I"
-    ],
-    [
-     "Ik zoek snel een product (alleen als vorm, echte zoekfunctie later)",
-     "US-02.1",
-     "M0",
-     "review",
-     "E"
-    ],
-    [
-     "Ik klik op Producten of Inspiratie en uitleg en zie een nette 'komt eraan'-pagina",
+     "Ik kom nooit op een dode link: 'komt eraan'-pagina's",
      "US-01.4",
-     "M1",
+     "basis",
      "new",
-     "BEI"
+     "BEI",
+     "15 dec"
+    ],
+    [
+     "Alles werkt met toetsenbord, goed contrast en animaties die uit kunnen (geldt voor de hele site)",
+     "US-01.5",
+     "basis",
+     "new",
+     "BEI",
+     "27 dec"
+    ],
+    [
+     "Ik laat me inspireren door voorbeeldprojecten en start er één",
+     "US-02.2",
+     "cool",
+     "todo",
+     "I",
+     "30 dec"
+    ],
+    [
+     "Een echte pagina 'Inspiratie en uitleg' met voorbeelden en video's",
+     "",
+     "straf",
+     "idea",
+     "I",
+     ""
+    ],
+    [
+     "Een slimme zoekbalk: beschrijf je project en krijg een startplan",
+     "",
+     "straf",
+     "idea",
+     "BE",
+     ""
     ]
    ]
   },
   {
-   "t": "Project uitwerken",
-   "d": "Klusplanner",
+   "t": "Interact",
+   "d": "Laat de bezoeker zelf iets doen en iets moois zien",
    "s": [
     [
-     "Ik kies mijn project, of kom er binnen via de home",
-     "US-03.2",
-     "M2",
-     "todo",
-     "BI"
+     "Ik gebruik voorbeelddata die overal klopt",
+     "US-03.1",
+     "basis",
+     "review",
+     "BEI",
+     ""
     ],
     [
-     "Ik vul de maten van mijn ruimte in en krijg uitleg bij een fout",
+     "Ik kies mijn project en vul de maten van mijn ruimte in, met een uitweg naar een adviseur",
      "US-03.2",
-     "M2",
+     "basis",
      "todo",
-     "B"
+     "BI",
+     "18 dec"
     ],
     [
      "Ik zie mijn ruimte live meetekenen",
      "US-03.3",
-     "M2",
+     "basis",
      "todo",
-     "B"
+     "B",
+     "18 dec"
     ],
     [
-     "Ik kies stijl en kleur (live kleur is een extra)",
-     "US-03.3",
-     "M2",
+     "Ik kies mijn winkel, ontmoet de adviseurs en maak een afspraak (concept)",
+     "US-04.1",
+     "basis",
      "todo",
-     "B"
+     "BEI",
+     "24 dec"
     ],
     [
-     "Ik geef aan hoe ervaren ik ben",
-     "US-03.2",
-     "M2",
-     "todo",
-     "BE"
-    ],
-    [
-     "Ik twijfel en vraag een adviseur (uitweg naar een mens)",
-     "US-03.2",
-     "M2",
-     "todo",
-     "B"
-    ],
-    [
-     "Ik sla de vragen over en ga direct naar mijn materiaallijst",
-     "US-03.6",
-     "M3",
-     "new",
-     "E"
-    ]
-   ]
-  },
-  {
-   "t": "Mijn klusplan",
-   "d": "Resultaat",
-   "s": [
-    [
-     "Ik zie mijn plan blok per blok groeien",
+     "Mijn klusplan bouwt zich blok per blok op (wauw-effect)",
      "US-03.4",
-     "M3",
+     "cool",
      "todo",
-     "B"
+     "B",
+     "30 dec"
     ],
     [
-     "Ik lees materiaal met prijs en voorraad in mijn winkel",
-     "US-03.5",
-     "M3",
-     "todo",
-     "BE"
+     "Ik sla als ervaren klusser de vragen over en zie direct mijn lijst",
+     "US-03.6",
+     "cool",
+     "new",
+     "E",
+     "30 dec"
     ],
     [
-     "Ik bekijk de stappen met een uitlegvideo (mock)",
-     "US-03.5",
-     "M3",
-     "todo",
-     "B"
-    ],
-    [
-     "Ik zie de richtprijs",
-     "US-03.5",
-     "M3",
-     "todo",
-     "BE"
-    ],
-    [
-     "Ik reserveer een klusbox of bewaar mijn plan (concept)",
-     "US-03.5",
-     "M3",
-     "todo",
-     "B"
-    ],
-    [
-     "Ik krijg een QR-code van mijn plan",
-     "US-03.5",
-     "M3",
-     "todo",
-     "B"
-    ],
-    [
-     "Ik vraag advies of een vakman",
-     "US-03.5",
-     "M3",
-     "todo",
-     "B"
-    ]
-   ]
-  },
-  {
-   "t": "Winkel en advies",
-   "d": "Winkelpagina",
-   "s": [
-    [
-     "Ik kies mijn winkel en zie adres en openingsuren",
-     "US-04.1",
-     "M4",
-     "todo",
-     "BEI"
-    ],
-    [
-     "Ik ontmoet de adviseurs (foto, expertise)",
-     "US-04.1",
-     "M4",
-     "todo",
-     "B"
-    ],
-    [
-     "Ik maak een afspraak (concept)",
-     "US-04.1",
-     "M4",
-     "todo",
-     "B"
-    ],
-    [
-     "Ik vind een lokale vakman of handelaar (valt eerst weg bij tijdsdruk)",
+     "Ik vind een lokale vakman of handelaar",
      "US-04.2",
-     "M4",
+     "cool",
      "todo",
-     "B"
+     "B",
+     "30 dec"
+    ],
+    [
+     "Foto of LiDAR-scan van mijn ruimte (besloten: later, hooguit als uitgeschakelde keuze 'binnenkort')",
+     "",
+     "straf",
+     "later",
+     "B",
+     ""
     ]
    ]
   },
   {
-   "t": "In de winkel",
-   "d": "Mobiel",
+   "t": "Sale",
+   "d": "Zet het plan om in een aankoop in de winkel",
    "s": [
     [
-     "Ik test of de camerascan werkt op mijn toestel (proef)",
+     "Ik test of de camerascan werkt op mijn toestel",
      "US-05.3",
-     "M3",
+     "basis",
      "todo",
-     "E"
+     "E",
+     "21 dec"
     ],
     [
-     "Ik toon mijn plan via QR aan de medewerker, met mijn toestemming",
-     "US-05.1",
-     "M4",
+     "Mijn klusplan toont materiaal, prijs en voorraad, met QR en knoppen om te reserveren of advies te vragen",
+     "US-03.5",
+     "basis",
      "todo",
-     "B"
+     "BE",
+     "21 dec"
     ],
     [
-     "Ik roep een expert",
+     "Ik toon mijn plan via QR aan de medewerker, met mijn toestemming, en roep een expert",
      "US-05.1",
-     "M4",
+     "basis",
      "todo",
-     "B"
+     "B",
+     "24 dec"
     ],
     [
      "Ik volg de looproute: gang en rek per product",
      "US-05.2",
-     "M4",
+     "basis",
      "todo",
-     "BE"
+     "BE",
+     "24 dec"
     ],
     [
      "Ik scan een product en zie of het klopt met mijn plan",
      "US-05.4",
-     "M5",
+     "basis",
      "todo",
-     "BE"
+     "BE",
+     "27 dec"
     ],
     [
-     "Ik bevestig en zie '4 van 12 in je kar'",
+     "Ik bevestig en zie '4 van 12 in je kar', en reken af (concept)",
      "US-05.5",
-     "M5",
+     "basis",
      "todo",
-     "BE"
+     "BE",
+     "27 dec"
     ],
     [
-     "Ik reken mijn lijst af (concept)",
-     "US-05.5",
-     "M5",
-     "todo",
-     "BE"
+     "Productpagina en winkelmandje",
+     "",
+     "straf",
+     "idea",
+     "BE",
+     ""
+    ],
+    [
+     "Medewerkersscherm: de expert ziet mijn plan en helpt mij",
+     "",
+     "straf",
+     "idea",
+     "B",
+     ""
     ]
    ]
   }
@@ -335,9 +287,9 @@ footer{padding:0 24px 24px;color:#555;font-size:13px}
 </script>
 <script>
 const D=JSON.parse(document.getElementById('data').textContent);
-const COL={M0:'#8a8fa3',M1:'#4a6fa5',M2:'#263573',M3:'#7a3b8f',M4:'#c2531f',M5:'#E61F3B'};
+const COL={basis:'#263573',cool:'#7a3b8f',straf:'#E61F3B'};
 const PN={B:'beginner',E:'ervaren',I:'inspiratie'};
-const ST={review:['gebouwd, wacht op akkoord','ok'],todo:['te bouwen',''],new:['nieuw','nw']};
+const ST={review:['gebouwd, wacht op akkoord','ok'],todo:['te bouwen',''],new:['nieuwe story','nw'],idea:['idee, nog geen story',''],later:['later (besloten)','']};
 let prof=null;
 const bar=document.getElementById('bar'),grid=document.getElementById('grid');
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -346,24 +298,24 @@ function draw(){
  [['Iedereen',null],['Beginner','B'],['Ervaren','E'],['Inspiratie','I']].forEach(([n,k])=>{
   const b=el('button','',n);b.setAttribute('aria-pressed',String(prof===k));b.onclick=()=>{prof=k;draw()};bar.append(b)});
  const lg=el('div','legend');
- Object.entries(D.milestones).forEach(([k,v])=>{const s=el('span');const w=el('i','sw');w.style.background=COL[k];s.append(w,k+' '+v);lg.append(s)});
+ Object.entries(D.tiers).forEach(([k,v])=>{const s=el('span');const w=el('i','sw');w.style.background=COL[k];s.append(w,v.t);lg.append(s)});
  bar.append(lg);
- grid.style.setProperty('--n',D.cols.length);
  grid.replaceChildren(el('div'));
  D.cols.forEach(c=>{const h=el('div','h',c.t);h.append(el('small','',c.d));grid.append(h)});
- Object.entries(D.milestones).forEach(([m,name])=>{
-  const l=el('div','rowlbl',m);l.style.setProperty('--c',COL[m]);l.append(el('small','',name));grid.append(l);
+ Object.entries(D.tiers).forEach(([k,v])=>{
+  const l=el('div','rowlbl',v.t);l.style.setProperty('--c',COL[k]);l.append(el('small','',v.d));grid.append(l);
   D.cols.forEach(c=>{
-   const cell=el('div','cell');const items=c.s.filter(s=>s[2]===m);
-   if(!items.length)cell.className='cell empty';
-   items.forEach(([t,story,,st,p])=>{
-    const k=el('div','card'+(st==='new'?' new':'')+(prof&&!p.includes(prof)?' dim':''));
-    k.style.setProperty('--c',COL[m]);
-    k.append(el('div','',t));
-    const meta=el('div','meta');meta.append(el('span','chip s',story));
+   const cell=el('div','cell');const items=c.s.filter(s=>s[2]===k);
+   if(!items.length){cell.className='cell empty';cell.textContent='Nog leeg: ruimte voor ideeën'}
+   items.forEach(([t,story,,st,p,date])=>{
+    const k2=el('div','card '+st+(prof&&!p.includes(prof)?' dim':''));
+    k2.style.setProperty('--c',COL[k]);
+    k2.append(el('div','',t));
+    const meta=el('div','meta');if(story)meta.append(el('span','chip s',story));
     const [sl,sc]=ST[st];meta.append(el('span','chip '+sc,sl));
+    if(date)meta.append(el('span','chip d',date));
     [...p].forEach(x=>meta.append(el('span','chip',PN[x])));
-    k.append(meta);cell.append(k)});
+    k2.append(meta);cell.append(k2)});
    grid.append(cell)})});
 }
 draw();
