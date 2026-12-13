@@ -4,11 +4,11 @@ Dit bestand is het startpunt van elke chat, op elk toestel. Het zegt waar we zij
 Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.claude/commands/next.md`).
 
 ## Nu
-- **Huidige stap:** 4 (planning: wat tonen we in de eerstvolgende review?)
-- **Status:** stap 3 klaar: backlog (5 UC's, 16 stories) goedgekeurd door Ilian. Stap 4 nog niet gestart.
-- **Volgende actie:** `/start-ronde` met agent `planner`: kies stories uit `docs/project/backlog.md`, schrijf `docs/project/rondes/ronde-01.md` met sectie "Demo-doel" en vraag akkoord. Houd rekening met de deadline 1 januari 2027.
-- **Lees nu ook:** `docs/project/backlog.md`, `docs/project/prd.md`, `docs/project/feedback.md`, `docs/wow/way-of-working.md`
-- **Open vragen aan Ilian:** (geen)
+- **Huidige stap:** 5 (gekozen stories uitwerken met acceptatiecriteria en test cases)
+- **Status:** stap 4 klaar: `docs/project/rondes/ronde-01.md` goedgekeurd (US-01.1, US-01.2, US-02.1, US-03.1). Stap 5 nog niet gestart. De acceptatiecriteria en test cases staan al in de backlog; stap 5 controleert ze en maakt ze waar nodig scherper.
+- **Volgende actie:** agent `planner` controleert de vier stories in `docs/project/backlog.md` op test cases, zet status op "Klaar om te bouwen" en vraagt akkoord "Test cases kloppen". Daarna `/bouw-story` voor US-01.1.
+- **Lees nu ook:** `docs/project/rondes/ronde-01.md`, `docs/project/backlog.md`, `brand/brandbook.md`, `docs/project/feedback.md`
+- **Open vragen aan Ilian:** (geen). Let op: de Adobe Fonts-kit staat al in het brandbook (`https://use.typekit.net/okf7pkx.css`); het plan zei ten onrechte dat Ilian die nog moest geven. Hero-beeld is eerst een plaatshouder.
 
 ## De acht stappen
 Elke stap eindigt met een beslismoment van Ilian. Pas na zijn akkoord gaat de stand hierboven naar de volgende stap.
