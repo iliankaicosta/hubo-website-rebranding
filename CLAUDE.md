@@ -37,6 +37,7 @@ Lees aan het begin van elke sessie `docs/NOTES.md`; de rest laad je alleen als N
 5. **Nooit** geheimen, sleutels of wachtwoorden in de repo. Gebruik `.env` (staat in `.gitignore`).
 6. **Geen force-push**, geen geschiedenis herschrijven, geen bestanden verwijderen buiten de huidige story.
 7. **Twijfel je over wat gevraagd wordt?** Stel één duidelijke vraag in plaats van te gokken.
+8. **Het brandbook is bindend.** `brand/Brandbook_HUBO.pdf` (tekstversie: `brand/brandbook.md`) bepaalt logo, kleuren en lettertypes van de site. Wijk er niet van af zonder akkoord van Ilian. Het logo mag alleen worden gebruikt zoals in het brandbook.
 
 ## Technische regels
 - Houd het eenvoudig: geen build-stap of framework, tenzij Ilian erom vraagt. Test-tooling (Vitest) is alleen voor ontwikkeling en telt niet als build-stap.

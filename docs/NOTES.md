@@ -7,7 +7,7 @@ Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.
 - **Huidige stap:** 1 (onderzoeksfase en PRD-interview)
 - **Status:** nog niet gestart
 - **Volgende actie:** skill `prd-interview` starten, blok A, vraag 1: "Welk probleem lost de nieuwe website op voor Hubo?"
-- **Lees nu ook:** `docs/project/interview-notes.md`, `docs/project/prd.md`, `docs/project/feedback.md`
+- **Lees nu ook:** `docs/project/website-flow-en-opbouw.md` (de briefing: flow, sitemap, wireframes), `brand/brandbook.md` (huisstijl, bindend), `docs/project/interview-notes.md`, `docs/project/prd.md`, `docs/project/feedback.md`
 - **Open vragen aan Ilian:** (geen)
 
 ## De acht stappen
