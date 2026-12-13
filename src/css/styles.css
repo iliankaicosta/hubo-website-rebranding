@@ -65,3 +65,21 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 }
 .on-dark { background: var(--color-blue); color: var(--color-white); }
 .on-dark .logo { content: url("../assets/images/logo-hubo-white.svg"); }
+.search { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; }
+.search label { flex-basis: 100%; font-weight: 700; }
+.search input { flex: 1 1 12em; min-height: 48px; padding: 0 12px; font: inherit; border: 2px solid var(--color-blue); border-radius: 4px; }
+.search button { min-height: 48px; padding: 0 20px; background: var(--color-blue); color: var(--color-white); font: inherit; font-weight: 700; border: 0; border-radius: 4px; cursor: pointer; }
+.search-status { flex-basis: 100%; margin: 0; color: var(--color-blue); }
+.hero { padding: 24px 16px; }
+.hero h1 { margin: 0 0 8px; font-size: 2rem; color: var(--color-blue); }
+.hero-sub { margin: 0 0 24px; font-size: 1.25rem; }
+.hero-actions { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+.btn-primary, .btn-secondary { display: block; box-sizing: border-box; min-height: 56px; padding: 16px 24px; font-family: var(--font-heading); font-weight: 900; font-size: 1.125rem; text-align: center; text-decoration: none; border: 3px solid var(--color-accent); border-radius: 4px; }
+.btn-primary { background: var(--color-accent); color: var(--color-white); }
+.btn-secondary { background: var(--color-white); color: var(--color-blue); border-color: var(--color-blue); }
+.hero img { display: block; width: 100%; height: auto; border-radius: 4px; }
+@media (min-width: 48em) {
+  .hero h1 { font-size: 3rem; }
+  .hero-actions { flex-direction: row; }
+  .btn-primary, .btn-secondary { display: inline-block; }
+}
