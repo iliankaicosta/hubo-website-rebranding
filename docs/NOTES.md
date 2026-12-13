@@ -5,10 +5,10 @@ Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.
 
 ## Nu
 - **Huidige stap:** 7 (demo van ronde 1: wacht op feedback van Ilian)
-- **Status:** review van ronde 1 gedaan (kleine aanpassingen, niets blokkeert) en demo geschreven in `docs/project/demos/ronde-01.md`. Wacht op Ilians feedback na het bekijken van de site. Rondeplan 2 is goedgekeurd (PR #20). Beslissing: blauwe footer met wit logo is goed (staat in `brand/brandbook.md`).
+- **Status:** review van ronde 1 gedaan (kleine aanpassingen, niets blokkeert) en demo geschreven in `docs/project/demos/ronde-01.md`. Wacht op Ilians feedback na het bekijken van de site. Rondeplan 2 is goedgekeurd (in deze PR). Beslissing: blauwe footer met wit logo is goed (staat in `brand/brandbook.md`).
 - **Volgende actie:** Ilian bekijkt de site (`python3 -m http.server -d src`, http://localhost:8000, desktop en 390 px) en beantwoordt de drie vragen onderaan de demo. Daarna: voorwerk ronde 2 (dode CSS-regel plus test herschrijven, menu zonder JavaScript, beide test-first), stap 5 test cases voor US-03.2, US-03.3, US-02.2, en bouwen. Voorstel werkwijze: één PR per ronde.
 - **Lees nu ook:** `docs/project/demos/ronde-01.md`, `docs/project/rondes/ronde-02.md`, `docs/project/feedback.md`
-- **Open vragen aan Ilian:** (1) footertekst ok? (2) copy zoekbalk ok? (3) rode hoofdknop en blauwe tweede knop ok? (4) stockbeeld voor de hero met echte mensen. (5) verzonnen mockdata ok? (6) foto-upload en LiDAR: niet bouwen of toch MVP? (7) PR #7 sluiten na ronde 2 en branch opruimen?
+- **Open vragen aan Ilian:** (1) footertekst ok? (2) copy zoekbalk ok? (3) rode hoofdknop en blauwe tweede knop ok? (4) stockbeeld voor de hero met echte mensen. (5) verzonnen mockdata ok? (6) foto-upload en LiDAR: niet bouwen of toch MVP? (7) PR #7 is verwerkt: gesloten, code veilig in tag `prototype-eerste-aanzet` (bekijken: `git show prototype-eerste-aanzet:src/js/planner.js`).
 
 ## De acht stappen
 Elke stap eindigt met een beslismoment van Ilian. Pas na zijn akkoord gaat de stand hierboven naar de volgende stap.
