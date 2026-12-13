@@ -4,11 +4,11 @@ Dit bestand is het startpunt van elke chat, op elk toestel. Het zegt waar we zij
 Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.claude/commands/next.md`).
 
 ## Nu
-- **Huidige stap:** 2 (PRD verfijnen tot eerste use cases en stories)
-- **Status:** stap 1 klaar en goedgekeurd door Ilian (interview blok A t/m E in `docs/project/interview-notes.md`). Stap 2 nog niet gestart.
-- **Volgende actie:** skill `prd-interview` (afronding): schrijf `docs/project/prd.md` volledig uit vanuit de interviewnotities, met "Open vragen" bovenaan, en vraag Ilian om goedkeuring.
-- **Lees nu ook:** `docs/project/interview-notes.md` (alle antwoorden), `docs/project/website-flow-en-opbouw.md` (briefing), `brand/brandbook.md`, `docs/project/prd.md`, `docs/project/feedback.md`
-- **Open vragen aan Ilian:** (1) inspiratiezoeker is een doelgroep, maar de pagina "Inspiratie en uitleg" mag wachten: hoe bedienen we hen in de MVP (bv. voorbeeldprojecten op de home)? (2) Account, bewaren en herinneringen: MVP of later? (3) Inspiratiesites: Ilian levert ze later, of Claude stelt voor. (4) Camerascan op gsm technisch onderzoeken (https, toestemming, toestelverschillen). (5) Deadline 1 januari 2027 (ongeveer 19 dagen vanaf 13 december 2026): scope bewaken.
+- **Huidige stap:** 3 (backlog opstellen met stories)
+- **Status:** stap 2 klaar: PRD goedgekeurd door Ilian op 2026-12-13 (voorstellen bij de open vragen zijn beslissingen). Stap 3 nog niet gestart.
+- **Volgende actie:** skill `backlog-from-prd` uitvoeren: UC's, stories en test cases in `docs/project/backlog.md`; denk aan de deadline 1 januari 2027 en houd de volgorde klein en demobaar. Daarna vraagt Ilian akkoord op volgorde en omvang.
+- **Lees nu ook:** `docs/project/prd.md`, `docs/project/website-flow-en-opbouw.md` (wireframes), `brand/brandbook.md`, `docs/project/backlog.md`, `docs/project/feedback.md`
+- **Open vragen aan Ilian:** (geen; camerascan wordt eerst als kleine proef onderzocht)
 
 ## De acht stappen
 Elke stap eindigt met een beslismoment van Ilian. Pas na zijn akkoord gaat de stand hierboven naar de volgende stap.

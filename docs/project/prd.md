@@ -1,11 +1,11 @@
 # PRD: Hubo Website Rebranding
 
-**Status:** Concept (nog niet goedgekeurd)
+**Status:** Goedgekeurd op 2026-12-13
 **Datum:** 2026-12-13
 **Eigenaar:** Ilian Costa
 
 ## Open vragen
-Voor elke vraag staat een voorstel van Claude. Zonder tegenbericht van Ilian geldt het voorstel.
+Ilian heeft op 2026-12-13 akkoord gegeven: de voorstellen bij onderstaande vragen gelden als beslissing.
 1. Inspiratiezoekers (doelgroep) maar de pagina "Inspiratie en uitleg" mag wachten. *Voorstel:* op de home een rij voorbeeldprojecten die doorklikt naar de klusplanner.
 2. Account, bewaren en herinneringen: MVP of later? *Voorstel:* later; "Bewaar mijn plan" is in de MVP alleen een knop met QR-code, zonder echt account.
 3. Inspiratiesites voor de stijl. *Voorstel:* Ilian levert ze tijdens de review van het eerste ontwerp.
@@ -68,3 +68,4 @@ De kern in één zin: een klikbaar front-end prototype met mockdata, rond het kl
 | Datum | Wijziging | Reden |
 | --- | --- | --- |
 | 2026-12-13 | Eerste volledige versie vanuit de interviewnotities | Stap 2 van de werkwijze |
+| 2026-12-13 | Goedgekeurd door Ilian, voorstellen bij open vragen gelden | Akkoord stap 2 |
