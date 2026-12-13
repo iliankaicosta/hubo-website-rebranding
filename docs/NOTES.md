@@ -4,11 +4,11 @@ Dit bestand is het startpunt van elke chat, op elk toestel. Het zegt waar we zij
 Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.claude/commands/next.md`).
 
 ## Nu
-- **Huidige stap:** 1 (onderzoeksfase en PRD-interview)
-- **Status:** nog niet gestart
-- **Volgende actie:** skill `prd-interview` starten, blok A, vraag 1: "Welk probleem lost de nieuwe website op voor Hubo?"
-- **Lees nu ook:** `docs/project/website-flow-en-opbouw.md` (de briefing: flow, sitemap, wireframes), `brand/brandbook.md` (huisstijl, bindend), `docs/project/interview-notes.md`, `docs/project/prd.md`, `docs/project/feedback.md`
-- **Open vragen aan Ilian:** (geen)
+- **Huidige stap:** 2 (PRD verfijnen tot eerste use cases en stories)
+- **Status:** stap 1 klaar en goedgekeurd door Ilian (interview blok A t/m E in `docs/project/interview-notes.md`). Stap 2 nog niet gestart.
+- **Volgende actie:** skill `prd-interview` (afronding): schrijf `docs/project/prd.md` volledig uit vanuit de interviewnotities, met "Open vragen" bovenaan, en vraag Ilian om goedkeuring.
+- **Lees nu ook:** `docs/project/interview-notes.md` (alle antwoorden), `docs/project/website-flow-en-opbouw.md` (briefing), `brand/brandbook.md`, `docs/project/prd.md`, `docs/project/feedback.md`
+- **Open vragen aan Ilian:** (1) inspiratiezoeker is een doelgroep, maar de pagina "Inspiratie en uitleg" mag wachten: hoe bedienen we hen in de MVP (bv. voorbeeldprojecten op de home)? (2) Account, bewaren en herinneringen: MVP of later? (3) Inspiratiesites: Ilian levert ze later, of Claude stelt voor. (4) Camerascan op gsm technisch onderzoeken (https, toestemming, toestelverschillen). (5) Deadline 1 januari 2027 (ongeveer 19 dagen vanaf 13 december 2026): scope bewaken.
 
 ## De acht stappen
 Elke stap eindigt met een beslismoment van Ilian. Pas na zijn akkoord gaat de stand hierboven naar de volgende stap.
@@ -36,7 +36,7 @@ Na stap 7 begint een nieuwe ronde: terug naar stap 4 met de volgende stories. Ve
 ## Bekende randvoorwaarden (uit de opdracht Eindjury 2026, bron: Projectdocument "Expectations Eindjury")
 - Website is touchpoint 1 voor Horizon 2: minstens 4 uitgewerkte pagina's op desktop en 4 op mobiel, volledig menu, belangrijkste copy ingevuld, animaties en interacties waar relevant.
 - Meerwaarde voor bezoekers in tijden van LLM's en AI-scraping; vertrekt vanuit value proposition en purpose van het merk.
-- Horizon 2 wordt in het Engels gepresenteerd. Controleer in het interview welke taal de site-inhoud krijgt.
+- Horizon 2 wordt in het Engels gepresenteerd. Besloten in het interview: de site-inhoud is Nederlands.
 
 ## Beslissingen
 - Werkwijze (WoW) staat in `docs/wow/`, projectdocumenten in `docs/project/`.
