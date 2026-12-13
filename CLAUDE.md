@@ -22,7 +22,7 @@ Chat zonder repo? Zie `docs/wow/start-prompt.md`.
 - `docs/NOTES.md`: beslissingen en open TODO's, zodat elke sessie de context oppikt.
 - `docs/project/`: **wat we bouwen**: PRD, backlog, interviewnotities, rondes en demo's.
 - `docs/wow/`: **hoe we werken** (way of working): werkwijze, woordenlijst, setup-runbook, changelog en sjablonen. Houd dit gescheiden van `docs/project/`.
-- `.claude/` en `.github/`: agents, skills, commando's, PR-sjabloon en CI van de werkwijze.
+- `.claude/` en `.github/`: agents, skills, commando's, CI van de werkwijze.
 
 ## Hoe we werken
 De volledige werkwijze staat in `docs/wow/way-of-working.md`. Jargon uitgelegd: `docs/wow/woordenlijst.md`.
@@ -31,9 +31,9 @@ Lees aan het begin van elke sessie `docs/NOTES.md`; de rest laad je alleen als N
 
 ## Regels die altijd gelden
 1. **Test eerst (TDD).** Schrijf een falende test, toon dat hij faalt (rood), schrijf de minimale code (groen), ruim daarna op (refactor). Geen productiecode zonder test.
-2. **Klein werken.** Eén branch en één pull request per ronde. Binnen die branch bouw je story voor story, met één gedrag per commit en tests groen na elke story.
-3. **Tests moeten groen zijn** vóór elke commit en vóór elke pull request.
-4. **Nooit rechtstreeks op `main`.** `main` is de stabiele, werkende versie. Werk op een branch, maak een pull request en wacht op akkoord van Ilian.
+2. **Klein werken.** Bouw story voor story, met één gedrag per commit en tests groen na elke story. Ilian werkt met lokale commits op `main`, zonder branches en pull requests.
+3. **Tests moeten groen zijn** vóór elke commit en vóór elke push.
+4. **`main` blijft werkend.** Werk rechtstreeks op `main` (besluit van Ilian, 2026-12-13), maar commit alleen met groene tests en push pas na een controle door de agent `reviewer`. Ilian doet alleen functionele review (klopt het gedrag en de look in de demo?), geen codereview. Een goedgekeurde mijlpaal krijgt een tag (`mijlpaal-M2`).
 5. **Nooit** geheimen, sleutels of wachtwoorden in de repo. Gebruik `.env` (staat in `.gitignore`).
 6. **Geen force-push**, geen geschiedenis herschrijven, geen bestanden verwijderen buiten de huidige story.
 7. **Twijfel je over wat gevraagd wordt?** Stel één duidelijke vraag in plaats van te gokken.
@@ -46,14 +46,14 @@ Lees aan het begin van elke sessie `docs/NOTES.md`; de rest laad je alleen als N
 - Kleine, gerichte commits met een duidelijke boodschap.
 
 ## Synchroniseren tussen laptop en cloud
-- Branches: `feature/ronde-NN` op de laptop, `claude/ronde-NN` in cloudsessies (NN = rondenummer). Eén pull request per ronde naar `main`, geopend bij de eerste story en bijgewerkt per story. Losse documentwijzigingen (werkwijze, huisstijlbesluit) mogen een eigen kleine PR krijgen.
-- Laptop: `git pull` voor je begint, `git push` als je klaar bent.
+- Geen branches en geen pull requests: alles gaat via lokale commits op `main` die we pushen. Werkt Ilian in een cloudsessie, dan commit en pusht die sessie ook rechtstreeks op `main`.
+- Laptop: `git pull` voor je begint, `git push` als je klaar bent. Is `git pull` niet schoon, stop en vraag.
 - Beslissingen en open TODO's komen in `docs/NOTES.md`.
 
 ## Rapportage na elke taak (max. 5 regels)
 - Wat is gedaan, in gewone taal.
 - Teststatus (aantal groen/rood).
-- Branch of PR-link.
+- Commit(s) en of ze gepusht zijn.
 - Wat Ilian nu moet beslissen of controleren.
 
 ## Taal en stijl
