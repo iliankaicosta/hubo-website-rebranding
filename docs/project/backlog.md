@@ -20,12 +20,12 @@ Een bezoeker ziet overal dezelfde HUBO-huisstijl en kan overal navigeren.
 
 ### US-01.1: Huisstijl in tokens
 **Als** bezoeker **wil ik** een site die er als HUBO uitziet, **zodat ik** het merk herken.
-**PRD:** §4 · **Status:** Klaar om te bouwen · **Ronde:** ronde 1
+**PRD:** §4 · **Status:** In review · **Ronde:** ronde 1
 
 Acceptatiecriteria:
-- [ ] `:root` bevat de kleuren wit, rood #E61F3B, blauw #263573 en zwart als variabelen.
-- [ ] Titels gebruiken Clother Black, lopende tekst Evert PE Variable (Adobe Fonts-kit).
-- [ ] Het logo staat in blauw met rode U op licht en wit met rode U op donker.
+- [x] `:root` bevat de kleuren wit, rood #E61F3B, blauw #263573 en zwart als variabelen.
+- [x] Titels gebruiken Clother Black, lopende tekst Evert PE Variable (Adobe Fonts-kit).
+- [x] Het logo staat in blauw met rode U op licht en wit met rode U op donker.
 
 Test cases:
 - TC-01.1.a: Gegeven `styles.css`, wanneer ik `:root` lees, dan staan `--color-white`, `--color-red`, `--color-blue` en `--color-black` er met de waarden uit het brandbook.
