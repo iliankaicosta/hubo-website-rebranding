@@ -8,8 +8,8 @@ Afspraak: alle tekst is Nederlands, alle gegevens zijn mockdata, kleuren en lett
 | UC | Titel | Stories | MVP | Status |
 | --- | --- | --- | --- | --- |
 | UC-01 | Basis van de site (huisstijl, menu, footer) | 2 | ja | Klaar om te bouwen |
-| UC-02 | Een bezoeker start vanaf de home | 2 | ja | Idee |
-| UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 5 | ja | Idee |
+| UC-02 | Een bezoeker start vanaf de home | 2 | ja | Klaar om te bouwen (US-02.1) |
+| UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 5 | ja | Klaar om te bouwen (US-03.1) |
 | UC-04 | Een bezoeker zoekt winkel, advies en vakmensen | 2 | ja | Idee |
 | UC-05 | Een klant gebruikt zijn klusplan in de winkel (mobiel) | 5 | ja | Idee |
 
@@ -20,7 +20,7 @@ Een bezoeker ziet overal dezelfde HUBO-huisstijl en kan overal navigeren.
 
 ### US-01.1: Huisstijl in tokens
 **Als** bezoeker **wil ik** een site die er als HUBO uitziet, **zodat ik** het merk herken.
-**PRD:** §4 · **Status:** Klaar om te bouwen · **Ronde:** nog niet gepland
+**PRD:** §4 · **Status:** Klaar om te bouwen · **Ronde:** ronde 1
 
 Acceptatiecriteria:
 - [ ] `:root` bevat de kleuren wit, rood #E61F3B, blauw #263573 en zwart als variabelen.
@@ -35,7 +35,7 @@ Test cases:
 
 ### US-01.2: Menu, sticky projectknop en footer
 **Als** bezoeker **wil ik** een kort menu met altijd de knop "Start een project", **zodat ik** overal verder kan.
-**PRD:** §3 (menu, sticky knop) · **Status:** Klaar om te bouwen · **Ronde:** nog niet gepland
+**PRD:** §3 (menu, sticky knop) · **Status:** Klaar om te bouwen · **Ronde:** ronde 1
 
 Acceptatiecriteria:
 - [ ] Menu bevat Home, Mijn project, Inspiratie en uitleg, Producten, Winkels en advies.
@@ -54,18 +54,21 @@ Een bezoeker begrijpt in één blik wat HUBO biedt en kiest een ingang.
 
 ### US-02.1: Home met hero en ingangen
 **Als** bezoeker **wil ik** een home met de belofte en duidelijke knoppen, **zodat ik** weet waar te beginnen.
-**PRD:** §3 (Home) · **Status:** Idee · **Ronde:** nog niet gepland
+**PRD:** §3 (Home) · **Status:** Klaar om te bouwen · **Ronde:** ronde 1
 
 Acceptatiecriteria:
 - [ ] Hero toont "Doe-het-zelf, maar niet alleen" en "Jouw project verdient meer dan materiaal".
 - [ ] Knoppen "Werk mijn project uit" (primair) en "Praat met mijn winkel" staan in de hero.
 - [ ] Een zoekbalk staat bovenaan als vorm (geen echte zoekfunctie).
-- [ ] De hero bevat een video of beeld met alt-tekst.
+- [ ] De hero bevat een video of beeld met alt-tekst (in ronde 1 een plaatshouder).
+- [ ] De doelpagina's `klusplanner.html` en `winkel.html` bestaan als lege plaatshouder met het menu en de footer.
 
 Test cases:
 - TC-02.1.a: Gegeven de home, wanneer ik de h1 en subtitel lees, dan staan beide zinnen er.
 - TC-02.1.b: Gegeven de home, wanneer ik op "Werk mijn project uit" klik, dan ga ik naar de klusplanner.
 - TC-02.1.c: Gegeven de home, wanneer ik "Praat met mijn winkel" activeer, dan ga ik naar de winkelpagina.
+- TC-02.1.e: Gegeven de hero, wanneer ik het beeld of de video lees, dan heeft het een alt-tekst of ondertitels.
+- TC-02.1.f: Gegeven `klusplanner.html` en `winkel.html`, wanneer ik ze open, dan tonen ze het menu en de footer.
 - TC-02.1.d: Gegeven de zoekbalk, wanneer ik tekst typ en Enter druk, dan toont een melding dat zoeken nog een voorbeeld is.
 
 ### US-02.2: Voorbeeldprojecten op de home
@@ -85,15 +88,17 @@ Een beginnende klusser beantwoordt vragen en krijgt een klusplan met materiaal, 
 
 ### US-03.1: Mockdata voor projecten en producten
 **Als** ontwikkelaar **wil ik** één mockdatabestand, **zodat** alle pagina's dezelfde voorbeeldgegevens gebruiken.
-**PRD:** §5 (mockdata) · **Status:** Idee · **Ronde:** nog niet gepland
+**PRD:** §5 (mockdata) · **Status:** Klaar om te bouwen · **Ronde:** ronde 1
 
 Acceptatiecriteria:
-- [ ] `src/js/` of `src/data/` bevat projecten, producten (met barcode, prijs, gang en rek, voorraad), winkels en adviseurs.
+- [ ] `src/data/mockdata.json` bevat minstens 4 projecten, 12 producten (met barcode, prijs, gang, rek en voorraad), 2 winkels en 3 adviseurs.
 - [ ] Het bestand is geldig en wordt door tests ingelezen.
 
 Test cases:
 - TC-03.1.a: Gegeven de mockdata, wanneer ik ze inlees, dan hebben alle producten naam, barcode, prijs, gang en voorraad.
 - TC-03.1.b: Gegeven de mockdata, wanneer ik de projecten lees, dan verwijst elk materiaal naar een bestaand product.
+- TC-03.1.c: Gegeven de mockdata, wanneer ik tel, dan zijn er minstens 4 projecten, 12 producten, 2 winkels en 3 adviseurs.
+- TC-03.1.d: Gegeven de mockdata, wanneer ik de barcodes bekijk, dan is elke barcode uniek.
 
 ### US-03.2: Klusplanner, stap voor stap
 **Als** beginner **wil ik** vragen beantwoorden over mijn ruimte, **zodat ik** een plan krijg.
