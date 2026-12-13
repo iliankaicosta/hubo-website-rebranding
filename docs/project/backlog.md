@@ -54,14 +54,14 @@ Een bezoeker begrijpt in één blik wat HUBO biedt en kiest een ingang.
 
 ### US-02.1: Home met hero en ingangen
 **Als** bezoeker **wil ik** een home met de belofte en duidelijke knoppen, **zodat ik** weet waar te beginnen.
-**PRD:** §3 (Home) · **Status:** Klaar om te bouwen · **Ronde:** ronde 1
+**PRD:** §3 (Home) · **Status:** In review · **Ronde:** ronde 1
 
 Acceptatiecriteria:
-- [ ] Hero toont "Doe-het-zelf, maar niet alleen" en "Jouw project verdient meer dan materiaal".
-- [ ] Knoppen "Werk mijn project uit" (primair) en "Praat met mijn winkel" staan in de hero.
-- [ ] Een zoekbalk staat bovenaan als vorm (geen echte zoekfunctie).
-- [ ] De hero bevat een video of beeld met alt-tekst (in ronde 1 een plaatshouder).
-- [ ] De doelpagina's `klusplanner.html` en `winkel.html` bestaan als lege plaatshouder met het menu en de footer.
+- [x] Hero toont "Doe-het-zelf, maar niet alleen" en "Jouw project verdient meer dan materiaal".
+- [x] Knoppen "Werk mijn project uit" (primair) en "Praat met mijn winkel" staan in de hero.
+- [x] Een zoekbalk staat bovenaan als vorm (geen echte zoekfunctie).
+- [x] De hero bevat een video of beeld met alt-tekst (in ronde 1 een plaatshouder).
+- [x] De doelpagina's `klusplanner.html` en `winkel.html` bestaan als lege plaatshouder met het menu en de footer.
 
 Test cases:
 - TC-02.1.a: Gegeven de home, wanneer ik de h1 en subtitel lees, dan staan beide zinnen er.
