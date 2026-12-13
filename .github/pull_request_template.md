@@ -1,5 +1,8 @@
-## Story
-US-..: (titel)
+## Ronde
+Ronde NN: (korte titel)
+
+Stories in deze ronde (vink af wanneer klaar):
+- [ ] US-..: (titel)
 
 ## Wat is er veranderd (gewone taal)
 -
