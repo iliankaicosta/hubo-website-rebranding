@@ -9,7 +9,7 @@ Afspraak: alle tekst is Nederlands, alle gegevens zijn mockdata, kleuren en lett
 | --- | --- | --- | --- | --- |
 | UC-01 | Basis van de site (huisstijl, menu, footer) | 2 | ja | Klaar om te bouwen |
 | UC-02 | Een bezoeker start vanaf de home | 2 | ja | Klaar om te bouwen (US-02.1) |
-| UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 5 | ja | Klaar om te bouwen (US-03.1) |
+| UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 5 | ja | In review (US-03.1) |
 | UC-04 | Een bezoeker zoekt winkel, advies en vakmensen | 2 | ja | Idee |
 | UC-05 | Een klant gebruikt zijn klusplan in de winkel (mobiel) | 5 | ja | Idee |
 
@@ -88,11 +88,11 @@ Een beginnende klusser beantwoordt vragen en krijgt een klusplan met materiaal, 
 
 ### US-03.1: Mockdata voor projecten en producten
 **Als** ontwikkelaar **wil ik** één mockdatabestand, **zodat** alle pagina's dezelfde voorbeeldgegevens gebruiken.
-**PRD:** §5 (mockdata) · **Status:** Klaar om te bouwen · **Ronde:** ronde 1
+**PRD:** §5 (mockdata) · **Status:** In review · **Ronde:** ronde 1
 
 Acceptatiecriteria:
-- [ ] `src/data/mockdata.json` bevat minstens 4 projecten, 12 producten (met barcode, prijs, gang, rek en voorraad), 2 winkels en 3 adviseurs.
-- [ ] Het bestand is geldig en wordt door tests ingelezen.
+- [x] `src/data/mockdata.json` bevat minstens 4 projecten, 12 producten (met barcode, prijs, gang, rek en voorraad), 2 winkels en 3 adviseurs.
+- [x] Het bestand is geldig en wordt door tests ingelezen.
 
 Test cases:
 - TC-03.1.a: Gegeven de mockdata, wanneer ik ze inlees, dan hebben alle producten naam, barcode, prijs, gang en voorraad.
