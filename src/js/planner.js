@@ -1,9 +1,13 @@
 // Klusplanner screen (US-03.2): four steps, one question at a time.
 import { matchProjects } from './match-projects.js';
-import { validateDimensions, buildPlan, getStepQuestions } from './planner-logic.js';
+import { validateDimensions, buildPlan, getStepQuestions, secondSizeName, MIN_CM, MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
 const UNIT_TEXT = { liter: 'liter verf', pak: 'pakken laminaat', bevestiging: 'bevestigingen', m2: 'm² tegels' };
+
+const PHASES = ['Beschrijf', 'Plan', 'Haal op'];
+const PHASE_OF_STEP = [0, 1, 1, 2];
+const DEFAULT_ADVISOR_ID = 'a1';
 
 const STEP_HASH = /^#stap-([1-4])$/;
 
@@ -48,7 +52,7 @@ export function initPlanner({ document, data, search = '', container }) {
   }
 
   function radios(name, step, selected, onPick) {
-    const legend = el('legend', {}, step.title);
+    const legend = el('legend', { className: 'visually-hidden' }, step.title);
     const set = el('fieldset', {}, legend);
     step.options.forEach((option, i) => {
       const id = `${name}-${i}`;
@@ -68,7 +72,7 @@ export function initPlanner({ document, data, search = '', container }) {
   // Returns the error message of a step, or '' when the step is filled in correctly.
   function check(step) {
     if (step === 1) return state.project ? '' : 'Kies eerst een project om te starten.';
-    if (step === 2) return Object.values(validateDimensions(state.width, state.height).errors).join(' ');
+    if (step === 2) return Object.values(validateDimensions(state.width, state.height, state.project).errors).join(' ');
     if (step === 3) return state.answer3 ? '' : 'Kies een antwoord om verder te gaan.';
     return '';
   }
@@ -82,6 +86,68 @@ export function initPlanner({ document, data, search = '', container }) {
   function stepFromHash(hash) {
     const match = STEP_HASH.exec(hash);
     return allowedStep(match ? Number(match[1]) : 1);
+  }
+
+  function advisorFor(projectId) {
+    const advisorId = data.projects.find((p) => p.id === projectId)?.advisorId ?? DEFAULT_ADVISOR_ID;
+    return data.advisors.find((a) => a.id === advisorId) ?? data.advisors[0];
+  }
+
+  function bubbleText(name) {
+    return [
+      `Hoi, ik ben ${name}. Kies je project en ik help je op weg.`,
+      `${name} hier. Met de juiste maten weet ik precies hoeveel je nodig hebt.`,
+      `${name} vraagt: nog twee vragen en je lijstje is klaar.`,
+      `${name} zegt: je lijstje staat klaar. Bekijk je klusplan.`,
+    ][state.step - 1];
+  }
+
+  const advisorBox = el('aside', { className: 'planner-advisor' });
+  function showAdvisor() {
+    const advisor = advisorFor(state.project);
+    advisorBox.replaceChildren(
+      el('img', { src: advisor.image.src, alt: advisor.image.alt }),
+      el('p', { className: 'advisor-bubble' }, bubbleText(advisor.name))
+    );
+  }
+
+  function progressBar() {
+    const current = PHASE_OF_STEP[state.step - 1];
+    const bar = el('ol', { className: 'progress-bar' });
+    PHASES.forEach((name, i) => {
+      const li = el('li', { className: i < current ? 'is-done' : '' }, el('span', { className: 'progress-digit' }, String(i + 1)), ` ${name}`);
+      if (i === current) li.setAttribute('aria-current', 'step');
+      bar.append(li);
+    });
+    return bar;
+  }
+
+  // "Een muur schilderen" reads better as "Muur schilderen" in the compact list.
+  const shortName = (name) => name.replace(/^Een /, '').replace(/^./, (c) => c.toUpperCase());
+
+  function yourSteps() {
+    const project = data.projects.find((p) => p.id === state.project);
+    const questions = project ? getStepQuestions(state.project) : null;
+    const items = [
+      ['Klus', project && shortName(project.name)],
+      ['Ruimte', `${state.width} × ${state.height} cm`],
+      [questions?.step3.title ?? 'Eerste vraag over je klus', state.answer3],
+      [questions?.step4.title ?? 'Tweede vraag over je klus', state.answer4],
+    ];
+    const list = el('ol');
+    items.forEach(([label, value], i) => {
+      const step = i + 1;
+      const li = el('li', {}, el('span', { className: 'step-label' }, label));
+      if (step < state.step && !check(step)) {
+        const edit = button('wijzig', () => go(step), 'btn-link');
+        edit.setAttribute('aria-label', `Wijzig ${label}`);
+        li.append(el('span', { className: 'step-value' }, el('span', { 'aria-hidden': 'true' }, '✓'), ` ${value} `), edit);
+      } else {
+        li.append(el('span', { className: 'step-state' }, step === state.step ? 'nu bezig' : 'nog te doen'));
+      }
+      list.append(li);
+    });
+    return el('section', { className: 'your-steps' }, el('h2', {}, 'Jouw stappen'), list);
   }
 
   function stepContent() {
@@ -111,6 +177,7 @@ export function initPlanner({ document, data, search = '', container }) {
         state.project = select.value;
         state.preselected = false;
         showSummary();
+        showAdvisor();
       });
       showSummary();
       const help = el('a', { href: 'winkel.html' }, 'Een adviseur helpt me');
@@ -118,36 +185,42 @@ export function initPlanner({ document, data, search = '', container }) {
       body = [el('div', { className: 'field' }, el('label', { htmlFor: 'project' }, 'Mijn project'), select), summary, helpLine];
       if (recognised && state.project === recognised.id) {
         const others = match.projects.filter((p) => p !== recognised).map((p) => p.name);
-        const hint = el('p', { className: 'match-hint' }, `Dit bedoel je denk ik: ${recognised.name}.`);
-        if (match.room) hint.append(` Ruimte: ${ROOM_NAMES[match.room] ?? match.room}.`);
-        if (others.length) hint.append(` Of misschien: ${others.join(', ')}.`);
+        const line = (text) => el('span', { className: 'match-line' }, text);
+        const hint = el('p', { className: 'match-hint' }, line(`Dit bedoel je denk ik: ${recognised.name}.`));
+        if (match.room) hint.append(line(` Ruimte: ${ROOM_NAMES[match.room] ?? match.room}.`));
+        if (others.length) hint.append(line(` Of misschien: ${others.join(', ')}.`));
         body.unshift(hint);
       }
     } else if (state.step === 2) {
       title = 'Hoe groot is je ruimte?';
+      const second = secondSizeName(state.project);
       body = [
-        el('p', {}, 'Meet de breedte en de lengte op en vul ze in centimeter (cm) in, tussen 200 en 800 cm.'),
+        el('p', {}, `Meet de breedte en de ${second} op. Vul ze in centimeter (cm) in, tussen ${MIN_CM} en ${MAX_CM} cm.`),
         field('breedte', 'Breedte in cm', state.width, (v) => (state.width = v)),
-        field('lengte', 'Lengte in cm', state.height, (v) => (state.height = v)),
+        field(second, `${second[0].toUpperCase()}${second.slice(1)} in cm`, state.height, (v) => (state.height = v)),
         el('p', {}, el('a', { href: 'winkel.html' }, 'Een adviseur helpt me')),
       ];
     } else if (state.step === 3) {
       const q = getStepQuestions(state.project).step3;
       title = q.title;
-      body = [radios('antwoord3', { ...q, title: 'Kies wat past' }, state.answer3, (v) => (state.answer3 = v))];
+      body = [
+        radios('antwoord3', q, state.answer3, (v) => (state.answer3 = v)),
+        el('p', {}, el('a', { href: 'winkel.html' }, 'Een adviseur helpt me')),
+      ];
     } else {
       const q = getStepQuestions(state.project).step4;
       title = q.title;
       const plan = buildPlan(state.project, state.width, state.height, data);
-      const unit = plan.unit === 'm2' ? 'm²' : plan.unit;
       body = [
-        radios('antwoord4', { ...q, title: 'Kies wat past' }, state.answer4, (v) => (state.answer4 = v)),
+        radios('antwoord4', q, state.answer4, (v) => (state.answer4 = v)),
         el(
           'div',
           { id: 'plan-result', className: 'plan-result' },
           el('h3', {}, 'Dit heb je nodig'),
-          el('p', {}, `Voor ${plan.areaM2.toFixed(1).replace('.', ',')} m²: ${plan.quantity} ${UNIT_TEXT[plan.unit]} (${unit})`)
+          el('p', {}, `Voor ${plan.areaM2.toFixed(1).replace('.', ',')} m²: ${plan.quantity} ${UNIT_TEXT[plan.unit]}`)
         ),
+        el('a', { href: 'klusplan.html', className: 'btn-primary' }, 'Bekijk mijn klusplan'),
+        el('p', {}, el('a', { href: 'winkel.html' }, 'Liever hulp? Praat met een adviseur')),
       ];
     }
 
@@ -189,14 +262,21 @@ export function initPlanner({ document, data, search = '', container }) {
     const heading = el('h2', { tabIndex: -1 }, title);
     const status = el('p', { className: 'planner-status', role: 'status' });
     if (state.notFound && state.step === 1) status.textContent = 'Dat project vinden we niet. Kies hieronder een project uit de lijst.';
+    showAdvisor();
     root.replaceChildren(
-      el('p', { className: 'progress' }, `Stap ${state.step} van ${TOTAL_STEPS}`),
-      ...(klus ? [el('div', { className: 'klus-card' }, el('p', { className: 'klus-card-label' }, 'Jouw klus'), el('p', {}, klus))] : []),
-      heading,
-      status,
-      ...body,
-      alert,
-      nav
+      el(
+        'div',
+        { className: 'planner-main' },
+        progressBar(),
+        el('p', { className: 'progress' }, `Stap ${state.step} van ${TOTAL_STEPS}`),
+        ...(klus ? [el('div', { className: 'klus-card' }, el('p', { className: 'klus-card-label' }, 'Jouw klus'), el('p', {}, klus))] : []),
+        heading,
+        status,
+        ...body,
+        alert,
+        nav
+      ),
+      el('div', { className: 'planner-side' }, advisorBox, yourSteps())
     );
     if (moveFocus) heading.focus();
   }

@@ -434,12 +434,13 @@ Test cases:
 
 ### US-03.9: Planner in de hero met voortgangsbalk en "Jouw stappen"
 **Als** bezoeker **wil ik** mijn plan maken in de hero van de home, **zodat ik** niet van pagina wissel. **Ronde:** T2 (18 dec)
+**Status:** In review (home-hero toont Sofie nog niet rechts naast het tekstvak; plaatshouder-afbeelding staat er nog)
 
 Acceptatiecriteria:
-- [ ] Na "Maak mijn plan" blijft de bezoeker op de home; de hero verandert per stap, de URL krijgt `#stap-N` en de terugknop werkt.
-- [ ] Zonder JavaScript is de knop een link naar `klusplanner.html`; die pagina toont dezelfde flow.
-- [ ] De voortgangsbalk (1 Beschrijf, 2 Plan, 3 Haal op) vult zich; "Jouw stappen" toont gekozen waarden met "wijzig".
-- [ ] Het laatste scherm leidt naar Mijn klusplan; per stap is er "Een adviseur helpt me".
+- [x] Na "Maak mijn plan" blijft de bezoeker op de home; de hero verandert per stap, de URL krijgt `#stap-N` en de terugknop werkt.
+- [x] Zonder JavaScript is de knop een link naar `klusplanner.html`; die pagina toont dezelfde flow.
+- [x] De voortgangsbalk (1 Beschrijf, 2 Plan, 3 Haal op) vult zich; "Jouw stappen" toont gekozen waarden met "wijzig".
+- [x] Het laatste scherm leidt naar Mijn klusplan; per stap is er "Een adviseur helpt me".
 
 Test cases:
 - TC-03.9.a: Gegeven de hero, wanneer ik "Maak mijn plan" klik, dan blijf ik op de home en staat `#stap-1` in de URL.

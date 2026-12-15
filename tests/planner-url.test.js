@@ -30,7 +30,9 @@ const text = (w) => w.document.body.textContent.replace(/\s+/g, ' ');
 const button = (w, name) => [...w.document.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
 const title = (w) => $(w, 'main h2, .planner h2');
 const field = (w, part) => {
-  const label = [...w.document.querySelectorAll('label')].find((l) => l.textContent.toLowerCase().includes(part));
+  // Changed: US-03.9 deel 3: the second size is called 'Hoogte' for muur-schilderen and rek-ophangen.
+  const parts = part === 'lengte' ? ['lengte', 'hoogte'] : [part];
+  const label = [...w.document.querySelectorAll('label')].find((l) => parts.some((x) => l.textContent.toLowerCase().includes(x)));
   return label.control;
 };
 function type(w, part, value) {

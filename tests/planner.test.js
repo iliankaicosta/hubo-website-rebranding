@@ -44,7 +44,9 @@ const button = (w, name) =>
   [...w.document.querySelectorAll('button')].find((b) => b.textContent.trim().toLowerCase() === name.toLowerCase());
 const title = (w) => $(w, 'main h2');
 const field = (w, labelPart) => {
-  const label = [...w.document.querySelectorAll('label')].find((l) => l.textContent.toLowerCase().includes(labelPart));
+  // Changed: US-03.9 deel 3: the second size is called 'Hoogte' for muur-schilderen and rek-ophangen.
+  const parts = labelPart === 'lengte' ? ['lengte', 'hoogte'] : [labelPart];
+  const label = [...w.document.querySelectorAll('label')].find((l) => parts.some((x) => l.textContent.toLowerCase().includes(x)));
   if (!label) return null;
   return label.control || (label.htmlFor && w.document.getElementById(label.htmlFor));
 };
@@ -152,12 +154,13 @@ describe('US-03.2 validation of sizes', () => {
     expect(alert.textContent.trim()).not.toBe('');
   });
 
-  it('the alert says what is missing (breedte and lengte)', async () => {
+  it('the alert says what is missing (breedte and hoogte for a wall)', async () => {
     const w = await toStep2('muur-schilderen');
     next(w);
     const msg = [...w.document.querySelectorAll('[role="alert"]')].map((a) => a.textContent).join(' ').toLowerCase();
+    // Changed: US-03.9 deel 3 (review point 5): the second size of a wall is its height.
     expect(msg).toMatch(/breedte/);
-    expect(msg).toMatch(/lengte/);
+    expect(msg).toMatch(/hoogte/);
   });
 
   it.each([['abc'], ['0'], ['5000'], ['-300']])('keeps me on step 2 for width "%s"', async (bad) => {

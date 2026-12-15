@@ -90,7 +90,8 @@ describe('US-01.4 "komt eraan" pages and navigation', () => {
 
   it.each(htmlFiles)('TC-01.4.d: %s marks exactly its own menu item as current', (file) => {
     const current = [...doc(file).querySelectorAll('nav[aria-label="Hoofdmenu"] a[aria-current="page"]')];
-    const own = file === 'index.html' ? './' : file;
+    // Changed: US-03.9 deel 3: klusplan.html is part of the "Mijn project" section.
+    const own = file === 'index.html' ? './' : file === 'klusplan.html' ? 'klusplanner.html' : file;
     expect(current.map((a) => a.getAttribute('href'))).toEqual([own]);
   });
 

@@ -1,0 +1,315 @@
+// US-03.9 deel 3: voortgangsbalk, "Jouw stappen", adviseur met ballon, laatste scherm en reviewpunten.
+//
+// Conventions (the build must follow these):
+// - <ol class="progress-bar"> with 3 <li> (Beschrijf, Plan, Haal op, each with its digit). The current
+//   li has aria-current="step"; earlier ones have class is-done. It is the ONLY aria-current="step".
+// - <section class="your-steps"> with heading "Jouw stappen" and <ol> of 4 <li>: Klus, Ruimte, title of
+//   question 3, title of question 4. Done: "✓", the value and <button type="button" aria-label="Wijzig <label>">wijzig</button>.
+//   Current: "nu bezig". Future: "nog te doen", no button.
+// - <aside class="planner-advisor"> with <img> (alt/src from data.advisors) and <p class="advisor-bubble">.
+// - Step 4: <a class="btn-primary" href="klusplan.html">Bekijk mijn klusplan</a> and a link to winkel.html.
+// - planner-logic.js exports MIN_CM and MAX_CM.
+import { describe, it, expect } from 'vitest';
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { JSDOM } from 'jsdom';
+
+const root = process.cwd();
+const html = readFileSync(resolve(root, 'src/klusplanner.html'), 'utf8');
+const data = JSON.parse(readFileSync(resolve(root, 'src/data/mockdata.json'), 'utf8'));
+const logicPath = resolve(root, 'src/js/planner-logic.js');
+
+async function open(search = '', hash = '') {
+  const dom = new JSDOM(html, { url: 'http://localhost/klusplanner.html' + search + hash });
+  const { initPlanner } = await import(/* @vite-ignore */ resolve(root, 'src/js/planner.js'));
+  initPlanner({ document: dom.window.document, data, search });
+  return dom.window;
+}
+const $ = (w, sel) => w.document.querySelector(sel);
+const $$ = (w, sel) => [...w.document.querySelectorAll(sel)];
+const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
+const btn = (w, name) => $$(w, 'button').find((b) => flat(b.textContent).toLowerCase() === name.toLowerCase());
+const next = (w) => btn(w, 'Volgende').click();
+function setValue(w, id, value) {
+  const el = w.document.getElementById(id);
+  el.value = value;
+  el.dispatchEvent(new w.Event('input', { bubbles: true }));
+}
+function pick(w, index = 0) {
+  const r = $$(w, 'main input[type="radio"]')[index];
+  r.checked = true;
+  r.dispatchEvent(new w.Event('change', { bubbles: true }));
+}
+// Walks to a step with valid answers (300 x 400, first radio each time).
+async function toStep(project, step) {
+  const w = await open('?project=' + project);
+  const second = ['muur-schilderen', 'rek-ophangen'].includes(project) ? 'hoogte' : 'lengte';
+  if (step >= 2) next(w);
+  if (step >= 3) {
+    setValue(w, 'breedte', '300');
+    setValue(w, second, '400');
+    next(w);
+  }
+  if (step >= 4) {
+    pick(w);
+    next(w);
+    pick(w);
+  }
+  return w;
+}
+const questions = async (project) => (await import(/* @vite-ignore */ logicPath)).getStepQuestions(project);
+const progressItems = (w) => $$(w, 'ol.progress-bar > li');
+const stepItems = (w) => $$(w, '.your-steps ol > li');
+const bubble = (w) => flat($(w, '.planner-advisor .advisor-bubble')?.textContent);
+
+describe('US-03.9 voortgangsbalk (A)', () => {
+  it('shows a progress bar with Beschrijf, Plan and Haal op with digits 1, 2, 3', async () => {
+    const w = await open('?project=muur-schilderen');
+    const items = progressItems(w);
+    expect(items.length).toBe(3);
+    ['Beschrijf', 'Plan', 'Haal op'].forEach((name, i) => {
+      expect(flat(items[i].textContent)).toContain(name);
+      expect(flat(items[i].textContent)).toContain(String(i + 1));
+    });
+  });
+
+  it.each([
+    [1, 0],
+    [2, 1],
+    [3, 1],
+    [4, 2],
+  ])('on step %i the item %i is the current one, exactly one aria-current="step" in the planner', async (step, index) => {
+    const w = await toStep('muur-schilderen', step);
+    const items = progressItems(w);
+    expect(items[index].getAttribute('aria-current')).toBe('step');
+    expect($$(w, '.planner [aria-current="step"]').length).toBe(1);
+    items.forEach((li, i) => expect(li.classList.contains('is-done'), `li ${i}`).toBe(i < index));
+  });
+
+  it('keeps the text "Stap N van 4"', async () => {
+    const w = await toStep('muur-schilderen', 3);
+    expect(flat(w.document.body.textContent)).toMatch(/Stap 3 van 4/);
+  });
+});
+
+describe('US-03.9 Jouw stappen (B)', () => {
+  it('lists 4 items: Klus, Ruimte and the titles of question 3 and 4 of the chosen klus', async () => {
+    const w = await toStep('laminaat-leggen', 2);
+    expect(flat($(w, 'section.your-steps h2, section.your-steps h3')?.textContent)).toBe('Jouw stappen');
+    const q = await questions('laminaat-leggen');
+    const items = stepItems(w);
+    expect(items.length).toBe(4);
+    const labels = ['Klus', 'Ruimte', q.step3.title, q.step4.title];
+    labels.forEach((label, i) => expect(flat(items[i].textContent)).toContain(label));
+  });
+
+  it('on step 3 Klus and Ruimte are done with their values, step 3 is "nu bezig", step 4 "nog te doen"', async () => {
+    const w = await toStep('muur-schilderen', 3);
+    const items = stepItems(w);
+    const klus = flat(items[0].textContent);
+    expect(klus).toContain('✓');
+    expect(klus).toContain('Muur schilderen');
+    const ruimte = flat(items[1].textContent);
+    expect(ruimte).toContain('✓');
+    expect(ruimte).toContain('300 × 400 cm');
+    expect(flat(items[2].textContent)).toContain('nu bezig');
+    expect(items[2].querySelector('button')).toBeNull();
+    expect(flat(items[3].textContent)).toContain('nog te doen');
+    expect(items[3].querySelector('button')).toBeNull();
+  });
+
+  it('a done item has a "wijzig" button with the accessible name "Wijzig <label>"', async () => {
+    const w = await toStep('muur-schilderen', 3);
+    const [klusBtn, ruimteBtn] = [0, 1].map((i) => stepItems(w)[i].querySelector('button'));
+    expect(flat(klusBtn.textContent).toLowerCase()).toBe('wijzig');
+    expect(klusBtn.getAttribute('type')).toBe('button');
+    expect(klusBtn.getAttribute('aria-label')).toBe('Wijzig Klus');
+    expect(ruimteBtn.getAttribute('aria-label')).toBe('Wijzig Ruimte');
+  });
+
+  it('TC-03.9.d: "wijzig" at Ruimte on step 3 goes to step 2 (#stap-2) and keeps the sizes', async () => {
+    const w = await toStep('muur-schilderen', 3);
+    stepItems(w)[1].querySelector('button').click();
+    expect(w.location.hash).toBe('#stap-2');
+    expect(flat(w.document.body.textContent)).toMatch(/Stap 2 van 4/);
+    expect(w.document.getElementById('breedte').value).toBe('300');
+    expect(w.document.getElementById('hoogte').value).toBe('400');
+  });
+
+  it('"wijzig" at Klus goes to step 1 and keeps the chosen project', async () => {
+    const w = await toStep('muur-schilderen', 3);
+    stepItems(w)[0].querySelector('button').click();
+    expect(w.location.hash).toBe('#stap-1');
+    expect($(w, 'select#project').value).toBe('muur-schilderen');
+  });
+
+  it('on step 4 the answer of question 3 is shown as done value', async () => {
+    const w = await toStep('muur-schilderen', 4);
+    const q = await questions('muur-schilderen');
+    const item = flat(stepItems(w)[2].textContent);
+    expect(item).toContain('✓');
+    expect(item).toContain(q.step3.options[0]);
+    expect(flat(stepItems(w)[3].textContent)).toContain('nu bezig');
+  });
+
+  it('a step that is not validly answered is not done (step 1 without a project)', async () => {
+    const w = await open();
+    const items = stepItems(w);
+    expect(flat(items[0].textContent)).not.toContain('✓');
+    expect(items[0].querySelector('button')).toBeNull();
+    expect(flat(items[0].textContent)).toContain('nu bezig');
+  });
+});
+
+describe('US-03.9 adviseur met ballon (C)', () => {
+  const advisorOf = (projectId) => {
+    const id = data.projects.find((p) => p.id === projectId).advisorId;
+    return data.advisors.find((a) => a.id === id);
+  };
+
+  it.each(['muur-schilderen', 'laminaat-leggen', 'badkamer-betegelen', 'rek-ophangen'])(
+    'shows the advisor of %s with image from the data and a bubble with the name',
+    async (project) => {
+      const w = await open('?project=' + project);
+      const advisor = advisorOf(project);
+      const img = $(w, 'aside.planner-advisor img');
+      expect(img.getAttribute('src')).toBe(advisor.image.src);
+      expect(img.getAttribute('alt')).toBe(advisor.image.alt);
+      expect(bubble(w)).toContain(advisor.name);
+    }
+  );
+
+  it('without a chosen klus the general advisor Sofie shows up', async () => {
+    const w = await open();
+    expect(bubble(w)).toContain('Sofie');
+    expect($(w, 'aside.planner-advisor img').getAttribute('src')).toBe(data.advisors.find((a) => a.id === 'a1').image.src);
+  });
+
+  it('the advisor changes when another klus is chosen in step 1', async () => {
+    const w = await open('?project=muur-schilderen');
+    const select = $(w, 'select#project');
+    select.value = 'laminaat-leggen';
+    select.dispatchEvent(new w.Event('change', { bubbles: true }));
+    expect(bubble(w)).toContain('Joren');
+    expect($(w, 'aside.planner-advisor img').getAttribute('alt')).toBe(advisorOf('laminaat-leggen').image.alt);
+  });
+
+  it('the bubble says something different on every step', async () => {
+    const seen = new Set();
+    for (const step of [1, 2, 3, 4]) {
+      const w = await toStep('muur-schilderen', step);
+      expect(bubble(w)).toContain('Sofie');
+      seen.add(bubble(w));
+    }
+    expect(seen.size).toBe(4);
+  });
+});
+
+describe('US-03.9 laatste scherm (D)', () => {
+  it('step 4 has a primary link "Bekijk mijn klusplan" to klusplan.html', async () => {
+    const w = await toStep('muur-schilderen', 4);
+    const link = $$(w, 'a').find((a) => flat(a.textContent) === 'Bekijk mijn klusplan');
+    expect(link).toBeTruthy();
+    expect(link.getAttribute('href')).toBe('klusplan.html');
+    expect(link.classList.contains('btn-primary')).toBe(true);
+  });
+
+  it('step 4 has "Liever hulp? Praat met een adviseur" to winkel.html', async () => {
+    const w = await toStep('muur-schilderen', 4);
+    const link = $$(w, 'a').find((a) => flat(a.textContent) === 'Liever hulp? Praat met een adviseur');
+    expect(link?.getAttribute('href')).toBe('winkel.html');
+  });
+
+  it.each([1, 2, 3])('step %i has "Een adviseur helpt me" to winkel.html', async (step) => {
+    const w = await toStep('muur-schilderen', step);
+    const link = $$(w, 'main a').find((a) => flat(a.textContent) === 'Een adviseur helpt me');
+    expect(link?.getAttribute('href')).toBe('winkel.html');
+  });
+
+  it('the klusplan placeholder page exists with h1, announcement and link back to the planner', () => {
+    const file = resolve(root, 'src/klusplan.html');
+    expect(existsSync(file)).toBe(true);
+    const doc = new JSDOM(readFileSync(file, 'utf8')).window.document;
+    expect(flat(doc.querySelector('main h1').textContent)).toBe('Mijn klusplan');
+    expect(flat(doc.querySelector('main').textContent)).toMatch(/volgende ronde/i);
+    expect(doc.querySelector('main a[href="klusplanner.html"]')).not.toBeNull();
+  });
+
+  it('the klusplan page has the same header and footer as the planner page', () => {
+    const file = resolve(root, 'src/klusplan.html');
+    expect(existsSync(file)).toBe(true);
+    const plan = new JSDOM(readFileSync(file, 'utf8')).window.document;
+    const planner = new JSDOM(html).window.document;
+    expect(plan.querySelector('header.site-header')).not.toBeNull();
+    expect(plan.querySelector('header.site-header .profile-menu')).not.toBeNull();
+    expect(plan.querySelector('footer.site-footer')).not.toBeNull();
+    expect(flat(plan.querySelector('footer.site-footer').textContent)).toBe(flat(planner.querySelector('footer.site-footer').textContent));
+  });
+});
+
+describe('US-03.9 reviewpunten (E)', () => {
+  it('step 1 has select#project', async () => {
+    const w = await open();
+    expect($(w, 'select#project')).not.toBeNull();
+  });
+
+  it('step 2 has input#breedte and input#hoogte with label "Hoogte in cm" for muur-schilderen', async () => {
+    const w = await toStep('muur-schilderen', 2);
+    expect($(w, 'input#breedte')).not.toBeNull();
+    expect($(w, 'input#hoogte')).not.toBeNull();
+    expect($(w, 'input#lengte')).toBeNull();
+    expect(flat($(w, 'label[for="hoogte"]').textContent)).toBe('Hoogte in cm');
+  });
+
+  it('step 2 has input#breedte and input#lengte for laminaat-leggen', async () => {
+    const w = await toStep('laminaat-leggen', 2);
+    expect($(w, 'input#breedte')).not.toBeNull();
+    expect($(w, 'input#lengte')).not.toBeNull();
+  });
+
+  it.each(['muur-schilderen', 'laminaat-leggen', 'rek-ophangen', 'badkamer-betegelen'])(
+    'steps 3 and 4 of %s have exactly the radios of getStepQuestions, a legend with the real question and no text fields',
+    async (project) => {
+      const q = await questions(project);
+      for (const [step, key] of [[3, 'step3'], [4, 'step4']]) {
+        const w = await toStep(project, step);
+        const radios = $$(w, 'main input[type="radio"]');
+        expect(radios.map((r) => r.value)).toEqual(q[key].options);
+        expect(radios.length).toBeGreaterThanOrEqual(2);
+        expect($$(w, 'main input:not([type="radio"]), main select, main textarea').length).toBe(0);
+        const legend = radios[0].closest('fieldset').querySelector('legend');
+        expect(flat(legend.textContent)).toBe(q[key].title);
+        expect(flat(legend.textContent)).not.toMatch(/Kies wat past/);
+      }
+    }
+  );
+
+  it('planner-logic exports MIN_CM and MAX_CM and step 2 names those limits', async () => {
+    const logic = await import(/* @vite-ignore */ logicPath);
+    expect(typeof logic.MIN_CM).toBe('number');
+    expect(typeof logic.MAX_CM).toBe('number');
+    const w = await toStep('muur-schilderen', 2);
+    const t = flat($(w, '.planner').textContent);
+    expect(t).toContain(String(logic.MIN_CM));
+    expect(t).toContain(String(logic.MAX_CM));
+  });
+
+  it('the result says the unit once: "3 liter verf", never "(liter)"', async () => {
+    const w = await toStep('muur-schilderen', 4);
+    const result = flat($(w, '#plan-result').textContent);
+    expect(result).toContain('3 liter verf');
+    expect(result.match(/liter/g).length).toBe(1);
+  });
+
+  it.each(['muur-schilderen', 'laminaat-leggen', 'rek-ophangen', 'badkamer-betegelen'])('the result of %s has no unit in brackets', async (project) => {
+    const w = await toStep(project, 4);
+    expect(flat($(w, '#plan-result').textContent)).not.toMatch(/\((liter|pak|bevestiging|m2|m²)\)/i);
+  });
+
+  it('the intro of klusplanner.html and the text of step 2 do not ask "hoe groot is je ruimte?"', async () => {
+    const doc = new JSDOM(html).window.document;
+    expect(flat(doc.querySelector('.planner-intro').textContent)).not.toMatch(/hoe groot is je ruimte/i);
+    const w = await toStep('muur-schilderen', 2);
+    $$(w, '.planner p').forEach((p) => expect(flat(p.textContent)).not.toMatch(/hoe groot is je ruimte/i));
+  });
+});

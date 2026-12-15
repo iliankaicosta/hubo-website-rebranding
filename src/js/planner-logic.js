@@ -1,11 +1,15 @@
 // Pure planner logic (US-03.2). No DOM, so it is easy to test.
-const MIN_CM = 200;
-const MAX_CM = 800;
+export const MIN_CM = 200;
+export const MAX_CM = 800;
 
-const FIELD_NAMES = { width: 'breedte', height: 'lengte' };
+// Wall and shelf jobs measure a height; the other jobs measure a length.
+const HEIGHT_PROJECTS = ['muur-schilderen', 'rek-ophangen'];
 
-function checkSize(field, value) {
-  const name = FIELD_NAMES[field];
+export function secondSizeName(projectId) {
+  return HEIGHT_PROJECTS.includes(projectId) ? 'hoogte' : 'lengte';
+}
+
+function checkSize(name, value) {
   const text = String(value ?? '').trim();
   if (text === '') return `Vul de ${name} van je ruimte in, in cm.`;
   const number = Number(text.replace(',', '.'));
@@ -15,10 +19,10 @@ function checkSize(field, value) {
   return null;
 }
 
-export function validateDimensions(width, height) {
+export function validateDimensions(width, height, projectId) {
   const errors = {};
-  const widthError = checkSize('width', width);
-  const heightError = checkSize('height', height);
+  const widthError = checkSize('breedte', width);
+  const heightError = checkSize(secondSizeName(projectId), height);
   if (widthError) errors.width = widthError;
   if (heightError) errors.height = heightError;
   return { valid: Object.keys(errors).length === 0, errors };
