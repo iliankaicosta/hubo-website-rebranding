@@ -45,3 +45,4 @@ Dit hoort bij andere onderdelen van het project (campagne en Horizon 3), niet bi
 | 2026-12-15 | 4 (wireframes) | Ilian: nagebootste profielen zijn goed voor de showcase. | `mijn-projecten.html` | Besloten |
 | 2026-12-15 | 4 (wireframes) | Ilian vraagt het wireframe Winkel en advies. | `wireframes/winkel-advies.html`: winkel, adviseurs (aanbevolen per klus), vakmensen, HUBO Vision-blok, afspraak in 3 stappen met toestemming om het plan te delen | Verwerkt, wacht op akkoord |
 | 2026-12-15 | 4 (wireframes) | Ilian keurt Winkel en advies goed; volgende: de mobiele schermen. | `wireframes/mobiel-winkel.html`: QR-plan, looproute, scanner (klopt / klopt niet), bevestiging en voortgang | Verwerkt, wacht op akkoord |
+| 2026-12-15 | 4 (wireframes) | Ilian: alle wireframes goedgekeurd. | `docs/project/wireframes/` | Besloten |
