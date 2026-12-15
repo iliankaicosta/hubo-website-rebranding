@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wireframe Home (versie 1)</title>
+<title>Wireframe Home (versie 2)</title>
 <style>
   body{font-family:system-ui,sans-serif;background:#e8e8e8;margin:0;padding:24px;color:#333}
   h1{font-size:20px;margin:0 0 4px} .note{margin:0 0 20px;color:#666;font-size:14px}
@@ -38,11 +38,109 @@
   .promise{background:#f4f4f4;font-size:16px}
   .foot{background:#666;color:#fff;padding:16px 30px;font-size:12px}
   .mob .hdr{padding:10px 14px}
+
+  .states{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:20px;margin:0 0 36px}
+  .st{background:#fff;border:2px solid #999}
+  .st .cap{font-size:12px;background:#666;color:#fff;padding:6px 10px}
+  .st .hero{grid-template-columns:1.3fr 1fr;padding:20px;gap:14px}
+  .st h2{font-size:22px} .st .base{font-size:11px}
+  .card{background:#fff;border:1px solid #888;padding:8px 10px;font-size:12px;color:#555;margin:0 0 10px}
+  .card b{display:block;font-size:11px;color:#999;text-transform:uppercase}
+  .q{font-size:15px;font-weight:800;margin:0 0 8px}
+  .opt{border:2px solid #666;padding:7px 10px;margin:0 0 6px;font-size:13px;background:#fff}
+  .opt.on{background:#666;color:#fff}
+  .bar{font-size:12px;color:#666;margin:0 0 8px}
+  .bubble{background:#fff;border:1px solid #888;padding:6px 10px;font-size:12px;margin-bottom:8px;align-self:flex-start}
+  .st .person{min-height:200px}
+  .row2{display:flex;gap:8px} .row2 .go{margin-top:6px} .back{display:inline-block;margin-top:6px;border:2px solid #666;padding:6px 14px;font-size:13px}
+  .url{font-family:monospace;font-size:11px;color:#777;padding:4px 10px;background:#eee}
+  .legend{background:#fff;border:2px solid #999;padding:14px 18px;font-size:14px;line-height:1.5;margin:0 0 28px;max-width:1200px}
+  .legend li{margin:0 0 4px}
+  .ph{background:#ddd;border:1px dashed #888;height:70px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#777;margin:0 0 8px}
+  .mobrow{display:flex;gap:16px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<h1>Wireframe Home, versie 1</h1>
+<h1>Wireframe Home, versie 2: planner in de hero</h1>
 <p class="note">Grijze schets, geen kleuren of echte beelden. Gebaseerd op jouw keuzes: tekstvak links en adviseur rechts, voorbeeldtekst in het vak, daaronder 'hoe het werkt', 'wat HUBO anders maakt' en 'jouw winkel en adviseurs', toon warm en persoonlijk.</p>
+
+<div class="legend"><b>Zo werkt de hero (keuze Ilian: de planner blijft op de home)</b>
+<ol>
+<li><b>Toestand A (begin):</b> zoals de goedgekeurde schets. Tekstvak, knop "Maak mijn plan", "Zo werkt het" eronder.</li>
+<li><b>Na de knop</b> blijft de bezoeker op de home. Alleen de linkerkant van de hero verandert; adviseur Sofie blijft rechts en stelt per stap de vraag in een spreekballon. De eigen tekst blijft zichtbaar als kaartje bovenaan.</li>
+<li>Per stap: <code>#stap-2</code>, <code>#stap-3</code>&hellip; in de URL. De terugknop van de browser en de knop "Terug" gaan een stap terug. "Zo werkt het" verdwijnt tijdens de stappen en maakt plaats voor de voortgang ("Stap 2 van 4").</li>
+<li><b>Zonder JavaScript:</b> "Maak mijn plan" is gewoon een link naar <code>klusplanner.html</code>.</li>
+<li><b>Laatste scherm (E):</b> korte uitkomst en knop naar <b>Mijn klusplan</b> (aparte pagina met het volledige plan).</li>
+<li>Hieronder de rest van de pagina, ongewijzigd. De 3 klussen zijn voorlopig: muur schilderen, laminaat leggen, badkamermuur betegelen (Ilian bevestigt).</li>
+</ol>
+<b>Nog te bevestigen:</b> "Gratis, in 2 minuten" (door Claude bedacht); het aantal stappen (nu 4: project, maten, 1 keuzevraag, 1 keuzevraag + uitkomst).
+</div>
+<p class="label">De hero per toestand (desktop)</p>
+<div class="states">
+ <div class="st"><div class="cap">A. Begin</div><div class="url">hubo.nl/</div>
+  <div class="hero"><div>
+   <p class="base">Doe-het-zelf, maar niet alleen.</p><h2>Beschrijf je klus. Wij maken je plan.</h2>
+   <div class="box" style="min-height:50px">Bijvoorbeeld: ik wil mijn woonkamer schilderen&hellip;</div>
+   <span class="go">Maak mijn plan</span>
+   <div class="mini"><span><b>1</b>Beschrijf</span><span><b>2</b>Plan</span><span><b>3</b>Haal op</span></div>
+  </div><div class="person"><span class="tag"><b>Sofie</b></span></div></div></div>
+
+ <div class="st"><div class="cap">B. Stap 1 van 4: project</div><div class="url">hubo.nl/#stap-1</div>
+  <div class="hero"><div>
+   <p class="bar">Stap 1 van 4</p>
+   <div class="card"><b>Jouw klus</b>ik wil mijn woonkamer schilderen</div>
+   <p class="q">Welk project past het best?</p>
+   <div class="opt on">Muur schilderen</div><div class="opt">Laminaat leggen</div><div class="opt">Badkamermuur betegelen</div>
+   <div class="row2"><span class="go">Volgende</span></div>
+  </div><div class="person"><span class="bubble">Dag! Ik help je op weg. Welke klus is het?</span><span class="tag"><b>Sofie</b></span></div></div></div>
+
+ <div class="st"><div class="cap">C. Stap 2 van 4: maten</div><div class="url">hubo.nl/#stap-2</div>
+  <div class="hero"><div>
+   <p class="bar">Stap 2 van 4</p>
+   <div class="card"><b>Jouw klus</b>Muur schilderen</div>
+   <p class="q">Hoe groot is je ruimte?</p>
+   <div class="box" style="min-height:0;margin-bottom:6px">Breedte (cm)</div><div class="box" style="min-height:0">Lengte (cm)</div>
+   <div class="row2"><span class="back">Terug</span><span class="go">Volgende</span></div>
+  </div><div class="person"><span class="ph" style="height:60px">Live schets van de ruimte</span><span class="bubble">Meet de breedte en lengte, in cm.</span><span class="tag"><b>Sofie</b></span></div></div></div>
+
+ <div class="st"><div class="cap">D. Stap 3 en 4 van 4: keuzes</div><div class="url">hubo.nl/#stap-3</div>
+  <div class="hero"><div>
+   <p class="bar">Stap 3 van 4</p>
+   <div class="card"><b>Jouw klus</b>Muur schilderen, 400 &times; 300 cm</div>
+   <p class="q">Vraag per klus (bv. welke afwerking?)</p>
+   <div class="opt on">Antwoord 1</div><div class="opt">Antwoord 2</div>
+   <div class="row2"><span class="back">Terug</span><span class="go">Volgende</span></div>
+  </div><div class="person"><span class="ph" style="height:60px">Live schets past mee</span><span class="bubble">Welke past bij jou?</span><span class="tag"><b>Sofie</b></span></div></div></div>
+
+ <div class="st"><div class="cap">E. Klaar: jouw plan</div><div class="url">hubo.nl/#klaar</div>
+  <div class="hero"><div>
+   <p class="bar">Klaar</p>
+   <div class="card"><b>Jouw klus</b>Muur schilderen, 400 &times; 300 cm</div>
+   <p class="q">Dit heb je nodig: 3 liter verf</p>
+   <div class="opt">Kort overzicht: materiaal en totaalprijs</div>
+   <div class="row2"><span class="go">Bekijk mijn klusplan</span></div>
+   <p class="what" style="margin-top:8px">Liever hulp? Praat met Sofie in de winkel.</p>
+  </div><div class="person"><span class="bubble">Je plan staat klaar!</span><span class="tag"><b>Sofie</b></span></div></div></div>
+
+ <div class="st"><div class="cap">Wat gebeurt er met de rest?</div>
+  <div class="sec" style="font-size:13px"><b>Onder de hero</b> blijft staan: belofte en "Jouw winkel en adviseurs".<br><br><b>Fout in een stap?</b> Rode melding onder het veld, bv. "Vul een breedte tussen 200 en 800 cm in."<br><br><b>Hulp nodig?</b> Op elke stap staat "Een adviseur helpt me" (naar Winkels en advies).</div></div>
+</div>
+<p class="label">Hero op mobiel (390 px): zelfde toestanden, adviseur wordt een klein portret naast de ballon</p>
+<div class="mobrow">
+ <div class="frame mob"><div class="cap" style="font-size:12px;background:#666;color:#fff;padding:6px 10px">A. Begin</div>
+  <div class="hero"><div><p class="base">Doe-het-zelf, maar niet alleen.</p><h2>Beschrijf je klus. Wij maken je plan.</h2><div class="box" style="min-height:60px">Bijvoorbeeld: ik wil mijn woonkamer schilderen&hellip;</div><span class="go">Maak mijn plan</span>
+  <div class="mini"><span><b>1</b>Beschrijf je klus</span><span><b>2</b>Krijg je plan</span><span><b>3</b>Haal het op</span></div></div></div></div>
+ <div class="frame mob"><div class="cap" style="font-size:12px;background:#666;color:#fff;padding:6px 10px">C. Stap 2 van 4</div>
+  <div class="hero"><div><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><span class="av"></span><span class="bubble" style="margin:0">Meet breedte en lengte, in cm.</span></div>
+  <p class="bar">Stap 2 van 4</p><div class="card"><b>Jouw klus</b>Muur schilderen</div><p class="q">Hoe groot is je ruimte?</p>
+  <div class="box" style="min-height:0;margin-bottom:6px">Breedte (cm)</div><div class="box" style="min-height:0">Lengte (cm)</div>
+  <div class="row2"><span class="back">Terug</span><span class="go">Volgende</span></div></div></div></div>
+ <div class="frame mob"><div class="cap" style="font-size:12px;background:#666;color:#fff;padding:6px 10px">E. Klaar</div>
+  <div class="hero"><div><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><span class="av"></span><span class="bubble" style="margin:0">Je plan staat klaar!</span></div>
+  <div class="card"><b>Jouw klus</b>Muur schilderen, 400 &times; 300 cm</div><p class="q">Dit heb je nodig: 3 liter verf</p><span class="go">Bekijk mijn klusplan</span></div></div></div>
+</div>
+<hr style="margin:36px 0;border:0;border-top:2px solid #bbb">
+<p class="label">De hele pagina, begintoestand (versie 1, goedgekeurd)</p>
 <div class="row">
  <div>
   <p class="label">Desktop (1280 px)</p>
