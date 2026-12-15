@@ -370,6 +370,7 @@ Bron: `docs/project/wireframes/`, `docs/project/visueel-plan.html` en `docs/proj
 
 ### US-01.6: Huisstijl uitbreiden: blauwtinten en echt logo
 **Als** bezoeker **wil ik** het echte HUBO-logo zien in menu en footer, **zodat ik** de huisstijl direct herken. **Ronde:** T2 (18 dec)
+**Status:** In review
 
 Acceptatiecriteria:
 - [ ] `styles.css` heeft de tokens `--color-blue-10` (#E9EBF3) en `--color-blue-20` (#D3D7E7), alleen voor achtergronden en randen.

@@ -3,6 +3,8 @@
   --color-white: #ffffff;
   --color-red: #e61f3b;
   --color-blue: #263573;
+  --color-blue-10: #e9ebf3;
+  --color-blue-20: #d3d7e7;
 
   /* Semantic roles. General text color is black (decided by Ilian, not in the brandbook). */
   --color-bg: var(--color-white);

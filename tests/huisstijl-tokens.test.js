@@ -45,3 +45,42 @@ describe('US-01.1 huisstijl in tokens', () => {
     }
   });
 });
+
+describe('US-01.6 huisstijl uitbreiden: blauwtinten en echt logo', () => {
+  const css = readFileSync(resolve(src, 'css/styles.css'), 'utf8');
+  const rootBlock = css.match(/:root\s*{([^}]*)}/)?.[1] ?? '';
+
+  it('TC-01.6.a: :root defines --color-blue-10 as #e9ebf3 and --color-blue-20 as #d3d7e7', () => {
+    expect(rootBlock).toMatch(/--color-blue-10\s*:\s*#e9ebf3\s*;/i);
+    expect(rootBlock).toMatch(/--color-blue-20\s*:\s*#d3d7e7\s*;/i);
+  });
+
+  it('the blue tints are only used for backgrounds and borders, never for text color', () => {
+    const outside = stripRoot(css).replace(/\/\*[\s\S]*?\*\//g, '');
+    const uses = [...outside.matchAll(/([\w-]+)\s*:\s*([^;{}]*var\(--color-blue-(?:10|20)\)[^;{}]*)/g)];
+    for (const [, property] of uses) {
+      expect(property, `--color-blue-10/20 used in "${property}"`).toMatch(/^(background(-color)?|border(-[a-z]+)*)$/);
+    }
+  });
+
+  describe.each(['logo-hubo.svg', 'logo-hubo-white.svg'])('%s', (file) => {
+    const svg = readFileSync(resolve(src, 'assets/images', file), 'utf8');
+
+    it('has no editor metadata, comments or XML declaration', () => {
+      expect(svg).not.toMatch(/<\?xml/i);
+      expect(svg).not.toMatch(/xmlns:c2pa/i);
+      expect(svg).not.toMatch(/data-name=/i);
+      expect(svg).not.toMatch(/id="Layer_1"/);
+      expect(svg).not.toMatch(/<metadata/i);
+      expect(svg).not.toMatch(/<!--/);
+      expect(svg).not.toMatch(/sodipodi|inkscape/i);
+    });
+
+    it('keeps its viewBox and brand colors (red U plus blue or white letters)', () => {
+      expect(svg).toMatch(/viewBox="[^"]+"/);
+      expect(svg).toMatch(/#e61f3b/i);
+      const letters = file.includes('white') ? /#fff(fff)?\b|\bwhite\b/i : /#263573/i;
+      expect(svg).toMatch(letters);
+    });
+  });
+});
