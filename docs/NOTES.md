@@ -4,13 +4,13 @@ Dit bestand is het startpunt van elke chat, op elk toestel. Het zegt waar we zij
 Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.claude/commands/next.md`).
 
 ## Nu
-- **Huidige stap:** 4 voor ronde 2 / T2 (rondeplan 2 is herschreven volgens de storymap en wacht op akkoord van Ilian); T1 is functioneel goedgekeurd door Ilian (gsm-test 2026-12-15)
+- **Huidige stap:** 4 voor ronde 2 / T2 (rondeplan 2 is goedgekeurd door Ilian op 2026-12-15; bouwen start met US-03.2); T1 is functioneel goedgekeurd door Ilian (gsm-test 2026-12-15)
 - **Status:** T1 klaar op `main` en live (104 tests groen). `docs/project/rondes/ronde-02.md` bevat nu alleen US-03.2 (klusplanner) en US-03.3 (live ruimte), periode 16 tot 18 dec, zonder branches. US-02.2 is verschoven naar Cool (30 dec). Besluiten: storymap met Attract/Interact/Sale en Basis/Cool/Straf; werken op `main`; LiDAR later.
-- **Volgende actie:** (1) Ilian keurt `ronde-02.md` goed (demo-doel T2); de gsm-test van T1 is gedaan. (2) Na akkoord: bouwen met `/bouw-story` voor US-03.2, dan US-03.3 (rode tests apart committen). Stap 5: test cases staan al in de backlog. (3) Daarna T3 volgens `storymap.md`.
+- **Volgende actie:** (1) Bouw US-03.2 met `/bouw-story` (rode tests apart committen), dan US-03.3. Gsm-test T1 en rondeplan 2 zijn goedgekeurd. (2) Stap 5: test cases staan al in de backlog. (3) Daarna T3 volgens `storymap.md`.
 - **Site online:** https://iliankaicosta.github.io/hubo-website-rebranding/ (GitHub Pages; ververst na elke push met groene tests).
-- **Projectplan:** `docs/project/storymap.md` (storymap: kolommen Attract, Interact, Sale; rijen Basis, Cool, Straf met tussenstops T0 tot T5 tot 1 januari 2027; visueel in `storymap.html`; werk de status daar bij na elke ronde). Let op: `rondes/ronde-02.md` is nog gemaakt voor de oude indeling (bevat US-02.2, die nu in Cool zit); pas het aan bij de start van ronde 2.
+- **Projectplan:** `docs/project/storymap.md` (storymap: kolommen Attract, Interact, Sale; rijen Basis, Cool, Straf met tussenstops T0 tot T5 tot 1 januari 2027; visueel in `storymap.html`; werk de status daar bij na elke ronde).
 - **Lees nu ook:** `docs/project/storymap.md`, `docs/project/demos/ronde-01.md`, `docs/project/rondes/ronde-02.md`, `docs/project/feedback.md`
-- **Open vragen aan Ilian:** (1) persoonlijk e-mailadres staat in `docs/wow/setup-runbook.md` regel 28 en de repo is nu openbaar: vervangen door een neutrale tekst? (2) Rondeplan 2 (alleen US-03.2 en US-03.3; US-02.2 naar Cool): akkoord? (3) wat komt er in de lege cel Sale/Cool van de storymap? (4) demo ronde 1: footertekst, copy zoekbalk, knopkleuren, stockbeeld en mockdata (zie `docs/project/demos/ronde-01.md`). (5) Beelden doorlopend goedkeuren: plaatshouders staan er nog.
+- **Open vragen aan Ilian:** (1) persoonlijk e-mailadres staat in `docs/wow/setup-runbook.md` regel 28 en de repo is nu openbaar: vervangen door een neutrale tekst? (2) Rondeplan 2: goedgekeurd (3) wat komt er in de lege cel Sale/Cool van de storymap? (4) demo ronde 1: footertekst, copy zoekbalk, knopkleuren, stockbeeld en mockdata (zie `docs/project/demos/ronde-01.md`). (5) Beelden doorlopend goedkeuren: plaatshouders staan er nog.
 
 ## De acht stappen
 Elke stap eindigt met een beslismoment van Ilian. Pas na zijn akkoord gaat de stand hierboven naar de volgende stap.

@@ -2,7 +2,7 @@
 
 **Periode:** 2026-12-16 tot 2026-12-18 (ongeveer 3 dagen). Dit is tussenstop T2 in `docs/project/storymap.md`.
 **Doel in één zin:** Een bezoeker kiest zijn project, vult de maten van zijn ruimte in en ziet de ruimte live meetekenen, met een duidelijke uitweg naar een adviseur.
-**Status:** Wacht op akkoord van Ilian
+**Status:** Goedgekeurd door Ilian op 2026-12-15
 
 ## Werkwijze in deze ronde
 - We werken rechtstreeks op `main`. Geen branches en geen pull requests.

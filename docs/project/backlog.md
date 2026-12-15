@@ -132,7 +132,7 @@ Test cases:
 
 ### US-02.2: Voorbeeldprojecten op de home
 **Als** inspiratiezoeker **wil ik** voorbeeldprojecten zien, **zodat ik** er een kan starten.
-**PRD:** §2, open vraag 1 · **Status:** Idee · **Ronde:** nog niet gepland
+**PRD:** §2, open vraag 1 · **Status:** Idee · **Ronde:** Cool (30 dec)
 
 Acceptatiecriteria:
 - [ ] Een rij toont minstens 4 voorbeeldprojecten uit mockdata, met beeld, titel en alt-tekst.
@@ -161,7 +161,7 @@ Test cases:
 
 ### US-03.2: Klusplanner, stap voor stap
 **Als** beginner **wil ik** vragen beantwoorden over mijn ruimte, **zodat ik** een plan krijg.
-**PRD:** §3 (Klusplanner) · **Status:** Idee · **Ronde:** nog niet gepland
+**PRD:** §3 (Klusplanner) · **Status:** Idee · **Ronde:** T2 (18 dec)
 
 Acceptatiecriteria:
 - [ ] Voortgang toont "stap 2 van 4".
@@ -179,7 +179,7 @@ Test cases:
 
 ### US-03.3: Live visualisatie van de ruimte
 **Als** beginner **wil ik** zien hoe mijn ruimte eruitziet terwijl ik kies, **zodat ik** vertrouwen krijg.
-**PRD:** §3 (visualisatie) · **Status:** Idee · **Ronde:** nog niet gepland
+**PRD:** §3 (visualisatie) · **Status:** Idee · **Ronde:** T2 (18 dec)
 
 Acceptatiecriteria:
 - [ ] Rechts naast de vraag staat een voorbeeld dat meeverandert met de maten en keuzes.
