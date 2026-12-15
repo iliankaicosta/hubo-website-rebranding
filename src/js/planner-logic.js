@@ -26,13 +26,19 @@ export function secondSizeName(projectId) {
   return HEIGHT_PROJECTS.includes(projectId) ? 'hoogte' : 'lengte';
 }
 
+// "tussen 0,5 en 20 m", for explanations and error messages.
+export function sizeLimitsText() {
+  const meters = (cm) => String(cm / 100).replace('.', ',');
+  return `tussen ${meters(MIN_CM)} en ${meters(MAX_CM)} m`;
+}
+
 // validateDimensions works in centimeters; the screen converts typed meters with parseMeters first.
 function checkSize(name, value) {
   const text = String(value ?? '').trim();
-  if (text === '') return `Vul de ${name} van je ruimte in, tussen 0,5 en 20 m.`;
+  if (text === '') return `Vul de ${name} van je ruimte in, ${sizeLimitsText()}.`;
   const number = Number(text.replace(',', '.'));
   if (!Number.isFinite(number) || number < MIN_CM || number > MAX_CM) {
-    return `De ${name} moet een getal tussen 0,5 en 20 m zijn.`;
+    return `De ${name} moet een getal ${sizeLimitsText()} zijn.`;
   }
   return null;
 }

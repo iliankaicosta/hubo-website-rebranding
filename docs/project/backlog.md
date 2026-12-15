@@ -466,7 +466,7 @@ Test cases:
 
 Acceptatiecriteria:
 - [x] Schuifjes voor breedte en hoogte/lengte, ook typen, met foutmelding buiten het bereik (T2 gebouwd: maten in meters met komma en twee decimalen, typen van 0,5 tot 20 m, schuifje van 0,5 tot 8 m in stappen van 5 cm).
-- [ ] De virtuele ruimte past live mee met de schuifjes (volgt met US-03.10, T3).
+- [x] De virtuele ruimte past live mee met de schuifjes (T3: tekening van muur of vloer met m²; verfroller volgt met US-03.10).
 - [ ] "Scan met iPhone" is een nagebootste demo (QR, scanbeeld, gevonden maten met bijstellen); duidelijk als demo.
 
 Test cases:

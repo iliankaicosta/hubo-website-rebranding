@@ -1,6 +1,7 @@
 // Klusplanner screen (US-03.2): four steps, one question at a time.
 import { matchProjects } from './match-projects.js';
-import { validateDimensions, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
+import { createRoomPanel } from './panel.js';
+import { validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
 const UNIT_TEXT = { liter: 'liter verf', pak: 'pakken laminaat', bevestiging: 'bevestigingen', m2: 'm² tegels' };
@@ -10,6 +11,9 @@ const PHASE_OF_STEP = [0, 1, 1, 2];
 const DEFAULT_ADVISOR_ID = 'a1';
 
 const STEP_HASH = /^#stap-([1-4])$/;
+
+// One hashchange listener per window, also when the planner is started again.
+const hashListeners = new WeakMap();
 
 export function initPlanner({ document, data, search = '', container }) {
   const main = container ?? document.getElementById('inhoud');
@@ -48,6 +52,7 @@ export function initPlanner({ document, data, search = '', container }) {
   }
 
   const SLIDER_STEP = 5;
+  const SLIDER_KEYS = ['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'];
   // Typed meters to centimeters for the logic; invalid text stays invalid (never read as centimeters).
   const toCm = (v) => parseMeters(v) ?? (String(v).trim() === '' ? '' : 'ongeldig');
   const meterText = formatMeters;
@@ -70,6 +75,10 @@ export function initPlanner({ document, data, search = '', container }) {
     input.addEventListener('input', () => {
       onInput(input.value);
       show(input.value);
+    });
+    // Above the slider range the thumb sits at the maximum; a key would silently overwrite the typed size.
+    slider.addEventListener('keydown', (event) => {
+      if (SLIDER_KEYS.includes(event.key) && parseMeters(input.value) > SLIDER_MAX_CM) event.preventDefault();
     });
     slider.addEventListener('input', () => {
       input.value = formatMeters(Number(slider.value));
@@ -143,14 +152,20 @@ export function initPlanner({ document, data, search = '', container }) {
     ][state.step - 1];
   }
 
-  const advisorBox = el('aside', { className: 'planner-advisor' });
+  // Image and bubble stay the same elements, so the live region exists before its text changes.
+  const advisorImage = el('img');
+  const advisorBubble = el('p', { className: 'advisor-bubble' });
+  advisorBubble.setAttribute('aria-live', 'polite');
+  const advisorBox = el('aside', { className: 'planner-advisor' }, advisorImage, advisorBubble);
   function showAdvisor() {
     const advisor = advisorFor(state.project);
-    advisorBox.replaceChildren(
-      el('img', { src: advisor.image.src, alt: advisor.image.alt }),
-      el('p', { className: 'advisor-bubble' }, bubbleText(advisor.name))
-    );
+    Object.assign(advisorImage, { src: advisor.image.src, alt: advisor.image.alt });
+    const text = bubbleText(advisor.name);
+    if (advisorBubble.textContent !== text) advisorBubble.textContent = text;
   }
+
+  const roomPanel = createRoomPanel(document);
+  const showRoom = () => roomPanel.update(state.width, state.height, state.project);
 
   function progressBar() {
     const current = PHASE_OF_STEP[state.step - 1];
@@ -210,6 +225,7 @@ export function initPlanner({ document, data, search = '', container }) {
       select.append(el('option', { value: '' }, 'Kies een project'));
       (recognised ? match.projects : data.projects).forEach((p) => select.append(el('option', { value: p.id, selected: p.id === state.project }, p.name)));
       const summary = el('div', { className: 'project-summary' });
+      summary.setAttribute('aria-live', 'polite');
       const showSummary = () => {
         summary.replaceChildren();
         const p = data.projects.find((x) => x.id === state.project);
@@ -261,9 +277,15 @@ export function initPlanner({ document, data, search = '', container }) {
       }
       const secondName = `${second[0].toUpperCase()}${second.slice(1)}`;
       body = [
-        el('p', {}, `Meet de breedte en de ${second} op. Vul ze in meter (m) in, tussen 0,5 en 20 m.`),
-        sizeField('breedte', 'Breedte in m', 'Breedte schuifje', state.width, (v) => (state.width = v)),
-        sizeField(second, `${secondName} in m`, `${secondName} schuifje`, state.height, (v) => (state.height = v)),
+        el('p', {}, `Meet de breedte en de ${second} op. Vul ze in meter (m) in, ${sizeLimitsText()}.`),
+        sizeField('breedte', 'Breedte in m', 'Breedte schuifje', state.width, (v) => {
+          state.width = v;
+          showRoom();
+        }),
+        sizeField(second, `${secondName} in m`, `${secondName} schuifje`, state.height, (v) => {
+          state.height = v;
+          showRoom();
+        }),
         el('p', {}, el('a', { href: 'winkel.html' }, 'Een adviseur helpt me')),
       ];
     } else if (state.step === 3) {
@@ -329,6 +351,7 @@ export function initPlanner({ document, data, search = '', container }) {
     const status = el('p', { className: 'planner-status', role: 'status' });
     if (state.notFound && state.step === 1) status.textContent = 'Dat project vinden we niet. Kies hieronder een project uit de lijst.';
     showAdvisor();
+    if (state.step === 2) showRoom();
     root.replaceChildren(
       // Top level: the big journey bar, with the steps of the plan itself right under it.
       el('div', { className: 'planner-top' }, progressBar(), yourSteps()),
@@ -342,7 +365,7 @@ export function initPlanner({ document, data, search = '', container }) {
         alert,
         nav
       ),
-      el('div', { className: 'planner-side' }, advisorBox))
+      el('div', { className: 'planner-side' }, ...(state.step === 2 ? [roomPanel.element] : []), advisorBox))
     );
     if (moveFocus) heading.focus();
   }
@@ -352,7 +375,10 @@ export function initPlanner({ document, data, search = '', container }) {
     win.history.replaceState(null, '', `#stap-${state.step}`);
   }
   render();
-  win.addEventListener('hashchange', onHashChange);
+  hashListeners.get(win)?.abort();
+  const listener = new win.AbortController();
+  hashListeners.set(win, listener);
+  win.addEventListener('hashchange', onHashChange, { signal: listener.signal });
 }
 
 // Start by ourselves only on the klusplanner page (the home hero imports this file and starts the planner itself).

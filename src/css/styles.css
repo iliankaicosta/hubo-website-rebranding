@@ -126,6 +126,14 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .progress-digit { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-blue-10); color: var(--color-blue); }
 .progress-bar li.is-done .progress-digit, .progress-bar li[aria-current="step"] .progress-digit { background: var(--color-blue); color: var(--color-white); }
 .planner-side { display: flex; flex-direction: column; gap: 16px; }
+.room-panel { margin: 0; padding: 16px; background: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: 12px; }
+.room-stage { position: relative; aspect-ratio: 4 / 3; max-height: 50vh; width: 100%; }
+/* The viewBox is the room in cm, so the surface fills the stage in its real proportions. */
+.room-drawing { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); overflow: visible; }
+.room-drawing rect { fill: var(--color-blue); fill-opacity: 0.1; stroke: var(--color-blue); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.room-drawing[data-surface="vloer"] rect { fill-opacity: 0.2; }
+.room-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 12px; color: var(--color-text); }
+.room-area { color: var(--color-blue); font-family: var(--font-heading); font-weight: 900; font-size: 1.25rem; }
 .planner-advisor { display: flex; align-items: center; gap: 12px; }
 .planner-advisor img { width: 96px; height: 96px; flex: none; border-radius: 50%; background: var(--color-blue-10); }
 .advisor-bubble { position: relative; margin: 0; padding: 12px 16px; background: var(--color-blue-10); color: var(--color-text); border-radius: 12px; }
