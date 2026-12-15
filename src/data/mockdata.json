@@ -6,8 +6,16 @@
       "description": "Geef een kamer in een weekend een frisse nieuwe kleur.",
       "level": "Beginner",
       "estimatedTime": "3 tot 5 uur",
-      "keywords": ["verven", "muur", "kleur", "schilderen"],
-      "rooms": ["slaapkamer", "living"],
+      "keywords": [
+        "verven",
+        "muur",
+        "kleur",
+        "schilderen"
+      ],
+      "rooms": [
+        "slaapkamer",
+        "living"
+      ],
       "image": {
         "src": "assets/images/hero-placeholder.svg",
         "alt": "Een witte muur met een verfroller en een blik verf"
@@ -33,7 +41,8 @@
           "productId": "p05",
           "quantity": 2
         }
-      ]
+      ],
+      "advisorId": "a1"
     },
     {
       "id": "laminaat-leggen",
@@ -41,8 +50,15 @@
       "description": "Leg zelf een warme, stevige vloer in je living.",
       "level": "Gemiddeld",
       "estimatedTime": "1 dag",
-      "keywords": ["laminaat", "vloer", "leggen"],
-      "rooms": ["living", "slaapkamer"],
+      "keywords": [
+        "laminaat",
+        "vloer",
+        "leggen"
+      ],
+      "rooms": [
+        "living",
+        "slaapkamer"
+      ],
       "image": {
         "src": "assets/images/hero-placeholder.svg",
         "alt": "Laminaatplanken die in een living worden gelegd"
@@ -60,7 +76,8 @@
           "productId": "p08",
           "quantity": 6
         }
-      ]
+      ],
+      "advisorId": "a2"
     },
     {
       "id": "rek-ophangen",
@@ -68,8 +85,15 @@
       "description": "Hang een stevig wandrek op en maak meteen extra plaats.",
       "level": "Beginner",
       "estimatedTime": "1 tot 2 uur",
-      "keywords": ["rek", "ophangen", "schap"],
-      "rooms": ["living", "slaapkamer"],
+      "keywords": [
+        "rek",
+        "ophangen",
+        "schap"
+      ],
+      "rooms": [
+        "living",
+        "slaapkamer"
+      ],
       "image": {
         "src": "assets/images/hero-placeholder.svg",
         "alt": "Een houten wandrek aan een witte muur"
@@ -83,7 +107,8 @@
           "productId": "p10",
           "quantity": 1
         }
-      ]
+      ],
+      "advisorId": "a1"
     },
     {
       "id": "badkamer-betegelen",
@@ -91,8 +116,14 @@
       "description": "Geef je badkamermuur een frisse look met nieuwe tegels.",
       "level": "Gevorderd",
       "estimatedTime": "1 tot 2 dagen",
-      "keywords": ["tegels", "betegelen", "badkamer"],
-      "rooms": ["badkamer"],
+      "keywords": [
+        "tegels",
+        "betegelen",
+        "badkamer"
+      ],
+      "rooms": [
+        "badkamer"
+      ],
       "image": {
         "src": "assets/images/hero-placeholder.svg",
         "alt": "Witte wandtegels op een badkamermuur"
@@ -114,7 +145,8 @@
           "productId": "p14",
           "quantity": 1
         }
-      ]
+      ],
+      "advisorId": "a3"
     }
   ],
   "products": [
@@ -264,19 +296,81 @@
       "id": "a1",
       "name": "Sofie",
       "expertise": "Verf en wandafwerking",
-      "storeId": "s1"
+      "storeId": "s1",
+      "role": "Adviseur verf en wandafwerking",
+      "image": {
+        "src": "assets/images/advisor-sofie.svg",
+        "alt": "Illustratie van Sofie, adviseur verf en wandafwerking"
+      }
     },
     {
       "id": "a2",
       "name": "Joren",
       "expertise": "Vloeren en plinten",
-      "storeId": "s1"
+      "storeId": "s1",
+      "role": "Adviseur vloeren en plinten",
+      "image": {
+        "src": "assets/images/advisor-joren.svg",
+        "alt": "Illustratie van Joren, adviseur vloeren en plinten"
+      }
     },
     {
       "id": "a3",
       "name": "Amina",
       "expertise": "Tegelwerk en badkamers",
-      "storeId": "s2"
+      "storeId": "s2",
+      "role": "Adviseur tegelwerk en badkamers",
+      "image": {
+        "src": "assets/images/advisor-amina.svg",
+        "alt": "Illustratie van Amina, adviseur tegelwerk en badkamers"
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "id": "emma",
+      "name": "Emma",
+      "advisorId": "a1",
+      "projects": [
+        {
+          "projectId": "muur-schilderen",
+          "status": "lopend"
+        },
+        {
+          "projectId": "rek-ophangen",
+          "status": "afgerond"
+        }
+      ]
+    },
+    {
+      "id": "jeroen",
+      "name": "Jeroen",
+      "advisorId": "a2",
+      "projects": [
+        {
+          "projectId": "laminaat-leggen",
+          "status": "lopend"
+        },
+        {
+          "projectId": "muur-schilderen",
+          "status": "lopend"
+        }
+      ]
+    },
+    {
+      "id": "karim",
+      "name": "Karim",
+      "advisorId": "a3",
+      "projects": [
+        {
+          "projectId": "badkamer-betegelen",
+          "status": "lopend"
+        },
+        {
+          "projectId": "muur-schilderen",
+          "status": "afgerond"
+        }
+      ]
     }
   ]
 }

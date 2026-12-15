@@ -409,11 +409,12 @@ Test cases:
 
 ### US-03.7: Voorbeeldklussen en profielen
 **Als** bezoeker **wil ik** een profiel kiezen (Emma, Jeroen, Karim), **zodat ik** de site met eigen projecten zie. **Ronde:** T2 (18 dec)
+**Status:** In review
 
 Acceptatiecriteria:
-- [ ] De mockdata bevat 3 profielen met eigen lopende en afgeronde projecten (nagebootst, geen echt account).
-- [ ] Het profielmenu rechtsboven toont de naam, "Mijn projecten", "Wissel profiel (demo)"; de keuze blijft in de browser bewaard.
-- [ ] Elke persona heeft een adviseur (Sofie, Joren, Amina) die past bij de klus.
+- [x] De mockdata bevat 3 profielen met eigen lopende en afgeronde projecten (nagebootst, geen echt account).
+- [x] Het profielmenu rechtsboven toont de naam, "Mijn projecten", "Wissel profiel (demo)"; de keuze blijft in de browser bewaard.
+- [x] Elke persona heeft een adviseur (Sofie, Joren, Amina) die past bij de klus.
 
 Test cases:
 - TC-03.7.a: Gegeven profiel Emma, wanneer ik de projecten lees, dan staat er 1 lopend project.

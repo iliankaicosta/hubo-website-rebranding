@@ -13,6 +13,18 @@
   <header class="site-header">
     <a href="./" class="logo-link"><img src="assets/images/logo-hubo.svg" alt="HUBO"></a>
     <a href="klusplanner.html" class="btn-start">Start een project</a>
+    <div class="profile-menu">
+      <button type="button" class="profile-toggle" aria-expanded="false" aria-controls="profile-panel">Niet ingelogd (demo)</button>
+      <div id="profile-panel" class="profile-panel">
+        <a href="klusplanner.html">Mijn projecten</a>
+        <div role="group" aria-label="Wissel profiel (demo)" class="profile-switch">
+          <button type="button" data-profile="emma">Emma</button>
+          <button type="button" data-profile="jeroen">Jeroen</button>
+          <button type="button" data-profile="karim">Karim</button>
+        </div>
+        <p class="profile-note">Inloggen is nagebootst: dit is een demo.</p>
+      </div>
+    </div>
     <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-menu">Menu</button>
     <nav aria-label="Hoofdmenu">
       <ul id="main-menu" class="menu">
