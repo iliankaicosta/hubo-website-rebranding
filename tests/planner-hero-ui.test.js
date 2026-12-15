@@ -1,3 +1,4 @@
+// Changed: feedback demo T2 twee decimalen - sizes show two decimals (4,00), slider step 5 cm; assertions kept.
 // Changed: feedback demo T2 meters - typed sizes, field values and units are now meters with a comma (cm -> m, '400' -> '4,0'); assertions kept.
 // US-03.9 deel 3: voortgangsbalk, "Jouw stappen", adviseur met ballon, laatste scherm en reviewpunten.
 //
@@ -173,7 +174,7 @@ describe('US-03.9 Jouw stappen (B) - compact version (feedback demo T2)', () => 
     expect(flat(items[0].querySelector('.step-number').textContent)).toBe('✓');
     expect(flat(items[0].querySelector('.step-value').textContent)).toBe('Muur schilderen');
     expect(items[1].classList.contains('is-done')).toBe(true);
-    expect(flat(items[1].querySelector('.step-value').textContent)).toBe('3,0 × 4,0 m');
+    expect(flat(items[1].querySelector('.step-value').textContent)).toBe('3,00 × 4,00 m');
     expect(items[2].classList.contains('is-current')).toBe(true);
     expect(flat(items[2].querySelector('.step-number').textContent)).toBe('3');
     expect(hiddenText(items[2])).toContain('nu bezig');
@@ -205,7 +206,7 @@ describe('US-03.9 Jouw stappen (B) - compact version (feedback demo T2)', () => 
   it('a done step is one button (type=button, class step-button) named "Wijzig <label>" showing label and value', async () => {
     const w = await toStep('muur-schilderen', 3);
     const items = stepItems(w);
-    [[0, 'Klus', 'Muur schilderen'], [1, 'Ruimte', '3,0 × 4,0 m']].forEach(([i, label, value]) => {
+    [[0, 'Klus', 'Muur schilderen'], [1, 'Ruimte', '3,00 × 4,00 m']].forEach(([i, label, value]) => {
       const buttons = items[i].querySelectorAll('button');
       expect(buttons.length).toBe(1);
       const b = buttons[0];
@@ -432,12 +433,12 @@ describe('review compact step row: narrow screens and clarity', () => {
     }
   });
 
-  it('on narrow screens (max-width media query) the step row is a 2 x 2 grid', () => {
+  // Changed: feedback demo T2 horizontaal - the 2 x 2 grid on narrow screens is gone: no media query makes .your-steps ol 2 columns.
+  it('on narrow screens the step row stays one row of 4: no max-width media query turns it into 2 columns', () => {
     const narrow = [...stylesheet.matchAll(/@media\s*\(max-width:\s*([\d.]+)(em|px)\)\s*\{([\s\S]*?\})\s*\}/g)];
     const hit = narrow.find((m) => /\.your-steps\s+ol[^{}]*\{[^}]*repeat\(\s*2\s*,/.test(m[3]));
-    expect(hit, 'no max-width media query with repeat(2, ...) for .your-steps ol').toBeTruthy();
-    const px = hit[2] === 'em' ? Number(hit[1]) * 16 : Number(hit[1]);
-    expect(px).toBeGreaterThanOrEqual(400);
+    expect(hit, 'a max-width media query still makes .your-steps ol 2 columns').toBeFalsy();
+    expect(rulesFor('.your-steps ol')).toMatch(/repeat\(\s*4\s*,/);
   });
 
   it('a step still to do has no background, so the current step stands out', () => {

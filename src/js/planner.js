@@ -47,14 +47,12 @@ export function initPlanner({ document, data, search = '', container }) {
     return node;
   }
 
-  const SLIDER_STEP = 10;
+  const SLIDER_STEP = 5;
   // Typed meters to centimeters for the logic; invalid text stays invalid (never read as centimeters).
   const toCm = (v) => parseMeters(v) ?? (String(v).trim() === '' ? '' : 'ongeldig');
-  // 550 -> "5,5", 545 -> "5,45": show the real value when it is not a multiple of 10 cm.
-  const meterText = (cm) => (cm % 10 === 0 ? formatMeters(cm) : (cm / 100).toFixed(2).replace('.', ','));
+  const meterText = formatMeters;
 
-  // One size row: label and big value on top, slider below, text field with unit under that.
-  // The text field comes before the slider in the DOM; CSS puts the slider first.
+  // One size row: label and value on top, then slider, text field and unit on one line.
   function sizeField(id, labelText, sliderLabel, value, onInput) {
     const input = el('input', { id, type: 'text', value, inputMode: 'decimal', autocomplete: 'off' });
     const slider = el('input', { id: `${id}-schuif`, type: 'range', className: 'size-slider', min: String(MIN_CM), max: String(MAX_CM), step: String(SLIDER_STEP) });
@@ -86,10 +84,14 @@ export function initPlanner({ document, data, search = '', container }) {
       'div',
       { className: 'size-row' },
       el('div', { className: 'size-head' }, el('label', { htmlFor: id }, labelText), readout),
-      // DOM order equals the visual order, so Tab goes slider first, then the typed field.
-      el('label', { htmlFor: slider.id, className: 'visually-hidden' }, sliderLabel),
-      slider,
-      el('div', { className: 'size-type' }, input, el('span', { className: 'unit' }, 'm'), el('span', { className: 'size-hint' }, 'of typ de maat'))
+      el(
+        'div',
+        { className: 'size-control' },
+        el('label', { htmlFor: slider.id, className: 'visually-hidden' }, sliderLabel),
+        slider,
+        input,
+        el('span', { className: 'unit' }, 'm')
+      )
     );
   }
 
@@ -265,8 +267,8 @@ export function initPlanner({ document, data, search = '', container }) {
       const second = secondSizeName(state.project);
       if (!state.sizesStarted) {
         state.sizesStarted = true;
-        state.width = '4,0';
-        state.height = '3,0';
+        state.width = '4,00';
+        state.height = '3,00';
       }
       const secondName = `${second[0].toUpperCase()}${second.slice(1)}`;
       body = [

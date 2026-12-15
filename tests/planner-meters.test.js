@@ -1,3 +1,4 @@
+// Changed: feedback demo T2 twee decimalen - sizes show two decimals (4,00), slider step 5 cm; assertions kept.
 // Feedback demo T2: sizes in meters with a comma, cleaner size rows. Internally everything stays cm.
 // Conventions (the build must follow these):
 // - planner-logic.js exports parseMeters(text) -> cm (rounded to whole cm) or null, accepts comma and dot,
@@ -54,7 +55,7 @@ describe('parseMeters and formatMeters', () => {
     expect(parseMeters(text)).toBeNull();
   });
 
-  it.each([[550, '5,5'], [400, '4,0'], [200, '2,0'], [800, '8,0'], [260, '2,6']])('formatMeters(%i) gives %s', async (cm, text) => {
+  it.each([[550, '5,50'], [400, '4,00'], [345, '3,45'], [200, '2,00'], [800, '8,00'], [260, '2,60']])('formatMeters(%i) gives %s', async (cm, text) => {
     const { formatMeters } = await logic();
     expect(formatMeters(cm)).toBe(text);
   });
@@ -71,11 +72,11 @@ describe('stap 2 in meters (feedback demo T2)', () => {
     expect(flat($(w, 'main').textContent)).toContain(`Meet de breedte en de ${word} op. Vul ze in meter (m) in, tussen 2 en 8 m.`);
   });
 
-  it('the text fields have inputmode="decimal" and start at 4,0 and 3,0', async () => {
+  it('the text fields have inputmode="decimal" and start at 4,00 and 3,00', async () => {
     const w = await step2();
     for (const id of ['breedte', 'hoogte']) expect($(w, `#${id}`).getAttribute('inputmode')).toBe('decimal');
-    expect($(w, '#breedte').value).toBe('4,0');
-    expect($(w, '#hoogte').value).toBe('3,0');
+    expect($(w, '#breedte').value).toBe('4,00');
+    expect($(w, '#hoogte').value).toBe('3,00');
   });
 
   it.each([['5,5', 550], ['5.5', 550], ['5', 500]])('typing %s is valid and ends up as the right size', async (typed, cm) => {
@@ -84,7 +85,7 @@ describe('stap 2 in meters (feedback demo T2)', () => {
     expect($(w, '#breedte-schuif').value).toBe(String(cm));
     next(w);
     expect(flat($(w, 'section.your-steps .step-count').textContent)).toBe('Stap 3 van 4');
-    expect(stepValue(w).startsWith(`${(cm / 100).toFixed(1).replace('.', ',')} ×`)).toBe(true);
+    expect(stepValue(w).startsWith(`${(cm / 100).toFixed(2).replace('.', ',')} ×`)).toBe(true);
   });
 
   it.each(['450', 'abc', '1,9', '8,1', '0'])('typing %s shows the error with "tussen 2 en 8 m" and stays on step 2', async (bad) => {
@@ -99,10 +100,11 @@ describe('stap 2 in meters (feedback demo T2)', () => {
     const w = await step2();
     fire(w, 'breedte', '5,45');
     expect($(w, '#breedte').value).toBe('5,45');
-    expect($(w, '#breedte-schuif').value).toBe('550');
+    // Changed: feedback demo T2 twee decimalen - slider step is 5 cm, so 5,45 lands on 545.
+    expect($(w, '#breedte-schuif').value).toBe('545');
     expect($(w, '#breedte-schuif').getAttribute('aria-valuetext')).toBe('5,45 meter');
     next(w);
-    expect(stepValue(w).startsWith('5,45 ×') || stepValue(w).startsWith('5,5 ×')).toBe(true);
+    expect(stepValue(w).startsWith('5,45 ×')).toBe(true);
   });
 
   it('an invalid or empty field gives the slider aria-valuetext "ongeldige waarde" and leaves it in place', async () => {
@@ -113,13 +115,13 @@ describe('stap 2 in meters (feedback demo T2)', () => {
       expect($(w, '#breedte-schuif').value, bad).toBe('400');
     }
     fire(w, 'breedte', '5,5');
-    expect($(w, '#breedte-schuif').getAttribute('aria-valuetext')).toBe('5,5 meter');
+    expect($(w, '#breedte-schuif').getAttribute('aria-valuetext')).toBe('5,50 meter');
   });
 
-  it('Jouw stappen shows 4,0 × 3,0 m after step 2 and the result shows m² with a comma', async () => {
+  it('Jouw stappen shows 4,00 × 3,00 m after step 2 and the result shows m² with a comma', async () => {
     const w = await step2();
     next(w);
-    expect(stepValue(w)).toBe('4,0 × 3,0 m');
+    expect(stepValue(w)).toBe('4,00 × 3,00 m');
     $(w, 'input[type="radio"]').click();
     next(w);
     expect($(w, '#plan-result').textContent).toContain('12,0 m²');
@@ -164,12 +166,12 @@ describe('schonere maatrij (feedback demo T2)', () => {
     const readout = (i) => $$(w, 'div.size-row')[i].querySelector('output.size-readout');
     expect(readout(0)).not.toBeNull();
     expect(readout(0).getAttribute('aria-hidden')).toBe('true');
-    expect(flat(readout(0).textContent)).toBe('4,0 m');
-    expect(flat(readout(1).textContent)).toBe('3,0 m');
+    expect(flat(readout(0).textContent)).toBe('4,00 m');
+    expect(flat(readout(1).textContent)).toBe('3,00 m');
     fire(w, 'breedte-schuif', '550');
-    expect(flat(readout(0).textContent)).toBe('5,5 m');
+    expect(flat(readout(0).textContent)).toBe('5,50 m');
     fire(w, 'hoogte', '2,5');
-    expect(flat(readout(1).textContent)).toBe('2,5 m');
+    expect(flat(readout(1).textContent)).toBe('2,50 m');
   });
 
   it('each text field is followed by a visible span.unit "m"', async () => {

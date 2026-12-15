@@ -11,9 +11,9 @@ export function parseMeters(text) {
   return cm >= MIN_CM && cm <= MAX_CM ? cm : null;
 }
 
-// 550 -> "5,5" (one decimal, comma).
+// 550 -> "5,50" (two decimals, comma).
 export function formatMeters(cm) {
-  return (Math.round(cm / 10) / 10).toFixed(1).replace('.', ',');
+  return (Math.round(cm) / 100).toFixed(2).replace('.', ',');
 }
 
 // Wall, tiled-wall and shelf jobs measure a height; the floor job measures a length.
