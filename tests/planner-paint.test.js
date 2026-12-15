@@ -426,3 +426,148 @@ describe('the drawing while sliding on a phone', () => {
     expect(visualOrder(w, 'aside.planner-advisor', phone), 'advisor stays below the question in step 1').toBeGreaterThanOrEqual(order(styleOf(get(w, '.planner-main'), phone)));
   });
 });
+
+// The painted wall has the proportions of the real wall.
+// Conventions (the build must follow these):
+// - .room-paint is the box of the visible wall; .paint-wall fills it, the lanes and the roller stay inside its coordinates.
+// - panel.js fits that box (contain) in .room-stage and sets --paint-width and --paint-height in px, inline on
+//   .room-paint or an ancestor. styles.css uses them as width and height of .room-paint.
+// - The stage is measured with clientWidth/clientHeight (or getBoundingClientRect), on every valid size change and
+//   whenever window.ResizeObserver reports a new stage size. No container query units.
+// - At least 53px of the stage height stays free: the roller handle hangs that far below the wall.
+describe('the painted wall has the proportions of the entered sizes', () => {
+  const HANDLE = 53;
+
+  async function setup(stage = { width: 400, height: 300 }) {
+    const size = { ...stage };
+    const observers = [];
+    const dom = new JSDOM(htmlOf('klusplanner.html'), { url: 'http://localhost/klusplanner.html?project=muur-schilderen' });
+    const w = dom.window;
+    const proto = w.HTMLElement.prototype;
+    const isStage = (el) => el.classList.contains('room-stage');
+    Object.defineProperty(proto, 'clientWidth', { configurable: true, get() { return isStage(this) ? size.width : 0; } });
+    Object.defineProperty(proto, 'clientHeight', { configurable: true, get() { return isStage(this) ? size.height : 0; } });
+    const rect = w.Element.prototype.getBoundingClientRect;
+    w.Element.prototype.getBoundingClientRect = function () {
+      return isStage(this) ? { x: 0, y: 0, top: 0, left: 0, right: size.width, bottom: size.height, ...size } : rect.call(this);
+    };
+    w.ResizeObserver = class {
+      constructor(callback) { this.callback = callback; this.targets = new Set(); observers.push(this); }
+      observe(target) { this.targets.add(target); }
+      unobserve(target) { this.targets.delete(target); }
+      disconnect() { this.targets.clear(); }
+    };
+    const resize = (next) => {
+      Object.assign(size, next);
+      for (const o of observers) {
+        if (o.targets.size) o.callback([...o.targets].map((target) => ({ target, contentRect: { ...size } })), o);
+      }
+    };
+    const { initPlanner } = await import(/* @vite-ignore */ resolve(root, 'src/js/planner.js'));
+    initPlanner({ document: w.document, data, search: '?project=muur-schilderen' });
+    next(w);
+    resize({}); // a real ResizeObserver reports once after the first layout
+    const px = (prop) => {
+      for (let el = paint(w); el; el = el.parentElement) {
+        const value = el.style.getPropertyValue(prop).trim();
+        if (value) {
+          expect(value, prop).toMatch(/^[\d.]+px$/);
+          return parseFloat(value);
+        }
+      }
+      throw new Error(`${prop} is not set on .room-paint or an ancestor`);
+    };
+    const wall = () => ({ width: px('--paint-width'), height: px('--paint-height') });
+    const enter = (width, height) => {
+      fire(w, 'breedte', width);
+      fire(w, 'hoogte', height);
+    };
+    return { w, size, resize, wall, enter };
+  }
+
+  function expectFits(box, stage, ratio) {
+    expect(box.width / box.height / ratio, 'width : height').toBeCloseTo(1, 1);
+    expect(box.width).toBeGreaterThan(0);
+    expect(box.height).toBeGreaterThan(0);
+    expect(box.width, 'no overflow in width').toBeLessThanOrEqual(stage.width);
+    expect(box.height + HANDLE, 'no overflow in height, roller handle included').toBeLessThanOrEqual(stage.height);
+    expect(Math.max(box.width / stage.width, box.height / (stage.height - 70)), 'uses the available room').toBeGreaterThan(0.8);
+  }
+
+  it.each([
+    ['4,00', '3,00', 4 / 3],
+    ['2,00', '4,00', 0.5],
+    ['8,00', '0,50', 16],
+    ['0,50', '8,00', 1 / 16],
+    ['20,00', '0,50', 40],
+    ['0,50', '20,00', 1 / 40],
+  ])('a wall of %s by %s m is drawn in that proportion, inside the panel', async (width, height, ratio) => {
+    const t = await setup();
+    t.enter(width, height);
+    expectFits(t.wall(), t.size, ratio);
+  });
+
+  it('making the wall wider from 4,00 to 5,00 m changes the painted wall right away', async () => {
+    const t = await setup();
+    t.enter('4,00', '3,00');
+    const before = t.wall();
+    fire(t.w, 'breedte', '5,00');
+    const after = t.wall();
+    expect(after.width / after.height).toBeGreaterThan(before.width / before.height);
+    expectFits(after, t.size, 5 / 3);
+  });
+
+  it.each(['', 'abc'])('an invalid width "%s" keeps the last valid painted wall', async (invalid) => {
+    const t = await setup();
+    t.enter('5,00', '2,50');
+    const valid = t.wall();
+    fire(t.w, 'breedte', invalid);
+    expect(t.wall()).toEqual(valid);
+    expectFits(t.wall(), t.size, 2);
+  });
+
+  it('the painted wall is fitted again when the panel changes size', async () => {
+    const t = await setup();
+    t.enter('8,00', '2,00');
+    t.resize({ width: 280, height: 260 });
+    expectFits(t.wall(), t.size, 4);
+  });
+
+  it('the painted wall changes shape without remounting the animation', async () => {
+    const t = await setup();
+    t.enter('4,00', '3,00');
+    const layer = paint(t.w);
+    const moving = [layer, roller(t.w), ...lanes(t.w)];
+    const observer = new t.w.MutationObserver(() => {});
+    observer.observe(t.w.document.body, { childList: true, subtree: true });
+    t.enter('2,00', '4,00');
+    const removed = observer.takeRecords().flatMap((r) => [...r.removedNodes]);
+    observer.disconnect();
+    expectFits(t.wall(), t.size, 0.5);
+    expect(removed.some((node) => moving.some((m) => node === m || node.contains(m))), 'paint was detached').toBe(false);
+    expect(paint(t.w)).toBe(layer);
+  });
+
+  it('the stylesheet gives the paint layer the fitted width and height', async () => {
+    const w = await step2();
+    const s = styleOf(paint(w));
+    expect(s.width ?? '').toContain('var(--paint-width');
+    expect(s.height ?? '').toContain('var(--paint-height');
+  });
+
+  it('wall surface, lanes and roller are sized relative to that paint layer', async () => {
+    const w = await step2();
+    expect(styleOf(get(w, '.room-paint > .paint-wall')).inset).toMatch(/^0(px)?$/);
+    for (const lane of lanes(w)) {
+      expect(lane.parentElement.matches('.paint-wall')).toBe(true);
+      expect(styleOf(lane).width).toMatch(/%$/);
+    }
+    expect(roller(w).parentElement).toBe(paint(w));
+    expect(styleOf(roller(w)).width).toMatch(/%$/);
+    expect(styleOf(roller(w)).height).toBe('100%');
+  });
+
+  it('the stylesheet does not use container query units', () => {
+    expect(css).not.toMatch(/[\d.](cqw|cqh|cqi|cqb|cqmin|cqmax)\b|container-type/);
+  });
+});
