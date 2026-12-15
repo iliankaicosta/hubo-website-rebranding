@@ -116,3 +116,12 @@ Van eerst naar laatst. Basis blijft altijd staan.
 | 2026-12-13 | Vier voorgestelde stories (US-01.3, US-01.4, US-01.5, US-03.6) met test cases in de backlog | Gaten uit de stappen van de bezoeker |
 | 2026-12-13 | Storymap herschikt: kolommen Attract, Interact, Sale; rijen Basis, Cool, Straf met tussenstops T0 tot T5 | Verzoek van Ilian. US-03.4 (plan groeit blok per blok) verhuisd van onmisbaar (PRD §3) naar Cool; Ilian bevestigt of de PRD daarop aangepast wordt. Ook US-02.2 verhuist naar Cool, terwijl het goedgekeurde rondeplan 2 die story nog bevat: rondeplan 2 en 3 tot 5 worden bij de start van elke ronde opnieuw gemaakt volgens deze storymap |
 | 2026-12-15 | Nieuwe story US-02.3 (hero met projectomschrijving en persoonlijke adviseur) in Basis; de slimme zoekbalk uit Straf is daarin opgegaan | Ilian: de persoonlijke hulp uit het consult moet al in de hero zichtbaar zijn |
+
+## Aanvulling 2026-12-15: stories uit de goedgekeurde wireframes
+Zie `docs/project/rondes/ronde-03.md` en `docs/project/backlog.md`. Alles in de rij Basis (ronde 3):
+- T2 (18 dec): US-01.6 echt logo en blauwtinten; US-02.4 herkenning met trefwoorden; US-03.7 voorbeeldklussen en profielen; US-03.9 planner in de hero.
+- T3 (21 dec): US-03.10 animatiepaneel (muur); US-03.11 schuifjes; US-03.8 Mijn projecten; US-03.5 Mijn klusplan; US-05.3 camerascan-proef.
+- T4 (24 dec): US-04.1 Winkel en advies; US-03.10 (tegels en laminaat); US-01.7 vallende U; US-05.1 QR-plan; US-05.2 looproute.
+- T5 (27 dec): US-05.4 scanner; US-05.5 voortgang; US-03.11 nagebootste scan; US-01.5 toegankelijkheid.
+- Cool (30 dec): US-03.4, US-03.6, US-02.2, US-04.2 (klein, de vakmensen zitten al in US-04.1).
+

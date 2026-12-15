@@ -365,6 +365,110 @@ Test cases:
 - TC-05.5.b: Gegeven het laatste product bevestigd, wanneer ik "Naar volgend product" klik, dan zie ik dat de lijst klaar is.
 - TC-05.5.c: Gegeven "Reken mijn lijst af", wanneer ik klik, dan zie ik een conceptmelding en geen betaalformulier.
 
+## Nieuwe stories uit de goedgekeurde wireframes (ronde 3, 2026-12-15)
+Bron: `docs/project/wireframes/`, `docs/project/visueel-plan.html` en `docs/project/rondes/ronde-03.md`. Alle stories hieronder: **Status:** Klaar om te bouwen.
+
+### US-01.6: Huisstijl uitbreiden: blauwtinten en echt logo
+**Als** bezoeker **wil ik** het echte HUBO-logo zien in menu en footer, **zodat ik** de huisstijl direct herken. **Ronde:** T2 (18 dec)
+
+Acceptatiecriteria:
+- [ ] `styles.css` heeft de tokens `--color-blue-10` (#E9EBF3) en `--color-blue-20` (#D3D7E7), alleen voor achtergronden en randen.
+- [ ] Menu en footer tonen het logo uit `src/assets/images/` (geen getypte letters).
+- [ ] Geen rode tekst op blauw; wit op rood alleen groot en vet.
+
+Test cases:
+- TC-01.6.a: Gegeven `styles.css`, wanneer ik de tokens lees, dan bestaan beide blauwtinten met de juiste waarde.
+- TC-01.6.b: Gegeven elke pagina, wanneer ik het logo zoek, dan is het een afbeelding met alt-tekst "HUBO".
+- TC-01.6.c: Gegeven de CSS, wanneer ik hexcodes zoek buiten `:root`, dan vind ik er geen.
+
+### US-01.7: Animatie van de vallende U
+**Als** bezoeker **wil ik** de rode U in het logo zien vallen, **zodat de** site levendig begint. **Ronde:** T4 (24 dec)
+
+Acceptatiecriteria:
+- [ ] Bij laden valt de U één keer (1,8 s), stuitert twee keer en rust op zijn plek; H en B zijn heel tot de inslag, daarna opent de uitsnijding.
+- [ ] Bij "verminderde beweging" staat het logo meteen stil.
+
+Test cases:
+- TC-01.7.a: Gegeven verminderde beweging, wanneer de pagina laadt, dan heeft de U geen animatie.
+- TC-01.7.b: Gegeven het logo, wanneer ik de SVG lees, dan heeft het een toegankelijke naam en is de animatie alleen decoratie.
+
+### US-02.4: Herkenning met trefwoorden
+**Als** bezoeker **wil ik** dat de site uit mijn tekst herkent welke klus ik bedoel, **zodat ik** meteen passende opties zie. **Ronde:** T2 (18 dec)
+
+Acceptatiecriteria:
+- [ ] Elk project in de mockdata heeft `keywords` en een ruimte-lijst (slaapkamer, living, badkamer).
+- [ ] Een pure functie `matchProjects(tekst)` geeft de projecten gesorteerd op treffers en de herkende ruimte terug.
+- [ ] Stap 1 toont de beste match voorgeselecteerd, de rest als alternatief en de uitweg naar een adviseur; zonder treffers staan alle klussen neutraal.
+
+Test cases:
+- TC-02.4.a: Gegeven "ik wil mijn slaapkamer een nieuwe kleur geven", dan staat muur schilderen bovenaan met ruimte slaapkamer.
+- TC-02.4.b: Gegeven "nieuw laminaat in mijn living", dan staat laminaat leggen bovenaan met ruimte living.
+- TC-02.4.c: Gegeven tekst zonder treffers, dan zijn alle klussen neutraal en staat de uitweg naar een adviseur erbij.
+
+### US-03.7: Voorbeeldklussen en profielen
+**Als** bezoeker **wil ik** een profiel kiezen (Emma, Jeroen, Karim), **zodat ik** de site met eigen projecten zie. **Ronde:** T2 (18 dec)
+
+Acceptatiecriteria:
+- [ ] De mockdata bevat 3 profielen met eigen lopende en afgeronde projecten (nagebootst, geen echt account).
+- [ ] Het profielmenu rechtsboven toont de naam, "Mijn projecten", "Wissel profiel (demo)"; de keuze blijft in de browser bewaard.
+- [ ] Elke persona heeft een adviseur (Sofie, Joren, Amina) die past bij de klus.
+
+Test cases:
+- TC-03.7.a: Gegeven profiel Emma, wanneer ik de projecten lees, dan staat er 1 lopend project.
+- TC-03.7.b: Gegeven "Wissel profiel", wanneer ik Jeroen kies, dan zie ik 2 lopende projecten en blijft de keuze na verversen.
+- TC-03.7.c: Gegeven een project, wanneer ik de adviseur lees, dan hoort die bij de klus.
+
+### US-03.8: Mijn projecten
+**Als** bezoeker **wil ik** al mijn klussen zien, **zodat ik** kan verdergaan of een afgerond plan bekijken. **Ronde:** T3 (21 dec)
+
+Acceptatiecriteria:
+- [ ] Het menu heet "Mijn projecten" en opent een overzicht met lopende en afgeronde klussen, elk met status.
+- [ ] "Hervat" opent de planner op de juiste stap; "+ Nieuw project" leidt naar de planner.
+
+Test cases:
+- TC-03.8.a: Gegeven profiel Karim, wanneer ik de pagina lees, dan staan er 1 lopend en 1 afgerond project.
+- TC-03.8.b: Gegeven een planner bezig, wanneer ik "Hervat" klik, dan kom ik op de stap waar ik stopte.
+
+### US-03.9: Planner in de hero met voortgangsbalk en "Jouw stappen"
+**Als** bezoeker **wil ik** mijn plan maken in de hero van de home, **zodat ik** niet van pagina wissel. **Ronde:** T2 (18 dec)
+
+Acceptatiecriteria:
+- [ ] Na "Maak mijn plan" blijft de bezoeker op de home; de hero verandert per stap, de URL krijgt `#stap-N` en de terugknop werkt.
+- [ ] Zonder JavaScript is de knop een link naar `klusplanner.html`; die pagina toont dezelfde flow.
+- [ ] De voortgangsbalk (1 Beschrijf, 2 Plan, 3 Haal op) vult zich; "Jouw stappen" toont gekozen waarden met "wijzig".
+- [ ] Het laatste scherm leidt naar Mijn klusplan; per stap is er "Een adviseur helpt me".
+
+Test cases:
+- TC-03.9.a: Gegeven de hero, wanneer ik "Maak mijn plan" klik, dan blijf ik op de home en staat `#stap-1` in de URL.
+- TC-03.9.b: Gegeven stap 3, wanneer ik de terugknop gebruik, dan ga ik naar stap 2.
+- TC-03.9.c: Gegeven zonder JavaScript, dan wijst de knop naar `klusplanner.html`.
+- TC-03.9.d: Gegeven stap 3, wanneer ik "wijzig" bij Ruimte klik, dan ga ik naar die stap met mijn waarden.
+
+### US-03.10: Animatiepaneel per klus
+**Als** bezoeker **wil ik** rechts een animatie zien die past bij mijn klus, **zodat ik** vertrouwen krijg. **Ronde:** T3 (muur), T4 (tegels en laminaat)
+
+Acceptatiecriteria:
+- [ ] Muur schilderen: roller in 5 banen van boven naar beneden (6 s, met easing); tegels en laminaat volgen in T4.
+- [ ] Schakelaar Vlak / Met textuur (standaard textuur).
+- [ ] Tekstuitleg voor schermlezers; geen animatie bij verminderde beweging.
+
+Test cases:
+- TC-03.10.a: Gegeven een klus, wanneer ik het paneel lees, dan hoort de animatie bij die klus.
+- TC-03.10.b: Gegeven verminderde beweging, dan toont het paneel alleen het eindbeeld.
+- TC-03.10.c: Gegeven de schakelaar op Vlak, dan heeft het paneel geen textuur.
+
+### US-03.11: Maten met schuifjes en nagebootste iPhone-scan
+**Als** bezoeker **wil ik** mijn ruimte met schuifjes instellen of scannen, **zodat ik** snel maten heb. **Ronde:** T3 (schuifjes), T5 (scan)
+
+Acceptatiecriteria:
+- [ ] Schuifjes voor breedte en lengte (200 tot 800 cm), ook typen, met foutmelding buiten het bereik; de ruimte past live mee.
+- [ ] "Scan met iPhone" is een nagebootste demo (QR, scanbeeld, gevonden maten met bijstellen); duidelijk als demo.
+
+Test cases:
+- TC-03.11.a: Gegeven breedte 400, wanneer ik het schuifje naar 500 zet, dan staat de maat op 500 en verandert de ruimte.
+- TC-03.11.b: Gegeven een maat buiten 200 tot 800, dan zie ik een foutmelding.
+- TC-03.11.c: Gegeven "Scan met iPhone", dan zie ik de nagebootste scan en kan ik de gevonden maten bijstellen.
+
 ## Ideeën voor later
 - Foto-upload en LiDAR-scan als invoer van de klusplanner (besloten: later, 2026-12-13)
 - Zoekresultaten en echte AI-zoekbalk
