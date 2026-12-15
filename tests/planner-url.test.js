@@ -28,7 +28,8 @@ async function open(search = '', hash = '', extra = {}) {
 const $ = (w, sel) => w.document.querySelector(sel);
 const text = (w) => w.document.body.textContent.replace(/\s+/g, ' ');
 const button = (w, name) => [...w.document.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
-const title = (w) => $(w, 'main h2, .planner h2');
+// Changed: feedback demo T2 - the question heading is the focusable h2 (the step overview above it has its own h2).
+const title = (w) => $(w, 'main h2[tabindex="-1"], .planner h2[tabindex="-1"]');
 const field = (w, part) => {
   // Changed: US-03.9 deel 3: the second size is called 'Hoogte' for muur-schilderen and rek-ophangen.
   const parts = part === 'lengte' ? ['lengte', 'hoogte'] : [part];

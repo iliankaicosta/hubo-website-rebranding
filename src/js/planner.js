@@ -114,6 +114,7 @@ export function initPlanner({ document, data, search = '', container }) {
   function progressBar() {
     const current = PHASE_OF_STEP[state.step - 1];
     const bar = el('ol', { className: 'progress-bar' });
+    bar.setAttribute('aria-label', 'Jouw traject: beschrijven, plannen, ophalen');
     PHASES.forEach((name, i) => {
       const li = el('li', { className: i < current ? 'is-done' : '' }, el('span', { className: 'progress-digit' }, String(i + 1)), ` ${name}`);
       if (i === current) li.setAttribute('aria-current', 'step');
@@ -269,10 +270,11 @@ export function initPlanner({ document, data, search = '', container }) {
     if (state.notFound && state.step === 1) status.textContent = 'Dat project vinden we niet. Kies hieronder een project uit de lijst.';
     showAdvisor();
     root.replaceChildren(
-      el(
+      // Top level: the big journey bar, with the steps of the plan itself right under it.
+      el('div', { className: 'planner-top' }, progressBar(), yourSteps()),
+      el('div', { className: 'planner-columns' }, el(
         'div',
         { className: 'planner-main' },
-        progressBar(),
         ...(klus ? [el('div', { className: 'klus-card' }, el('p', { className: 'klus-card-label' }, 'Jouw klus'), el('p', {}, klus))] : []),
         heading,
         status,
@@ -280,7 +282,7 @@ export function initPlanner({ document, data, search = '', container }) {
         alert,
         nav
       ),
-      el('div', { className: 'planner-side' }, advisorBox, yourSteps())
+      el('div', { className: 'planner-side' }, advisorBox))
     );
     if (moveFocus) heading.focus();
   }

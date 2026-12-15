@@ -456,3 +456,39 @@ describe('review compact step row: narrow screens and clarity', () => {
   );
 });
 
+describe('feedback demo T2: hierarchy of the two progress indicators', () => {
+  it.each([1, 2, 3, 4])('step %i: the big progress bar comes first, "Jouw stappen" directly under it, both above the question', async (step) => {
+    const w = await toStep('muur-schilderen', step);
+    const top = $(w, '.planner > .planner-top');
+    expect(top, 'no .planner-top').not.toBeNull();
+    const kids = [...top.children].map((c) => c.tagName + (c.className ? '.' + c.className.split(' ')[0] : ''));
+    expect(kids).toEqual(['OL.progress-bar', 'SECTION.your-steps']);
+    // Both are before the question (h2) and the advisor in document order.
+    const order = [...w.document.querySelectorAll('.planner h2, .planner-advisor, .planner-top')];
+    const topIndex = order.indexOf(top);
+    const questionIndex = order.findIndex((n) => n.matches('h2[tabindex="-1"]'));
+    const advisorIndex = order.findIndex((n) => n.matches('.planner-advisor'));
+    expect(topIndex).toBeLessThan(questionIndex);
+    expect(topIndex).toBeLessThan(advisorIndex);
+  });
+
+  it('"Jouw stappen" is no longer inside the side column and the columns come after the top block', async () => {
+    const w = await toStep('muur-schilderen', 2);
+    expect($(w, '.planner-side .your-steps')).toBeNull();
+    const kids = [...$(w, '.planner').children].map((c) => c.className);
+    expect(kids).toEqual(['planner-top', 'planner-columns']);
+    expect([...$(w, '.planner-columns').children].map((c) => c.className)).toEqual(['planner-main', 'planner-side']);
+  });
+
+  it('the big bar is named as the journey, so it reads as the top level', async () => {
+    const w = await toStep('muur-schilderen', 1);
+    expect($(w, 'ol.progress-bar').getAttribute('aria-label')).toMatch(/traject/i);
+  });
+
+  it('the progress bar is not inside the question column any more (still exactly one aria-current="step")', async () => {
+    const w = await toStep('muur-schilderen', 3);
+    expect($(w, '.planner-main ol.progress-bar')).toBeNull();
+    expect($$(w, '.planner [aria-current="step"]').length).toBe(1);
+  });
+});
+

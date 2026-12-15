@@ -111,7 +111,10 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 }
 .planner-intro, .planner-noscript { padding: 0 16px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.planner { display: flex; flex-direction: column; gap: 24px; padding: 16px; }
+.planner { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+.planner-top { display: flex; flex-direction: column; gap: 8px; }
+.planner-top .progress-bar { margin: 0; }
+.planner-columns { display: flex; flex-direction: column; gap: 24px; }
 .planner-main { max-width: 40em; }
 .progress-bar { display: flex; gap: 4px; margin: 0 0 8px; padding: 0; list-style: none; }
 .progress-bar li { flex: 1; display: flex; align-items: center; gap: 8px; padding: 8px 0 12px; position: relative; font-weight: 700; color: var(--color-blue); }
@@ -144,7 +147,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .your-steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 56.25em) {
-  .planner { flex-direction: row; align-items: flex-start; }
+  .planner-columns { flex-direction: row; align-items: flex-start; }
   .planner-main { flex: 1 1 55%; }
   .planner-side { flex: 1 1 35%; position: sticky; top: 96px; }
   .planner-advisor { flex-direction: column; align-items: stretch; }
