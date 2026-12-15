@@ -3,6 +3,13 @@
     {
       "id": "muur-schilderen",
       "name": "Een muur schilderen",
+      "description": "Geef een kamer in een weekend een frisse nieuwe kleur.",
+      "level": "Beginner",
+      "estimatedTime": "3 tot 5 uur",
+      "image": {
+        "src": "assets/images/hero-placeholder.svg",
+        "alt": "Een witte muur met een verfroller en een blik verf"
+      },
       "materials": [
         {
           "productId": "p01",
@@ -29,6 +36,13 @@
     {
       "id": "laminaat-leggen",
       "name": "Laminaat leggen in de living",
+      "description": "Leg zelf een warme, stevige vloer in je living.",
+      "level": "Gemiddeld",
+      "estimatedTime": "1 dag",
+      "image": {
+        "src": "assets/images/hero-placeholder.svg",
+        "alt": "Laminaatplanken die in een living worden gelegd"
+      },
       "materials": [
         {
           "productId": "p06",
@@ -47,6 +61,13 @@
     {
       "id": "rek-ophangen",
       "name": "Een wandrek ophangen",
+      "description": "Hang een stevig wandrek op en maak meteen extra plaats.",
+      "level": "Beginner",
+      "estimatedTime": "1 tot 2 uur",
+      "image": {
+        "src": "assets/images/hero-placeholder.svg",
+        "alt": "Een houten wandrek aan een witte muur"
+      },
       "materials": [
         {
           "productId": "p09",
@@ -61,6 +82,13 @@
     {
       "id": "badkamer-betegelen",
       "name": "Een badkamermuur betegelen",
+      "description": "Geef je badkamermuur een frisse look met nieuwe tegels.",
+      "level": "Gevorderd",
+      "estimatedTime": "1 tot 2 dagen",
+      "image": {
+        "src": "assets/images/hero-placeholder.svg",
+        "alt": "Witte wandtegels op een badkamermuur"
+      },
       "materials": [
         {
           "productId": "p11",

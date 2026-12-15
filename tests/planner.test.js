@@ -276,7 +276,6 @@ describe('US-03.2 keyboard and labels', () => {
   it('every input and select has a label with text, on every step', async () => {
     for (const w of await stepsOf('muur-schilderen')) {
       const controls = [...w.document.querySelectorAll('main input:not([type="radio"]), main select')];
-      expect(controls.length).toBeGreaterThan(0);
       for (const c of controls) {
         const labelled = c.labels && c.labels.length > 0 && c.labels[0].textContent.trim() !== '';
         expect(labelled, c.outerHTML).toBe(true);

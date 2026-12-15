@@ -1,0 +1,75 @@
+// Pure planner logic (US-03.2). No DOM, so it is easy to test.
+const MIN_CM = 200;
+const MAX_CM = 800;
+
+const FIELD_NAMES = { width: 'breedte', height: 'lengte' };
+
+function checkSize(field, value) {
+  const name = FIELD_NAMES[field];
+  const text = String(value ?? '').trim();
+  if (text === '') return `Vul de ${name} van je ruimte in, in cm.`;
+  const number = Number(text.replace(',', '.'));
+  if (!Number.isFinite(number) || number < MIN_CM || number > MAX_CM) {
+    return `De ${name} moet een getal tussen ${MIN_CM} en ${MAX_CM} cm zijn.`;
+  }
+  return null;
+}
+
+export function validateDimensions(width, height) {
+  const errors = {};
+  const widthError = checkSize('width', width);
+  const heightError = checkSize('height', height);
+  if (widthError) errors.width = widthError;
+  if (heightError) errors.height = heightError;
+  return { valid: Object.keys(errors).length === 0, errors };
+}
+
+// Round away floating point noise, then up, so we never advise too little.
+const roundUp = (value) => Math.ceil(Math.round(value * 1e6) / 1e6);
+
+const RULES = {
+  'muur-schilderen': { unit: 'liter', quantity: ({ area }) => roundUp((area * 2) / 10) },
+  'laminaat-leggen': { unit: 'pak', quantity: ({ area }) => roundUp((area * 1.1) / 2.2) },
+  'rek-ophangen': { unit: 'bevestiging', quantity: ({ widthCm }) => Math.max(2, roundUp(widthCm / 50)) },
+  'badkamer-betegelen': { unit: 'm2', quantity: ({ area }) => roundUp(area * 1.1) },
+};
+
+export function buildPlan(projectId, widthCm, heightCm, mockdata) {
+  const known = mockdata?.projects?.some((p) => p.id === projectId);
+  const rule = RULES[projectId];
+  if (!known || !rule) throw new Error(`Onbekend project: ${projectId}`);
+  const width = Number(String(widthCm).replace(',', '.'));
+  const height = Number(String(heightCm).replace(',', '.'));
+  const area = (width * height) / 10000;
+  return {
+    projectId,
+    unit: rule.unit,
+    quantity: rule.quantity({ area, widthCm: width }),
+    areaM2: area,
+  };
+}
+
+const QUESTIONS = {
+  'muur-schilderen': {
+    step3: { title: 'Wat voor muur ga je schilderen?', options: ['Een gladde, gepleisterde muur', 'Een ruwe of beschadigde muur', 'Een muur met oude verf'] },
+    step4: { title: 'Welke afwerking wil je?', options: ['Mat', 'Zijdeglans'] },
+  },
+  'laminaat-leggen': {
+    step3: { title: 'Wat ligt er nu op de vloer?', options: ['Kale betonvloer', 'Oude vloerbekleding', 'Tegels'] },
+    step4: { title: 'Hoe wil je het laminaat leggen?', options: ['Recht, evenwijdig aan de muur', 'Schuin, in een visgraatpatroon'] },
+  },
+  'rek-ophangen': {
+    step3: { title: 'In wat voor muur komt het rek?', options: ['Bakstenen of betonnen muur', 'Gipsplaten muur', 'Houten wand'] },
+    step4: { title: 'Wat komt er op het rek te staan?', options: ['Lichte spullen, zoals boeken', 'Zware spullen, zoals bokalen en gereedschap'] },
+  },
+  'badkamer-betegelen': {
+    step3: { title: 'Welk deel van de badkamer betegel je?', options: ['Alleen de wand', 'De wand en de vloer', 'Enkel rond de douche'] },
+    step4: { title: 'Welke voegkleur past bij jou?', options: ['Wit', 'Grijs', 'Zwart'] },
+  },
+};
+
+export function getStepQuestions(projectId) {
+  const questions = QUESTIONS[projectId];
+  if (!questions) throw new Error(`Onbekend project: ${projectId}`);
+  return questions;
+}
