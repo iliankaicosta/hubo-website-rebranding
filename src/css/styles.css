@@ -95,9 +95,11 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .hero-planner button { font-size: 1.25rem; cursor: pointer; }
 .hero-planner-host { margin-bottom: 16px; }
 .hero-planner-host .planner { padding: 0; }
-.match-hint { margin: 12px 0; padding: 12px 16px; color: var(--color-text); background: var(--color-blue-10); border-radius: 4px; line-height: 1.6; }
-.match-line { display: block; max-width: 28em; }
-.match-line + .match-line { margin-top: 4px; }
+.match-hint { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; padding: 8px 16px; background: var(--color-blue-10); border-radius: 4px; }
+.match-row { display: flex; align-items: baseline; gap: 12px; min-height: 32px; }
+.match-row dt { flex: none; min-width: 5em; font-weight: 700; color: var(--color-blue); }
+.match-row dt::before { content: "\2713"; margin-right: 8px; }
+.match-row dd { margin: 0; color: var(--color-text); }
 .klus-card { margin: 8px 0; padding: 8px 12px; background: var(--color-blue-10); border-radius: 4px; }
 .klus-card p { margin: 0; }
 .klus-card-label { font-size: 0.875rem; font-weight: 700; color: var(--color-blue); }
@@ -165,7 +167,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .planner legend { margin-bottom: 8px; font-weight: 700; }
 .choice { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .choice input { width: 24px; height: 24px; accent-color: var(--color-blue); }
-.project-summary img { display: block; max-width: 100%; height: auto; border-radius: 4px; }
 .project-summary .meta { color: var(--color-blue); font-weight: 700; }
 .form-alert:not(:empty) { margin-bottom: 16px; padding: 12px; color: var(--color-red); font-weight: 700; border: 2px solid var(--color-accent); border-radius: 4px; }
 .plan-result { margin-bottom: 16px; padding: 16px; border: 2px solid var(--color-blue); border-radius: 4px; }

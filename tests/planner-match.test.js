@@ -2,6 +2,9 @@
 //
 // Conventions (the build must follow these):
 // - Step 1 runs state.description (?klus=) through matchProjects(description, data.projects).
+// Changed: feedback demo T2 - the hint is a checklist (dl.match-hint, rows div.match-row > dt + dd): "Klus" -> name,
+//   and "Ruimte" -> room (only when recognised). No running text, no "Of misschien" line (the other
+//   projects are in the select, best first), no project image in step 1.
 // - The select#project (label "Mijn project") stays. With a best match and no earlier choice
 //   (no ?project=), that project is preselected and a visible .match-hint says
 //   "Dit bedoel je denk ik: <name>." (+ "Ruimte: <room>." when a room is recognised) and
@@ -30,6 +33,8 @@ const klus = (t) => '?klus=' + encodeURIComponent(t);
 const $ = (w, sel) => w.document.querySelector(sel);
 const text = (w) => w.document.body.textContent.replace(/\s+/g, ' ');
 const hint = (w) => ($(w, '.match-hint')?.textContent ?? '').replace(/\s+/g, ' ');
+// Changed: feedback demo T2 - rows of the checklist as [term, answer].
+const rows = (w) => [...w.document.querySelectorAll('.match-hint .match-row')].map((r) => [r.querySelector('dt')?.textContent.trim(), r.querySelector('dd')?.textContent.trim()]);
 const select = (w) => $(w, 'select#project');
 const optionIds = (w) => [...select(w).options].map((o) => o.value).filter(Boolean);
 const button = (w, name) => [...w.document.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
@@ -39,15 +44,13 @@ describe('US-03.9 recognition in step 1', () => {
   it('TC-02.4.a: a bedroom wish preselects "muur schilderen" and shows the room slaapkamer', async () => {
     const w = await open(klus('ik wil mijn slaapkamer een nieuwe kleur geven'));
     expect(select(w).value).toBe('muur-schilderen');
-    expect(hint(w)).toContain(`Dit bedoel je denk ik: ${names['muur-schilderen']}.`);
-    expect(hint(w)).toContain('Ruimte: slaapkamer.');
+    expect(rows(w)).toEqual([['Klus', names['muur-schilderen']], ['Ruimte', 'slaapkamer']]);
   });
 
   it('TC-02.4.b: a living room wish preselects "laminaat leggen" and shows the room living', async () => {
     const w = await open(klus('nieuw laminaat in mijn living'));
     expect(select(w).value).toBe('laminaat-leggen');
-    expect(hint(w)).toContain(`Dit bedoel je denk ik: ${names['laminaat-leggen']}.`);
-    expect(hint(w)).toContain('Ruimte: living.');
+    expect(rows(w)).toEqual([['Klus', names['laminaat-leggen']], ['Ruimte', 'living']]);
   });
 
   it('TC-02.4.c: nonsense preselects nothing and still offers the adviser link', async () => {
@@ -58,11 +61,19 @@ describe('US-03.9 recognition in step 1', () => {
     expect(helpLink(w).getAttribute('href')).toBe('winkel.html');
   });
 
-  it('lists the other projects as alternatives under "Of misschien"', async () => {
+  it('Changed: feedback demo T2 - no running text: no "Of misschien" line; the alternatives are in the select', async () => {
     const w = await open(klus('nieuw laminaat in mijn living'));
-    const alt = hint(w);
-    expect(alt).toContain('Of misschien:');
-    for (const id of ['muur-schilderen', 'rek-ophangen', 'badkamer-betegelen']) expect(alt).toContain(names[id]);
+    expect(text(w)).not.toContain('Of misschien');
+    expect(hint(w)).not.toContain('Of misschien');
+    expect($(w, '.match-hint').tagName).toBe('DL');
+    expect(optionIds(w).length).toBe(data.projects.length);
+  });
+
+  it('Changed: feedback demo T2 - step 1 shows no project image, only the description and the level and time', async () => {
+    const w = await open(klus('nieuw laminaat in mijn living'));
+    expect($(w, '.project-summary img')).toBeNull();
+    expect(text(w)).toContain(data.projects.find((p) => p.id === 'laminaat-leggen').description);
+    expect(text(w)).toMatch(/Niveau: .*Geschatte tijd:/);
   });
 
   it('puts the best project first in the select, then the others', async () => {
@@ -75,8 +86,7 @@ describe('US-03.9 recognition in step 1', () => {
   it('shows no room line when no room is recognised', async () => {
     const w = await open(klus('ik wil een rek ophangen'));
     expect(select(w).value).toBe('rek-ophangen');
-    expect(hint(w)).toContain('Dit bedoel je denk ik');
-    expect(hint(w)).not.toContain('Ruimte:');
+    expect(rows(w)).toEqual([['Klus', names['rek-ophangen']]]);
   });
 
   it('with a match the adviser link is preceded by "Klopt niet?"', async () => {

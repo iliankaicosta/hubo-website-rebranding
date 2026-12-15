@@ -174,7 +174,6 @@ export function initPlanner({ document, data, search = '', container }) {
         const p = data.projects.find((x) => x.id === state.project);
         if (!p) return;
         summary.append(
-          el('img', { src: p.image.src, alt: p.image.alt }),
           el('p', {}, p.description),
           el('p', { className: 'meta' }, `Niveau: ${p.level}. Geschatte tijd: ${p.estimatedTime}.`)
         );
@@ -190,11 +189,11 @@ export function initPlanner({ document, data, search = '', container }) {
       const helpLine = el('p', {}, ...(recognised ? ['Klopt niet? '] : []), help);
       body = [el('div', { className: 'field' }, el('label', { htmlFor: 'project' }, 'Mijn project'), select), summary, helpLine];
       if (recognised && state.project === recognised.id) {
-        const others = match.projects.filter((p) => p !== recognised).map((p) => p.name);
-        const line = (text) => el('span', { className: 'match-line' }, text);
-        const hint = el('p', { className: 'match-hint' }, line(`Dit bedoel je denk ik: ${recognised.name}.`));
-        if (match.room) hint.append(line(` Ruimte: ${ROOM_NAMES[match.room] ?? match.room}.`));
-        if (others.length) hint.append(line(` Of misschien: ${others.join(', ')}.`));
+        // A small checklist: topic and answer, no running text.
+        const row = (term, answer) => el('div', { className: 'match-row' }, el('dt', {}, term), el('dd', {}, answer));
+        const hint = el('dl', { className: 'match-hint' }, row('Klus', recognised.name));
+        hint.setAttribute('aria-label', 'Dit herken ik uit je tekst');
+        if (match.room) hint.append(row('Ruimte', ROOM_NAMES[match.room] ?? match.room));
         body.unshift(hint);
       }
     } else if (state.step === 2) {
