@@ -29,6 +29,8 @@ export function initPlanner({ document, data, search = '', container }) {
     height: '',
     answer3: '',
     answer4: '',
+    level: '',
+    sizesStarted: false,
     preselected: Boolean(recognised) && !known(requested), // suggestion only, not yet confirmed by the visitor
     notFound: Boolean(requested) && !known(requested),
   };
@@ -49,6 +51,39 @@ export function initPlanner({ document, data, search = '', container }) {
     const input = el('input', { id, type: 'text', value, inputMode, autocomplete: 'off' });
     input.addEventListener('input', () => onInput(input.value));
     return el('div', { className: 'field' }, el('label', { htmlFor: id }, labelText), input);
+  }
+
+  const SLIDER_STEP = 10;
+  const toNumber = (v) => (String(v).trim() === '' ? NaN : Number(String(v).replace(',', '.')));
+
+  // A text field plus a slider that follow each other. Invalid typed values leave the slider alone.
+  function sizeField(id, labelText, sliderLabel, value, onInput) {
+    const input = el('input', { id, type: 'text', value, inputMode: 'numeric', autocomplete: 'off' });
+    const slider = el('input', { id: `${id}-schuif`, type: 'range', className: 'size-slider', min: String(MIN_CM), max: String(MAX_CM), step: String(SLIDER_STEP) });
+    const showSlider = (v) => {
+      const n = toNumber(v);
+      if (Number.isFinite(n) && n >= MIN_CM && n <= MAX_CM) {
+        slider.value = String(n);
+        slider.setAttribute('aria-valuetext', `${slider.value} cm`);
+      }
+    };
+    if (value !== '') showSlider(value);
+    else slider.setAttribute('aria-valuetext', `${slider.value} cm`);
+    input.addEventListener('input', () => {
+      onInput(input.value);
+      showSlider(input.value);
+    });
+    slider.addEventListener('input', () => {
+      input.value = slider.value;
+      slider.setAttribute('aria-valuetext', `${slider.value} cm`);
+      onInput(slider.value);
+    });
+    return el(
+      'div',
+      { className: 'field size-field' },
+      el('label', { htmlFor: id }, labelText),
+      el('div', { className: 'size-controls' }, input, el('label', { htmlFor: slider.id, className: 'visually-hidden' }, sliderLabel), slider)
+    );
   }
 
   function radios(name, step, selected, onPick) {
@@ -93,7 +128,15 @@ export function initPlanner({ document, data, search = '', container }) {
     return data.advisors.find((a) => a.id === advisorId) ?? data.advisors[0];
   }
 
+  const LEVELS = ['Beginner', 'Gemiddeld', 'Gevorderd'];
+  const LEVEL_SENTENCE = {
+    Beginner: 'Ik loop met je stap voor stap door de klus.',
+    Gemiddeld: 'Ik geef je tips waar het nodig is.',
+    Gevorderd: 'Ik hou het kort en laat je zelf je gang gaan.',
+  };
+
   function bubbleText(name) {
+    if (state.step === 1 && state.level) return `Hoi, ik ben ${name}. ${LEVEL_SENTENCE[state.level]}`;
     return [
       `Hoi, ik ben ${name}. Kies je project en ik help je op weg.`,
       `${name} hier. Met de juiste maten weet ik precies hoeveel je nodig hebt.`,
@@ -175,8 +218,11 @@ export function initPlanner({ document, data, search = '', container }) {
         if (!p) return;
         summary.append(
           el('p', {}, p.description),
-          el('p', { className: 'meta' }, `Niveau: ${p.level}. Geschatte tijd: ${p.estimatedTime}.`)
+          el('p', { className: 'meta' }, `Niveau van deze klus: ${p.level}. Geschatte tijd: ${p.estimatedTime}.`)
         );
+        if (state.level && LEVELS.indexOf(state.level) < LEVELS.indexOf(p.level)) {
+          summary.append(el('p', { className: 'level-note' }, `Deze klus is ${p.level}. Een adviseur helpt je graag extra.`));
+        }
       };
       select.addEventListener('change', () => {
         state.project = select.value;
@@ -187,7 +233,18 @@ export function initPlanner({ document, data, search = '', container }) {
       showSummary();
       const help = el('a', { href: 'winkel.html' }, 'Een adviseur helpt me');
       const helpLine = el('p', {}, ...(recognised ? ['Klopt niet? '] : []), help);
-      body = [el('div', { className: 'field' }, el('label', { htmlFor: 'project' }, 'Mijn project'), select), summary, helpLine];
+      const levelSet = el('fieldset', {}, el('legend', {}, 'Wat is jouw niveau?'));
+      LEVELS.forEach((level, i) => {
+        const id = `niveau-${i}`;
+        const radio = el('input', { type: 'radio', id, name: 'niveau', value: level, checked: level === state.level });
+        radio.addEventListener('change', () => {
+          state.level = level;
+          showSummary();
+          showAdvisor();
+        });
+        levelSet.append(el('div', { className: 'choice' }, radio, el('label', { htmlFor: id }, level)));
+      });
+      body = [el('div', { className: 'field' }, el('label', { htmlFor: 'project' }, 'Mijn project'), select), levelSet, summary, helpLine];
       if (recognised && state.project === recognised.id) {
         // A small checklist: topic and answer, no running text.
         const row = (term, answer) => el('div', { className: 'match-row' }, el('dt', {}, term), el('dd', {}, answer));
@@ -199,10 +256,16 @@ export function initPlanner({ document, data, search = '', container }) {
     } else if (state.step === 2) {
       title = 'Hoe groot is je ruimte?';
       const second = secondSizeName(state.project);
+      if (!state.sizesStarted) {
+        state.sizesStarted = true;
+        state.width = '400';
+        state.height = '300';
+      }
+      const secondName = `${second[0].toUpperCase()}${second.slice(1)}`;
       body = [
         el('p', {}, `Meet de breedte en de ${second} op. Vul ze in centimeter (cm) in, tussen ${MIN_CM} en ${MAX_CM} cm.`),
-        field('breedte', 'Breedte in cm', state.width, (v) => (state.width = v)),
-        field(second, `${second[0].toUpperCase()}${second.slice(1)} in cm`, state.height, (v) => (state.height = v)),
+        sizeField('breedte', 'Breedte in cm', 'Breedte schuifje', state.width, (v) => (state.width = v)),
+        sizeField(second, `${secondName} in cm`, `${secondName} schuifje`, state.height, (v) => (state.height = v)),
         el('p', {}, el('a', { href: 'winkel.html' }, 'Een adviseur helpt me')),
       ];
     } else if (state.step === 3) {

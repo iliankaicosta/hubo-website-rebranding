@@ -73,7 +73,8 @@ describe('US-03.9 recognition in step 1', () => {
     const w = await open(klus('nieuw laminaat in mijn living'));
     expect($(w, '.project-summary img')).toBeNull();
     expect(text(w)).toContain(data.projects.find((p) => p.id === 'laminaat-leggen').description);
-    expect(text(w)).toMatch(/Niveau: .*Geschatte tijd:/);
+    // Changed: feedback demo T2 niveau - the line now says 'Niveau van deze klus'.
+    expect(text(w)).toMatch(/Niveau van deze klus: .*Geschatte tijd:/);
   });
 
   it('puts the best project first in the select, then the others', async () => {

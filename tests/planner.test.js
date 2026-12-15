@@ -124,8 +124,10 @@ describe('US-03.2 steps and progress', () => {
     expect(text(w)).toMatch(/cm/);
   });
 
-  it('step 2 uses text fields (no slider) for breedte and lengte', async () => {
+  // Changed: feedback demo T2 schuifjes - text fields plus sliders.
+  it('step 2 uses text fields plus sliders for breedte and lengte', async () => {
     const w = await toStep2('muur-schilderen');
+    expect(w.document.querySelectorAll('main input[type="range"]').length).toBe(2);
     for (const part of ['breedte', 'lengte']) {
       const el = field(w, part);
       expect(el, part).not.toBeNull();
@@ -147,6 +149,9 @@ describe('US-03.2 steps and progress', () => {
 describe('US-03.2 validation of sizes', () => {
   it('TC-03.2.b: empty sizes keep me on step 2 and show an alert', async () => {
     const w = await toStep2('muur-schilderen');
+    // Changed: feedback demo T2 schuifjes - the fields start filled in, so empty them first.
+    type(w, 'breedte', '');
+    type(w, 'lengte', '');
     next(w);
     expect(text(w)).toMatch(/stap 2 van 4/i);
     expect(title(w).textContent).toMatch(/Hoe groot is je ruimte\?/);
@@ -157,6 +162,9 @@ describe('US-03.2 validation of sizes', () => {
 
   it('the alert says what is missing (breedte and hoogte for a wall)', async () => {
     const w = await toStep2('muur-schilderen');
+    // Changed: feedback demo T2 schuifjes - the fields start filled in, so empty them first.
+    type(w, 'breedte', '');
+    type(w, 'lengte', '');
     next(w);
     const msg = [...w.document.querySelectorAll('[role="alert"]')].map((a) => a.textContent).join(' ').toLowerCase();
     // Changed: US-03.9 deel 3 (review point 5): the second size of a wall is its height.
@@ -175,6 +183,9 @@ describe('US-03.2 validation of sizes', () => {
 
   it('removes the alert after a valid correction', async () => {
     const w = await toStep2('muur-schilderen');
+    // Changed: feedback demo T2 schuifjes - the fields start filled in, so empty them first.
+    type(w, 'breedte', '');
+    type(w, 'lengte', '');
     next(w);
     type(w, 'breedte', '300');
     type(w, 'lengte', '400');
