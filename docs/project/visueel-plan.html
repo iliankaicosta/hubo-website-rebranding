@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visueel plan HUBO-site (versie 1)</title>
+<link rel="stylesheet" href="https://use.typekit.net/okf7pkx.css">
+<style>
+:root{--white:#fff;--red:#e61f3b;--blue:#263573;--black:#000;--blue-10:#e9ebf3;--blue-20:#d3d7e7;--red-10:#fde9ec;
+--h:"clother",system-ui,sans-serif;--b:"evert-pe-variable","Evert PE Variable",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--b);color:var(--black);background:#f3f4f8;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 24px 80px}
+h1,h2,h3{font-family:var(--h);font-weight:900;margin:0}
+h1{font-size:40px;color:var(--blue)} h2{font-size:26px;color:var(--blue);margin:44px 0 6px} h3{font-size:17px;margin:0 0 6px}
+.lead{max-width:760px;font-size:17px} .note{font-size:14px;color:#444;max-width:760px}
+.box{background:var(--white);border-radius:10px;padding:20px;border:1px solid var(--blue-20)}
+.grid{display:grid;gap:16px} .g3{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))} .g2{grid-template-columns:repeat(auto-fill,minmax(440px,1fr))}
+.sw{height:70px;border-radius:8px;margin-bottom:8px;display:flex;align-items:flex-end;padding:8px;font-size:12px;color:#fff;border:1px solid var(--blue-20)}
+.btn{display:inline-block;font-family:var(--h);font-weight:900;padding:12px 22px;border-radius:6px;text-decoration:none;border:2px solid transparent;font-size:15px}
+.b1{background:var(--red);color:#fff} .b2{background:#fff;color:var(--blue);border-color:var(--blue)} .b3{background:var(--blue);color:#fff}
+.tag{display:inline-block;background:var(--blue-10);color:var(--blue);border-radius:20px;padding:3px 12px;font-size:13px}
+.q{background:#fff3b0;border:1px solid #b8a000;padding:10px 14px;border-radius:6px;font-size:14px;margin:6px 0}
+/* hero demo */
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;background:var(--blue-10);padding:28px;border-radius:12px}
+.base{font-family:var(--h);font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--red);margin:0 0 8px}
+.hero h3{font-size:30px;line-height:1.1;color:var(--blue);margin:0 0 10px}
+.prog{display:flex;gap:4px;margin:12px 0 2px} .prog i{flex:1;height:8px;border-radius:4px;background:var(--blue-20)} .prog i.on{background:var(--blue)} .prog i.cur{background:linear-gradient(90deg,var(--blue) 55%,var(--blue-20) 55%)}
+.pl{display:flex;gap:4px;font-size:12px;color:#555;margin:0 0 14px} .pl span{flex:1}
+.card{background:#fff;border-radius:8px;border:1px solid var(--blue-20);padding:10px 12px;font-size:14px;margin:0 0 8px} .card b{display:block;font-size:11px;color:var(--blue);text-transform:uppercase;letter-spacing:.05em}
+.stage{background:#fff;border-radius:12px;border:1px solid var(--blue-20);position:relative;overflow:hidden;min-height:260px;display:flex;flex-direction:column;justify-content:flex-end}
+.adv{display:flex;gap:8px;align-items:center;padding:10px;background:#fff;border-top:1px solid var(--blue-20);position:relative;z-index:2}
+.face{width:34px;height:34px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#fff;font-family:var(--h);font-size:14px;flex:none}
+.bub{font-size:13px;background:var(--blue-10);padding:6px 10px;border-radius:10px}
+/* paint animation */
+.wall{position:absolute;left:24px;right:24px;top:24px;bottom:78px;background:#f2efe9;border-radius:6px;overflow:hidden;border:2px solid var(--blue-20)}
+.paint{position:absolute;inset:0;background:var(--blue);transform-origin:left;transform:scaleX(0);animation:fill 6s ease-in-out infinite}
+.roller{position:absolute;top:0;bottom:0;width:30px;left:0;animation:roll 6s ease-in-out infinite}
+.roller:before{content:"";position:absolute;left:0;right:0;top:35%;height:30px;background:var(--red);border-radius:6px}
+.roller:after{content:"";position:absolute;left:14px;width:3px;top:35%;margin-top:30px;height:50px;background:var(--black)}
+.lab{position:absolute;right:10px;bottom:8px;background:#fff;border-radius:6px;padding:3px 8px;font-size:12px;z-index:2}
+@keyframes fill{0%{transform:scaleX(0)}70%,100%{transform:scaleX(1)}}
+@keyframes roll{0%{left:0}70%,100%{left:calc(100% - 30px)}}
+@media (prefers-reduced-motion:reduce){.paint{animation:none;transform:scaleX(1)}.roller{display:none}}
+/* tiles */
+.tiles{position:absolute;left:24px;right:24px;top:24px;bottom:78px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:var(--blue-20);padding:4px;border-radius:6px}
+.tiles i{background:#fff;border-radius:2px;opacity:0;animation:pop 6s infinite}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}8%,100%{opacity:1;transform:scale(1)}}
+/* planks */
+.planks{position:absolute;left:24px;right:24px;top:24px;bottom:78px;display:flex;flex-direction:column;gap:4px;border-radius:6px;overflow:hidden}
+.planks i{flex:1;background:#c9a57a;border-radius:2px;transform:translateX(-110%);animation:slide 6s infinite}
+@keyframes slide{0%{transform:translateX(-110%)}12%,100%{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.tiles i,.planks i{animation:none;opacity:1;transform:none}}
+.nav{display:flex;align-items:center;gap:20px;padding:14px 20px;background:#fff;border-radius:10px;border:1px solid var(--blue-20);font-size:15px;flex-wrap:wrap}
+.logo{font-family:var(--h);font-weight:900;font-size:24px;color:var(--blue);letter-spacing:.04em} .logo span{color:var(--red)}
+.foot{background:var(--blue);color:#fff;border-radius:10px;padding:16px 20px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px} td,th{border-bottom:1px solid var(--blue-20);padding:6px 8px;text-align:left} th{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Visueel plan voor de HUBO-site</h1>
+<p class="lead">Dit is de vertaling van de goedgekeurde wireframes naar kleur, letters, beelden en beweging, volledig volgens het brandbook (wit, rood #E61F3B, blauw #263573; Clother Black en Evert PE Variable). Alles wat hieronder staat is een voorstel: jij keurt het goed of past aan, daarna pas gaan we bouwen.</p>
+<p class="note">Let op: de letters laden via Adobe Fonts en hebben internet nodig. Zonder internet zie je een noodlettertype.</p>
+
+<h2>1. Het gevoel in drie woorden</h2>
+<div class="grid g3">
+<div class="box"><h3>Warm</h3>Veel wit, ronde hoeken, een echt gezicht (de adviseur) in beeld. Past bij "Doe-het-zelf, maar niet alleen."</div>
+<div class="box"><h3>Helder</h3>Een vraag per scherm, grote knoppen, korte teksten. Nooit te druk.</div>
+<div class="box"><h3>Levendig</h3>Het rechterpaneel beweegt mee met je keuzes, rustig en kort. Beweging legt iets uit, het is geen versiering.</div></div>
+
+<h2>2. Kleur: wie doet wat</h2>
+<div class="grid g3">
+<div><div class="sw" style="background:#fff;color:#000">Wit (basis, 60%)</div><span class="note">Achtergronden en kaarten. Veel lucht.</span></div>
+<div><div class="sw" style="background:var(--blue)">Blauw #263573 (30%)</div><span class="note">Kopjes, voortgang, vlakken, footer, "Jouw stappen".</span></div>
+<div><div class="sw" style="background:var(--red)">Rood #E61F3B (10%)</div><span class="note">Alleen voor de ene hoofdactie per scherm, de baseline en kleine accenten.</span></div></div>
+<p class="note"><b>Tinten van blauw</b> (lichte achtergrond voor de hero, randen) zijn een uitbreiding die het brandbook niet noemt: 10% blauw (#E9EBF3) en 20% blauw (#D3D7E7). Dit voeg ik alleen toe met jouw akkoord. Tekst blijft zwart.</p>
+<div class="box"><table><tr><th>Combinatie</th><th>Contrast</th><th>Gebruik</th></tr>
+<tr><td>Zwart op wit</td><td>21 : 1</td><td>Alle gewone tekst</td></tr>
+<tr><td>Blauw op wit</td><td>11,4 : 1</td><td>Kopjes, links, knop "Terug"</td></tr>
+<tr><td>Wit op rood</td><td>4,5 : 1</td><td>Knoptekst, alleen groot en vet (Clother Black)</td></tr>
+<tr><td>Rood op blauw</td><td>2,5 : 1</td><td><b>Nooit voor tekst</b>; alleen in het logo (de U), dat is toegestaan</td></tr></table></div>
+
+<h2>3. Letters en knoppen</h2>
+<div class="grid g2">
+<div class="box"><h3>Titels: Clother Black</h3><div style="font-family:var(--h);font-weight:900;font-size:34px;color:var(--blue);line-height:1.1">Beschrijf je klus. Wij maken je plan.</div><p style="margin:10px 0 0">Lopende tekst in Evert PE Variable: warm, leesbaar en rustig, 16 tot 18 px.</p></div>
+<div class="box"><h3>Knoppen</h3><p><span class="btn b1">Maak mijn plan</span> &nbsp;<span class="btn b2">Terug</span> &nbsp;<span class="btn b3">Reken af (concept)</span></p><p class="note">Rood = de ene hoofdactie, wit met blauwe rand = terug of minder belangrijk, blauw = tweede actie. Maximaal één rode knop per scherm. Focusrand: 3 px blauw met 2 px wit tussenruimte, voor toetsenbordgebruik.</p></div></div>
+
+<h2>4. Zo ziet de hero eruit (levend voorbeeld, stap 2 van Emma)</h2>
+<div class="nav"><span class="logo">H<span>U</span>BO</span><span>Home</span><b style="color:var(--blue)">Mijn projecten</b><span>Inspiratie</span><span>Producten</span><span>Winkels en advies</span><span style="margin-left:auto"><span class="btn b1" style="padding:8px 16px;font-size:14px">Start een project</span></span></div>
+<br>
+<div class="hero"><div>
+<p class="base">Doe-het-zelf, maar niet alleen.</p><h3>Hoe groot is je ruimte?</h3>
+<div class="prog"><i class="on"></i><i class="cur"></i><i></i></div><div class="pl"><span>1 Beschrijf</span><span>2 Plan</span><span>3 Haal op</span></div>
+<div class="card"><b>Jouw stappen</b>✓ Klus: Muur schilderen &nbsp;·&nbsp; ● Ruimte: nu bezig &nbsp;·&nbsp; ○ Ondergrond &nbsp;·&nbsp; ○ Afwerking</div>
+<div class="card"><b>Breedte</b>400 cm</div><div class="card"><b>Lengte</b>300 cm</div>
+<span class="btn b2">Terug</span> <span class="btn b1">Volgende</span></div>
+<div class="stage"><div class="wall"><div class="paint"></div><div class="roller"></div></div><span class="lab">12 m² te schilderen</span>
+<div class="adv"><span class="face">S</span><span class="bub"><b>Sofie</b>: Sleep de schuifjes, de ruimte past live mee.</span></div></div></div>
+<p class="note">De muur wordt in een lus met blauwe verf gerold (6 seconden). Bij "verminderde beweging" blijft alleen het eindbeeld staan. De voortgangsbalk toont "2 Plan" half gevuld.</p>
+
+<h2>5. Illustratiestijl en de drie animaties</h2>
+<p class="lead" style="font-size:16px">Vlakke vormen in alleen de merkkleuren en hun lichte tinten, zonder lijnen of schaduw, zodat de site herkenbaar HUBO is en we alles in code (SVG en CSS) kunnen bouwen zonder foto's of een build-stap.</p>
+<div class="grid g3">
+<div><div class="stage" style="min-height:200px"><div class="wall" style="bottom:20px"><div class="paint"></div><div class="roller"></div></div></div><p class="note"><b>Muur schilderen:</b> roller rolt de muur in de gekozen kleur. Ondergrond en afwerking veranderen structuur en glans.</p></div>
+<div><div class="stage" style="min-height:200px"><div class="tiles" style="bottom:20px"><i style="animation-delay:.0s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.6s"></i><i style="animation-delay:.8s"></i><i style="animation-delay:1s"></i><i style="animation-delay:1.2s"></i><i style="animation-delay:1.4s"></i><i style="animation-delay:1.6s"></i><i style="animation-delay:1.8s"></i><i style="animation-delay:2s"></i><i style="animation-delay:2.2s"></i><i style="animation-delay:2.4s"></i><i style="animation-delay:2.6s"></i><i style="animation-delay:2.8s"></i><i style="animation-delay:3s"></i><i style="animation-delay:3.2s"></i><i style="animation-delay:3.4s"></i></div></div><p class="note"><b>Tegels:</b> tegels poppen één voor één op de wand; voegkleur verandert de randen.</p></div>
+<div><div class="stage" style="min-height:200px"><div class="planks" style="bottom:20px"><i></i><i style="animation-delay:.5s"></i><i style="animation-delay:1s"></i><i style="animation-delay:1.5s"></i><i style="animation-delay:2s"></i><i style="animation-delay:2.5s"></i></div></div><p class="note"><b>Laminaat:</b> planken schuiven in rijen op de vloer; "visgraat" wisselt het patroon.</p></div></div>
+<p class="note"><b>Regels voor beweging:</b> hoogstens 6 seconden per lus, alleen transform en opacity (vloeiend), pauzeerknop in het paneel, geen beweging bij "verminderde beweging", altijd een tekstuitleg voor schermlezers ("Een muur van 12 m² wordt geschilderd"). De maten (schuifjes) schalen het beeld direct mee, zonder vertraging.</p>
+
+<h2>6. Mensen en beelden</h2>
+<table><tr><th>Onderdeel</th><th>Voorstel</th></tr>
+<tr><td>Adviseurs (Sofie, Joren, Amina)</td><td>Vlakke portretillustraties in merkkleuren met naam en rol. Echte foto's pas als HUBO ze aanlevert.</td></tr>
+<tr><td>Hero en projectkaarten</td><td>De animaties uit sectie 5; geen stockfoto's van klussers.</td></tr>
+<tr><td>Winkelkaart</td><td>Vlakke plattegrond (SVG) met punten voor winkel en vakmensen.</td></tr>
+<tr><td>HUBO Vision (AR-bril)</td><td>Illustratie van de bril met een POV-beeld; wacht op jouw info en ontwerp.</td></tr>
+<tr><td>QR-code (mobiel)</td><td>Echte QR gegenereerd met de plan-gegevens; de rest is nagebootst.</td></tr></table>
+<p class="q"><b>Keuze voor Ilian:</b> illustraties of foto's voor de adviseurs? Mijn advies: illustraties voor de showcase (past bij de animaties en kost niets), foto's later.</p>
+
+<h2>7. Overige onderdelen</h2>
+<div class="grid g2">
+<div class="box"><h3>Menu</h3><p class="note">Wit, logo links, "Start een project" in rood rechts, rechtsboven het profiel (naam met menu). Op mobiel een compact menu.</p></div>
+<div class="box"><h3>Footer</h3><div class="foot"><span class="logo" style="color:#fff">H<span>U</span>BO</span> &nbsp; Links, © HUBO. Blauwe footer met wit logo, zoals eerder door jou goedgekeurd.</div></div>
+<div class="box"><h3>Status van projecten</h3><p><span class="tag">Planner bezig</span> <span class="tag">Plan klaar</span> <span class="tag">Gereserveerd</span> <span class="tag">Afgerond</span></p><p class="note">Alleen blauwe tinten (geen rood), zodat rood voor acties blijft.</p></div>
+<div class="box"><h3>Fouten en toestemming</h3><p class="note">Foutmelding in zwarte tekst met een rood symbool en een rode rand, nooit alleen kleur. Schakelaar voor delen staat standaard uit.</p></div></div>
+
+<h2>8. Wat we daarmee bouwen (na jouw akkoord)</h2>
+<ol>
+<li>Tokens uitbreiden in <code>styles.css</code> (alleen met jouw akkoord op de lichtere blauwtinten).</li>
+<li>Components in volgorde van de wireframes: menu en profiel, hero met planner en "Jouw stappen", animatiepaneel (3 klussen), Mijn klusplan, Mijn projecten, Winkel en advies, mobiele winkelflow.</li>
+<li>Elk onderdeel test-first, met een demo na elke ronde en een controle door de reviewer.</li></ol>
+
+<h2>Vragen voor jou</h2>
+<p class="q">1. Mogen we lichte tinten van het merkblauw toevoegen (10% en 20%)?</p>
+<p class="q">2. Illustraties of foto's voor de adviseurs?</p>
+<p class="q">3. Is de stijl van de drie animaties (vlak, rustig, in merkkleuren) wat je voor ogen had?</p>
+<p class="q">4. Voortgangsbalk: blauw gevuld met een half gevuld huidig balkje (zoals in de hero hierboven), goed?</p>
+</div>
+</body>
+</html>
