@@ -86,10 +86,17 @@ describe('US-01.6 huisstijl uitbreiden: blauwtinten en echt logo', () => {
 
   describe('criterium 3: contrast rules from the brandbook', () => {
     const css = readFileSync(resolve(src, 'css/styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    const rules = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
-      selector: selector.trim(),
+    // Merge declarations per single selector, so a shared rule like ".a, .b { ... }" counts for each.
+    const bySelector = new Map();
+    for (const [, selectors, body] of css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+      for (const selector of selectors.split(',').map((x) => x.trim())) {
+        bySelector.set(selector, `${bySelector.get(selector) ?? ''};${body}`);
+      }
+    }
+    const rules = [...bySelector].map(([selector, body]) => ({
+      selector,
       body,
-      decl: (prop) => body.match(new RegExp(`(?:^|;|\\s)${prop}\\s*:\\s*([^;]+)`))?.[1].trim() ?? '',
+      decl: (prop) => [...body.matchAll(new RegExp(`(?:^|;|\\s)${prop}\\s*:\\s*([^;]+)`, 'g'))].pop()?.[1].trim() ?? '',
     }));
     const isRed = (v) => /--color-(red|accent)\b/.test(v);
     const isBlue = (v) => /--color-blue\b(?!-)/.test(v);
