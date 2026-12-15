@@ -72,9 +72,24 @@ h1{font-size:40px;color:var(--blue)} h2{font-size:26px;color:var(--blue);margin:
 .logo{font-family:var(--h);font-weight:900;font-size:24px;color:var(--blue);letter-spacing:.04em} .logo span{color:var(--red)}
 .foot{background:var(--blue);color:#fff;border-radius:10px;padding:16px 20px;font-size:14px}
 table{border-collapse:collapse;width:100%;font-size:14px} td,th{border-bottom:1px solid var(--blue-20);padding:6px 8px;text-align:left} th{color:var(--blue)}
+
+/* textuur-schakelaar: body.tex = met textuur (standaard), zonder = vlak */
+.switch{display:inline-flex;border:2px solid var(--blue);border-radius:8px;overflow:hidden;margin:6px 0 14px}
+.switch button{font:inherit;font-family:var(--h);font-weight:900;border:0;background:#fff;color:var(--blue);padding:8px 18px;cursor:pointer}
+.switch button[aria-pressed=true]{background:var(--blue);color:#fff}
+.switch button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tex .wall{background:repeating-linear-gradient(90deg,rgba(0,0,0,.035) 0 1px,transparent 1px 3px),radial-gradient(circle at 20% 30%,rgba(0,0,0,.05),transparent 45%),radial-gradient(circle at 80% 75%,rgba(0,0,0,.04),transparent 40%),#f2efe9}
+.tex .paint{filter:url(#rough);background:repeating-linear-gradient(90deg,rgba(255,255,255,.11) 0 2px,rgba(0,0,0,.12) 2px 4px,transparent 4px 9px),radial-gradient(circle at 30% 40%,rgba(255,255,255,.12) 0 1.5px,transparent 2.5px) 0 0/8px 8px,linear-gradient(90deg,rgba(0,0,0,.16),rgba(0,0,0,0) 14%,rgba(0,0,0,0) 86%,rgba(0,0,0,.10)),var(--blue)}
+.tex .roller .drum{background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 1px,transparent 1px 3px),linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.22)),var(--blue);box-shadow:0 0 0 1px rgba(255,255,255,.4),0 2px 3px rgba(0,0,0,.25)}
+.tex .tiles{background:repeating-linear-gradient(45deg,rgba(0,0,0,.04) 0 1px,transparent 1px 3px),#b4bacb}
+.tex .tiles i{border-radius:3px;background:linear-gradient(120deg,rgba(255,255,255,.95) 0 22%,rgba(255,255,255,0) 23%),radial-gradient(circle,rgba(38,53,115,.09) 0 1px,transparent 1.6px) 0 0/6px 6px,linear-gradient(#fbfcfe,#e4e9f2);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(38,53,115,.18),inset -1px 0 0 rgba(38,53,115,.10),0 1px 1px rgba(0,0,0,.15)}
+.tex .tiles i:nth-child(3n){filter:brightness(.97)} .tex .tiles i:nth-child(5n){filter:brightness(.94)} .tex .tiles i:nth-child(7n){filter:brightness(1.02)}
+body:not(.tex) .planks b{background:var(--c,#a8552d);box-shadow:none}
+body:not(.tex) .planks{background:var(--c,#a8552d)}
 </style>
 </head>
-<body>
+<body class="tex">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-2%" width="110%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter></svg>
 <div class="wrap">
 <h1>Visueel plan voor de HUBO-site</h1>
 <p class="lead">Dit is de vertaling van de goedgekeurde wireframes naar kleur, letters, beelden en beweging, volledig volgens het brandbook (wit, rood #E61F3B, blauw #263573; Clother Black en Evert PE Variable). Alles wat hieronder staat is een voorstel: jij keurt het goed of past aan, daarna pas gaan we bouwen.</p>
@@ -117,7 +132,9 @@ table{border-collapse:collapse;width:100%;font-size:14px} td,th{border-bottom:1p
 <p class="note">De verfroller rolt telkens van boven naar beneden en schuift daarna een baan naar rechts, tot de muur klaar is (10 seconden per lus). Bij "verminderde beweging" blijft alleen het eindbeeld staan. De voortgangsbalk toont "2 Plan" half gevuld.</p>
 
 <h2>5. Illustratiestijl en de drie animaties</h2>
-<p class="lead" style="font-size:16px">Vlakke vormen in de merkkleuren en hun lichte tinten; alleen de producten zelf (laminaat, tegels) krijgen een eigen kleur en een lichte textuur, zodat de site herkenbaar HUBO is en we alles in code (SVG en CSS) kunnen bouwen zonder foto's of een build-stap.</p>
+<p class="lead" style="font-size:16px">Kies hieronder tussen <b>Vlak</b> (strak, alleen merkkleuren) en <b>Met textuur</b> (verf met roller-strepen en ruwe randen, glanzende tegels met voegen, houtnerf); de schakelaar werkt ook voor de hero. Vlak is de eerdere versie en blijft beschikbaar. Vlakke vormen in de merkkleuren en hun lichte tinten; alleen de producten zelf (laminaat, tegels) krijgen een eigen kleur en een lichte textuur, zodat de site herkenbaar HUBO is en we alles in code (SVG en CSS) kunnen bouwen zonder foto's of een build-stap.</p>
+<div class="switch" role="group" aria-label="Weergave van de animaties"><button type="button" aria-pressed="false" data-m="flat">Vlak</button><button type="button" aria-pressed="true" data-m="tex">Met textuur</button></div>
+<script>document.querySelectorAll(".switch button").forEach(function(b){b.addEventListener("click",function(){var t=b.dataset.m==="tex";document.body.classList.toggle("tex",t);document.querySelectorAll(".switch button").forEach(function(x){x.setAttribute("aria-pressed",x===b)})})})</script>
 <div class="grid g3">
 <div><div class="stage" style="min-height:200px"><div class="wallbox" style="top:16px;--H:100px"><div class="wall"><div class="paint"></div><div class="paint"></div><div class="paint"></div><div class="paint"></div><div class="paint"></div></div><div class="roller"><div class="drum"></div><svg viewBox="-40 0 60 72" aria-hidden="true"><path d="M10 0 V12 L-24 26 V36" fill="none" stroke="#bdbdbd" stroke-width="4" stroke-linejoin="round"/><rect x="-30" y="34" width="12" height="34" rx="6" fill="#111"/></svg></div></div></div><p class="note"><b>Muur schilderen:</b> de roller rolt in banen van boven naar beneden, steeds een baan naar rechts, in de gekozen kleur. Ondergrond en afwerking veranderen structuur en glans.</p></div>
 <div><div class="stage" style="min-height:200px"><div class="tiles" style="bottom:20px"><i style="animation-delay:.0s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.6s"></i><i style="animation-delay:.8s"></i><i style="animation-delay:1s"></i><i style="animation-delay:1.2s"></i><i style="animation-delay:1.4s"></i><i style="animation-delay:1.6s"></i><i style="animation-delay:1.8s"></i><i style="animation-delay:2s"></i><i style="animation-delay:2.2s"></i><i style="animation-delay:2.4s"></i><i style="animation-delay:2.6s"></i><i style="animation-delay:2.8s"></i><i style="animation-delay:3s"></i><i style="animation-delay:3.2s"></i><i style="animation-delay:3.4s"></i></div></div><p class="note"><b>Tegels:</b> tegels poppen één voor één op de wand; voegkleur verandert de randen.</p></div>
