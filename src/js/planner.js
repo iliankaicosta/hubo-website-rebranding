@@ -15,7 +15,6 @@ export function initPlanner({ document, data, search = '' }) {
     height: '',
     answer3: '',
     answer4: '',
-    note: '',
     notFound: Boolean(requested) && !known(requested),
   };
 
