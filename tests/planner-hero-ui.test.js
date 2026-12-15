@@ -4,8 +4,10 @@
 // - <ol class="progress-bar"> with 3 <li> (Beschrijf, Plan, Haal op, each with its digit). The current
 //   li has aria-current="step"; earlier ones have class is-done. It is the ONLY aria-current="step".
 // - <section class="your-steps"> with heading "Jouw stappen" and <ol> of 4 <li>: Klus, Ruimte, title of
-//   question 3, title of question 4. Done: "✓", the value and <button type="button" aria-label="Wijzig <label>">wijzig</button>.
-//   Current: "nu bezig". Future: "nog te doen", no button.
+//   question 3, title of question 4 (Changed: feedback demo T2: short labels step3.label / step4.label). Done: is-done,
+//   .step-number "✓", one <button class="step-button" aria-label="Wijzig <label>"> with .step-label and .step-value.
+//   Current: is-current + .visually-hidden "nu bezig". Future: is-todo + .visually-hidden "nog te doen", no button.
+//   <p class="step-count">Stap N van 4</p> lives in this section.
 // - <aside class="planner-advisor"> with <img> (alt/src from data.advisors) and <p class="advisor-bubble">.
 // - Step 4: <a class="btn-primary" href="klusplan.html">Bekijk mijn klusplan</a> and a link to winkel.html.
 // - planner-logic.js exports MIN_CM and MAX_CM.
@@ -87,78 +89,177 @@ describe('US-03.9 voortgangsbalk (A)', () => {
     items.forEach((li, i) => expect(li.classList.contains('is-done'), `li ${i}`).toBe(i < index));
   });
 
-  it('keeps the text "Stap N van 4"', async () => {
+  it('keeps the text "Stap N van 4" (Changed: feedback demo T2 - now inside Jouw stappen)', async () => {
     const w = await toStep('muur-schilderen', 3);
-    expect(flat(w.document.body.textContent)).toMatch(/Stap 3 van 4/);
+    expect(flat($(w, 'section.your-steps').textContent)).toMatch(/Stap 3 van 4/);
   });
 });
 
-describe('US-03.9 Jouw stappen (B)', () => {
-  it('lists 4 items: Klus, Ruimte and the titles of question 3 and 4 of the chosen klus', async () => {
+describe('US-03.9 Jouw stappen (B) - compact version (feedback demo T2)', () => {
+  const stepsText = (w) => flat($(w, 'section.your-steps')?.textContent);
+  const hiddenText = (li) => flat([...li.querySelectorAll('.visually-hidden')].map((e) => e.textContent).join(' '));
+  const visibleText = (li) => {
+    const clone = li.cloneNode(true);
+    clone.querySelectorAll('.visually-hidden').forEach((e) => e.remove());
+    return flat(clone.textContent);
+  };
+  const css = readFileSync(resolve(root, 'src/css/styles.css'), 'utf8');
+
+  it('Changed: feedback demo T2 - lists 4 items with short labels: Klus, Ruimte, label of step 3 and label of step 4', async () => {
     const w = await toStep('laminaat-leggen', 2);
-    expect(flat($(w, 'section.your-steps h2, section.your-steps h3')?.textContent)).toBe('Jouw stappen');
+    expect(flat($(w, 'section.your-steps h2')?.textContent)).toBe('Jouw stappen');
     const q = await questions('laminaat-leggen');
     const items = stepItems(w);
     expect(items.length).toBe(4);
-    const labels = ['Klus', 'Ruimte', q.step3.title, q.step4.title];
-    labels.forEach((label, i) => expect(flat(items[i].textContent)).toContain(label));
+    ['Klus', 'Ruimte', q.step3.label, q.step4.label].forEach((label, i) => {
+      expect(flat(items[i].querySelector('.step-label')?.textContent)).toBe(label);
+      // The long question is no longer the label.
+      if (i >= 2) expect(flat(items[i].textContent)).not.toContain(i === 2 ? q.step3.title : q.step4.title);
+    });
   });
 
-  it('on step 3 Klus and Ruimte are done with their values, step 3 is "nu bezig", step 4 "nog te doen"', async () => {
+  it.each(['muur-schilderen', 'laminaat-leggen', 'rek-ophangen', 'badkamer-betegelen'])(
+    'getStepQuestions(%s) gives a short unique label (1 word, max 14 characters) for step 3 and step 4',
+    async (project) => {
+      const q = await questions(project);
+      for (const key of ['step3', 'step4']) {
+        expect(typeof q[key].label, key).toBe('string');
+        expect(q[key].label.trim()).toBe(q[key].label);
+        expect(q[key].label.length).toBeGreaterThan(0);
+        expect(q[key].label.length).toBeLessThanOrEqual(14);
+        expect(q[key].label).not.toMatch(/\s/);
+      }
+      expect(q.step3.label).not.toBe(q.step4.label);
+      expect(['Klus', 'Ruimte']).not.toContain(q.step3.label);
+      expect(['Klus', 'Ruimte']).not.toContain(q.step4.label);
+    }
+  );
+
+  it.each([1, 2, 3, 4])('step %i shows "Stap N van 4" inside Jouw stappen, in a p.step-count', async (step) => {
+    const w = await toStep('muur-schilderen', step);
+    expect(flat($(w, 'section.your-steps .step-count')?.textContent)).toBe(`Stap ${step} van 4`);
+  });
+
+  it('"Stap N van 4" appears exactly once on the page, not as a separate line at the top of the planner', async () => {
+    const w = await toStep('muur-schilderen', 3);
+    expect(flat(w.document.body.textContent).match(/Stap \d van 4/g)).toEqual(['Stap 3 van 4']);
+    expect($(w, '.planner p.progress')).toBeNull();
+  });
+
+  it('the 4 steps sit in one row: the CSS of ".your-steps ol" uses grid or flex with several columns', () => {
+    const rule = [...css.matchAll(/(^|\})\s*([^{}]*\.your-steps\s+ol[^{}]*)\{([^}]*)\}/g)].map((m) => m[3]).join(' ');
+    const grid = /display:\s*grid/.test(rule) && /grid-template-columns:[^;]*(repeat\(\s*(4|2|auto-fit|auto-fill)|\d+fr[^;]*\d+fr|\s1fr\s+1fr)/.test(rule);
+    const flex = /display:\s*flex/.test(rule) && !/flex-direction:\s*column/.test(rule);
+    expect(grid || flex, rule).toBe(true);
+  });
+
+  it('every item has a numbered bubble (1-4) and a label; no long "nog te doen" or "nu bezig" text is visible', async () => {
+    const w = await toStep('muur-schilderen', 2);
+    stepItems(w).forEach((li, i) => {
+      const bubbleEl = li.querySelector('.step-number');
+      expect(bubbleEl, `li ${i}`).not.toBeNull();
+      if (i >= 1) expect(flat(bubbleEl.textContent)).toBe(String(i + 1));
+      expect(li.querySelector('.step-label')).not.toBeNull();
+      expect(visibleText(li)).not.toMatch(/nog te doen|nu bezig/i);
+    });
+    expect(flat(stepItems(w)[0].querySelector('.step-number').textContent)).toBe('✓');
+  });
+
+  it('on step 3: Klus and Ruimte are is-done with ✓ and a .step-value, step 3 is-current "nu bezig", step 4 is-todo "nog te doen" (hidden text only)', async () => {
     const w = await toStep('muur-schilderen', 3);
     const items = stepItems(w);
-    const klus = flat(items[0].textContent);
-    expect(klus).toContain('✓');
-    expect(klus).toContain('Muur schilderen');
-    const ruimte = flat(items[1].textContent);
-    expect(ruimte).toContain('✓');
-    expect(ruimte).toContain('300 × 400 cm');
-    expect(flat(items[2].textContent)).toContain('nu bezig');
-    expect(items[2].querySelector('button')).toBeNull();
-    expect(flat(items[3].textContent)).toContain('nog te doen');
-    expect(items[3].querySelector('button')).toBeNull();
+    expect(items[0].classList.contains('is-done')).toBe(true);
+    expect(flat(items[0].querySelector('.step-number').textContent)).toBe('✓');
+    expect(flat(items[0].querySelector('.step-value').textContent)).toBe('Muur schilderen');
+    expect(items[1].classList.contains('is-done')).toBe(true);
+    expect(flat(items[1].querySelector('.step-value').textContent)).toBe('300 × 400 cm');
+    expect(items[2].classList.contains('is-current')).toBe(true);
+    expect(flat(items[2].querySelector('.step-number').textContent)).toBe('3');
+    expect(hiddenText(items[2])).toContain('nu bezig');
+    expect(items[2].querySelector('.step-value')).toBeNull();
+    expect(items[3].classList.contains('is-todo')).toBe(true);
+    expect(hiddenText(items[3])).toContain('nog te doen');
+    expect(items[3].querySelector('.step-value')).toBeNull();
+    [2, 3].forEach((i) => expect(items[i].querySelector('button')).toBeNull());
+    expect(items[0].classList.contains('is-current')).toBe(false);
+    expect(items[3].classList.contains('is-done')).toBe(false);
   });
 
-  it('a done item has a "wijzig" button with the accessible name "Wijzig <label>"', async () => {
+  it('the done value has no check mark text and no "wijzig" text next to it', async () => {
     const w = await toStep('muur-schilderen', 3);
-    const [klusBtn, ruimteBtn] = [0, 1].map((i) => stepItems(w)[i].querySelector('button'));
-    expect(flat(klusBtn.textContent).toLowerCase()).toBe('wijzig');
-    expect(klusBtn.getAttribute('type')).toBe('button');
-    expect(klusBtn.getAttribute('aria-label')).toBe('Wijzig Klus');
-    expect(ruimteBtn.getAttribute('aria-label')).toBe('Wijzig Ruimte');
+    const items = stepItems(w);
+    [0, 1].forEach((i) => {
+      expect(flat(items[i].querySelector('.step-value').textContent)).not.toMatch(/✓|wijzig/i);
+      expect(visibleText(items[i])).not.toMatch(/wijzig/i);
+    });
   });
 
-  it('TC-03.9.d: "wijzig" at Ruimte on step 3 goes to step 2 (#stap-2) and keeps the sizes', async () => {
+  it('there is no visible "nog te doen" or "nu bezig" text anywhere in Jouw stappen', async () => {
+    for (const step of [1, 2, 3, 4]) {
+      const w = await toStep('muur-schilderen', step);
+      stepItems(w).forEach((li) => expect(visibleText(li)).not.toMatch(/nog te doen|nu bezig/i));
+    }
+  });
+
+  it('a done step is one button (type=button, class step-button) named "Wijzig <label>" showing label and value', async () => {
     const w = await toStep('muur-schilderen', 3);
-    stepItems(w)[1].querySelector('button').click();
+    const items = stepItems(w);
+    [[0, 'Klus', 'Muur schilderen'], [1, 'Ruimte', '300 × 400 cm']].forEach(([i, label, value]) => {
+      const buttons = items[i].querySelectorAll('button');
+      expect(buttons.length).toBe(1);
+      const b = buttons[0];
+      expect(b.getAttribute('type')).toBe('button');
+      expect(b.classList.contains('step-button')).toBe(true);
+      expect(b.getAttribute('aria-label')).toBe(`Wijzig ${label}`);
+      expect(flat(b.textContent)).toContain(label);
+      expect(flat(b.textContent)).toContain(value);
+      expect(b.querySelector('.step-value')).not.toBeNull();
+    });
+    expect($$(w, '.your-steps a, .your-steps .btn-link').length).toBe(0);
+  });
+
+  it('TC-03.9.d: Changed: feedback demo T2 - the Ruimte button on step 3 goes to step 2 (#stap-2) and keeps the sizes', async () => {
+    const w = await toStep('muur-schilderen', 3);
+    stepItems(w)[1].querySelector('button.step-button').click();
     expect(w.location.hash).toBe('#stap-2');
-    expect(flat(w.document.body.textContent)).toMatch(/Stap 2 van 4/);
+    expect(stepsText(w)).toContain('Stap 2 van 4');
     expect(w.document.getElementById('breedte').value).toBe('300');
     expect(w.document.getElementById('hoogte').value).toBe('400');
   });
 
-  it('"wijzig" at Klus goes to step 1 and keeps the chosen project', async () => {
+  it('Changed: feedback demo T2 - the Klus button goes to step 1 and keeps the chosen project', async () => {
     const w = await toStep('muur-schilderen', 3);
-    stepItems(w)[0].querySelector('button').click();
+    stepItems(w)[0].querySelector('button.step-button').click();
     expect(w.location.hash).toBe('#stap-1');
     expect($(w, 'select#project').value).toBe('muur-schilderen');
   });
 
-  it('on step 4 the answer of question 3 is shown as done value', async () => {
+  it('on step 4 the answer of question 3 is shown as done value and step 4 is current', async () => {
     const w = await toStep('muur-schilderen', 4);
     const q = await questions('muur-schilderen');
-    const item = flat(stepItems(w)[2].textContent);
-    expect(item).toContain('✓');
-    expect(item).toContain(q.step3.options[0]);
-    expect(flat(stepItems(w)[3].textContent)).toContain('nu bezig');
+    const items = stepItems(w);
+    expect(items[2].classList.contains('is-done')).toBe(true);
+    expect(flat(items[2].querySelector('.step-value').textContent)).toBe(q.step3.options[0]);
+    expect(items[3].classList.contains('is-current')).toBe(true);
+    expect(hiddenText(items[3])).toContain('nu bezig');
   });
 
-  it('a step that is not validly answered is not done (step 1 without a project)', async () => {
+  it('a step that is not validly answered is not done (step 1 without a project): current, no button', async () => {
     const w = await open();
     const items = stepItems(w);
-    expect(flat(items[0].textContent)).not.toContain('✓');
+    expect(items[0].classList.contains('is-current')).toBe(true);
+    expect(items[0].classList.contains('is-done')).toBe(false);
+    expect(flat(items[0].querySelector('.step-number').textContent)).toBe('1');
     expect(items[0].querySelector('button')).toBeNull();
-    expect(flat(items[0].textContent)).toContain('nu bezig');
+    [1, 2, 3].forEach((i) => expect(items[i].classList.contains('is-todo')).toBe(true));
+  });
+
+  it('still exactly one aria-current="step" in the planner (the progress bar)', async () => {
+    for (const step of [1, 2, 3, 4]) {
+      const w = await toStep('muur-schilderen', step);
+      expect($$(w, '.planner [aria-current="step"]').length).toBe(1);
+      expect($$(w, '.your-steps [aria-current]').length).toBe(0);
+    }
   });
 });
 

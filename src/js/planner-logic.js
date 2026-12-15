@@ -55,20 +55,20 @@ export function buildPlan(projectId, widthCm, heightCm, mockdata) {
 
 const QUESTIONS = {
   'muur-schilderen': {
-    step3: { title: 'Wat voor muur ga je schilderen?', options: ['Een gladde, gepleisterde muur', 'Een ruwe of beschadigde muur', 'Een muur met oude verf'] },
-    step4: { title: 'Welke afwerking wil je?', options: ['Mat', 'Zijdeglans'] },
+    step3: { label: 'Ondergrond', title: 'Wat voor muur ga je schilderen?', options: ['Een gladde, gepleisterde muur', 'Een ruwe of beschadigde muur', 'Een muur met oude verf'] },
+    step4: { label: 'Afwerking', title: 'Welke afwerking wil je?', options: ['Mat', 'Zijdeglans'] },
   },
   'laminaat-leggen': {
-    step3: { title: 'Wat ligt er nu op de vloer?', options: ['Kale betonvloer', 'Oude vloerbekleding', 'Tegels'] },
-    step4: { title: 'Hoe wil je het laminaat leggen?', options: ['Recht, evenwijdig aan de muur', 'Schuin, in een visgraatpatroon'] },
+    step3: { label: 'Vloer', title: 'Wat ligt er nu op de vloer?', options: ['Kale betonvloer', 'Oude vloerbekleding', 'Tegels'] },
+    step4: { label: 'Legpatroon', title: 'Hoe wil je het laminaat leggen?', options: ['Recht, evenwijdig aan de muur', 'Schuin, in een visgraatpatroon'] },
   },
   'rek-ophangen': {
-    step3: { title: 'In wat voor muur komt het rek?', options: ['Bakstenen of betonnen muur', 'Gipsplaten muur', 'Houten wand'] },
-    step4: { title: 'Wat komt er op het rek te staan?', options: ['Lichte spullen, zoals boeken', 'Zware spullen, zoals bokalen en gereedschap'] },
+    step3: { label: 'Muur', title: 'In wat voor muur komt het rek?', options: ['Bakstenen of betonnen muur', 'Gipsplaten muur', 'Houten wand'] },
+    step4: { label: 'Belasting', title: 'Wat komt er op het rek te staan?', options: ['Lichte spullen, zoals boeken', 'Zware spullen, zoals bokalen en gereedschap'] },
   },
   'badkamer-betegelen': {
-    step3: { title: 'Welk deel van de badkamer betegel je?', options: ['Alleen de wand', 'De wand en de vloer', 'Enkel rond de douche'] },
-    step4: { title: 'Welke voegkleur past bij jou?', options: ['Wit', 'Grijs', 'Zwart'] },
+    step3: { label: 'Tegelen', title: 'Welk deel van de badkamer betegel je?', options: ['Alleen de wand', 'De wand en de vloer', 'Enkel rond de douche'] },
+    step4: { label: 'Voegkleur', title: 'Welke voegkleur past bij jou?', options: ['Wit', 'Grijs', 'Zwart'] },
   },
 };
 

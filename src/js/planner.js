@@ -131,23 +131,28 @@ export function initPlanner({ document, data, search = '', container }) {
     const items = [
       ['Klus', project && shortName(project.name)],
       ['Ruimte', `${state.width} × ${state.height} cm`],
-      [questions?.step3.title ?? 'Eerste vraag over je klus', state.answer3],
-      [questions?.step4.title ?? 'Tweede vraag over je klus', state.answer4],
+      [questions?.step3.label ?? 'Vraag 1', state.answer3],
+      [questions?.step4.label ?? 'Vraag 2', state.answer4],
     ];
     const list = el('ol');
     items.forEach(([label, value], i) => {
       const step = i + 1;
-      const li = el('li', {}, el('span', { className: 'step-label' }, label));
-      if (step < state.step && !check(step)) {
-        const edit = button('wijzig', () => go(step), 'btn-link');
+      const done = step < state.step && !check(step);
+      const status = done ? 'is-done' : step === state.step ? 'is-current' : 'is-todo';
+      const number = el('span', { className: 'step-number', 'aria-hidden': done ? 'true' : undefined }, done ? '✓' : String(step));
+      const labelEl = el('span', { className: 'step-label' }, label);
+      const li = el('li', { className: status });
+      if (done) {
+        const edit = button('', () => go(step), 'step-button');
         edit.setAttribute('aria-label', `Wijzig ${label}`);
-        li.append(el('span', { className: 'step-value' }, el('span', { 'aria-hidden': 'true' }, '✓'), ` ${value} `), edit);
+        edit.append(number, labelEl, el('span', { className: 'step-value' }, value));
+        li.append(edit);
       } else {
-        li.append(el('span', { className: 'step-state' }, step === state.step ? 'nu bezig' : 'nog te doen'));
+        li.append(number, labelEl, el('span', { className: 'visually-hidden' }, status === 'is-current' ? 'nu bezig' : 'nog te doen'));
       }
       list.append(li);
     });
-    return el('section', { className: 'your-steps' }, el('h2', {}, 'Jouw stappen'), list);
+    return el('section', { className: 'your-steps' }, el('h2', {}, 'Jouw stappen'), el('p', { className: 'step-count' }, `Stap ${state.step} van ${TOTAL_STEPS}`), list);
   }
 
   function stepContent() {
@@ -268,7 +273,6 @@ export function initPlanner({ document, data, search = '', container }) {
         'div',
         { className: 'planner-main' },
         progressBar(),
-        el('p', { className: 'progress' }, `Stap ${state.step} van ${TOTAL_STEPS}`),
         ...(klus ? [el('div', { className: 'klus-card' }, el('p', { className: 'klus-card-label' }, 'Jouw klus'), el('p', {}, klus))] : []),
         heading,
         status,

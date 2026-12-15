@@ -125,13 +125,21 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .planner-advisor img { width: 96px; height: 96px; flex: none; border-radius: 50%; background: var(--color-blue-10); }
 .advisor-bubble { position: relative; margin: 0; padding: 12px 16px; background: var(--color-blue-10); color: var(--color-text); border-radius: 12px; }
 .advisor-bubble::before { content: ""; position: absolute; left: -8px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-left: 0; border-right-color: var(--color-blue-10); }
-.your-steps { padding: 12px 16px; border: 2px solid var(--color-blue-20); border-radius: 4px; }
-.your-steps h2 { margin: 0 0 8px; font-size: 1.125rem; color: var(--color-blue); }
-.your-steps ol { margin: 0; padding: 0; list-style: none; }
-.your-steps li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 48px; font-size: 0.9375rem; }
-.step-label { font-weight: 700; color: var(--color-blue); }
-.step-state { color: var(--color-text); }
-.btn-link { min-height: 48px; padding: 0 8px; background: none; border: 0; color: var(--color-blue); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.your-steps { padding: 8px 12px; border: 2px solid var(--color-blue-20); border-radius: 4px; }
+.planner .your-steps h2 { display: inline-block; margin: 0 8px 0 0; font-size: 1.125rem; color: var(--color-blue); }
+.step-count { display: inline-block; margin: 0 0 8px; font-size: 0.875rem; font-weight: 700; color: var(--color-text); }
+.your-steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.your-steps li { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; min-height: 48px; padding: 4px 2px 6px; text-align: center; font-size: 0.8125rem; color: var(--color-text); border-bottom: 4px solid transparent; border-radius: 4px; }
+.step-button { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-width: 0; min-height: 48px; padding: 0; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
+.step-number { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; font-weight: 700; background: var(--color-blue-20); color: var(--color-blue); }
+.step-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: var(--color-blue); }
+.step-value { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: var(--color-text); }
+.your-steps li.is-done .step-number { background: var(--color-blue); color: var(--color-white); }
+.your-steps li.is-current { background: var(--color-blue-10); border-bottom-color: var(--color-blue); }
+.your-steps li.is-current .step-number { background: var(--color-blue); color: var(--color-white); }
+.your-steps li.is-current .step-label { font-weight: 900; }
+.your-steps li.is-todo { background: var(--color-blue-10); }
+.your-steps li.is-todo .step-number { background: var(--color-blue-20); color: var(--color-blue); }
 .planner .btn-primary { margin-bottom: 16px; }
 @media (min-width: 56.25em) {
   .planner { flex-direction: row; align-items: flex-start; }
@@ -141,7 +149,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .planner-advisor img { align-self: center; width: 160px; height: 160px; }
   .advisor-bubble::before { left: 50%; top: -8px; margin: 0 0 0 -8px; border: 8px solid transparent; border-top: 0; border-bottom-color: var(--color-blue-10); }
 }
-.progress { margin: 0; font-weight: 700; color: var(--color-blue); }
 .planner h2 { margin: 8px 0 16px; color: var(--color-blue); }
 .planner h2:focus { outline: none; }
 .planner h2:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 4px; }
@@ -160,7 +167,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .plan-result h3 { margin: 0 0 8px; color: var(--color-blue); }
 .planner-nav { display: flex; flex-direction: column-reverse; gap: 12px; }
 .planner-nav button { font: inherit; font-family: var(--font-heading); font-weight: 900; cursor: pointer; }
-.btn-link:focus-visible, .field input:focus-visible, .field select:focus-visible, .choice input:focus-visible, .planner a:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+.step-button:focus-visible, .field input:focus-visible, .field select:focus-visible, .choice input:focus-visible, .planner a:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 @media (min-width: 48em) {
   .planner-nav { flex-direction: row-reverse; justify-content: flex-end; }
 }
