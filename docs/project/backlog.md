@@ -395,7 +395,7 @@ Test cases:
 
 ### US-02.4: Herkenning met trefwoorden
 **Als** bezoeker **wil ik** dat de site uit mijn tekst herkent welke klus ik bedoel, **zodat ik** meteen passende opties zie. **Ronde:** T2 (18 dec)
-**Status:** In review (logica klaar; weergave in stap 1 volgt in US-03.9)
+**Status:** Klaar (logica gereviewd en goedgekeurd; weergave in stap 1 volgt in US-03.9)
 
 Acceptatiecriteria:
 - [x] Elk project in de mockdata heeft `keywords` en een ruimte-lijst (slaapkamer, living, badkamer).
