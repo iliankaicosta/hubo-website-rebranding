@@ -223,7 +223,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .size-control { display: flex; align-items: center; }
 
 /* Paint animation for wall painting: the roller goes down a lane, then shifts one lane to the right. */
-.room-paint { position: absolute; inset: 12px 0 58px; }
+.room-paint { position: absolute; inset: 12px 0 58px; margin: auto; width: var(--paint-width, auto); height: var(--paint-height, auto); }
 .paint-filter { position: absolute; }
 .paint-wall { position: absolute; inset: 0; overflow: hidden; background-color: var(--color-product-wall); border: 2px solid var(--color-blue-20); border-radius: 4px; animation: paint-fade 6s linear infinite; }
 .paint-lane { position: absolute; top: 0; bottom: 0; width: 22.5%; background-color: var(--color-product-paint); animation-duration: 6s; animation-iteration-count: infinite; }

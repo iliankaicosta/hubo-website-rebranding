@@ -103,6 +103,19 @@ export function createRoomPanel(document) {
     }
   }
 
+  // Fit the painted wall (contain) in the stage, minus room for the roller drum above and the handle below.
+  let wallRatio = null;
+  function fitPaint() {
+    const width = stage.clientWidth;
+    const height = stage.clientHeight - 70;
+    if (!wallRatio || width <= 0 || height <= 0) return;
+    const fitted = Math.min(width, height * wallRatio);
+    paint.style.setProperty('--paint-width', `${fitted}px`);
+    paint.style.setProperty('--paint-height', `${fitted / wallRatio}px`);
+  }
+  const { ResizeObserver } = document.defaultView;
+  if (ResizeObserver) new ResizeObserver(fitPaint).observe(stage);
+
   // Invalid input leaves the last valid drawing of this surface in place.
   function update(widthText, secondText, projectId) {
     showPaint(projectId);
@@ -125,6 +138,10 @@ export function createRoomPanel(document) {
     rect.setAttribute('width', String(width));
     rect.setAttribute('height', String(height));
     svg.append(rect);
+    if (isWall) {
+      wallRatio = width / height;
+      fitPaint();
+    }
     const areaText = `${((width * height) / 10000).toFixed(1).replace('.', ',')} m²`;
     size.textContent = `${formatMeters(width)} × ${formatMeters(height)} m`;
     area.textContent = areaText;
