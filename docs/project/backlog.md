@@ -168,11 +168,14 @@ Acceptatiecriteria:
 - [ ] De stap "Hoe groot is je ruimte?" vraagt maten in cm.
 - [ ] "Volgende" werkt alleen met geldige maten; een foutmelding legt uit wat mist.
 - [ ] Alles werkt met toetsenbord.
+- [ ] De 4 voorbeeldprojecten uit de mockdata zijn kiesbaar en elk past vragen, eenheden en materiaal aan (besluit Ilian 2026-12-15).
 
 Test cases:
 - TC-03.2.a: Gegeven stap 2, wanneer ik de pagina lees, dan staat er "stap 2 van 4".
 - TC-03.2.b: Gegeven lege maten, wanneer ik op "Volgende" klik, dan blijf ik op de stap en zie ik een foutmelding.
 - TC-03.2.c: Gegeven maten 300 en 400, wanneer ik op "Volgende" klik, dan ga ik naar stap 3.
+- TC-03.2.d: Gegeven elk van de 4 projecten, wanneer ik de planner doorloop, dan verschillen de vragen of eenheden van stap 3 en 4 per project.
+- TC-03.2.e: Gegeven maten 300 en 400, wanneer ik het project wissel, dan rekent de planner met de regel van dat project (liters, pakken, m², bevestigingen).
 
 ### US-03.3: Live visualisatie van de ruimte
 **Als** beginner **wil ik** zien hoe mijn ruimte eruitziet terwijl ik kies, **zodat ik** vertrouwen krijg.
