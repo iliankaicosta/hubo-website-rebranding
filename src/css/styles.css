@@ -95,6 +95,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .hero-planner button { font-size: 1.25rem; cursor: pointer; }
 .hero-planner-host { margin-bottom: 16px; }
 .hero-planner-host .planner { padding: 0; }
+.match-hint { margin: 8px 0; padding: 8px 12px; color: var(--color-text); background: var(--color-blue-10); border-radius: 4px; }
 .klus-card { margin: 8px 0; padding: 8px 12px; background: var(--color-blue-10); border-radius: 4px; }
 .klus-card p { margin: 0; }
 .klus-card-label { font-size: 0.875rem; font-weight: 700; color: var(--color-blue); }

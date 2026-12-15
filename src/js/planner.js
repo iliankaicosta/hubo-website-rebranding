@@ -1,4 +1,5 @@
 // Klusplanner screen (US-03.2): four steps, one question at a time.
+import { matchProjects } from './match-projects.js';
 import { validateDimensions, buildPlan, getStepQuestions } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
@@ -13,13 +14,18 @@ export function initPlanner({ document, data, search = '', container }) {
   const requested = params.get('project');
   const klus = (params.get('klus') ?? '').trim();
   const known = (id) => data.projects.some((p) => p.id === id);
+  // Recognition only applies when the visitor typed a wish and did not choose a project already.
+  const match = klus && !known(requested) ? matchProjects(klus, data.projects) : null;
+  const recognised = match?.best ?? null;
+  const ROOM_NAMES = { slaapkamer: 'slaapkamer', living: 'living', badkamer: 'badkamer' };
   const state = {
     step: 1,
-    project: known(requested) ? requested : '',
+    project: known(requested) ? requested : (recognised?.id ?? ''),
     width: '',
     height: '',
     answer3: '',
     answer4: '',
+    preselected: Boolean(recognised) && !known(requested), // suggestion only, not yet confirmed by the visitor
     notFound: Boolean(requested) && !known(requested),
   };
 
@@ -69,7 +75,7 @@ export function initPlanner({ document, data, search = '', container }) {
 
   // A step is only open when all earlier steps are valid; otherwise the first invalid one.
   function allowedStep(step) {
-    for (let s = 1; s < step; s += 1) if (check(s)) return s;
+    for (let s = 1; s < step; s += 1) if (check(s) || (s === 1 && state.preselected)) return s;
     return step;
   }
 
@@ -89,7 +95,7 @@ export function initPlanner({ document, data, search = '', container }) {
       title = 'Welk project wil je doen?';
       const select = el('select', { id: 'project' });
       select.append(el('option', { value: '' }, 'Kies een project'));
-      data.projects.forEach((p) => select.append(el('option', { value: p.id, selected: p.id === state.project }, p.name)));
+      (recognised ? match.projects : data.projects).forEach((p) => select.append(el('option', { value: p.id, selected: p.id === state.project }, p.name)));
       const summary = el('div', { className: 'project-summary' });
       const showSummary = () => {
         summary.replaceChildren();
@@ -103,10 +109,20 @@ export function initPlanner({ document, data, search = '', container }) {
       };
       select.addEventListener('change', () => {
         state.project = select.value;
+        state.preselected = false;
         showSummary();
       });
       showSummary();
-      body = [el('div', { className: 'field' }, el('label', { htmlFor: 'project' }, 'Mijn project'), select), summary];
+      const help = el('a', { href: 'winkel.html' }, 'Een adviseur helpt me');
+      const helpLine = el('p', {}, ...(recognised ? ['Klopt niet? '] : []), help);
+      body = [el('div', { className: 'field' }, el('label', { htmlFor: 'project' }, 'Mijn project'), select), summary, helpLine];
+      if (recognised && state.project === recognised.id) {
+        const others = match.projects.filter((p) => p !== recognised).map((p) => p.name);
+        const hint = el('p', { className: 'match-hint' }, `Dit bedoel je denk ik: ${recognised.name}.`);
+        if (match.room) hint.append(` Ruimte: ${ROOM_NAMES[match.room] ?? match.room}.`);
+        if (others.length) hint.append(` Of misschien: ${others.join(', ')}.`);
+        body.unshift(hint);
+      }
     } else if (state.step === 2) {
       title = 'Hoe groot is je ruimte?';
       body = [
@@ -143,6 +159,7 @@ export function initPlanner({ document, data, search = '', container }) {
           if (message) {
             alert.textContent = message;
           } else {
+            state.preselected = false;
             go(state.step + 1);
           }
         })
