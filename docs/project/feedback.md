@@ -19,6 +19,7 @@ Alle opmerkingen van Ilian op tussenresultaten. Nieuwste onderaan. Status: `Open
 | 2026-12-15 | 6/7 (T1) | Ilian: de website en het menu zien er qua skelet goed uit op gsm (TC-01.3.e). | T1 functioneel akkoord; NOTES bijgewerkt | Verwerkt |
 | 2026-12-15 | 4/5 (ronde 2) | Ilian: 3 à 4 voorbeeldprojecten zijn essentieel, om te simuleren hoe de tool verandert met de klus die gedaan moet worden. | US-03.2 (extra eis, TC-03.2.d en e) in backlog en `ronde-02.md`; kaartjes op de home (US-02.2) blijven Cool | Verwerkt |
 | 2026-12-15 | 4/5 (ronde 2) | Ilian: de klusplanner hoort eerst en vooral in de hero van de home, met een tekstvak om je project te beschrijven. Naast het tekstvak een visual van een persoon, want de persoonlijke hulp uit het consult moet door: bv. Hans van de verfafdeling helpt je al op de website en in de winkel. Een illustratie mag. | Nieuwe story US-02.3 in backlog en storymap (Basis, 18 dec); slimme zoekbalk uit Straf daarin opgegaan | Verwerkt |
+| 2026-12-15 | 4/5 (ronde 2) | Ilian: de live ruimte (3D) alleen tonen bij klussen waar die past, bv. verven. Bij een schap of rek bouwen liever 3D of een plan zien dat laat zien of het in de ruimte past en hoe je het plaatst. | US-03.3 in backlog en `ronde-02.md`: weergave per type klus | Verwerkt |
 
 ## Bijlage: feedback van het consult van 2026-12-11 buiten de website
 Dit hoort bij andere onderdelen van het project (campagne en Horizon 3), niet bij de site. Bewaard zodat het niet verloren gaat.

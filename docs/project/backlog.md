@@ -204,6 +204,7 @@ Acceptatiecriteria:
 - [ ] Rechts naast de vraag staat een voorbeeld dat meeverandert met de maten en keuzes.
 - [ ] De visualisatie heeft een tekstuitleg voor schermlezers.
 - [ ] Animaties worden niet getoond bij "verminderde beweging".
+- [ ] De visualisatie hangt af van de klus (besluit Ilian 2026-12-15): bij verven, laminaat en tegels een ruimte die meeverandert met maten en kleur; bij een wandrek of schap een weergave van het ding zelf (3D of schets) dat je in de ruimte kunt plaatsen, om te zien of het past.
 
 Test cases:
 - TC-03.3.a: Gegeven maten 300 x 400, wanneer ik ze wijzig naar 500 x 400, dan verandert de weergegeven afmeting in de visualisatie.
