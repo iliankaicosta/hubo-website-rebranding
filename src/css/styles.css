@@ -12,6 +12,11 @@
   --color-text: var(--color-black);
   --color-accent: var(--color-red);
 
+  /* Product colors for the job animations; not brand colors. */
+  --color-product-paint: var(--color-blue);
+  --color-product-wall: #f2efe9;
+  --color-product-steel: #bdbdbd;
+
   /* Adobe Fonts kit: loaded in index.html (use.typekit.net/okf7pkx.css). */
   --font-heading: "clother", system-ui, sans-serif;
   --font-body: "evert-pe-variable", "Evert PE Variable", system-ui, sans-serif;
@@ -125,9 +130,10 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .progress-bar li[aria-current="step"]::after { background: linear-gradient(to right, var(--color-blue) 50%, var(--color-blue-20) 50%); }
 .progress-digit { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-blue-10); color: var(--color-blue); }
 .progress-bar li.is-done .progress-digit, .progress-bar li[aria-current="step"] .progress-digit { background: var(--color-blue); color: var(--color-white); }
-.planner-side { display: flex; flex-direction: column; gap: 16px; }
-.room-panel { margin: 0; padding: 16px; background: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: 12px; }
-.room-stage { position: relative; aspect-ratio: 4 / 3; max-height: 50vh; width: 100%; }
+/* On phones the side column dissolves, so the drawing can stand above the size fields and the advisor stays below. */
+.planner-side { display: contents; }
+.room-panel { order: -1; margin: 0; padding: 16px; background: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: 12px; }
+.room-stage { position: relative; height: 32vh; width: 100%; }
 /* The viewBox is the room in cm, so the surface fills the stage in its real proportions. */
 .room-drawing { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); overflow: visible; }
 .room-drawing rect { fill: var(--color-blue); fill-opacity: 0.1; stroke: var(--color-blue); stroke-width: 2px; vector-effect: non-scaling-stroke; }
@@ -156,7 +162,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 @media (min-width: 56.25em) {
   .planner-columns { flex-direction: row; align-items: flex-start; }
   .planner-main { flex: 1 1 55%; }
-  .planner-side { flex: 1 1 35%; position: sticky; top: 96px; }
+  .planner-side { display: flex; flex-direction: column; gap: 16px; flex: 1 1 35%; position: sticky; top: 96px; }
+  .room-stage { height: auto; aspect-ratio: 4 / 3; max-height: 50vh; }
   .planner-advisor { flex-direction: column; align-items: stretch; }
   .planner-advisor img { align-self: center; width: 160px; height: 160px; }
   .advisor-bubble::before { left: 50%; top: -8px; margin: 0 0 0 -8px; border: 8px solid transparent; border-top: 0; border-bottom-color: var(--color-blue-10); }
@@ -214,3 +221,65 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .size-type input[type="text"]:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .size-type .unit { font-weight: 700; }
 .size-control { display: flex; align-items: center; }
+
+/* Paint animation for wall painting: the roller goes down a lane, then shifts one lane to the right. */
+.room-paint { position: absolute; inset: 12px 0 58px; }
+.paint-filter { position: absolute; }
+.paint-wall { position: absolute; inset: 0; overflow: hidden; background-color: var(--color-product-wall); border: 2px solid var(--color-blue-20); border-radius: 4px; animation: paint-fade 6s linear infinite; }
+.paint-lane { position: absolute; top: 0; bottom: 0; width: 22.5%; background-color: var(--color-product-paint); animation-duration: 6s; animation-iteration-count: infinite; }
+.paint-lane:nth-child(1) { left: 0; animation-name: paint-lane-1; }
+.paint-lane:nth-child(2) { left: 20%; animation-name: paint-lane-2; }
+.paint-lane:nth-child(3) { left: 40%; animation-name: paint-lane-3; }
+.paint-lane:nth-child(4) { left: 60%; animation-name: paint-lane-4; }
+.paint-lane:nth-child(5) { left: 80%; width: 20%; animation-name: paint-lane-5; }
+.paint-roller { position: absolute; z-index: 1; left: 0; top: 0; width: 20%; height: 100%; pointer-events: none; transform: translate(0%, -26px); animation: paint-roll 6s infinite; }
+.roller-drum { height: 26px; border-radius: 8px; background-color: var(--color-product-paint); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-white) 40%, transparent); }
+.roller-stem, .roller-handle { position: absolute; }
+.roller-stem { top: 22px; left: calc(100% - 50px); width: 50px; height: 30px; background-color: var(--color-product-steel); clip-path: polygon(40px 0, 43.4px 0, 43.4px 11.2px, 15px 22.9px, 15px 30px, 11.6px 30px, 11.6px 20.6px, 40px 8.9px); }
+.roller-handle { top: 50px; left: calc(100% - 42px); width: 10px; height: 29px; border-radius: 5px; background-color: var(--color-black); }
+.room-panel[data-style="textuur"] .paint-wall {
+  background-image:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-black) 3.5%, transparent) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--color-black) 5%, transparent), transparent 45%),
+    radial-gradient(circle at 80% 75%, color-mix(in srgb, var(--color-black) 4%, transparent), transparent 40%);
+}
+.room-panel[data-style="textuur"] .paint-lane {
+  filter: url(#room-paint-filter);
+  background-image:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-white) 7%, transparent), transparent 35%, color-mix(in srgb, var(--color-black) 7%, transparent) 70%, color-mix(in srgb, var(--color-white) 4%, transparent)),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-black) 5%, transparent), transparent 10%, transparent 90%, color-mix(in srgb, var(--color-black) 4%, transparent));
+}
+.room-panel[data-style="textuur"] .roller-drum {
+  background-image:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-white) 18%, transparent) 0 1px, transparent 1px 3px),
+    linear-gradient(color-mix(in srgb, var(--color-white) 18%, transparent), color-mix(in srgb, var(--color-black) 22%, transparent));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-white) 40%, transparent), 0 2px 3px color-mix(in srgb, var(--color-black) 25%, transparent);
+}
+.paint-switch { display: flex; width: fit-content; margin-top: 12px; border: 2px solid var(--color-blue); border-radius: 8px; }
+.paint-switch button { min-height: 44px; padding: 8px 18px; font: inherit; font-family: var(--font-heading); font-weight: 900; color: var(--color-blue); background: var(--color-white); border: 0; border-radius: 6px; cursor: pointer; }
+.paint-switch button[aria-pressed="true"] { color: var(--color-white); background: var(--color-blue); }
+@keyframes paint-fade { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes paint-lane-1 { 0% { clip-path: inset(0 0 100% 0); animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 15%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes paint-lane-2 { 0%, 18% { clip-path: inset(0 0 100% 0); animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 33%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes paint-lane-3 { 0%, 36% { clip-path: inset(0 0 100% 0); animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 51%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes paint-lane-4 { 0%, 54% { clip-path: inset(0 0 100% 0); animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 69%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes paint-lane-5 { 0%, 72% { clip-path: inset(0 0 100% 0); animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 87%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes paint-roll {
+  0% { transform: translate(0%, -26px); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  15% { transform: translate(0%, calc(100% - 26px)); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  18% { transform: translate(100%, -26px); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  33% { transform: translate(100%, calc(100% - 26px)); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  36% { transform: translate(200%, -26px); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  51% { transform: translate(200%, calc(100% - 26px)); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  54% { transform: translate(300%, -26px); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  69% { transform: translate(300%, calc(100% - 26px)); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  72% { transform: translate(400%, -26px); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  87% { transform: translate(400%, calc(100% - 26px)); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  96% { transform: translate(400%, calc(100% - 26px)); opacity: 1; }
+  100% { transform: translate(400%, calc(100% - 26px)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paint-roller { display: none; }
+}
+/* The painted wall fills the stage; the plain drawing stays in the page for its accessible name. */
+.room-stage:has(.room-paint) .room-drawing { opacity: 0; }

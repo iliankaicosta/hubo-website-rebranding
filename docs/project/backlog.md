@@ -9,7 +9,7 @@ Afspraak: alle tekst is Nederlands, alle gegevens zijn mockdata, kleuren en lett
 | --- | --- | --- | --- | --- |
 | UC-01 | Basis van de site (huisstijl, menu, footer, online, toegankelijkheid) | 5 | ja | In review (US-01.1 tot US-01.4), Klaar om te bouwen (US-01.5) |
 | UC-02 | Een bezoeker start vanaf de home | 2 | ja | In review (US-02.1), Bezig (US-02.3) |
-| UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 6 | ja | In review (US-03.1, US-03.2, US-03.7, US-03.9), Bezig (US-03.3), Klaar om te bouwen (US-03.5, US-03.8, US-03.10, US-03.11) |
+| UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 6 | ja | In review (US-03.1, US-03.2, US-03.7, US-03.9), In review (US-03.3, US-03.10, US-03.11), Klaar om te bouwen (US-03.5, US-03.8) |
 | UC-04 | Een bezoeker zoekt winkel, advies en vakmensen | 2 | ja | Idee |
 | UC-05 | Een klant gebruikt zijn klusplan in de winkel (mobiel) | 5 | ja | Idee |
 
@@ -198,7 +198,7 @@ Test cases:
 
 ### US-03.3: Live visualisatie van de ruimte
 **Als** beginner **wil ik** zien hoe mijn ruimte eruitziet terwijl ik kies, **zodat ik** vertrouwen krijg.
-**PRD:** §3 (visualisatie) · **Status:** Bezig (tekening bestaat niet meer, komt terug met US-03.10) · **Ronde:** T3 (ronde 4)
+**PRD:** §3 (visualisatie) · **Status:** In review · **Ronde:** T3 (ronde 4)
 
 Acceptatiecriteria:
 - [ ] Rechts naast de vraag staat een voorbeeld dat meeverandert met de maten en keuzes.
@@ -450,11 +450,12 @@ Test cases:
 
 ### US-03.10: Animatiepaneel per klus
 **Als** bezoeker **wil ik** rechts een animatie zien die past bij mijn klus, **zodat ik** vertrouwen krijg. **Ronde:** T3 (muur), T4 (tegels en laminaat)
+**Status:** In review (deel 1: muur; tegels en laminaat volgen in T4)
 
 Acceptatiecriteria:
-- [ ] Muur schilderen: roller in 5 banen van boven naar beneden (6 s, met easing); tegels en laminaat volgen in T4.
-- [ ] Schakelaar Vlak / Met textuur (standaard textuur).
-- [ ] Tekstuitleg voor schermlezers; geen animatie bij verminderde beweging.
+- [x] Muur schilderen: roller in 5 banen van boven naar beneden (6 s, met easing); tegels en laminaat volgen in T4.
+- [x] Schakelaar Vlak / Met textuur (standaard textuur).
+- [x] Tekstuitleg voor schermlezers; geen animatie bij verminderde beweging.
 
 Test cases:
 - TC-03.10.a: Gegeven een klus, wanneer ik het paneel lees, dan hoort de animatie bij die klus.
@@ -463,6 +464,7 @@ Test cases:
 
 ### US-03.11: Maten met schuifjes en nagebootste iPhone-scan
 **Als** bezoeker **wil ik** mijn ruimte met schuifjes instellen of scannen, **zodat ik** snel maten heb. **Ronde:** T3 (schuifjes), T5 (scan)
+**Status:** In review (schuifjes en live ruimte; scan volgt in T5)
 
 Acceptatiecriteria:
 - [x] Schuifjes voor breedte en hoogte/lengte, ook typen, met foutmelding buiten het bereik (T2 gebouwd: maten in meters met komma en twee decimalen, typen van 0,5 tot 20 m, schuifje van 0,5 tot 8 m in stappen van 5 cm).
@@ -479,6 +481,9 @@ Test cases:
 - **Live virtuele ruimte bij de schuifjes** (T3, met US-03.10).
 - **Oude links met maten in cm** (bv. `breedte=400`): bepalen hoe ze gelezen worden zodra zulke links bestaan.
 - Kleine toegankelijkheidspunten uit de reviews staan in `docs/project/feedback.md`.
+
+## Nieuwe story uit de bouw van US-03.10
+- **Pauzeknop voor het animatiepaneel:** het visueel plan noemt een pauzeknop in het paneel (ook WCAG 2.2.2, beweging langer dan 5 seconden); ze zat niet in de tests van US-03.10.
 
 ## Ideeën voor later
 - Foto-upload en LiDAR-scan als invoer van de klusplanner (besloten: later, 2026-12-13)
