@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe Home (versie 1)</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#e8e8e8;margin:0;padding:24px;color:#333}
+  h1{font-size:20px;margin:0 0 4px} .note{margin:0 0 20px;color:#666;font-size:14px}
+  .row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+  .frame{background:#fff;border:2px solid #999}
+  .desk{width:900px} .mob{width:300px}
+  .label{font-size:12px;color:#888;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em}
+  .hdr{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #bbb;font-size:13px}
+  .hdr .logo{font-weight:700;background:#ccc;padding:4px 14px}
+  .hdr .btn{border:2px solid #666;padding:4px 10px}
+  .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;padding:40px 30px;background:#f4f4f4}
+  .mob .hero{grid-template-columns:1fr;padding:20px 16px}
+  h2{margin:0 0 8px;font-size:40px;line-height:1.05;font-weight:900} .mob h2{font-size:22px}
+  .base{font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px}
+  .what{font-size:14px;color:#333;margin:0 0 16px;line-height:1.4}
+  .sub{font-size:14px;color:#555;margin:0 0 16px}
+  .box{background:#fff;border:2px solid #666;padding:14px;min-height:110px;color:#999;font-size:14px}
+  .go{display:inline-block;margin-top:10px;background:#666;color:#fff;padding:8px 18px;font-size:14px}
+  .person{background:#ccc;border:2px dashed #888;min-height:280px;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;font-size:13px}
+  .mob .person{min-height:160px}
+  .tag{background:#fff;border:1px solid #888;padding:6px 10px;align-self:flex-start}
+  .mini{display:flex;gap:14px;margin-top:22px;font-size:13px} .mini span{flex:1;border-top:3px solid #666;padding-top:6px} .mini b{display:block;color:#888}
+  .mob .mini{flex-direction:column;gap:8px}
+  .sec{padding:30px;border-top:1px solid #ddd} .mob .sec{padding:18px 16px}
+  .sec h3{margin:0 0 14px;font-size:18px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px} .mob .steps{grid-template-columns:1fr}
+  .step{border:1px solid #aaa;padding:14px;font-size:13px}
+  .step b{display:block;font-size:22px;color:#aaa}
+  .team{display:flex;gap:16px} .mob .team{flex-direction:column}
+  .p{flex:1;display:flex;gap:10px;align-items:center;border:1px solid #aaa;padding:10px;font-size:13px}
+  .av{width:54px;height:54px;border-radius:50%;background:#ccc;flex:none}
+  .promise{background:#f4f4f4;font-size:16px}
+  .foot{background:#666;color:#fff;padding:16px 30px;font-size:12px}
+  .mob .hdr{padding:10px 14px}
+</style>
+</head>
+<body>
+<h1>Wireframe Home, versie 1</h1>
+<p class="note">Grijze schets, geen kleuren of echte beelden. Gebaseerd op jouw keuzes: tekstvak links en adviseur rechts, voorbeeldtekst in het vak, daaronder 'hoe het werkt', 'wat HUBO anders maakt' en 'jouw winkel en adviseurs', toon warm en persoonlijk.</p>
+<div class="row">
+ <div>
+  <p class="label">Desktop (1280 px)</p>
+  <div class="frame desk">
+   <div class="hdr"><span class="logo">HUBO</span><span>Home &nbsp; Mijn project &nbsp; Inspiratie &nbsp; Producten &nbsp; Winkels en advies</span><span class="btn">Start een project</span></div>
+   <div class="hero">
+    <div>
+     <p class="base">Doe-het-zelf, maar niet alleen.</p>
+     <h2>Beschrijf je klus. Wij maken je plan.</h2>
+     <p class="what">Met de HUBO-projectplanner. Gratis, in 2 minuten.</p>
+     <div class="box">Bijvoorbeeld: ik wil mijn woonkamer schilderen&hellip;</div>
+     <span class="go">Maak mijn plan</span>
+     <div class="mini"><span><b>1</b>Beschrijf je klus</span><span><b>2</b>Krijg je plan met materiaal en prijs</span><span><b>3</b>Haal het op, je adviseur helpt in de winkel</span></div>
+    </div>
+    <div class="person"><span class="tag"><b>Sofie</b>, verfafdeling<br>HUBO jouw winkel</span></div>
+   </div>
+   <div class="sec promise"><h3>Jouw project verdient meer dan materiaal</h3>Een korte zin of twee over wat HUBO anders maakt: een echt mens, van het plan op de site tot het rek in de winkel.</div>
+   <div class="sec"><h3>Jouw winkel en adviseurs</h3>
+    <div class="team">
+     <div class="p"><span class="av"></span><span><b>Sofie</b><br>Verf en wandafwerking</span></div>
+     <div class="p"><span class="av"></span><span><b>Joren</b><br>Vloeren en plinten</span></div>
+     <div class="p"><span class="av"></span><span><b>Amina</b><br>Tegelwerk en badkamers</span></div>
+    </div></div>
+   <div class="foot">Footer: logo, links, &copy; HUBO</div>
+  </div>
+ </div>
+ <div>
+  <p class="label">Mobiel (390 px)</p>
+  <div class="frame mob">
+   <div class="hdr"><span class="logo">HUBO</span><span class="btn">Menu</span></div>
+   <div class="hero">
+    <div>
+     <p class="base">Doe-het-zelf, maar niet alleen.</p>
+     <h2>Beschrijf je klus. Wij maken je plan.</h2>
+     <p class="what">Met de HUBO-projectplanner.</p>
+     <div class="box">Bijvoorbeeld: ik wil mijn woonkamer schilderen&hellip;</div>
+     <span class="go">Maak mijn plan</span>
+     <div class="mini"><span><b>1</b>Beschrijf je klus</span><span><b>2</b>Krijg je plan met materiaal en prijs</span><span><b>3</b>Haal het op, je adviseur helpt in de winkel</span></div>
+    </div>
+    <div class="person"><span class="tag"><b>Sofie</b>, verfafdeling</span></div>
+   </div>
+   <div class="sec promise"><h3>Meer dan materiaal</h3>Korte belofte.</div>
+   <div class="sec"><h3>Jouw adviseurs</h3><div class="team"><div class="p"><span class="av"></span>Sofie, verf</div><div class="p"><span class="av"></span>Joren, vloeren</div><div class="p"><span class="av"></span>Amina, tegels</div></div></div>
+   <div class="foot">Footer</div>
+  </div>
+ </div>
+</div>
+</body>
+</html>
