@@ -396,8 +396,10 @@ describe('US-03.9 reviewpunten (E)', () => {
     const w = await toStep('muur-schilderen', 2);
     const t = flat($(w, '.planner').textContent);
     // Changed: feedback demo T2 meters - the limits are shown in meters ("2 en 8 m"), not in cm.
-    expect(t).toContain(String(logic.MIN_CM / 100));
-    expect(t).toContain(`${logic.MAX_CM / 100} m`);
+    // Changed: feedback demo T2 grens - limits are 0,5 and 20 m (MIN_CM 50, MAX_CM 2000).
+    expect(logic.MIN_CM).toBe(50);
+    expect(logic.MAX_CM).toBe(2000);
+    expect(t).toContain('tussen 0,5 en 20 m');
   });
 
   it('the result says the unit once: "3 liter verf", never "(liter)"', async () => {

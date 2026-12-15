@@ -1,6 +1,9 @@
 // Pure planner logic (US-03.2). No DOM, so it is easy to test.
-export const MIN_CM = 200;
-export const MAX_CM = 800;
+export const MIN_CM = 50;
+export const MAX_CM = 2000;
+// The slider covers the common range; larger sizes can only be typed.
+export const SLIDER_MIN_CM = 50;
+export const SLIDER_MAX_CM = 800;
 
 // Sizes are typed in meters ("5,5" or "5.5") and kept in whole centimeters internally.
 export function parseMeters(text) {
@@ -26,10 +29,10 @@ export function secondSizeName(projectId) {
 // validateDimensions works in centimeters; the screen converts typed meters with parseMeters first.
 function checkSize(name, value) {
   const text = String(value ?? '').trim();
-  if (text === '') return `Vul de ${name} van je ruimte in, tussen 2 en 8 m.`;
+  if (text === '') return `Vul de ${name} van je ruimte in, tussen 0,5 en 20 m.`;
   const number = Number(text.replace(',', '.'));
   if (!Number.isFinite(number) || number < MIN_CM || number > MAX_CM) {
-    return `De ${name} moet een getal tussen 2 en 8 m zijn.`;
+    return `De ${name} moet een getal tussen 0,5 en 20 m zijn.`;
   }
   return null;
 }

@@ -179,7 +179,7 @@ describe('US-03.2 validation of sizes', () => {
     type(w, 'lengte', '4,0');
     next(w);
     expect(text(w)).toMatch(/stap 2 van 4/i);
-    expect($(w, '[role="alert"]').textContent).toMatch(/2 en 8 m/);
+    expect($(w, '[role="alert"]').textContent).toMatch(/0,5 en 20 m/); // Changed: feedback demo T2 grens
   });
 
   it('removes the alert after a valid correction', async () => {

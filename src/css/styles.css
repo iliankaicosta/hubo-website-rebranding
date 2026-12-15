@@ -191,18 +191,18 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .profile-menu:not(.is-ready) .profile-toggle, .profile-menu:not(.is-ready) .profile-switch, .profile-menu:not(.is-ready) .profile-switch-label { display: none; }
 .profile-switch-label { margin: 0; font-weight: 700; color: var(--color-blue); }
 
-/* Size rows in step 2: label and big value on top, slider, then the typed value. No box around the row. */
+/* Size rows in step 2: label with the typed value on top, slider below. No box around the row. */
 .size-row { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
-.size-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.size-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .size-head label { font-weight: 700; }
-.size-readout { font-family: var(--font-heading); font-weight: 900; font-size: 1.5rem; line-height: 1.2; color: var(--color-blue); white-space: nowrap; }
 .size-slider { box-sizing: border-box; display: block; flex: 1; min-width: 0; height: 48px; margin: 0; padding: 0; background: transparent; accent-color: var(--color-blue); cursor: pointer; -webkit-appearance: none; appearance: none; }
 .size-slider::-webkit-slider-runnable-track { height: 4px; background: var(--color-blue-20); border-radius: 2px; }
 .size-slider::-moz-range-track { height: 4px; background: var(--color-blue-20); border-radius: 2px; }
 .size-slider::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 28px; height: 28px; margin-top: -12px; background: var(--color-blue); border: 3px solid var(--color-white); border-radius: 50%; box-shadow: 0 0 0 1px var(--color-blue); }
 .size-slider::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; background: var(--color-blue); border: 3px solid var(--color-white); border-radius: 50%; box-shadow: 0 0 0 1px var(--color-blue); }
 .size-slider:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 4px; border-radius: 4px; }
-.size-control { display: flex; align-items: center; gap: 8px; }
-.size-control input[type="text"] { box-sizing: border-box; width: 5.5em; flex: none; min-height: 48px; padding: 0 8px; font: inherit; color: var(--color-text); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; }
-.size-control input[type="text"]:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
-.size-control .unit { font-weight: 700; }
+.size-type { display: flex; align-items: center; gap: 8px; flex: none; }
+.size-type input[type="text"] { box-sizing: border-box; width: 6.5em; min-height: 48px; padding: 0 8px; font: inherit; text-align: right; color: var(--color-text); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; }
+.size-type input[type="text"]:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+.size-type .unit { font-weight: 700; }
+.size-control { display: flex; align-items: center; }

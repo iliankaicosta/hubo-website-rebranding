@@ -19,7 +19,8 @@ import { JSDOM } from 'jsdom';
 const root = process.cwd();
 const html = readFileSync(resolve(root, 'src/klusplanner.html'), 'utf8');
 const data = JSON.parse(readFileSync(resolve(root, 'src/data/mockdata.json'), 'utf8'));
-const { MIN_CM, MAX_CM } = await import(/* @vite-ignore */ resolve(root, 'src/js/planner-logic.js'));
+// Changed: feedback demo T2 grens - the slider has its own limits (SLIDER_MIN_CM 50, SLIDER_MAX_CM 800).
+const { SLIDER_MIN_CM, SLIDER_MAX_CM } = await import(/* @vite-ignore */ resolve(root, 'src/js/planner-logic.js'));
 
 async function open(search = '') {
   const dom = new JSDOM(html, { url: 'http://localhost/klusplanner.html' + search });
@@ -257,12 +258,15 @@ describe('schuifjes bij de maten in stap 2 (B)', () => {
     }
   );
 
-  it('sliders go from MIN_CM to MAX_CM in steps of 5', async () => {
+  // Changed: feedback demo T2 grens - slider runs 0,5 to 8 m (50..800), typing up to 20 m.
+  it('sliders go from SLIDER_MIN_CM (50) to SLIDER_MAX_CM (800) in steps of 5', async () => {
     const { w, sec } = await open2();
     for (const id of ['breedte-schuif', `${sec}-schuif`]) {
       const s = w.document.getElementById(id);
-      expect(Number(s.min), id).toBe(MIN_CM);
-      expect(Number(s.max), id).toBe(MAX_CM);
+      expect(Number(s.min), id).toBe(SLIDER_MIN_CM);
+      expect(SLIDER_MIN_CM).toBe(50);
+      expect(Number(s.max), id).toBe(SLIDER_MAX_CM);
+      expect(SLIDER_MAX_CM).toBe(800);
       expect(Number(s.step), id).toBe(5);
     }
   });
@@ -338,12 +342,23 @@ describe('schuifjes bij de maten in stap 2 (B)', () => {
     expect(flat($(w, '[role="alert"]').textContent)).toMatch(/breedte/i);
   });
 
-  it.each(['1,5', '9'])('a typed value %s outside the limits shows the error "tussen 2 en 8 m" and stays on step 2', async (bad) => {
+  // Changed: feedback demo T2 grens - '1,5' and '9' are valid now; '0,4' and '25' are outside 0,5 - 20 m.
+  it.each(['0,4', '25'])('a typed value %s outside the limits shows the error "tussen 0,5 en 20 m" and stays on step 2', async (bad) => {
     const { w, sec } = await open2();
     setValue(w, sec, bad);
     next(w);
     expect(flat($(w, 'section.your-steps .step-count').textContent)).toBe('Stap 2 van 4');
-    expect(flat($(w, '[role="alert"]').textContent)).toContain('tussen 2 en 8 m');
+    expect(flat($(w, '[role="alert"]').textContent)).toContain('tussen 0,5 en 20 m');
+  });
+
+  // Changed: feedback demo T2 grens - typing above the slider maximum is valid.
+  it('a typed 12,5 is valid: slider on its maximum (800), aria-valuetext "12,50 meter"', async () => {
+    const { w } = await open2();
+    setValue(w, 'breedte', '12,5');
+    expect($(w, '#breedte-schuif').value).toBe('800');
+    expect($(w, '#breedte-schuif').getAttribute('aria-valuetext')).toBe('12,50 meter');
+    next(w);
+    expect(flat($(w, 'section.your-steps .step-count').textContent)).toBe('Stap 3 van 4');
   });
 
   it('keeps earlier values instead of resetting to 4,00 and 3,00 when coming back to step 2', async () => {

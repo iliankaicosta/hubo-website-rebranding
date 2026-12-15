@@ -44,13 +44,15 @@ const stepValue = (w) => flat($$(w, '.your-steps ol > li')[1].querySelector('.st
 describe('parseMeters and formatMeters', () => {
   it.each([
     ['5,5', 550], ['5.5', 550], ['5', 500], ['5,45', 545], ['2,0', 200], ['8', 800], [' 4,0 ', 400], ['3,46', 346],
+    // Changed: feedback demo T2 grens
+    ['0,5', 50], ['20', 2000], ['12', 1200], ['1,9', 190], ['8,1', 810], ['19,99', 1999],
   ])('parseMeters(%j) gives %i cm', async (text, cm) => {
     const { parseMeters } = await logic();
     expect(parseMeters(text)).toBe(cm);
   });
 
   // Changed: reviewer feedback - more than two decimals (like 3,456 or 1,995) are refused, so rounding at the limits is predictable.
-  it.each(['', 'abc', '450', '5,5,5', '-3', '5 m', '3,456', '1,995', '2,005'])('parseMeters(%j) gives null', async (text) => {
+  it.each(['', 'abc', '450', '0,49', '20,01', '5,5,5', '-3', '5 m', '3,456', '1,995', '2,005'])('parseMeters(%j) gives null', async (text) => {
     const { parseMeters } = await logic();
     expect(parseMeters(text)).toBeNull();
   });
@@ -69,7 +71,7 @@ describe('stap 2 in meters (feedback demo T2)', () => {
     const w = await step2(project);
     expect(flat($(w, 'label[for="breedte"]').textContent)).toBe('Breedte in m');
     expect(flat($(w, `label[for="${id}"]`).textContent)).toBe(`${Cap} in m`);
-    expect(flat($(w, 'main').textContent)).toContain(`Meet de breedte en de ${word} op. Vul ze in meter (m) in, tussen 2 en 8 m.`);
+    expect(flat($(w, 'main').textContent)).toContain(`Meet de breedte en de ${word} op. Vul ze in meter (m) in, tussen 0,5 en 20 m.`); // Changed: feedback demo T2 grens
   });
 
   it('the text fields have inputmode="decimal" and start at 4,00 and 3,00', async () => {
@@ -88,12 +90,13 @@ describe('stap 2 in meters (feedback demo T2)', () => {
     expect(stepValue(w).startsWith(`${(cm / 100).toFixed(2).replace('.', ',')} ×`)).toBe(true);
   });
 
-  it.each(['450', 'abc', '1,9', '8,1', '0'])('typing %s shows the error with "tussen 2 en 8 m" and stays on step 2', async (bad) => {
+  // Changed: feedback demo T2 grens - '1,9' and '8,1' are valid now; '0,49' and '20,01' are not.
+  it.each(['450', 'abc', '0,49', '20,01', '0'])('typing %s shows the error with "tussen 0,5 en 20 m" and stays on step 2', async (bad) => {
     const w = await step2();
     fire(w, 'breedte', bad);
     next(w);
     expect(flat($(w, 'section.your-steps .step-count').textContent)).toBe('Stap 2 van 4');
-    expect(flat($(w, '[role="alert"]').textContent)).toContain('tussen 2 en 8 m');
+    expect(flat($(w, '[role="alert"]').textContent)).toContain('tussen 0,5 en 20 m');
   });
 
   it('typing 5,45 keeps the typed text, moves the slider to 550 and reads the real value aloud', async () => {
@@ -134,8 +137,34 @@ describe('stap 2 in meters (feedback demo T2)', () => {
   });
 });
 
+// Changed: feedback demo T2 grens - sizes between 0,5 and 20 m can be typed.
+describe('grenzen van het typen (feedback demo T2)', () => {
+  it.each(['1,9', '8,1', '12', '19,99', '0,5', '20'])('typing %s is valid and moves on to step 3', async (ok) => {
+    const w = await step2();
+    fire(w, 'breedte', ok);
+    next(w);
+    expect(flat($(w, 'section.your-steps .step-count').textContent)).toBe('Stap 3 van 4');
+  });
+
+  it('a room of 15 x 12 m gives a number result without cm', async () => {
+    const w = await step2();
+    fire(w, 'breedte', '15');
+    fire(w, 'hoogte', '12');
+    next(w);
+    expect(stepValue(w)).toBe('15,00 × 12,00 m');
+    $(w, 'input[type="radio"]').click();
+    next(w);
+    const result = flat($(w, '#plan-result').textContent);
+    expect(result).toContain('180,0 m²');
+    expect(result).not.toMatch(/NaN/);
+    expect(result).toMatch(/\d+ (liter|pakken|bevestigingen|m²)/);
+    expect(flat($(w, 'main').textContent)).not.toMatch(/\bcm\b|NaN/);
+  });
+});
+
 describe('schonere maatrij (feedback demo T2)', () => {
-  it.each([['muur-schilderen', 'hoogte'], ['laminaat-leggen', 'lengte']])('%s has two div.size-row, each with label, slider and text field in that order', async (project, sec) => {
+  // Changed: feedback demo T2 een getal - DOM order is label, text field, unit, then slider.
+  it.each([['muur-schilderen', 'hoogte'], ['laminaat-leggen', 'lengte']])('%s has two div.size-row, each with label, text field and slider in that order', async (project, sec) => {
     const w = await step2(project);
     const rows = $$(w, 'div.size-row');
     expect(rows.length).toBe(2);
@@ -149,8 +178,11 @@ describe('schonere maatrij (feedback demo T2)', () => {
       expect(labels[0].htmlFor).toBe(id);
       const follows = (a, b) => !!(a.compareDocumentPosition(b) & w.Node.DOCUMENT_POSITION_FOLLOWING);
       expect(follows(labels[0], text)).toBe(true);
-      // Changed: reviewer feedback - DOM order equals the visual order (slider, then the typed field), so Tab does not jump.
-      expect(follows(slider, text)).toBe(true);
+      // Changed: feedback demo T2 een getal - DOM order equals the visual order (label, field, unit, slider).
+      const unit = row.querySelector('span.unit');
+      expect(follows(text, slider)).toBe(true);
+      expect(follows(text, unit)).toBe(true);
+      expect(follows(unit, slider)).toBe(true);
     });
   });
 
@@ -161,17 +193,14 @@ describe('schonere maatrij (feedback demo T2)', () => {
     expect(flat(labels[1].textContent)).toBe('Breedte schuifje');
   });
 
-  it('each row has an aria-hidden output.size-readout with the value in meters that follows slider and field', async () => {
+  // Changed: feedback demo T2 een getal - there is no size-readout any more (one number only).
+  it('there is no output.size-readout: the value is shown once, in the text field', async () => {
     const w = await step2();
-    const readout = (i) => $$(w, 'div.size-row')[i].querySelector('output.size-readout');
-    expect(readout(0)).not.toBeNull();
-    expect(readout(0).getAttribute('aria-hidden')).toBe('true');
-    expect(flat(readout(0).textContent)).toBe('4,00 m');
-    expect(flat(readout(1).textContent)).toBe('3,00 m');
+    expect($$(w, '.size-readout').length).toBe(0);
+    expect($$(w, 'main output').length).toBe(0);
     fire(w, 'breedte-schuif', '550');
-    expect(flat(readout(0).textContent)).toBe('5,50 m');
-    fire(w, 'hoogte', '2,5');
-    expect(flat(readout(1).textContent)).toBe('2,50 m');
+    expect($(w, '#breedte').value).toBe('5,50');
+    expect($$(w, '.size-readout').length).toBe(0);
   });
 
   it('each text field is followed by a visible span.unit "m"', async () => {

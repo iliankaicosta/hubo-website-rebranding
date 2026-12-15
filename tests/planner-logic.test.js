@@ -48,9 +48,16 @@ describe('US-03.2 validateDimensions', () => {
     expect(validateDimensions('300', '400').valid).toBe(true);
   });
 
-  it('accepts the limits 200 and 800 cm', async () => {
+  // Changed: feedback demo T2 grens - the limits are now 50 and 2000 cm (0,5 and 20 m).
+  it('accepts the limits 50 and 2000 cm', async () => {
     const { validateDimensions } = await logic();
-    expect(validateDimensions(200, 800).valid).toBe(true);
+    expect(validateDimensions(50, 2000).valid).toBe(true);
+    expect(validateDimensions(1250, 199).valid).toBe(true);
+  });
+
+  it('exports MIN_CM 50, MAX_CM 2000, SLIDER_MIN_CM 50 and SLIDER_MAX_CM 800', async () => {
+    const l = await logic();
+    expect([l.MIN_CM, l.MAX_CM, l.SLIDER_MIN_CM, l.SLIDER_MAX_CM]).toEqual([50, 2000, 50, 800]);
   });
 
   it('TC-03.2.b: empty sizes are invalid and each field gets a message', async () => {
@@ -61,14 +68,15 @@ describe('US-03.2 validateDimensions', () => {
     expect(r.errors.height).toMatch(/\S/);
   });
 
-  it.each([['abc'], ['0'], ['5000'], ['-300'], ['199'], ['801']])(
-    'rejects width %s with a Dutch message that names the range 200 to 800',
+  it.each([['abc'], ['0'], ['5000'], ['-300'], ['49'], ['2001']])(
+    'rejects width %s with a Dutch message that names the range 0,5 to 20 m',
     async (bad) => {
       const { validateDimensions } = await logic();
       const r = validateDimensions(bad, 400);
       expect(r.valid).toBe(false);
-      expect(r.errors.width).toMatch(/tussen 2 en/);
-      expect(r.errors.width).toMatch(/8 m/);
+      // Changed: feedback demo T2 grens
+      expect(r.errors.width).toMatch(/tussen 0,5 en/);
+      expect(r.errors.width).toMatch(/20 m/);
       expect(r.errors.height).toBeUndefined();
     }
   );
@@ -83,6 +91,15 @@ describe('US-03.2 validateDimensions', () => {
 });
 
 describe('US-03.2 buildPlan (own rule per project)', () => {
+  // Changed: feedback demo T2 grens - big rooms (15 x 12 m) give real numbers.
+  it.each(PROJECTS)('%s: 1500 x 1200 cm gives a number area and quantity, no NaN', async (id) => {
+    const { buildPlan } = await logic();
+    const plan = buildPlan(id, 1500, 1200, data);
+    expect(plan.areaM2).toBe(180);
+    expect(Number.isFinite(plan.quantity)).toBe(true);
+    expect(plan.quantity).toBeGreaterThan(0);
+  });
+
   it('TC-03.2.e: 300 x 400 gives each project its own unit', async () => {
     const { buildPlan } = await logic();
     for (const id of PROJECTS) {

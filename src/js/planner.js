@@ -1,6 +1,6 @@
 // Klusplanner screen (US-03.2): four steps, one question at a time.
 import { matchProjects } from './match-projects.js';
-import { validateDimensions, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, MIN_CM, MAX_CM } from './planner-logic.js';
+import { validateDimensions, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
 const UNIT_TEXT = { liter: 'liter verf', pak: 'pakken laminaat', bevestiging: 'bevestigingen', m2: 'm² tegels' };
@@ -52,23 +52,19 @@ export function initPlanner({ document, data, search = '', container }) {
   const toCm = (v) => parseMeters(v) ?? (String(v).trim() === '' ? '' : 'ongeldig');
   const meterText = formatMeters;
 
-  // One size row: label and value on top, then slider, text field and unit on one line.
+  // One size row: label with text field and unit on top, slider below.
   function sizeField(id, labelText, sliderLabel, value, onInput) {
     const input = el('input', { id, type: 'text', value, inputMode: 'decimal', autocomplete: 'off' });
-    const slider = el('input', { id: `${id}-schuif`, type: 'range', className: 'size-slider', min: String(MIN_CM), max: String(MAX_CM), step: String(SLIDER_STEP) });
-    const readout = el('output', { className: 'size-readout' });
-    readout.setAttribute('for', `${id} ${slider.id}`);
-    readout.setAttribute('aria-hidden', 'true');
+    const slider = el('input', { id: `${id}-schuif`, type: 'range', className: 'size-slider', min: String(SLIDER_MIN_CM), max: String(SLIDER_MAX_CM), step: String(SLIDER_STEP) });
     const show = (v) => {
       const cm = parseMeters(v);
       if (cm === null) {
         slider.setAttribute('aria-valuetext', 'ongeldige waarde');
-        readout.textContent = '–';
         return;
       }
-      slider.value = String(Math.round(cm / SLIDER_STEP) * SLIDER_STEP); // nearest step; the field keeps the real value
+      // Nearest step, capped at the slider range; the field keeps the real value.
+      slider.value = String(Math.min(SLIDER_MAX_CM, Math.max(SLIDER_MIN_CM, Math.round(cm / SLIDER_STEP) * SLIDER_STEP)));
       slider.setAttribute('aria-valuetext', `${meterText(cm)} meter`);
-      readout.textContent = `${meterText(cm)} m`;
     };
     show(value);
     input.addEventListener('input', () => {
@@ -83,15 +79,8 @@ export function initPlanner({ document, data, search = '', container }) {
     return el(
       'div',
       { className: 'size-row' },
-      el('div', { className: 'size-head' }, el('label', { htmlFor: id }, labelText), readout),
-      el(
-        'div',
-        { className: 'size-control' },
-        el('label', { htmlFor: slider.id, className: 'visually-hidden' }, sliderLabel),
-        slider,
-        input,
-        el('span', { className: 'unit' }, 'm')
-      )
+      el('div', { className: 'size-head' }, el('label', { htmlFor: id }, labelText), el('div', { className: 'size-type' }, input, el('span', { className: 'unit' }, 'm'))),
+      el('div', { className: 'size-control' }, el('label', { htmlFor: slider.id, className: 'visually-hidden' }, sliderLabel), slider)
     );
   }
 
@@ -272,7 +261,7 @@ export function initPlanner({ document, data, search = '', container }) {
       }
       const secondName = `${second[0].toUpperCase()}${second.slice(1)}`;
       body = [
-        el('p', {}, `Meet de breedte en de ${second} op. Vul ze in meter (m) in, tussen 2 en 8 m.`),
+        el('p', {}, `Meet de breedte en de ${second} op. Vul ze in meter (m) in, tussen 0,5 en 20 m.`),
         sizeField('breedte', 'Breedte in m', 'Breedte schuifje', state.width, (v) => (state.width = v)),
         sizeField(second, `${secondName} in m`, `${secondName} schuifje`, state.height, (v) => (state.height = v)),
         el('p', {}, el('a', { href: 'winkel.html' }, 'Een adviseur helpt me')),

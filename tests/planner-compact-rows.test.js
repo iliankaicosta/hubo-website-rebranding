@@ -1,7 +1,8 @@
 // Feedback demo T2 (round 2): compact size rows in step 2, typing with two decimals, 4 steps in one row on mobile.
 // Conventions:
-// - div.size-row has exactly two children: div.size-head (label + output.size-readout) and
-//   div.size-control (visually-hidden slider label, input.size-slider, input[type=text], span.unit 'm') in that order.
+// Changed: feedback demo T2 een getal - no output.size-readout; the typed field sits in the head.
+// - div.size-row has exactly two children: div.size-head (label[for=id], div.size-type with input[type=text]#id + span.unit 'm') and
+//   div.size-control (visually-hidden slider label, input.size-slider).
 // - span.size-hint ('of typ de maat') no longer exists.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -38,23 +39,41 @@ describe('compacte maatrij: twee regels per maat', () => {
     });
   });
 
-  it('size-head holds the visible label and the output.size-readout', async () => {
+  // Changed: feedback demo T2 een getal - size-head holds label and div.size-type (text field + unit); no size-readout.
+  it('size-head holds label[for=id] and div.size-type with input[type=text]#id and span.unit "m"; no size-readout', async () => {
     const w = await step2();
+    expect($$(w, '.size-readout').length).toBe(0);
     $$(w, 'div.size-row').forEach((row) => {
       const head = row.querySelector(':scope > div.size-head');
-      expect(head.querySelector('label')).not.toBeNull();
-      expect(head.querySelector('output.size-readout')).not.toBeNull();
+      const label = head.querySelector(':scope > label');
+      const type = head.querySelector(':scope > div.size-type');
+      expect(label).not.toBeNull();
+      expect(type).not.toBeNull();
+      const field = type.querySelector('input[type="text"]');
+      expect(field).not.toBeNull();
+      expect(label.htmlFor).toBe(field.id);
+      expect([...type.children].map((c) => c.tagName + (c.matches('.unit') ? '.unit' : ''))).toEqual(['INPUT', 'SPAN.unit']);
+      expect(type.querySelector('span.unit').textContent.trim()).toBe('m');
     });
   });
 
-  it('size-control holds, in this order, the hidden slider label, the slider, the text field and span.unit "m"', async () => {
+  // Changed: feedback demo T2 een getal - size-control holds only the hidden slider label and the slider.
+  it('size-control holds, in this order, the hidden slider label and input.size-slider (no text field)', async () => {
     const w = await step2();
     $$(w, 'div.size-row').forEach((row) => {
       const control = row.querySelector(':scope > div.size-control');
-      const kids = [...control.children].map((c) => c.tagName + (c.matches('input') ? `[${c.type}]` : '') + (c.matches('.visually-hidden,.unit') ? '.' + [...c.classList].join('.') : ''));
-      expect(kids).toEqual(['LABEL.visually-hidden', 'INPUT[range]', 'INPUT[text]', 'SPAN.unit']);
+      const kids = [...control.children].map((c) => c.tagName + (c.matches('input') ? `[${c.type}]` : '') + (c.matches('.visually-hidden') ? '.visually-hidden' : ''));
+      expect(kids).toEqual(['LABEL.visually-hidden', 'INPUT[range]']);
       expect(control.querySelector('input.size-slider')).not.toBeNull();
-      expect(control.querySelector('span.unit').textContent.trim()).toBe('m');
+      expect(control.querySelector('input[type="text"]')).toBeNull();
+    });
+  });
+
+  it('DOM order equals the visible order: label, text field, unit, slider', async () => {
+    const w = await step2();
+    $$(w, 'div.size-row').forEach((row) => {
+      const seq = [row.querySelector('label'), row.querySelector('input[type="text"]'), row.querySelector('span.unit'), row.querySelector('input.size-slider')];
+      for (let i = 0; i < 3; i += 1) expect(!!(seq[i].compareDocumentPosition(seq[i + 1]) & w.Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
     });
   });
 
