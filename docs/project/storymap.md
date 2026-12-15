@@ -87,12 +87,12 @@ Van eerst naar laatst. Basis blijft altijd staan.
 | Attract | Basis | US-02.1 | Ik zie op de home wat HUBO voor mij doet en kies mijn ingang | B, E, I | - | gebouwd, wacht op akkoord |
 | Attract | Basis | US-01.3 | Ik open de site via een link, ook op mijn gsm | B, E, I | 15 dec | gebouwd, wacht op akkoord |
 | Attract | Basis | US-01.4 | Ik kom nooit op een dode link: 'komt eraan'-pagina's | B, E, I | 15 dec | gebouwd, wacht op akkoord |
-| Attract | Basis | US-02.3 | Ik beschrijf mijn project in de hero en word meteen geholpen door een vaste adviseur van mijn winkel | B, E | 18 dec | te bouwen |
+| Attract | Basis | US-02.3 | Ik beschrijf mijn project in de hero en word meteen geholpen door een vaste adviseur van mijn winkel | B, E | 18 dec | gebouwd, wacht op akkoord |
 | Attract | Basis | US-01.5 | Alles werkt met toetsenbord, goed contrast en animaties die uit kunnen (geldt voor de hele site) | B, E, I | 27 dec | te bouwen |
 | Attract | Cool | US-02.2 | Ik laat me inspireren door voorbeeldprojecten en start er één | I | 30 dec | te bouwen |
 | Attract | Straf | - | Een echte pagina 'Inspiratie en uitleg' met voorbeelden en video's | I | - | idee, nog geen story |
 | Interact | Basis | US-03.1 | Ik gebruik voorbeelddata die overal klopt | B, E, I | - | gebouwd, wacht op akkoord |
-| Interact | Basis | US-03.2 | Ik kies mijn project en vul de maten van mijn ruimte in, met een uitweg naar een adviseur | B, I | 18 dec | te bouwen |
+| Interact | Basis | US-03.2 | Ik kies mijn project en vul de maten van mijn ruimte in, met een uitweg naar een adviseur | B, I | 18 dec | gebouwd, wacht op akkoord |
 | Interact | Basis | US-03.3 | Ik zie mijn ruimte live meetekenen | B | 18 dec | te bouwen |
 | Interact | Basis | US-04.1 | Ik kies mijn winkel, ontmoet de adviseurs en maak een afspraak (concept) | B, E, I | 24 dec | te bouwen |
 | Interact | Cool | US-03.4 | Mijn klusplan bouwt zich blok per blok op (wauw-effect) | B | 30 dec | te bouwen |

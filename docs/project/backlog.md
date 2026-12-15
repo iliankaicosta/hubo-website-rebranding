@@ -8,8 +8,8 @@ Afspraak: alle tekst is Nederlands, alle gegevens zijn mockdata, kleuren en lett
 | UC | Titel | Stories | MVP | Status |
 | --- | --- | --- | --- | --- |
 | UC-01 | Basis van de site (huisstijl, menu, footer, online, toegankelijkheid) | 5 | ja | In review (US-01.1 tot US-01.4), Klaar om te bouwen (US-01.5) |
-| UC-02 | Een bezoeker start vanaf de home | 2 | ja | Klaar om te bouwen (US-02.1) |
-| UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 6 | ja | In review (US-03.1) |
+| UC-02 | Een bezoeker start vanaf de home | 2 | ja | In review (US-02.1), Bezig (US-02.3) |
+| UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 6 | ja | In review (US-03.1, US-03.2, US-03.7, US-03.9), Bezig (US-03.3), Klaar om te bouwen (US-03.5, US-03.8, US-03.10, US-03.11) |
 | UC-04 | Een bezoeker zoekt winkel, advies en vakmensen | 2 | ja | Idee |
 | UC-05 | Een klant gebruikt zijn klusplan in de winkel (mobiel) | 5 | ja | Idee |
 
@@ -132,7 +132,7 @@ Test cases:
 
 ### US-02.3: Hero met projectomschrijving en persoonlijke adviseur
 **Als** bezoeker **wil ik** op de home mijn project in eigen woorden beschrijven en meteen een echte adviseur van mijn winkel zien die mij helpt, **zodat ik** me geholpen voel door een mens en dezelfde persoon in de winkel terugvind.
-**PRD:** §4 (menselijk en warm) · **Status:** Idee · **Ronde:** T2 (18 dec), op voorstel van Ilian (2026-12-15)
+**PRD:** §4 (menselijk en warm) · **Status:** Bezig (rest: Sofie in de hero en Emma begroeten, ronde 4) · **Ronde:** T2 (18 dec), op voorstel van Ilian (2026-12-15)
 
 Acceptatiecriteria:
 - [ ] De hero toont een duidelijk tekstvak "Vertel wat je wilt klussen" met een knop.
@@ -180,7 +180,7 @@ Test cases:
 
 ### US-03.2: Klusplanner, stap voor stap
 **Als** beginner **wil ik** vragen beantwoorden over mijn ruimte, **zodat ik** een plan krijg.
-**PRD:** §3 (Klusplanner) · **Status:** Idee · **Ronde:** T2 (18 dec)
+**PRD:** §3 (Klusplanner) · **Status:** In review · **Ronde:** T2 (18 dec)
 
 Acceptatiecriteria:
 - [ ] Voortgang toont "stap 2 van 4".
@@ -198,7 +198,7 @@ Test cases:
 
 ### US-03.3: Live visualisatie van de ruimte
 **Als** beginner **wil ik** zien hoe mijn ruimte eruitziet terwijl ik kies, **zodat ik** vertrouwen krijg.
-**PRD:** §3 (visualisatie) · **Status:** Idee · **Ronde:** T2 (18 dec)
+**PRD:** §3 (visualisatie) · **Status:** Bezig (tekening bestaat niet meer, komt terug met US-03.10) · **Ronde:** T3 (ronde 4)
 
 Acceptatiecriteria:
 - [ ] Rechts naast de vraag staat een voorbeeld dat meeverandert met de maten en keuzes.
@@ -227,7 +227,7 @@ Test cases:
 
 ### US-03.5: Mijn klusplan (materiaal, stappen, prijs, acties)
 **Als** beginner **wil ik** één plan met materiaal, stappen en richtprijs, **zodat ik** weet wat ik nodig heb.
-**PRD:** §3 (Mijn klusplan) · **Status:** Idee · **Ronde:** nog niet gepland
+**PRD:** §3 (Mijn klusplan) · **Status:** Klaar om te bouwen · **Ronde:** T3 (ronde 4)
 
 Acceptatiecriteria:
 - [ ] Blok Materiaallijst toont producten met prijs en voorraad in de gekozen winkel.
@@ -324,7 +324,7 @@ Test cases:
 
 ### US-05.3: Proef: barcode lezen met de camera
 **Als** ontwikkelaar **wil ik** snel weten of barcodescan in de browser werkt, **zodat het** risico klein blijft.
-**PRD:** §5 (risico's), open vraag 4 · **Status:** Idee · **Ronde:** nog niet gepland
+**PRD:** §5 (risico's), open vraag 4 · **Status:** Klaar om te bouwen · **Ronde:** T3 (ronde 4)
 
 Acceptatiecriteria:
 - [ ] Een kleine testpagina vraagt cameratoestemming en leest een EAN-barcode.
