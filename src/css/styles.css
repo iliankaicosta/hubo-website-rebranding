@@ -172,10 +172,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .plan-result { margin-bottom: 16px; padding: 16px; border: 2px solid var(--color-blue); border-radius: 4px; }
 .plan-result h3 { margin: 0 0 8px; color: var(--color-blue); }
 .level-note { margin: 0 0 16px; padding: 12px; border-left: 4px solid var(--color-accent); background: var(--color-blue-10); }
-.size-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.size-controls input[type="text"] { width: 6em; flex: none; }
-.field .size-slider { padding: 0; border: 0; background: transparent; flex: 1 1 12em; min-width: 0; width: 100%; height: 48px; margin: 0; accent-color: var(--color-blue); cursor: pointer; }
-.size-slider:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .planner-nav { display: flex; flex-direction: column-reverse; gap: 12px; }
 .planner-nav button { font: inherit; font-family: var(--font-heading); font-weight: 900; cursor: pointer; }
 .step-button:focus-visible, .field input:focus-visible, .field select:focus-visible, .choice input:focus-visible, .planner a:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
@@ -197,3 +193,20 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .js .profile-menu.is-ready .profile-panel.is-open { display: flex; }
 .profile-menu:not(.is-ready) .profile-toggle, .profile-menu:not(.is-ready) .profile-switch, .profile-menu:not(.is-ready) .profile-switch-label { display: none; }
 .profile-switch-label { margin: 0; font-weight: 700; color: var(--color-blue); }
+
+/* Size rows in step 2: label and big value on top, slider, then the typed value. No box around the row. */
+.size-row { display: flex; flex-direction: column; gap: 8px; margin: 0 0 24px; }
+.size-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.size-head label { font-weight: 700; }
+.size-readout { font-family: var(--font-heading); font-weight: 900; font-size: 1.5rem; line-height: 1.2; color: var(--color-blue); white-space: nowrap; }
+.size-slider { order: 1; box-sizing: border-box; display: block; width: 100%; height: 48px; margin: 0; padding: 0; background: transparent; accent-color: var(--color-blue); cursor: pointer; -webkit-appearance: none; appearance: none; }
+.size-slider::-webkit-slider-runnable-track { height: 4px; background: var(--color-blue-20); border-radius: 2px; }
+.size-slider::-moz-range-track { height: 4px; background: var(--color-blue-20); border-radius: 2px; }
+.size-slider::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 28px; height: 28px; margin-top: -12px; background: var(--color-blue); border: 3px solid var(--color-white); border-radius: 50%; box-shadow: 0 0 0 1px var(--color-blue); }
+.size-slider::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; background: var(--color-blue); border: 3px solid var(--color-white); border-radius: 50%; box-shadow: 0 0 0 1px var(--color-blue); }
+.size-slider:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 4px; border-radius: 4px; }
+.size-type { order: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.size-type input { box-sizing: border-box; width: 6em; min-height: 48px; padding: 0 12px; font: inherit; color: var(--color-text); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; }
+.size-type input:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+.size-type .unit { font-weight: 700; }
+.size-hint { font-size: 0.875rem; color: var(--color-text); }

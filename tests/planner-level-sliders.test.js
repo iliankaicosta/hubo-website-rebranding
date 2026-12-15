@@ -1,3 +1,4 @@
+// Changed: feedback demo T2 meters - typed sizes, field values and units are now meters with a comma (cm -> m, '400' -> '4,0'); assertions kept.
 // Feedback demo T2: (A) choose a level in step 1, (B) sliders next to the sizes in step 2.
 //
 // Conventions (the build must follow these):
@@ -110,8 +111,8 @@ describe('niveau kiezen in stap 1 (A)', () => {
     const w = await open('?project=muur-schilderen');
     chooseLevel(w, 'Gemiddeld');
     next(w);
-    setValue(w, 'breedte', '300');
-    setValue(w, 'hoogte', '400');
+    setValue(w, 'breedte', '3,0');
+    setValue(w, 'hoogte', '4,0');
     next(w);
     $$(w, '.your-steps button.step-button')[0].click();
     expect(radioFor(w, 'Gemiddeld').checked).toBe(true);
@@ -169,8 +170,8 @@ describe('adviseur-ballon met niveau-zin (A)', () => {
     next(w);
     expect(bubble(w)).not.toBe(level1);
     expect(bubble(w)).not.toContain('stap voor stap');
-    setValue(w, 'breedte', '300');
-    setValue(w, 'hoogte', '400');
+    setValue(w, 'breedte', '3,0');
+    setValue(w, 'hoogte', '4,0');
     next(w);
     expect(bubble(w)).not.toContain('stap voor stap');
     $$(w, 'main input[type="radio"]')[0].checked = true;
@@ -232,6 +233,8 @@ describe('opmerking als het niveau lager is dan de klus (A)', () => {
   });
 });
 
+
+// Changed: feedback demo T2 meters - sliders keep cm (200..800, step 10); fields and aria-valuetext speak meters.
 describe('schuifjes bij de maten in stap 2 (B)', () => {
   const open2 = async (project = 'muur-schilderen') => {
     const w = await open('?project=' + project);
@@ -271,51 +274,51 @@ describe('schuifjes bij de maten in stap 2 (B)', () => {
     }
   });
 
-  it('opens with 400 wide and 300 for the second size, in fields and sliders', async () => {
+  it('opens with 4,0 wide and 3,0 for the second size in the fields, 400 and 300 in the sliders', async () => {
     const { w, sec } = await open2();
-    expect($(w, '#breedte').value).toBe('400');
-    expect($(w, `#${sec}`).value).toBe('300');
+    expect($(w, '#breedte').value).toBe('4,0');
+    expect($(w, `#${sec}`).value).toBe('3,0');
     expect($(w, '#breedte-schuif').value).toBe('400');
     expect($(w, `#${sec}-schuif`).value).toBe('300');
   });
 
-  it('the sliders have aria-valuetext "<waarde> cm"', async () => {
+  it('the sliders have aria-valuetext "<waarde in meter met komma> meter"', async () => {
     const { w, sec } = await open2();
-    expect($(w, '#breedte-schuif').getAttribute('aria-valuetext')).toBe('400 cm');
-    expect($(w, `#${sec}-schuif`).getAttribute('aria-valuetext')).toBe('300 cm');
+    expect($(w, '#breedte-schuif').getAttribute('aria-valuetext')).toBe('4,0 meter');
+    expect($(w, `#${sec}-schuif`).getAttribute('aria-valuetext')).toBe('3,0 meter');
     drag(w, 'breedte-schuif', 520);
-    expect($(w, '#breedte-schuif').getAttribute('aria-valuetext')).toBe('520 cm');
+    expect($(w, '#breedte-schuif').getAttribute('aria-valuetext')).toBe('5,2 meter');
   });
 
-  it('dragging the slider fills the text field', async () => {
+  it('dragging the slider fills the text field in meters with a comma', async () => {
     const { w, sec } = await open2();
     drag(w, 'breedte-schuif', 550);
     drag(w, `${sec}-schuif`, 240);
-    expect($(w, '#breedte').value).toBe('550');
-    expect($(w, `#${sec}`).value).toBe('240');
+    expect($(w, '#breedte').value).toBe('5,5');
+    expect($(w, `#${sec}`).value).toBe('2,4');
   });
 
-  it('typing a valid number moves the slider', async () => {
+  it('typing a valid number in meters moves the slider', async () => {
     const { w, sec } = await open2();
-    setValue(w, 'breedte', '620');
-    setValue(w, sec, '250');
+    setValue(w, 'breedte', '6,2');
+    setValue(w, sec, '2,5');
     expect($(w, '#breedte-schuif').value).toBe('620');
     expect($(w, `#${sec}-schuif`).value).toBe('250');
   });
 
   it('typing an invalid number leaves the slider alone', async () => {
     const { w } = await open2();
-    for (const bad of ['abc', '', '5000', '50']) {
+    for (const bad of ['abc', '', '50', '450']) {
       setValue(w, 'breedte', bad);
       expect($(w, '#breedte-schuif').value, bad).toBe('400');
     }
   });
 
-  it('Volgende works straight away with the starting values and shows 400 × 300 cm in Jouw stappen', async () => {
+  it('Volgende works straight away with the starting values and shows 4,0 × 3,0 m in Jouw stappen', async () => {
     const { w } = await open2();
     next(w);
     expect(flat($(w, 'section.your-steps .step-count').textContent)).toBe('Stap 3 van 4');
-    expect(flat($$(w, '.your-steps ol > li')[1].querySelector('.step-value').textContent)).toBe('400 × 300 cm');
+    expect(flat($$(w, '.your-steps ol > li')[1].querySelector('.step-value').textContent)).toBe('4,0 × 3,0 m');
   });
 
   it('the dragged values arrive in Jouw stappen and the next step', async () => {
@@ -323,7 +326,7 @@ describe('schuifjes bij de maten in stap 2 (B)', () => {
     drag(w, 'breedte-schuif', 500);
     drag(w, `${sec}-schuif`, 260);
     next(w);
-    expect(flat($$(w, '.your-steps ol > li')[1].querySelector('.step-value').textContent)).toBe('500 × 260 cm');
+    expect(flat($$(w, '.your-steps ol > li')[1].querySelector('.step-value').textContent)).toBe('5,0 × 2,6 m');
   });
 
   it('an emptied field still shows the error and stays on step 2', async () => {
@@ -334,22 +337,22 @@ describe('schuifjes bij de maten in stap 2 (B)', () => {
     expect(flat($(w, '[role="alert"]').textContent)).toMatch(/breedte/i);
   });
 
-  it.each(['150', '900'])('a typed value %s outside the limits shows the error and stays on step 2', async (bad) => {
+  it.each(['1,5', '9'])('a typed value %s outside the limits shows the error "tussen 2 en 8 m" and stays on step 2', async (bad) => {
     const { w, sec } = await open2();
     setValue(w, sec, bad);
     next(w);
     expect(flat($(w, 'section.your-steps .step-count').textContent)).toBe('Stap 2 van 4');
-    expect(flat($(w, '[role="alert"]').textContent)).toContain(String(MIN_CM));
+    expect(flat($(w, '[role="alert"]').textContent)).toContain('tussen 2 en 8 m');
   });
 
-  it('keeps earlier values instead of resetting to 400 and 300 when coming back to step 2', async () => {
+  it('keeps earlier values instead of resetting to 4,0 and 3,0 when coming back to step 2', async () => {
     const { w, sec } = await open2();
-    setValue(w, 'breedte', '300');
-    setValue(w, sec, '350');
+    setValue(w, 'breedte', '3,0');
+    setValue(w, sec, '3,5');
     next(w);
     btn(w, 'Terug').click();
-    expect($(w, '#breedte').value).toBe('300');
-    expect($(w, `#${sec}`).value).toBe('350');
+    expect($(w, '#breedte').value).toBe('3,0');
+    expect($(w, `#${sec}`).value).toBe('3,5');
     expect($(w, '#breedte-schuif').value).toBe('300');
     expect($(w, `#${sec}-schuif`).value).toBe('350');
   });

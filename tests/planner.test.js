@@ -1,3 +1,4 @@
+// Changed: feedback demo T2 meters - typed sizes, field values and units are now meters with a comma (cm -> m, '400' -> '4,0'); assertions kept.
 // Tests for US-03.2: the planner screen (src/klusplanner.html + src/js/planner.js).
 //
 // Conventions (the build must follow these):
@@ -78,7 +79,7 @@ async function toStep2(projectId) {
   next(w);
   return w;
 }
-async function toStep3(projectId, width = '300', height = '400') {
+async function toStep3(projectId, width = '3,0', height = '4,0') {
   const w = await toStep2(projectId);
   type(w, 'breedte', width);
   type(w, 'lengte', height);
@@ -121,7 +122,7 @@ describe('US-03.2 steps and progress', () => {
   it('TC-03.2.a: step 2 asks "Hoe groot is je ruimte?" and sizes in cm', async () => {
     const w = await toStep2('muur-schilderen');
     expect(title(w).textContent).toMatch(/Hoe groot is je ruimte\?/);
-    expect(text(w)).toMatch(/cm/);
+    expect(text(w)).toMatch(/meter/);
   });
 
   // Changed: feedback demo T2 schuifjes - text fields plus sliders.
@@ -139,8 +140,8 @@ describe('US-03.2 steps and progress', () => {
   it('moves focus to the step title on every new step', async () => {
     const w = await toStep2('muur-schilderen');
     expect(w.document.activeElement).toBe(title(w));
-    type(w, 'breedte', '300');
-    type(w, 'lengte', '400');
+    type(w, 'breedte', '3,0');
+    type(w, 'lengte', '4,0');
     next(w);
     expect(w.document.activeElement).toBe(title(w));
   });
@@ -175,10 +176,10 @@ describe('US-03.2 validation of sizes', () => {
   it.each([['abc'], ['0'], ['5000'], ['-300']])('keeps me on step 2 for width "%s"', async (bad) => {
     const w = await toStep2('muur-schilderen');
     type(w, 'breedte', bad);
-    type(w, 'lengte', '400');
+    type(w, 'lengte', '4,0');
     next(w);
     expect(text(w)).toMatch(/stap 2 van 4/i);
-    expect($(w, '[role="alert"]').textContent).toMatch(/200/);
+    expect($(w, '[role="alert"]').textContent).toMatch(/2 en 8 m/);
   });
 
   it('removes the alert after a valid correction', async () => {
@@ -187,8 +188,8 @@ describe('US-03.2 validation of sizes', () => {
     type(w, 'breedte', '');
     type(w, 'lengte', '');
     next(w);
-    type(w, 'breedte', '300');
-    type(w, 'lengte', '400');
+    type(w, 'breedte', '3,0');
+    type(w, 'lengte', '4,0');
     next(w);
     expect(text(w)).toMatch(/stap 3 van 4/i);
     expect($(w, '[role="alert"]')?.textContent.trim() || '').toBe('');
@@ -205,8 +206,8 @@ describe('US-03.2 back and adviser', () => {
     const w = await toStep3('muur-schilderen');
     button(w, 'Terug').click();
     expect(text(w)).toMatch(/stap 2 van 4/i);
-    expect(field(w, 'breedte').value).toBe('300');
-    expect(field(w, 'lengte').value).toBe('400');
+    expect(field(w, 'breedte').value).toBe('3,0');
+    expect(field(w, 'lengte').value).toBe('4,0');
   });
 
   it('Terug from step 2 returns to step 1', async () => {
@@ -258,8 +259,8 @@ describe('US-03.2 four projects, own questions and rule', () => {
     const w = await open('?project=muur-schilderen');
     chooseProject(w, 'laminaat-leggen');
     next(w);
-    type(w, 'breedte', '300');
-    type(w, 'lengte', '400');
+    type(w, 'breedte', '3,0');
+    type(w, 'lengte', '4,0');
     next(w);
     pickFirstRadio(w);
     next(w);

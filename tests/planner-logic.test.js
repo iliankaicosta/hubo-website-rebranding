@@ -67,8 +67,8 @@ describe('US-03.2 validateDimensions', () => {
       const { validateDimensions } = await logic();
       const r = validateDimensions(bad, 400);
       expect(r.valid).toBe(false);
-      expect(r.errors.width).toMatch(/200/);
-      expect(r.errors.width).toMatch(/800/);
+      expect(r.errors.width).toMatch(/tussen 2 en/);
+      expect(r.errors.width).toMatch(/8 m/);
       expect(r.errors.height).toBeUndefined();
     }
   );

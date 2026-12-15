@@ -1,3 +1,4 @@
+// Changed: feedback demo T2 meters - typed sizes, field values and units are now meters with a comma (cm -> m, '400' -> '4,0'); assertions kept.
 // US-03.9 deel 3: voortgangsbalk, "Jouw stappen", adviseur met ballon, laatste scherm en reviewpunten.
 //
 // Conventions (the build must follow these):
@@ -49,8 +50,8 @@ async function toStep(project, step) {
   const second = project === 'laminaat-leggen' ? 'lengte' : 'hoogte';
   if (step >= 2) next(w);
   if (step >= 3) {
-    setValue(w, 'breedte', '300');
-    setValue(w, second, '400');
+    setValue(w, 'breedte', '3,0');
+    setValue(w, second, '4,0');
     next(w);
   }
   if (step >= 4) {
@@ -172,7 +173,7 @@ describe('US-03.9 Jouw stappen (B) - compact version (feedback demo T2)', () => 
     expect(flat(items[0].querySelector('.step-number').textContent)).toBe('✓');
     expect(flat(items[0].querySelector('.step-value').textContent)).toBe('Muur schilderen');
     expect(items[1].classList.contains('is-done')).toBe(true);
-    expect(flat(items[1].querySelector('.step-value').textContent)).toBe('300 × 400 cm');
+    expect(flat(items[1].querySelector('.step-value').textContent)).toBe('3,0 × 4,0 m');
     expect(items[2].classList.contains('is-current')).toBe(true);
     expect(flat(items[2].querySelector('.step-number').textContent)).toBe('3');
     expect(hiddenText(items[2])).toContain('nu bezig');
@@ -204,7 +205,7 @@ describe('US-03.9 Jouw stappen (B) - compact version (feedback demo T2)', () => 
   it('a done step is one button (type=button, class step-button) named "Wijzig <label>" showing label and value', async () => {
     const w = await toStep('muur-schilderen', 3);
     const items = stepItems(w);
-    [[0, 'Klus', 'Muur schilderen'], [1, 'Ruimte', '300 × 400 cm']].forEach(([i, label, value]) => {
+    [[0, 'Klus', 'Muur schilderen'], [1, 'Ruimte', '3,0 × 4,0 m']].forEach(([i, label, value]) => {
       const buttons = items[i].querySelectorAll('button');
       expect(buttons.length).toBe(1);
       const b = buttons[0];
@@ -224,8 +225,8 @@ describe('US-03.9 Jouw stappen (B) - compact version (feedback demo T2)', () => 
     stepItems(w)[1].querySelector('button.step-button').click();
     expect(w.location.hash).toBe('#stap-2');
     expect(stepsText(w)).toContain('Stap 2 van 4');
-    expect(w.document.getElementById('breedte').value).toBe('300');
-    expect(w.document.getElementById('hoogte').value).toBe('400');
+    expect(w.document.getElementById('breedte').value).toBe('3,0');
+    expect(w.document.getElementById('hoogte').value).toBe('4,0');
   });
 
   it('Changed: feedback demo T2 - the Klus button goes to step 1 and keeps the chosen project', async () => {
@@ -356,12 +357,12 @@ describe('US-03.9 reviewpunten (E)', () => {
     expect($(w, 'select#project')).not.toBeNull();
   });
 
-  it('step 2 has input#breedte and input#hoogte with label "Hoogte in cm" for muur-schilderen', async () => {
+  it('step 2 has input#breedte and input#hoogte with label "Hoogte in m" for muur-schilderen', async () => {
     const w = await toStep('muur-schilderen', 2);
     expect($(w, 'input#breedte')).not.toBeNull();
     expect($(w, 'input#hoogte')).not.toBeNull();
     expect($(w, 'input#lengte')).toBeNull();
-    expect(flat($(w, 'label[for="hoogte"]').textContent)).toBe('Hoogte in cm');
+    expect(flat($(w, 'label[for="hoogte"]').textContent)).toBe('Hoogte in m');
   });
 
   it('step 2 has input#breedte and input#lengte for laminaat-leggen', async () => {
@@ -393,8 +394,9 @@ describe('US-03.9 reviewpunten (E)', () => {
     expect(typeof logic.MAX_CM).toBe('number');
     const w = await toStep('muur-schilderen', 2);
     const t = flat($(w, '.planner').textContent);
-    expect(t).toContain(String(logic.MIN_CM));
-    expect(t).toContain(String(logic.MAX_CM));
+    // Changed: feedback demo T2 meters - the limits are shown in meters ("2 en 8 m"), not in cm.
+    expect(t).toContain(String(logic.MIN_CM / 100));
+    expect(t).toContain(`${logic.MAX_CM / 100} m`);
   });
 
   it('the result says the unit once: "3 liter verf", never "(liter)"', async () => {

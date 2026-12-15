@@ -2,6 +2,19 @@
 export const MIN_CM = 200;
 export const MAX_CM = 800;
 
+// Sizes are typed in meters ("5,5" or "5.5") and kept in whole centimeters internally.
+export function parseMeters(text) {
+  const clean = String(text ?? '').trim();
+  if (!/^\d+([.,]\d+)?$/.test(clean)) return null;
+  const cm = Math.round(Number(clean.replace(',', '.')) * 100);
+  return cm >= MIN_CM && cm <= MAX_CM ? cm : null;
+}
+
+// 550 -> "5,5" (one decimal, comma).
+export function formatMeters(cm) {
+  return (Math.round(cm / 10) / 10).toFixed(1).replace('.', ',');
+}
+
 // Wall, tiled-wall and shelf jobs measure a height; the floor job measures a length.
 const HEIGHT_PROJECTS = ['muur-schilderen', 'badkamer-betegelen', 'rek-ophangen'];
 
@@ -9,12 +22,13 @@ export function secondSizeName(projectId) {
   return HEIGHT_PROJECTS.includes(projectId) ? 'hoogte' : 'lengte';
 }
 
+// validateDimensions works in centimeters; the screen converts typed meters with parseMeters first.
 function checkSize(name, value) {
   const text = String(value ?? '').trim();
-  if (text === '') return `Vul de ${name} van je ruimte in, in cm.`;
+  if (text === '') return `Vul de ${name} van je ruimte in, tussen 2 en 8 m.`;
   const number = Number(text.replace(',', '.'));
   if (!Number.isFinite(number) || number < MIN_CM || number > MAX_CM) {
-    return `De ${name} moet een getal tussen ${MIN_CM} en ${MAX_CM} cm zijn.`;
+    return `De ${name} moet een getal tussen 2 en 8 m zijn.`;
   }
   return null;
 }

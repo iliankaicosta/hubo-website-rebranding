@@ -1,3 +1,4 @@
+// Changed: feedback demo T2 meters - typed sizes, field values and units are now meters with a comma (cm -> m, '400' -> '4,0'); assertions kept.
 // US-03.9 part 1: step in the URL (#stap-N), ?klus= card, container option of initPlanner.
 //
 // Conventions (the build must follow these):
@@ -51,8 +52,8 @@ const tick = () => new Promise((r) => setTimeout(r, 20));
 async function toStep3() {
   const w = await open('?project=muur-schilderen');
   button(w, 'Volgende').click();
-  type(w, 'breedte', '300');
-  type(w, 'lengte', '400');
+  type(w, 'breedte', '3,0');
+  type(w, 'lengte', '4,0');
   button(w, 'Volgende').click();
   await tick(); // let the hashchange from our own hash updates settle
   return w;
@@ -81,8 +82,8 @@ describe('US-03.9 step in the URL', () => {
     expect(text(w)).toMatch(/stap 3 van 4/i);
     await hashTo(w, '#stap-2');
     expect(text(w)).toMatch(/stap 2 van 4/i);
-    expect(field(w, 'breedte').value).toBe('300');
-    expect(field(w, 'lengte').value).toBe('400');
+    expect(field(w, 'breedte').value).toBe('3,0');
+    expect(field(w, 'lengte').value).toBe('4,0');
   });
 
   it('keeps the chosen answer when going back and forward again via the URL', async () => {
