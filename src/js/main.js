@@ -1,5 +1,5 @@
 // HUBO site scripts
-// Stays a classic script (no static imports); the profile menu is loaded as a module on demand.
+// Stays a classic script (no static imports); the profile menu and hero planner are loaded as modules on demand.
 async function initProfile() {
   try {
     const { initProfileMenu } = await import('./profile-menu.js');
@@ -8,6 +8,15 @@ async function initProfile() {
     initProfileMenu(document, storage, await loadData());
   } catch {
     /* the header still works without the profile menu */
+  }
+}
+
+async function initHero() {
+  try {
+    const { initHeroPlanner } = await import('./hero-planner.js');
+    initHeroPlanner({ document, data: await loadData() });
+  } catch {
+    /* the hero form still works as a plain GET to the klusplanner page */
   }
 }
 
@@ -23,6 +32,7 @@ async function loadData() {
 
 document.addEventListener('DOMContentLoaded', () => {
   initProfile();
+  initHero();
   const search = document.querySelector('form.search');
   if (search) {
     search.addEventListener('submit', (event) => {

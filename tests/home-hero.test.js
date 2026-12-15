@@ -35,27 +35,34 @@ function submit(window, form) {
 }
 
 describe('US-02.1 home met hero en ingangen', () => {
-  it('TC-02.1.a: the home h1 says "Doe-het-zelf, maar niet alleen"', () => {
+  // Changed: approved wireframe home.html v2 (h1 is now the planner question, baseline moved to p.hero-baseline)
+  it('TC-02.1.a: the home h1 says "Beschrijf je klus. Wij maken je plan." and the baseline sits above it', () => {
     const { document } = load('index.html');
     const h1 = document.querySelector('section.hero h1');
     expect(h1).not.toBeNull();
-    expect(h1.textContent.trim()).toBe('Doe-het-zelf, maar niet alleen');
+    expect(h1.textContent.trim()).toBe('Beschrijf je klus. Wij maken je plan.');
+    const base = document.querySelector('section.hero p.hero-baseline');
+    expect(base).not.toBeNull();
+    expect(base.textContent.trim()).toBe('Doe-het-zelf, maar niet alleen.');
+    expect(base.compareDocumentPosition(h1) & 4).toBeTruthy(); // h1 follows the baseline
     expect(document.querySelectorAll('h1').length).toBe(1);
   });
 
-  it('TC-02.1.a: the hero subtitle says "Jouw project verdient meer dan materiaal"', () => {
+  // Changed: approved wireframe home.html v2
+  it('TC-02.1.a: the hero subtitle says "Met de HUBO-projectplanner."', () => {
     const { document } = load('index.html');
     const sub = document.querySelector('section.hero p.hero-sub');
     expect(sub).not.toBeNull();
-    expect(sub.textContent.trim()).toBe('Jouw project verdient meer dan materiaal');
+    expect(sub.textContent.trim()).toBe('Met de HUBO-projectplanner.');
   });
 
-  it('TC-02.1.b: the primary button "Werk mijn project uit" leads to the klusplanner', () => {
+  // Changed: approved wireframe home.html v2 (the primary button is replaced by the planner form in the hero)
+  it('TC-02.1.b: the hero has a planner form instead of the old "Werk mijn project uit" button', () => {
     const { document } = load('index.html');
-    const a = document.querySelector('section.hero a.btn-primary');
-    expect(a).not.toBeNull();
-    expect(a.textContent.trim()).toBe('Werk mijn project uit');
-    expect(a.getAttribute('href')).toMatch(/(^|\/)klusplanner\.html$/);
+    expect(document.body.textContent).not.toContain('Werk mijn project uit');
+    const form = document.querySelector('section.hero form.hero-planner');
+    expect(form).not.toBeNull();
+    expect(form.getAttribute('action')).toMatch(/(^|\/)klusplanner\.html$/);
   });
 
   it('TC-02.1.c: the secondary button "Praat met mijn winkel" leads to the winkel page', () => {

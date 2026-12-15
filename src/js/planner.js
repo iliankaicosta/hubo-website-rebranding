@@ -4,9 +4,14 @@ import { validateDimensions, buildPlan, getStepQuestions } from './planner-logic
 const TOTAL_STEPS = 4;
 const UNIT_TEXT = { liter: 'liter verf', pak: 'pakken laminaat', bevestiging: 'bevestigingen', m2: 'm² tegels' };
 
-export function initPlanner({ document, data, search = '' }) {
-  const main = document.getElementById('inhoud');
-  const requested = new URLSearchParams(search).get('project');
+const STEP_HASH = /^#stap-([1-4])$/;
+
+export function initPlanner({ document, data, search = '', container }) {
+  const main = container ?? document.getElementById('inhoud');
+  const win = document.defaultView;
+  const params = new URLSearchParams(search);
+  const requested = params.get('project');
+  const klus = (params.get('klus') ?? '').trim();
   const known = (id) => data.projects.some((p) => p.id === id);
   const state = {
     step: 1,
@@ -54,12 +59,31 @@ export function initPlanner({ document, data, search = '' }) {
     return b;
   };
 
+  // Returns the error message of a step, or '' when the step is filled in correctly.
+  function check(step) {
+    if (step === 1) return state.project ? '' : 'Kies eerst een project om te starten.';
+    if (step === 2) return Object.values(validateDimensions(state.width, state.height).errors).join(' ');
+    if (step === 3) return state.answer3 ? '' : 'Kies een antwoord om verder te gaan.';
+    return '';
+  }
+
+  // A step is only open when all earlier steps are valid; otherwise the first invalid one.
+  function allowedStep(step) {
+    for (let s = 1; s < step; s += 1) if (check(s)) return s;
+    return step;
+  }
+
+  function stepFromHash(hash) {
+    const match = STEP_HASH.exec(hash);
+    return allowedStep(match ? Number(match[1]) : 1);
+  }
+
   function stepContent() {
     const alert = el('div', { className: 'form-alert', role: 'alert' });
     const nav = el('div', { className: 'planner-nav' });
     let title;
     let body;
-    let validate = () => '';
+    const validate = () => check(state.step);
 
     if (state.step === 1) {
       title = 'Welk project wil je doen?';
@@ -83,7 +107,6 @@ export function initPlanner({ document, data, search = '' }) {
       });
       showSummary();
       body = [el('div', { className: 'field' }, el('label', { htmlFor: 'project' }, 'Mijn project'), select), summary];
-      validate = () => (state.project ? '' : 'Kies eerst een project om te starten.');
     } else if (state.step === 2) {
       title = 'Hoe groot is je ruimte?';
       body = [
@@ -92,12 +115,10 @@ export function initPlanner({ document, data, search = '' }) {
         field('lengte', 'Lengte in cm', state.height, (v) => (state.height = v)),
         el('p', {}, el('a', { href: 'winkel.html' }, 'Een adviseur helpt me')),
       ];
-      validate = () => Object.values(validateDimensions(state.width, state.height).errors).join(' ');
     } else if (state.step === 3) {
       const q = getStepQuestions(state.project).step3;
       title = q.title;
       body = [radios('antwoord3', { ...q, title: 'Kies wat past' }, state.answer3, (v) => (state.answer3 = v))];
-      validate = () => (state.answer3 ? '' : 'Kies een antwoord om verder te gaan.');
     } else {
       const q = getStepQuestions(state.project).step4;
       title = q.title;
@@ -132,30 +153,47 @@ export function initPlanner({ document, data, search = '' }) {
 
   function go(step) {
     state.step = step;
-    render();
+    win.location.hash = `#stap-${step}`;
+    render(true);
   }
 
-  function render() {
+  // Back button or typed URL: show the step from the hash and keep the answers.
+  function onHashChange() {
+    if (win.location.hash === '#inhoud') return; // skip link, not a step
+    const step = stepFromHash(win.location.hash);
+    if (win.location.hash !== `#stap-${step}`) win.history.replaceState(null, '', `#stap-${step}`);
+    if (step === state.step) return;
+    state.step = step;
+    render(true);
+  }
+
+  function render(moveFocus = false) {
     const { title, body, alert, nav } = stepContent();
     const heading = el('h2', { tabIndex: -1 }, title);
     const status = el('p', { className: 'planner-status', role: 'status' });
     if (state.notFound && state.step === 1) status.textContent = 'Dat project vinden we niet. Kies hieronder een project uit de lijst.';
     root.replaceChildren(
       el('p', { className: 'progress' }, `Stap ${state.step} van ${TOTAL_STEPS}`),
+      ...(klus ? [el('div', { className: 'klus-card' }, el('p', { className: 'klus-card-label' }, 'Jouw klus'), el('p', {}, klus))] : []),
       heading,
       status,
       ...body,
       alert,
       nav
     );
-    if (state.step > 1) heading.focus();
+    if (moveFocus) heading.focus();
   }
 
+  state.step = stepFromHash(win.location.hash);
+  if (win.location.hash && win.location.hash !== '#inhoud' && win.location.hash !== `#stap-${state.step}`) {
+    win.history.replaceState(null, '', `#stap-${state.step}`);
+  }
   render();
+  win.addEventListener('hashchange', onHashChange);
 }
 
-// Start by ourselves only in a real browser page.
-if (typeof document !== 'undefined' && typeof fetch === 'function' && document.getElementById('inhoud')) {
+// Start by ourselves only on the klusplanner page (the home hero imports this file and starts the planner itself).
+if (typeof document !== 'undefined' && typeof fetch === 'function' && document.querySelector('main#inhoud .planner-intro')) {
   fetch('data/mockdata.json')
     .then((response) => response.json())
     .then((data) => initPlanner({ document, data, search: window.location.search }))

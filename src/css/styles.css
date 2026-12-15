@@ -81,17 +81,30 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .search button { min-height: 48px; padding: 0 20px; background: var(--color-blue); color: var(--color-white); font: inherit; font-weight: 700; border: 0; border-radius: 4px; cursor: pointer; }
 .search-status { flex-basis: 100%; margin: 0; color: var(--color-blue); }
 .hero { padding: 24px 16px; }
+.hero-baseline { margin: 0 0 8px; color: var(--color-blue); font-family: var(--font-heading); font-weight: 900; font-size: 1.125rem; }
 .hero h1 { margin: 0 0 8px; font-size: 2rem; color: var(--color-blue); }
 .hero-sub { margin: 0 0 24px; font-size: 1.25rem; }
 .hero-actions { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
 .btn-primary, .btn-secondary { display: block; box-sizing: border-box; min-height: 56px; padding: 16px 24px; font-family: var(--font-heading); font-weight: 900; font-size: 1.125rem; text-align: center; text-decoration: none; border: 3px solid var(--color-accent); border-radius: 4px; }
 .btn-primary { background: var(--color-accent); color: var(--color-white); }
 .btn-secondary { background: var(--color-white); color: var(--color-blue); border-color: var(--color-blue); }
+.hero-planner { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.hero-planner label { font-weight: 700; }
+.hero-planner textarea { box-sizing: border-box; width: 100%; min-height: 96px; padding: 12px; font: inherit; color: var(--color-text); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; resize: vertical; }
+.hero-planner textarea:focus-visible, .hero-planner button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+.hero-planner button { font-size: 1.25rem; cursor: pointer; }
+.hero-planner-host { margin-bottom: 16px; }
+.hero-planner-host .planner { padding: 0; }
+.klus-card { margin: 8px 0; padding: 8px 12px; background: var(--color-blue-10); border-radius: 4px; }
+.klus-card p { margin: 0; }
+.klus-card-label { font-size: 0.875rem; font-weight: 700; color: var(--color-blue); }
 .hero img { display: block; width: 100%; height: auto; border-radius: 4px; }
 @media (min-width: 48em) {
   .hero h1 { font-size: 3rem; }
   .hero-actions { flex-direction: row; }
   .btn-primary, .btn-secondary { display: inline-block; }
+  .hero-planner { max-width: 36em; }
+  .hero-planner button { align-self: flex-start; }
 }
 .planner-intro, .planner-noscript { padding: 0 16px; }
 .planner { padding: 16px; max-width: 40em; }
