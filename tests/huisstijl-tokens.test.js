@@ -11,7 +11,7 @@ function stripRoot(css) {
 }
 
 describe('US-01.1 huisstijl in tokens', () => {
-  it('TC-01.1.b: no hex or rgb colors in the CSS outside the :root block', () => {
+  it('TC-01.1.b / TC-01.6.c: no hex or rgb colors in the CSS outside the :root block', () => {
     expect(cssFiles.length).toBeGreaterThan(0);
     for (const file of cssFiles) {
       const css = readFileSync(resolve(src, 'css', file), 'utf8');
@@ -32,7 +32,7 @@ describe('US-01.1 huisstijl in tokens', () => {
     }
   });
 
-  it('TC-01.1.d: every logo image on every page has alt text "HUBO"', () => {
+  it('TC-01.1.d / TC-01.6.b: every logo image on every page has alt text "HUBO"', () => {
     expect(htmlFiles.length).toBeGreaterThan(0);
     for (const file of htmlFiles) {
       const html = readFileSync(resolve(src, file), 'utf8');
@@ -81,6 +81,37 @@ describe('US-01.6 huisstijl uitbreiden: blauwtinten en echt logo', () => {
       expect(svg).toMatch(/#e61f3b/i);
       const letters = file.includes('white') ? /#fff(fff)?\b|\bwhite\b/i : /#263573/i;
       expect(svg).toMatch(letters);
+    });
+  });
+
+  describe('criterium 3: contrast rules from the brandbook', () => {
+    const css = readFileSync(resolve(src, 'css/styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
+      selector: selector.trim(),
+      body,
+      decl: (prop) => body.match(new RegExp(`(?:^|;|\\s)${prop}\\s*:\\s*([^;]+)`))?.[1].trim() ?? '',
+    }));
+    const isRed = (v) => /--color-(red|accent)\b/.test(v);
+    const isBlue = (v) => /--color-blue\b(?!-)/.test(v);
+    const isWhite = (v) => /--color-white\b/.test(v);
+
+    it('never sets red text on a blue background', () => {
+      for (const r of rules) {
+        const redText = isRed(r.decl('color'));
+        expect(redText && isBlue(r.decl('background')), `${r.selector} has red text on blue`).toBe(false);
+        expect(redText && /^\.on-dark\b/.test(r.selector), `${r.selector} has red text on the dark footer`).toBe(false);
+      }
+    });
+
+    it('uses white text on red only when it is large (>= 1.125rem) and bold (>= 700)', () => {
+      const onRed = rules.filter((r) => isRed(r.decl('background')) && isWhite(r.decl('color')));
+      expect(onRed.length).toBeGreaterThan(0);
+      for (const r of onRed) {
+        const size = parseFloat(r.decl('font-size'));
+        expect(r.decl('font-size'), `${r.selector} needs a rem font-size`).toMatch(/rem$/);
+        expect(size, `${r.selector} is too small for white on red`).toBeGreaterThanOrEqual(1.125);
+        expect(Number(r.decl('font-weight')), `${r.selector} is not bold enough`).toBeGreaterThanOrEqual(700);
+      }
     });
   });
 });

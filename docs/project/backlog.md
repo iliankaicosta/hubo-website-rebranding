@@ -373,9 +373,9 @@ Bron: `docs/project/wireframes/`, `docs/project/visueel-plan.html` en `docs/proj
 **Status:** In review
 
 Acceptatiecriteria:
-- [ ] `styles.css` heeft de tokens `--color-blue-10` (#E9EBF3) en `--color-blue-20` (#D3D7E7), alleen voor achtergronden en randen.
-- [ ] Menu en footer tonen het logo uit `src/assets/images/` (geen getypte letters).
-- [ ] Geen rode tekst op blauw; wit op rood alleen groot en vet.
+- [x] `styles.css` heeft de tokens `--color-blue-10` (#E9EBF3) en `--color-blue-20` (#D3D7E7), alleen voor achtergronden en randen.
+- [x] Menu en footer tonen het logo uit `src/assets/images/` (geen getypte letters).
+- [x] Geen rode tekst op blauw; wit op rood alleen groot en vet.
 
 Test cases:
 - TC-01.6.a: Gegeven `styles.css`, wanneer ik de tokens lees, dan bestaan beide blauwtinten met de juiste waarde.
