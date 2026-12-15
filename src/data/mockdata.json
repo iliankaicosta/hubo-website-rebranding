@@ -6,6 +6,8 @@
       "description": "Geef een kamer in een weekend een frisse nieuwe kleur.",
       "level": "Beginner",
       "estimatedTime": "3 tot 5 uur",
+      "keywords": ["verven", "muur", "kleur", "schilderen"],
+      "rooms": ["slaapkamer", "living"],
       "image": {
         "src": "assets/images/hero-placeholder.svg",
         "alt": "Een witte muur met een verfroller en een blik verf"
@@ -39,6 +41,8 @@
       "description": "Leg zelf een warme, stevige vloer in je living.",
       "level": "Gemiddeld",
       "estimatedTime": "1 dag",
+      "keywords": ["laminaat", "vloer", "leggen"],
+      "rooms": ["living", "slaapkamer"],
       "image": {
         "src": "assets/images/hero-placeholder.svg",
         "alt": "Laminaatplanken die in een living worden gelegd"
@@ -64,6 +68,8 @@
       "description": "Hang een stevig wandrek op en maak meteen extra plaats.",
       "level": "Beginner",
       "estimatedTime": "1 tot 2 uur",
+      "keywords": ["rek", "ophangen", "schap"],
+      "rooms": ["living", "slaapkamer"],
       "image": {
         "src": "assets/images/hero-placeholder.svg",
         "alt": "Een houten wandrek aan een witte muur"
@@ -85,6 +91,8 @@
       "description": "Geef je badkamermuur een frisse look met nieuwe tegels.",
       "level": "Gevorderd",
       "estimatedTime": "1 tot 2 dagen",
+      "keywords": ["tegels", "betegelen", "badkamer"],
+      "rooms": ["badkamer"],
       "image": {
         "src": "assets/images/hero-placeholder.svg",
         "alt": "Witte wandtegels op een badkamermuur"

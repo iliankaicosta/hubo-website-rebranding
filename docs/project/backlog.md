@@ -395,10 +395,11 @@ Test cases:
 
 ### US-02.4: Herkenning met trefwoorden
 **Als** bezoeker **wil ik** dat de site uit mijn tekst herkent welke klus ik bedoel, **zodat ik** meteen passende opties zie. **Ronde:** T2 (18 dec)
+**Status:** In review (logica klaar; weergave in stap 1 volgt in US-03.9)
 
 Acceptatiecriteria:
-- [ ] Elk project in de mockdata heeft `keywords` en een ruimte-lijst (slaapkamer, living, badkamer).
-- [ ] Een pure functie `matchProjects(tekst)` geeft de projecten gesorteerd op treffers en de herkende ruimte terug.
+- [x] Elk project in de mockdata heeft `keywords` en een ruimte-lijst (slaapkamer, living, badkamer).
+- [x] Een pure functie `matchProjects(tekst)` geeft de projecten gesorteerd op treffers en de herkende ruimte terug.
 - [ ] Stap 1 toont de beste match voorgeselecteerd, de rest als alternatief en de uitweg naar een adviseur; zonder treffers staan alle klussen neutraal.
 
 Test cases:
