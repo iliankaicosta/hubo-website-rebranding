@@ -42,13 +42,14 @@ const stepValue = (w) => flat($$(w, '.your-steps ol > li')[1].querySelector('.st
 
 describe('parseMeters and formatMeters', () => {
   it.each([
-    ['5,5', 550], ['5.5', 550], ['5', 500], ['5,45', 545], ['2,0', 200], ['8', 800], [' 4,0 ', 400], ['3,456', 346],
+    ['5,5', 550], ['5.5', 550], ['5', 500], ['5,45', 545], ['2,0', 200], ['8', 800], [' 4,0 ', 400], ['3,46', 346],
   ])('parseMeters(%j) gives %i cm', async (text, cm) => {
     const { parseMeters } = await logic();
     expect(parseMeters(text)).toBe(cm);
   });
 
-  it.each(['', 'abc', '450', '5,5,5', '-3', '5 m'])('parseMeters(%j) gives null', async (text) => {
+  // Changed: reviewer feedback - more than two decimals (like 3,456 or 1,995) are refused, so rounding at the limits is predictable.
+  it.each(['', 'abc', '450', '5,5,5', '-3', '5 m', '3,456', '1,995', '2,005'])('parseMeters(%j) gives null', async (text) => {
     const { parseMeters } = await logic();
     expect(parseMeters(text)).toBeNull();
   });
@@ -132,7 +133,7 @@ describe('stap 2 in meters (feedback demo T2)', () => {
 });
 
 describe('schonere maatrij (feedback demo T2)', () => {
-  it.each([['muur-schilderen', 'hoogte'], ['laminaat-leggen', 'lengte']])('%s has two div.size-row, each with label, text field and slider in that order', async (project, sec) => {
+  it.each([['muur-schilderen', 'hoogte'], ['laminaat-leggen', 'lengte']])('%s has two div.size-row, each with label, slider and text field in that order', async (project, sec) => {
     const w = await step2(project);
     const rows = $$(w, 'div.size-row');
     expect(rows.length).toBe(2);
@@ -146,7 +147,8 @@ describe('schonere maatrij (feedback demo T2)', () => {
       expect(labels[0].htmlFor).toBe(id);
       const follows = (a, b) => !!(a.compareDocumentPosition(b) & w.Node.DOCUMENT_POSITION_FOLLOWING);
       expect(follows(labels[0], text)).toBe(true);
-      expect(follows(text, slider)).toBe(true);
+      // Changed: reviewer feedback - DOM order equals the visual order (slider, then the typed field), so Tab does not jump.
+      expect(follows(slider, text)).toBe(true);
     });
   });
 

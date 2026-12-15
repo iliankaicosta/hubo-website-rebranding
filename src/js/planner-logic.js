@@ -5,7 +5,8 @@ export const MAX_CM = 800;
 // Sizes are typed in meters ("5,5" or "5.5") and kept in whole centimeters internally.
 export function parseMeters(text) {
   const clean = String(text ?? '').trim();
-  if (!/^\d+([.,]\d+)?$/.test(clean)) return null;
+  // At most two decimals (whole centimeters), so rounding at the limits is predictable.
+  if (!/^\d+([.,]\d{1,2})?$/.test(clean)) return null;
   const cm = Math.round(Number(clean.replace(',', '.')) * 100);
   return cm >= MIN_CM && cm <= MAX_CM ? cm : null;
 }

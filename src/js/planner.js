@@ -47,12 +47,6 @@ export function initPlanner({ document, data, search = '', container }) {
     return node;
   }
 
-  function field(id, labelText, value, onInput, inputMode = 'numeric') {
-    const input = el('input', { id, type: 'text', value, inputMode, autocomplete: 'off' });
-    input.addEventListener('input', () => onInput(input.value));
-    return el('div', { className: 'field' }, el('label', { htmlFor: id }, labelText), input);
-  }
-
   const SLIDER_STEP = 10;
   // Typed meters to centimeters for the logic; invalid text stays invalid (never read as centimeters).
   const toCm = (v) => parseMeters(v) ?? (String(v).trim() === '' ? '' : 'ongeldig');
@@ -92,9 +86,10 @@ export function initPlanner({ document, data, search = '', container }) {
       'div',
       { className: 'size-row' },
       el('div', { className: 'size-head' }, el('label', { htmlFor: id }, labelText), readout),
-      el('div', { className: 'size-type' }, input, el('span', { className: 'unit' }, 'm'), el('span', { className: 'size-hint' }, 'of typ de maat')),
+      // DOM order equals the visual order, so Tab goes slider first, then the typed field.
       el('label', { htmlFor: slider.id, className: 'visually-hidden' }, sliderLabel),
-      slider
+      slider,
+      el('div', { className: 'size-type' }, input, el('span', { className: 'unit' }, 'm'), el('span', { className: 'size-hint' }, 'of typ de maat'))
     );
   }
 
