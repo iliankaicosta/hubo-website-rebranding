@@ -71,11 +71,10 @@ Deze vier staan al in `docs/NOTES.md`.
 4. **Kerstvakantie:** mogen de scan en de tegel- en laminaatanimatie als eerste naar Cool als de tijd krap wordt?
 
 ## Jouw feedback (invullen door Ilian)
-- Wat bevalt:
-
-- Wat moet anders:
-
-- Wat ontbreekt:
+Ilian gaf feedback tijdens de demo met geannoteerde schermafbeeldingen (zie `docs/project/feedback.md`, rijen van 2026-12-15, stap 7) en sloot af met: "het zit nu voorlopig goed genoeg".
+- Wat bevalt: de compacte stappenbalk ("heel nice"), de schuifjes bij de maten, de herkenning van de klus.
+- Wat moet anders (verwerkt in T2): "Jouw stappen" compacter en direct onder de grote voortgangsbalk, met duidelijke hiërarchie; op mobiel horizontaal. Stap 1: grote plaatshouderafbeelding eruit, herkenning als checklist, niveau zelf kunnen kiezen. Stap 2: schuifjes, maten in meters met komma en twee decimalen, één getal per maat, typen tot 20 m.
+- Wat ontbreekt: de ruimtetekening die live meeverandert met de schuifjes (T3, US-03.10), Sofie rechts in de home-hero, Emma begroeten en de Mijn projecten-pagina (T3).
 
 
 ## Wat we hiermee doen

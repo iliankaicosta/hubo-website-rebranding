@@ -465,13 +465,20 @@ Test cases:
 **Als** bezoeker **wil ik** mijn ruimte met schuifjes instellen of scannen, **zodat ik** snel maten heb. **Ronde:** T3 (schuifjes), T5 (scan)
 
 Acceptatiecriteria:
-- [ ] Schuifjes voor breedte en lengte (200 tot 800 cm), ook typen, met foutmelding buiten het bereik; de ruimte past live mee.
+- [x] Schuifjes voor breedte en hoogte/lengte, ook typen, met foutmelding buiten het bereik (T2 gebouwd: maten in meters met komma en twee decimalen, typen van 0,5 tot 20 m, schuifje van 0,5 tot 8 m in stappen van 5 cm).
+- [ ] De virtuele ruimte past live mee met de schuifjes (volgt met US-03.10, T3).
 - [ ] "Scan met iPhone" is een nagebootste demo (QR, scanbeeld, gevonden maten met bijstellen); duidelijk als demo.
 
 Test cases:
-- TC-03.11.a: Gegeven breedte 400, wanneer ik het schuifje naar 500 zet, dan staat de maat op 500 en verandert de ruimte.
-- TC-03.11.b: Gegeven een maat buiten 200 tot 800, dan zie ik een foutmelding.
+- TC-03.11.a: Gegeven breedte 4,00 m, wanneer ik het schuifje naar 5,00 m zet, dan staat de maat op 5,00 en verandert de ruimte (maat gebouwd, live ruimte in T3).
+- TC-03.11.b: Gegeven een maat buiten 0,5 tot 20 m, dan zie ik een foutmelding.
 - TC-03.11.c: Gegeven "Scan met iPhone", dan zie ik de nagebootste scan en kan ik de gevonden maten bijstellen.
+
+## Nieuwe stories en ideeën uit demo T2 (2026-12-15)
+- **Niveau gebruiken in Mijn klusplan** (T3): het gekozen niveau (Beginner, Gemiddeld, Gevorderd) uit stap 1 bepaalt hoeveel uitleg je krijgt; nu bepaalt het alleen Sofies ballon en een opmerking bij een lager niveau dan de klus.
+- **Live virtuele ruimte bij de schuifjes** (T3, met US-03.10).
+- **Oude links met maten in cm** (bv. `breedte=400`): bepalen hoe ze gelezen worden zodra zulke links bestaan.
+- Kleine toegankelijkheidspunten uit de reviews staan in `docs/project/feedback.md`.
 
 ## Ideeën voor later
 - Foto-upload en LiDAR-scan als invoer van de klusplanner (besloten: later, 2026-12-13)
