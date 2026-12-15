@@ -170,3 +170,18 @@ describe('US-03.2 getStepQuestions', () => {
     expect(() => getStepQuestions('bestaat-niet')).toThrow();
   });
 });
+
+describe('review US-03.9: name of the second size per job', () => {
+  it.each([
+    ['muur-schilderen', 'hoogte'],
+    ['badkamer-betegelen', 'hoogte'],
+    ['rek-ophangen', 'hoogte'],
+    ['laminaat-leggen', 'lengte'],
+  ])('%s asks for the %s', async (project, word) => {
+    const { secondSizeName, validateDimensions } = await import('../src/js/planner-logic.js');
+    expect(secondSizeName(project)).toBe(word);
+    const { errors } = validateDimensions('300', '', project);
+    expect(Object.values(errors).join(' ').toLowerCase()).toContain(word);
+  });
+});
+

@@ -43,7 +43,8 @@ function pick(w, index = 0) {
 // Walks to a step with valid answers (300 x 400, first radio each time).
 async function toStep(project, step) {
   const w = await open('?project=' + project);
-  const second = ['muur-schilderen', 'rek-ophangen'].includes(project) ? 'hoogte' : 'lengte';
+  // Fixed on purpose (not copied from the code): walls and shelves measure a height, a floor a length.
+  const second = project === 'laminaat-leggen' ? 'lengte' : 'hoogte';
   if (step >= 2) next(w);
   if (step >= 3) {
     setValue(w, 'breedte', '300');

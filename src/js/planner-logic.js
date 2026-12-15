@@ -2,8 +2,8 @@
 export const MIN_CM = 200;
 export const MAX_CM = 800;
 
-// Wall and shelf jobs measure a height; the other jobs measure a length.
-const HEIGHT_PROJECTS = ['muur-schilderen', 'rek-ophangen'];
+// Wall, tiled-wall and shelf jobs measure a height; the floor job measures a length.
+const HEIGHT_PROJECTS = ['muur-schilderen', 'badkamer-betegelen', 'rek-ophangen'];
 
 export function secondSizeName(projectId) {
   return HEIGHT_PROJECTS.includes(projectId) ? 'hoogte' : 'lengte';

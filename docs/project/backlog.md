@@ -434,7 +434,7 @@ Test cases:
 
 ### US-03.9: Planner in de hero met voortgangsbalk en "Jouw stappen"
 **Als** bezoeker **wil ik** mijn plan maken in de hero van de home, **zodat ik** niet van pagina wissel. **Ronde:** T2 (18 dec)
-**Status:** In review (home-hero toont Sofie nog niet rechts naast het tekstvak; plaatshouder-afbeelding staat er nog)
+**Status:** Klaar (gereviewd; Sofie rechts in de home-hero en kleine reviewpunten staan Open in feedback.md)
 
 Acceptatiecriteria:
 - [x] Na "Maak mijn plan" blijft de bezoeker op de home; de hero verandert per stap, de URL krijgt `#stap-N` en de terugknop werkt.
