@@ -32,16 +32,23 @@ h1{font-size:40px;color:var(--blue)} h2{font-size:26px;color:var(--blue);margin:
 .adv{display:flex;gap:8px;align-items:center;padding:10px;background:#fff;border-top:1px solid var(--blue-20);position:relative;z-index:2}
 .face{width:34px;height:34px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#fff;font-family:var(--h);font-size:14px;flex:none}
 .bub{font-size:13px;background:var(--blue-10);padding:6px 10px;border-radius:10px}
-/* paint animation */
-.wall{position:absolute;left:24px;right:24px;top:24px;bottom:78px;background:#f2efe9;border-radius:6px;overflow:hidden;border:2px solid var(--blue-20)}
-.paint{position:absolute;inset:0;background:var(--blue);transform-origin:left;transform:scaleX(0);animation:fill 6s ease-in-out infinite}
-.roller{position:absolute;top:0;bottom:0;width:30px;left:0;animation:roll 6s ease-in-out infinite}
-.roller:before{content:"";position:absolute;left:0;right:0;top:35%;height:30px;background:var(--red);border-radius:6px}
-.roller:after{content:"";position:absolute;left:14px;width:3px;top:35%;margin-top:30px;height:50px;background:var(--black)}
+/* paint animation: roller rolls top to bottom, then shifts one lane right */
+.wallbox{position:absolute;left:24px;right:24px;top:24px;height:var(--H,120px)}
+.wall{position:absolute;inset:0;background:#f2efe9;border-radius:4px;overflow:hidden;border:2px solid var(--blue-20);animation:wfade 10s linear infinite}
+.paint{position:absolute;top:0;bottom:0;width:20.4%;background:var(--blue);transform-origin:top;transform:scaleY(0);animation-duration:10s;animation-timing-function:linear;animation-iteration-count:infinite}
+.paint:nth-child(1){left:0;animation-name:pc0}.paint:nth-child(2){left:20%;animation-name:pc1}.paint:nth-child(3){left:40%;animation-name:pc2}.paint:nth-child(4){left:60%;animation-name:pc3}.paint:nth-child(5){left:80%;animation-name:pc4}
+.roller{position:absolute;left:0;top:0;width:20%;height:26px;transform:translate(0,-26px);animation:roll 10s linear infinite;z-index:1}
+.roller .drum{height:26px;border-radius:8px;background:linear-gradient(var(--blue) 0 35%,#3a4a8c 35% 55%,var(--blue) 55%);box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+.roller svg{position:absolute;top:22px;left:calc(100% - 50px);width:60px;height:72px;overflow:visible}
 .lab{position:absolute;right:10px;bottom:8px;background:#fff;border-radius:6px;padding:3px 8px;font-size:12px;z-index:2}
-@keyframes fill{0%{transform:scaleX(0)}70%,100%{transform:scaleX(1)}}
-@keyframes roll{0%{left:0}70%,100%{left:calc(100% - 30px)}}
-@media (prefers-reduced-motion:reduce){.paint{animation:none;transform:scaleX(1)}.roller{display:none}}
+@keyframes wfade{0%,94%{opacity:1}100%{opacity:0}}
+@keyframes pc0{0%,0%{transform:scaleY(0)}16%,100%{transform:scaleY(1)}}
+@keyframes pc1{0%,20%{transform:scaleY(0)}36%,100%{transform:scaleY(1)}}
+@keyframes pc2{0%,40%{transform:scaleY(0)}56%,100%{transform:scaleY(1)}}
+@keyframes pc3{0%,60%{transform:scaleY(0)}76%,100%{transform:scaleY(1)}}
+@keyframes pc4{0%,80%{transform:scaleY(0)}96%,100%{transform:scaleY(1)}}
+@keyframes roll{0%{transform:translate(0%,-26px)}16%{transform:translate(0%,calc(var(--H) - 26px))}20%{transform:translate(100%,-26px)}36%{transform:translate(100%,calc(var(--H) - 26px))}40%{transform:translate(200%,-26px)}56%{transform:translate(200%,calc(var(--H) - 26px))}60%{transform:translate(300%,-26px)}76%{transform:translate(300%,calc(var(--H) - 26px))}80%{transform:translate(400%,-26px)}96%{transform:translate(400%,calc(var(--H) - 26px))}96%{opacity:1}100%{transform:translate(400%,calc(var(--H) - 26px));opacity:0}}
+@media (prefers-reduced-motion:reduce){.paint{animation:none;transform:scaleY(1)}.roller{display:none}.wall{animation:none}}
 /* tiles */
 .tiles{position:absolute;left:24px;right:24px;top:24px;bottom:78px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:var(--blue-20);padding:4px;border-radius:6px}
 .tiles i{background:#fff;border-radius:2px;opacity:0;animation:pop 6s infinite}
@@ -95,17 +102,17 @@ table{border-collapse:collapse;width:100%;font-size:14px} td,th{border-bottom:1p
 <div class="card"><b>Jouw stappen</b>✓ Klus: Muur schilderen &nbsp;·&nbsp; ● Ruimte: nu bezig &nbsp;·&nbsp; ○ Ondergrond &nbsp;·&nbsp; ○ Afwerking</div>
 <div class="card"><b>Breedte</b>400 cm</div><div class="card"><b>Lengte</b>300 cm</div>
 <span class="btn b2">Terug</span> <span class="btn b1">Volgende</span></div>
-<div class="stage"><div class="wall"><div class="paint"></div><div class="roller"></div></div><span class="lab">12 m² te schilderen</span>
+<div class="stage"><div class="wallbox" style="top:24px;--H:120px"><div class="wall"><div class="paint"></div><div class="paint"></div><div class="paint"></div><div class="paint"></div><div class="paint"></div></div><div class="roller"><div class="drum"></div><svg viewBox="-40 0 60 72" aria-hidden="true"><path d="M10 0 V12 L-24 26 V36" fill="none" stroke="#bdbdbd" stroke-width="4" stroke-linejoin="round"/><rect x="-30" y="34" width="12" height="34" rx="6" fill="#111"/></svg></div></div><span class="lab">12 m² te schilderen</span>
 <div class="adv"><span class="face">S</span><span class="bub"><b>Sofie</b>: Sleep de schuifjes, de ruimte past live mee.</span></div></div></div>
-<p class="note">De muur wordt in een lus met blauwe verf gerold (6 seconden). Bij "verminderde beweging" blijft alleen het eindbeeld staan. De voortgangsbalk toont "2 Plan" half gevuld.</p>
+<p class="note">De verfroller rolt telkens van boven naar beneden en schuift daarna een baan naar rechts, tot de muur klaar is (10 seconden per lus). Bij "verminderde beweging" blijft alleen het eindbeeld staan. De voortgangsbalk toont "2 Plan" half gevuld.</p>
 
 <h2>5. Illustratiestijl en de drie animaties</h2>
 <p class="lead" style="font-size:16px">Vlakke vormen in alleen de merkkleuren en hun lichte tinten, zonder lijnen of schaduw, zodat de site herkenbaar HUBO is en we alles in code (SVG en CSS) kunnen bouwen zonder foto's of een build-stap.</p>
 <div class="grid g3">
-<div><div class="stage" style="min-height:200px"><div class="wall" style="bottom:20px"><div class="paint"></div><div class="roller"></div></div></div><p class="note"><b>Muur schilderen:</b> roller rolt de muur in de gekozen kleur. Ondergrond en afwerking veranderen structuur en glans.</p></div>
+<div><div class="stage" style="min-height:200px"><div class="wallbox" style="top:16px;--H:100px"><div class="wall"><div class="paint"></div><div class="paint"></div><div class="paint"></div><div class="paint"></div><div class="paint"></div></div><div class="roller"><div class="drum"></div><svg viewBox="-40 0 60 72" aria-hidden="true"><path d="M10 0 V12 L-24 26 V36" fill="none" stroke="#bdbdbd" stroke-width="4" stroke-linejoin="round"/><rect x="-30" y="34" width="12" height="34" rx="6" fill="#111"/></svg></div></div></div><p class="note"><b>Muur schilderen:</b> de roller rolt in banen van boven naar beneden, steeds een baan naar rechts, in de gekozen kleur. Ondergrond en afwerking veranderen structuur en glans.</p></div>
 <div><div class="stage" style="min-height:200px"><div class="tiles" style="bottom:20px"><i style="animation-delay:.0s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.6s"></i><i style="animation-delay:.8s"></i><i style="animation-delay:1s"></i><i style="animation-delay:1.2s"></i><i style="animation-delay:1.4s"></i><i style="animation-delay:1.6s"></i><i style="animation-delay:1.8s"></i><i style="animation-delay:2s"></i><i style="animation-delay:2.2s"></i><i style="animation-delay:2.4s"></i><i style="animation-delay:2.6s"></i><i style="animation-delay:2.8s"></i><i style="animation-delay:3s"></i><i style="animation-delay:3.2s"></i><i style="animation-delay:3.4s"></i></div></div><p class="note"><b>Tegels:</b> tegels poppen één voor één op de wand; voegkleur verandert de randen.</p></div>
 <div><div class="stage" style="min-height:200px"><div class="planks" style="bottom:20px"><i></i><i style="animation-delay:.5s"></i><i style="animation-delay:1s"></i><i style="animation-delay:1.5s"></i><i style="animation-delay:2s"></i><i style="animation-delay:2.5s"></i></div></div><p class="note"><b>Laminaat:</b> planken schuiven in rijen op de vloer; "visgraat" wisselt het patroon.</p></div></div>
-<p class="note"><b>Regels voor beweging:</b> hoogstens 6 seconden per lus, alleen transform en opacity (vloeiend), pauzeerknop in het paneel, geen beweging bij "verminderde beweging", altijd een tekstuitleg voor schermlezers ("Een muur van 12 m² wordt geschilderd"). De maten (schuifjes) schalen het beeld direct mee, zonder vertraging.</p>
+<p class="note"><b>Regels voor beweging:</b> hoogstens 10 seconden per lus, alleen transform en opacity (vloeiend), pauzeerknop in het paneel, geen beweging bij "verminderde beweging", altijd een tekstuitleg voor schermlezers ("Een muur van 12 m² wordt geschilderd"). De maten (schuifjes) schalen het beeld direct mee, zonder vertraging.</p>
 
 <h2>6. Mensen en beelden</h2>
 <table><tr><th>Onderdeel</th><th>Voorstel</th></tr>
