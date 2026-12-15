@@ -53,11 +53,21 @@ h1{font-size:40px;color:var(--blue)} h2{font-size:26px;color:var(--blue);margin:
 .tiles{position:absolute;left:24px;right:24px;top:24px;bottom:78px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:var(--blue-20);padding:4px;border-radius:6px}
 .tiles i{background:#fff;border-radius:2px;opacity:0;animation:pop 6s infinite}
 @keyframes pop{0%{opacity:0;transform:scale(.6)}8%,100%{opacity:1;transform:scale(1)}}
-/* planks */
-.planks{position:absolute;left:24px;right:24px;top:24px;bottom:78px;display:flex;flex-direction:column;gap:4px;border-radius:6px;overflow:hidden}
-.planks i{flex:1;background:#c9a57a;border-radius:2px;transform:translateX(-110%);animation:slide 6s infinite}
-@keyframes slide{0%{transform:translateX(-110%)}12%,100%{transform:translateX(0)}}
-@media (prefers-reduced-motion:reduce){.tiles i,.planks i{animation:none;opacity:1;transform:none}}
+/* planks: laminate with wood grain, knots, bevelled edges and staggered seams */
+.planks{position:absolute;left:24px;right:24px;top:16px;bottom:16px;display:flex;flex-direction:column;gap:2px;border-radius:4px;overflow:hidden;background:#3b2a20}
+.planks .r{flex:1;display:flex;gap:2px;overflow:hidden}
+.planks b{display:block;height:100%;border-radius:1px;position:relative;
+ background:
+  radial-gradient(ellipse 16px 4px at var(--kx,40%) 48%,rgba(55,22,8,.55),rgba(55,22,8,0) 72%),
+  radial-gradient(ellipse 34px 7px at var(--kx,40%) 48%,rgba(90,40,16,.28),rgba(90,40,16,0) 75%),
+  repeating-linear-gradient(179deg,rgba(255,235,210,.10) 0 1px,transparent 1px 4px),
+  repeating-linear-gradient(181deg,rgba(40,15,5,.14) 0 1px,transparent 1px 7px),
+  repeating-linear-gradient(180deg,rgba(40,15,5,.08) 0 2px,transparent 2px 11px),
+  linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.12)),var(--c,#a8552d);
+ box-shadow:inset 0 1px 0 rgba(255,225,190,.35),inset 0 -1px 0 rgba(30,10,0,.45),inset -1px 0 0 rgba(30,10,0,.35);
+ transform:translateX(-130%);animation:slide 8s ease-out infinite both;animation-delay:var(--d,0s)}
+@keyframes slide{0%{transform:translateX(-130%)}9%,90%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tiles i{animation:none;opacity:1;transform:none}.planks b{animation:none;transform:none}}
 .nav{display:flex;align-items:center;gap:20px;padding:14px 20px;background:#fff;border-radius:10px;border:1px solid var(--blue-20);font-size:15px;flex-wrap:wrap}
 .logo{font-family:var(--h);font-weight:900;font-size:24px;color:var(--blue);letter-spacing:.04em} .logo span{color:var(--red)}
 .foot{background:var(--blue);color:#fff;border-radius:10px;padding:16px 20px;font-size:14px}
@@ -107,11 +117,11 @@ table{border-collapse:collapse;width:100%;font-size:14px} td,th{border-bottom:1p
 <p class="note">De verfroller rolt telkens van boven naar beneden en schuift daarna een baan naar rechts, tot de muur klaar is (10 seconden per lus). Bij "verminderde beweging" blijft alleen het eindbeeld staan. De voortgangsbalk toont "2 Plan" half gevuld.</p>
 
 <h2>5. Illustratiestijl en de drie animaties</h2>
-<p class="lead" style="font-size:16px">Vlakke vormen in alleen de merkkleuren en hun lichte tinten, zonder lijnen of schaduw, zodat de site herkenbaar HUBO is en we alles in code (SVG en CSS) kunnen bouwen zonder foto's of een build-stap.</p>
+<p class="lead" style="font-size:16px">Vlakke vormen in de merkkleuren en hun lichte tinten; alleen de producten zelf (laminaat, tegels) krijgen een eigen kleur en een lichte textuur, zodat de site herkenbaar HUBO is en we alles in code (SVG en CSS) kunnen bouwen zonder foto's of een build-stap.</p>
 <div class="grid g3">
 <div><div class="stage" style="min-height:200px"><div class="wallbox" style="top:16px;--H:100px"><div class="wall"><div class="paint"></div><div class="paint"></div><div class="paint"></div><div class="paint"></div><div class="paint"></div></div><div class="roller"><div class="drum"></div><svg viewBox="-40 0 60 72" aria-hidden="true"><path d="M10 0 V12 L-24 26 V36" fill="none" stroke="#bdbdbd" stroke-width="4" stroke-linejoin="round"/><rect x="-30" y="34" width="12" height="34" rx="6" fill="#111"/></svg></div></div></div><p class="note"><b>Muur schilderen:</b> de roller rolt in banen van boven naar beneden, steeds een baan naar rechts, in de gekozen kleur. Ondergrond en afwerking veranderen structuur en glans.</p></div>
 <div><div class="stage" style="min-height:200px"><div class="tiles" style="bottom:20px"><i style="animation-delay:.0s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.6s"></i><i style="animation-delay:.8s"></i><i style="animation-delay:1s"></i><i style="animation-delay:1.2s"></i><i style="animation-delay:1.4s"></i><i style="animation-delay:1.6s"></i><i style="animation-delay:1.8s"></i><i style="animation-delay:2s"></i><i style="animation-delay:2.2s"></i><i style="animation-delay:2.4s"></i><i style="animation-delay:2.6s"></i><i style="animation-delay:2.8s"></i><i style="animation-delay:3s"></i><i style="animation-delay:3.2s"></i><i style="animation-delay:3.4s"></i></div></div><p class="note"><b>Tegels:</b> tegels poppen één voor één op de wand; voegkleur verandert de randen.</p></div>
-<div><div class="stage" style="min-height:200px"><div class="planks" style="bottom:20px"><i></i><i style="animation-delay:.5s"></i><i style="animation-delay:1s"></i><i style="animation-delay:1.5s"></i><i style="animation-delay:2s"></i><i style="animation-delay:2.5s"></i></div></div><p class="note"><b>Laminaat:</b> planken schuiven in rijen op de vloer; "visgraat" wisselt het patroon.</p></div></div>
+<div><div class="stage" style="min-height:200px"><div class="planks"><div class="r"><b style="flex:62;--c:#a8552d;--kx:30%;--d:0.0s"></b><b style="flex:38;--c:#b96b3f;--kx:55%;--d:0.3s"></b></div><div class="r"><b style="flex:35;--c:#b5613a;--kx:37%;--d:0.5s"></b><b style="flex:65;--c:#a04f2a;--kx:49%;--d:0.8s"></b></div><div class="r"><b style="flex:78;--c:#9c4b27;--kx:44%;--d:1.0s"></b><b style="flex:22;--c:#b2603a;--kx:43%;--d:1.3s"></b></div><div class="r"><b style="flex:48;--c:#b96b3f;--kx:51%;--d:1.5s"></b><b style="flex:52;--c:#a8552d;--kx:37%;--d:1.8s"></b></div><div class="r"><b style="flex:25;--c:#a04f2a;--kx:58%;--d:2.0s"></b><b style="flex:75;--c:#b5613a;--kx:31%;--d:2.3s"></b></div><div class="r"><b style="flex:70;--c:#b2603a;--kx:65%;--d:2.5s"></b><b style="flex:30;--c:#9c4b27;--kx:25%;--d:2.8s"></b></div></div></div><p class="note"><b>Laminaat:</b> houtlook-planken met nerf, kleine knoesten en lichte kleurverschillen schuiven rij voor rij op de vloer, met verspringende naden zoals in het echt; "visgraat" wisselt het patroon. Dit zijn de enige beelden met een houtkleur: het is een productkleur, geen huisstijlkleur.</p></div></div>
 <p class="note"><b>Regels voor beweging:</b> hoogstens 10 seconden per lus, alleen transform en opacity (vloeiend), pauzeerknop in het paneel, geen beweging bij "verminderde beweging", altijd een tekstuitleg voor schermlezers ("Een muur van 12 m² wordt geschilderd"). De maten (schuifjes) schalen het beeld direct mee, zonder vertraging.</p>
 
 <h2>6. Mensen en beelden</h2>
