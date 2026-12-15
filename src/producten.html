@@ -17,7 +17,8 @@
       <button type="button" class="profile-toggle" aria-expanded="false" aria-controls="profile-panel">Niet ingelogd (demo)</button>
       <div id="profile-panel" class="profile-panel">
         <a href="klusplanner.html">Mijn projecten</a>
-        <div role="group" aria-label="Wissel profiel (demo)" class="profile-switch">
+        <p id="profile-switch-label" class="profile-switch-label">Wissel profiel (demo)</p>
+        <div role="group" aria-label="Wissel profiel (demo)" aria-labelledby="profile-switch-label" class="profile-switch">
           <button type="button" data-profile="emma">Emma</button>
           <button type="button" data-profile="jeroen">Jeroen</button>
           <button type="button" data-profile="karim">Karim</button>

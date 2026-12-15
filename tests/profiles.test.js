@@ -192,3 +192,130 @@ describe('US-03.7 profile menu in the header', () => {
     }
   });
 });
+
+describe('US-03.7 review: visible label for the profile group', () => {
+  it.each(htmlFiles)('%s shows "Wissel profiel (demo)" as visible text that labels the group', (file) => {
+    const doc = load(file).window.document;
+    const group = doc.querySelector('.profile-menu [role="group"]');
+    const labelId = group.getAttribute('aria-labelledby');
+    expect(labelId, 'aria-labelledby').toBeTruthy();
+    const label = doc.getElementById(labelId);
+    expect(label).not.toBeNull();
+    expect(label.textContent.trim()).toBe('Wissel profiel (demo)');
+    expect(label.hasAttribute('hidden')).toBe(false);
+    expect(label.closest('.profile-panel')).not.toBeNull();
+  });
+});
+
+describe('US-03.7 review: storage errors and keyboard', () => {
+  const throwingStorage = () => ({ getItem: () => null, setItem: () => { throw new Error('quota'); } });
+
+  it('shows the chosen name even when saving fails, without an error', async () => {
+    const { setStoredProfileId } = await mod('profile.js');
+    const storage = throwingStorage();
+    expect(setStoredProfileId(storage, 'karim')).toBe(false);
+    const dom = new JSDOM(readFileSync(resolve(src, 'index.html'), 'utf8'), { url: 'http://localhost/index.html' });
+    const errors = [];
+    dom.window.addEventListener('error', (e) => errors.push(e.message));
+    const { initProfileMenu } = await mod('profile-menu.js');
+    initProfileMenu(dom.window.document, storage, data);
+    const d = dom.window.document;
+    d.querySelector('.profile-toggle').click();
+    d.querySelector('button[data-profile="karim"]').click();
+    expect(errors).toEqual([]);
+    expect(d.querySelector('.profile-toggle').textContent).toContain('Karim');
+    expect(d.querySelector('button[data-profile="karim"]').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('closes the open panel with Escape and puts the focus back on the toggle', async () => {
+    const d = await open(memoryStorage());
+    const toggle = d.querySelector('.profile-toggle');
+    toggle.click();
+    const inside = d.querySelector('button[data-profile="emma"]');
+    inside.focus();
+    inside.dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(d.getElementById(toggle.getAttribute('aria-controls')).classList.contains('is-open')).toBe(false);
+    expect(d.activeElement).toBe(toggle);
+  });
+
+  it('closes the open panel with a click outside the menu', async () => {
+    const d = await open(memoryStorage());
+    const toggle = d.querySelector('.profile-toggle');
+    toggle.click();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    d.querySelector('main').click();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(d.getElementById(toggle.getAttribute('aria-controls')).classList.contains('is-open')).toBe(false);
+  });
+
+  it('keeps the panel open after a click inside the panel', async () => {
+    const d = await open(memoryStorage());
+    const toggle = d.querySelector('.profile-toggle');
+    toggle.click();
+    d.querySelector('.profile-note').click();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  });
+});
+
+describe('US-03.7 review: no dead button when the script does not load', () => {
+  const css = readFileSync(resolve(src, 'css/styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({ sel: sel.trim(), body }));
+  const hides = (r) => /display\s*:\s*none/.test(r.body);
+
+  it('marks the menu as ready only after initProfileMenu has run', async () => {
+    const dom = load('index.html');
+    const d = dom.window.document;
+    expect(d.querySelector('.profile-menu').classList.contains('is-ready')).toBe(false);
+    const { initProfileMenu } = await mod('profile-menu.js');
+    initProfileMenu(d, memoryStorage(), data);
+    expect(d.querySelector('.profile-menu').classList.contains('is-ready')).toBe(true);
+  });
+
+  it('hides the toggle in the CSS until the menu is ready', () => {
+    const rule = rules.find((r) => hides(r) && r.sel.split(',').some((s) => /\.profile-menu:not\(\.is-ready\)[^,]*\.profile-toggle/.test(s)));
+    expect(rule, 'rule ".profile-menu:not(.is-ready) .profile-toggle { display: none }"').toBeTruthy();
+  });
+
+  it('only collapses the panel under .is-ready', () => {
+    const collapsing = rules.filter((r) => hides(r) && r.sel.includes('.profile-panel'));
+    expect(collapsing.length).toBeGreaterThan(0);
+    for (const r of collapsing) expect(r.sel, r.sel).toContain('.is-ready');
+  });
+});
+
+describe('US-03.7 review: example projects show honest placeholders', () => {
+  it('every project with a placeholder image says "Plaatshouder" and promises no photo', () => {
+    const placeholders = data.projects.filter((p) => /placeholder/i.test(p.image?.src ?? ''));
+    expect(placeholders.length).toBeGreaterThan(0);
+    for (const p of placeholders) {
+      expect(p.image.alt, p.id).toMatch(/^Plaatshouder/);
+      expect(p.image.alt.toLowerCase(), p.id).not.toMatch(/foto/);
+    }
+  });
+});
+
+describe('US-03.7 review: advisor illustrations follow the brand', () => {
+  const files = readdirSync(resolve(src, 'assets/images')).filter((f) => /^advisor-.*\.svg$/.test(f));
+  const allowed = ['#263573', '#e61f3b', '#ffffff', '#fff', '#e9ebf3', '#d3d7e7', '#e8b999', '#f1c9ab'];
+
+  it('has an illustration for each advisor', () => {
+    expect(files.length).toBeGreaterThanOrEqual(3);
+  });
+
+  describe.each(files)('%s', (file) => {
+    const svg = readFileSync(resolve(src, 'assets/images', file), 'utf8');
+    it('has no editor metadata, comments or XML declaration', () => {
+      expect(svg).not.toMatch(/<\?xml/i);
+      expect(svg).not.toMatch(/data-name=/i);
+      expect(svg).not.toMatch(/<metadata/i);
+      expect(svg).not.toMatch(/<!--/);
+      expect(svg).not.toMatch(/sodipodi|inkscape/i);
+    });
+    it('uses only brand colors and the approved skin tones', () => {
+      const colors = [...svg.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map((m) => m[0].toLowerCase());
+      expect(colors.length).toBeGreaterThan(0);
+      for (const c of colors) expect(allowed, c).toContain(c);
+    });
+  });
+});

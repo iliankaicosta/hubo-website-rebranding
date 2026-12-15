@@ -19,14 +19,25 @@ export function initProfileMenu(document, storage, data) {
   };
 
   show(getStoredProfileId(storage));
+  toggle.closest('.profile-menu').classList.add('is-ready');
 
-  toggle.addEventListener('click', () => {
-    const open = panel.classList.toggle('is-open');
+  const setOpen = (open) => {
+    panel.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.addEventListener('click', () => setOpen(!panel.classList.contains('is-open')));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !panel.classList.contains('is-open')) return;
+    setOpen(false);
+    toggle.focus();
+  });
+  document.addEventListener('click', (e) => {
+    if (!toggle.closest('.profile-menu').contains(e.target)) setOpen(false);
   });
   panel.querySelectorAll('button[data-profile]').forEach((b) => {
     b.addEventListener('click', () => {
-      if (setStoredProfileId(storage, b.dataset.profile)) show(b.dataset.profile);
+      setStoredProfileId(storage, b.dataset.profile);
+      show(b.dataset.profile);
     });
   });
 }

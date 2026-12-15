@@ -132,6 +132,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .profile-switch { display: flex; flex-wrap: wrap; gap: 8px; }
 .profile-note { margin: 0; font-size: 0.875rem; }
 /* Anchored to the sticky header so the panel never leaves the screen. */
-.js .profile-panel { position: absolute; top: 100%; left: 16px; z-index: 15; display: none; box-sizing: border-box; width: min(20rem, calc(100% - 32px)); }
-.js .profile-panel.is-open { display: flex; }
-html:not(.js) .profile-toggle, html:not(.js) .profile-switch { display: none; }
+.js .profile-menu.is-ready .profile-panel { position: absolute; top: 100%; left: 16px; z-index: 15; display: none; box-sizing: border-box; width: min(20rem, calc(100% - 32px)); }
+.js .profile-menu.is-ready .profile-panel.is-open { display: flex; }
+.profile-menu:not(.is-ready) .profile-toggle, .profile-menu:not(.is-ready) .profile-switch, .profile-menu:not(.is-ready) .profile-switch-label { display: none; }
+.profile-switch-label { margin: 0; font-weight: 700; color: var(--color-blue); }

@@ -36,3 +36,4 @@ Algemene tekst is zwart (`#000000`, token `--color-black`). Dit is een keuze van
 ## Beslissingen van Ilian (niet in de pdf)
 - 2026-12-13: de footer toont het witte logo met rode U (#E61F3B) op de blauwe merkkleur (#263573). Het brandbook noemt voor donker alleen "wit logo op zwarte achtergrond"; Ilian keurde blauw goed.
 - 2026-12-15: lichte tinten van het merkblauw zijn toegestaan voor achtergronden en randen: 10% (#E9EBF3, token `--color-blue-10`) en 20% (#D3D7E7, token `--color-blue-20`). Niet voor tekst; tekst blijft zwart. Rode tekst op blauw is nooit toegestaan (contrast 2,5 : 1, alleen de U in het logo).
+- 2026-12-15: in illustraties van mensen (adviseurs, persona's) mogen twee huidtinten gebruikt worden: #E8B999 en #F1C9AB. Alleen in die illustraties, nooit in de interface of voor tekst.
