@@ -144,7 +144,7 @@ export function initPlanner({ document, data, search = '', container }) {
       const li = el('li', { className: status });
       if (done) {
         const edit = button('', () => go(step), 'step-button');
-        edit.setAttribute('aria-label', `Wijzig ${label}`);
+        edit.setAttribute('aria-label', `Wijzig ${label}: ${value}`);
         edit.append(number, labelEl, el('span', { className: 'step-value' }, value));
         li.append(edit);
       } else {

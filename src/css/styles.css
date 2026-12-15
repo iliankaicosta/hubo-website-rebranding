@@ -131,16 +131,18 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .your-steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
 .your-steps li { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; min-height: 48px; padding: 4px 2px 6px; text-align: center; font-size: 0.8125rem; color: var(--color-text); border-bottom: 4px solid transparent; border-radius: 4px; }
 .step-button { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-width: 0; min-height: 48px; padding: 0; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
+.step-button:hover .step-label, .step-button:hover .step-value { text-decoration: underline; }
 .step-number { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; font-weight: 700; background: var(--color-blue-20); color: var(--color-blue); }
-.step-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: var(--color-blue); }
-.step-value { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: var(--color-text); }
+.step-label { max-width: 100%; overflow-wrap: anywhere; font-weight: 700; color: var(--color-blue); }
+.step-value { max-width: 100%; overflow-wrap: anywhere; font-size: 0.75rem; color: var(--color-text); }
 .your-steps li.is-done .step-number { background: var(--color-blue); color: var(--color-white); }
 .your-steps li.is-current { background: var(--color-blue-10); border-bottom-color: var(--color-blue); }
 .your-steps li.is-current .step-number { background: var(--color-blue); color: var(--color-white); }
 .your-steps li.is-current .step-label { font-weight: 900; }
-.your-steps li.is-todo { background: var(--color-blue-10); }
-.your-steps li.is-todo .step-number { background: var(--color-blue-20); color: var(--color-blue); }
 .planner .btn-primary { margin-bottom: 16px; }
+@media (max-width: 30em) {
+  .your-steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (min-width: 56.25em) {
   .planner { flex-direction: row; align-items: flex-start; }
   .planner-main { flex: 1 1 55%; }

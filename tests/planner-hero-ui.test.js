@@ -210,7 +210,8 @@ describe('US-03.9 Jouw stappen (B) - compact version (feedback demo T2)', () => 
       const b = buttons[0];
       expect(b.getAttribute('type')).toBe('button');
       expect(b.classList.contains('step-button')).toBe(true);
-      expect(b.getAttribute('aria-label')).toBe(`Wijzig ${label}`);
+      // Changed: review compact step row - the value is part of the accessible name (WCAG 2.5.3, screen readers).
+      expect(b.getAttribute('aria-label')).toBe(`Wijzig ${label}: ${value}`);
       expect(flat(b.textContent)).toContain(label);
       expect(flat(b.textContent)).toContain(value);
       expect(b.querySelector('.step-value')).not.toBeNull();
@@ -415,3 +416,43 @@ describe('US-03.9 reviewpunten (E)', () => {
     $$(w, '.planner p').forEach((p) => expect(flat(p.textContent)).not.toMatch(/hoe groot is je ruimte/i));
   });
 });
+
+describe('review compact step row: narrow screens and clarity', () => {
+  const stylesheet = readFileSync(resolve(root, 'src/css/styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rulesFor = (selectorPart) =>
+    [...stylesheet.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].filter((m) => m[1].includes(selectorPart)).map((m) => m[2]).join(' ');
+
+  it('label and value may wrap: no nowrap and no ellipsis on .step-label and .step-value', () => {
+    for (const part of ['.step-label', '.step-value']) {
+      const body = rulesFor(part);
+      expect(body, part).not.toMatch(/white-space\s*:\s*nowrap/);
+      expect(body, part).not.toMatch(/text-overflow\s*:\s*ellipsis/);
+    }
+  });
+
+  it('on narrow screens (max-width media query) the step row is a 2 x 2 grid', () => {
+    const narrow = [...stylesheet.matchAll(/@media\s*\(max-width:\s*([\d.]+)(em|px)\)\s*\{([\s\S]*?\})\s*\}/g)];
+    const hit = narrow.find((m) => /\.your-steps\s+ol[^{}]*\{[^}]*repeat\(\s*2\s*,/.test(m[3]));
+    expect(hit, 'no max-width media query with repeat(2, ...) for .your-steps ol').toBeTruthy();
+    const px = hit[2] === 'em' ? Number(hit[1]) * 16 : Number(hit[1]);
+    expect(px).toBeGreaterThanOrEqual(400);
+  });
+
+  it('a step still to do has no background, so the current step stands out', () => {
+    const todo = [...stylesheet.matchAll(/([^{}@]*\.is-todo\s*)\{([^{}]*)\}/g)].filter((m) => !/\.step-number/.test(m[1])).map((m) => m[2]).join(' ');
+    expect(todo).not.toMatch(/background/);
+  });
+
+  it('a done step shows that it can be clicked (hover or underline style on .step-button)', () => {
+    expect(stylesheet).toMatch(/\.step-button:hover|\.step-button[^{}]*\{[^}]*text-decoration\s*:\s*underline/);
+  });
+
+  it.each(['muur-schilderen', 'laminaat-leggen', 'rek-ophangen', 'badkamer-betegelen'])(
+    '%s has clear short labels (not the vague "Tegelen" or "Belasting")',
+    async (project) => {
+      const q = await questions(project);
+      for (const label of [q.step3.label, q.step4.label]) expect(['Tegelen', 'Belasting']).not.toContain(label);
+    }
+  );
+});
+
