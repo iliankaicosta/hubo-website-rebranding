@@ -6,7 +6,7 @@ Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.
 ## Nu
 - **Huidige stap:** 4 voor ronde 2 / T2 (rondeplan 2 is goedgekeurd door Ilian op 2026-12-15; bouwen start met US-03.2); T1 is functioneel goedgekeurd door Ilian (gsm-test 2026-12-15)
 - **Status:** T1 klaar op `main` en live (104 tests groen). `docs/project/rondes/ronde-02.md` bevat nu alleen US-03.2 (klusplanner) en US-03.3 (live ruimte), periode 16 tot 18 dec, zonder branches. US-02.2 is verschoven naar Cool (30 dec). Besluiten: storymap met Attract/Interact/Sale en Basis/Cool/Straf; werken op `main`; LiDAR later.
-- **Volgende actie:** (1) Bouw US-03.2 met `/bouw-story` (rode tests apart committen), dan US-03.3. Gsm-test T1 en rondeplan 2 zijn goedgekeurd. (2) Stap 5: test cases staan al in de backlog. (3) Daarna T3 volgens `storymap.md`.
+- **Volgende actie:** (1) US-03.2 is gebouwd (In review, lokaal gecommit, nog niet gepusht): `/review` draaien en pushen. (2) Nieuw op wens van Ilian: US-02.3 (hero met tekstvak en persoonlijke adviseur) in Basis; bouw die vóór US-03.3, na bevestiging van Ilian over de volgorde en het type visual (illustratie of foto). (3) Dan US-03.3. Gsm-test T1 en rondeplan 2 zijn goedgekeurd. (4) Daarna T3 volgens `storymap.md`.
 - **Site online:** https://iliankaicosta.github.io/hubo-website-rebranding/ (GitHub Pages; ververst na elke push met groene tests).
 - **Projectplan:** `docs/project/storymap.md` (storymap: kolommen Attract, Interact, Sale; rijen Basis, Cool, Straf met tussenstops T0 tot T5 tot 1 januari 2027; visueel in `storymap.html`; werk de status daar bij na elke ronde).
 - **Lees nu ook:** `docs/project/storymap.md`, `docs/project/demos/ronde-01.md`, `docs/project/rondes/ronde-02.md`, `docs/project/feedback.md`

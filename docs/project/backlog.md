@@ -130,6 +130,25 @@ Test cases:
 - TC-02.1.f: Gegeven `klusplanner.html` en `winkel.html`, wanneer ik ze open, dan tonen ze het menu en de footer.
 - TC-02.1.d: Gegeven de zoekbalk, wanneer ik tekst typ en Enter druk, dan toont een melding dat zoeken nog een voorbeeld is.
 
+### US-02.3: Hero met projectomschrijving en persoonlijke adviseur
+**Als** bezoeker **wil ik** op de home mijn project in eigen woorden beschrijven en meteen een echte adviseur van mijn winkel zien die mij helpt, **zodat ik** me geholpen voel door een mens en dezelfde persoon in de winkel terugvind.
+**PRD:** §4 (menselijk en warm) · **Status:** Idee · **Ronde:** T2 (18 dec), op voorstel van Ilian (2026-12-15)
+
+Acceptatiecriteria:
+- [ ] De hero toont een duidelijk tekstvak "Vertel wat je wilt klussen" met een knop.
+- [ ] Naast het tekstvak staat een visual (illustratie of foto, plaatshouder tot Ilian kiest) van een adviseur met naam en afdeling, bv. "Sofie, verfafdeling" voor een verfklus.
+- [ ] De omschrijving wordt herkend op trefwoorden (verven, laminaat, rek, tegels) en kiest een van de 4 projecten; de adviseur past zich aan het project aan (uit mockdata).
+- [ ] Wordt niets herkend, dan opent de planner met de projectkeuze en een algemene adviseur, zonder foutmelding.
+- [ ] Die adviseur is dezelfde persoon als in de planner en op de winkelpagina ("In jouw winkel helpt Sofie je verder").
+- [ ] Het tekstvak heeft een label en werkt met toetsenbord; zonder JavaScript is er een link naar de planner.
+
+Test cases:
+- TC-02.3.a: Gegeven de home, wanneer ik de hero lees, dan staat er een tekstvak met label en een knop.
+- TC-02.3.b: Gegeven "ik wil mijn muur verven", wanneer ik verstuur, dan opent de planner met project muur-schilderen.
+- TC-02.3.c: Gegeven een verfklus, wanneer ik de hero of planner bekijk, dan staat daar de adviseur met expertise verf (Sofie); bij tegels is dat Amina.
+- TC-02.3.d: Gegeven een onbegrijpelijke tekst, wanneer ik verstuur, dan opent de planner met de projectkeuze.
+- Opmerking: de mockdata mist een adviseur voor 'wandrek ophangen'; die voegen we toe. Welke winkel is "mijn winkel" regelen we met een eenvoudige standaardwinkel in mockdata.
+
 ### US-02.2: Voorbeeldprojecten op de home
 **Als** inspiratiezoeker **wil ik** voorbeeldprojecten zien, **zodat ik** er een kan starten.
 **PRD:** §2, open vraag 1 · **Status:** Idee · **Ronde:** Cool (30 dec)
