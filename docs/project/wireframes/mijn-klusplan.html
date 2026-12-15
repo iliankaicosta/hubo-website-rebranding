@@ -1,0 +1,47 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wireframe Mijn klusplan (versie 1)</title><style>
+body{font-family:system-ui,sans-serif;background:#e8e8e8;margin:0;padding:24px;color:#333}
+h1{font-size:20px;margin:0 0 4px} .note{margin:0 0 16px;color:#666;font-size:14px;max-width:1000px}
+.legend{background:#fff;border:2px solid #999;padding:14px 18px;font-size:14px;line-height:1.5;margin:0 0 24px;max-width:1100px} .legend li{margin:0 0 4px}
+.label{font-size:12px;color:#888;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.frame{background:#fff;border:2px solid #999;width:1000px;max-width:100%}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid #bbb;font-size:13px} .hdr .logo{font-weight:700;background:#ccc;padding:4px 14px} .hdr .btn{border:2px solid #666;padding:4px 10px} .hdr u{font-weight:700}
+.pg{padding:24px 30px} h2{margin:0 0 6px;font-size:28px;font-weight:900} h3{margin:0 0 8px;font-size:16px}
+.prog{display:flex;gap:4px;margin:0 0 3px} .prog i{flex:1;height:6px;background:#ccc} .prog i.on{background:#666}
+.steps{display:flex;gap:4px;font-size:11px;color:#888;margin:0 0 12px} .steps span{flex:1}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+.ov{border:1px solid #aaa;background:#fff;padding:8px 10px;margin:0 0 10px;font-size:12px} .ov b{display:block;font-size:10px;color:#999;text-transform:uppercase;margin-bottom:2px}
+.ov div{display:flex;gap:6px;padding:1px 0;color:#888} .ov .d{color:#333} .ov .c{color:#000;font-weight:700} .ov i{font-style:normal;width:12px}
+.q{font-size:18px;font-weight:800;margin:0 0 8px}
+.go{display:inline-block;background:#666;color:#fff;padding:8px 18px;font-size:13px;margin-top:6px} .back{display:inline-block;border:2px solid #666;padding:6px 14px;font-size:13px;margin-right:6px}
+.stage{background:#ccc;border:2px dashed #888;display:flex;flex-direction:column;justify-content:space-between;padding:10px;gap:8px;font-size:12px;min-height:300px}
+.anim{flex:1;background:#ddd;border:1px dashed #777;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;color:#555;position:relative} .anim:before{content:"\25B6  ANIMATIE";position:absolute;top:4px;left:6px;font-size:9px;letter-spacing:.06em;color:#888}
+.adv{display:flex;gap:6px;align-items:center} .av{width:30px;height:30px;border-radius:50%;background:#bbb;flex:none;display:inline-block} .bubble{background:#fff;border:1px solid #888;padding:5px 9px;font-size:12px}
+.sl{font-size:12px;margin:0 0 8px} .sl .t{display:flex;justify-content:space-between} .sl .rail{height:4px;background:#bbb;position:relative;margin:7px 0} .sl .rail i{position:absolute;left:0;top:0;height:4px;background:#666} .sl .rail b{position:absolute;top:-5px;width:12px;height:12px;border-radius:50%;background:#333}
+.tog{display:flex;margin:0 0 10px;font-size:12px} .tog span{flex:1;text-align:center;border:2px solid #666;padding:5px} .tog .on{background:#666;color:#fff}
+.sec{border-top:1px solid #ddd;padding:18px 30px} .sec.g{background:#f4f4f4}
+table{width:100%;border-collapse:collapse;font-size:13px} td,th{border-bottom:1px solid #ccc;padding:6px 4px;text-align:left} th{font-size:11px;color:#888;text-transform:uppercase} td:last-child,th:last-child{text-align:right}
+.tot td{font-weight:700;border-top:2px solid #666;border-bottom:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0} .chip{border:1px solid #888;padding:3px 10px;font-size:12px;background:#fff}
+.det{border:1px solid #aaa;margin:0 0 6px;font-size:13px} .det>div{padding:8px 12px} .det .h{background:#eee;font-weight:700;display:flex;justify-content:space-between}
+.row3{display:grid;grid-template-columns:1fr 1fr;gap:14px} .card{border:2px solid #666;padding:12px;font-size:13px;background:#fff} .card.ar{border-style:dashed}
+.ph{background:#ddd;border:1px dashed #777;height:80px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#666;margin:0 0 8px}
+.todo{background:#fff3b0;border:1px solid #b8a000;padding:2px 6px;font-size:11px}
+.foot{background:#666;color:#fff;padding:14px 30px;font-size:12px}
+.old{display:flex;gap:10px;margin-top:10px} .old div{flex:1;border:1px solid #aaa;padding:8px;font-size:12px}
+.mini{font-size:11px;color:#666;margin:4px 0 0}
+</style></head><body><h1>Wireframe Mijn klusplan (versie 1)</h1><p class="note">Grijze schets van het eindresultaat van de planner, voorbeeld Emma (muur schilderen).</p><div class="legend"><b>Opbouw (keuze Ilian: materiaallijst eerst)</b><ol><li>Bovenaan de samenvatting van je antwoorden (met "wijzig") en de voortgangsbalk, nu helemaal gevuld.</li><li><b>1. Materiaallijst</b> met aantallen, vindplek in de winkel (gang en vak) en totaal, met reserveren of printen. Het animatiepaneel toont het eindresultaat met de tip van de adviseur.</li><li><b>2. Stappen van de klus</b>, ingeklapt, zodat de pagina rustig blijft.</li><li><b>3. Doe het niet alleen:</b> naast de adviseur in de winkel ook <b>HUBO Vision</b>, de AR-bril uit Horizon 3 die je kunt huren (per dag, week of maand) om bij de stappen begeleid te worden.</li><li><b>4. Haal het op:</b> de winkel (de derde stap van de voortgangsbalk).</li></ol>
+<b>HUBO Vision (uit onze notities):</b> sterkste van vier ideeën in de decision matrix; 83% van 64 respondenten geïnteresseerd; huurmodel per dag, week of maand; de expert in de bril krijgt nog een naam. <b>Nog nodig van Ilian:</b> wat de bril precies doet bij de klus (bv. aanwijzingen op de muur), verhuurprijzen of een voorbeeld, naam van de expert, en of we hier een korte POV-beeld tonen. Tot dan staat er een gele plaatshouder.</div><p class="label">Desktop (1280 px), voorbeeld Emma</p><div class="frame"><div class="hdr"><span class="logo">HUBO</span><span>Home &nbsp; <u>Mijn project</u> &nbsp; Inspiratie &nbsp; Producten &nbsp; Winkels en advies</span><span class="btn">Start een project</span></div>
+<div class="pg"><div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="steps"><span>1 Beschrijf</span><span>2 Plan</span><span>3 Haal op</span></div><h2>Jouw klusplan: slaapkamermuur schilderen</h2>
+<div class="chips"><span class="chip">12 m²</span><span class="chip">Muur met oude verf</span><span class="chip">Mat</span><span class="chip">Beginner, 3 tot 5 uur</span><u style="font-size:12px;align-self:center">wijzig mijn antwoorden</u></div>
+<div class="cols" style="margin-top:18px"><div>
+<h3>1. Dit heb je nodig</h3>
+<table><tr><th>Product</th><th>Aantal</th><th>Waar in de winkel</th><th>Prijs</th></tr><tr><td>Muurverf mat wit 10 L</td><td>1×</td><td>Gang 3, B2</td><td>€ 54,95</td></tr><tr><td>Voorstrijk muren 5 L</td><td>1×</td><td>Gang 3, B1</td><td>€ 29,95</td></tr><tr><td>Verfroller 18 cm met beugel</td><td>2×</td><td>Gang 3, C4</td><td>€ 13,90</td></tr><tr><td>Afplaktape 50 m</td><td>2×</td><td>Gang 3, C2</td><td>€ 6,98</td></tr><tr><td>Afdekfolie 4 x 5 m</td><td>2×</td><td>Gang 3, C3</td><td>€ 5,98</td></tr><tr class="tot"><td>Totaal</td><td></td><td></td><td>€ 111,76</td></tr></table>
+<p class="mini">3 liter verf nodig: 1 blik van 10 L is genoeg, rest bewaar je voor bijwerken.</p>
+<span class="go">Reserveer in mijn winkel</span> <span class="back" style="margin-left:6px">Bewaar / print mijn lijst</span>
+</div><div class="stage" style="min-height:240px"><div class="anim">Afgewerkte muur; blijft staan als beeld van jouw eindresultaat</div><div class="adv"><span class="av"></span><span class="bubble"><b>Sofie</b>: Op oude verf werkt voorstrijk het best. Kom langs, dan mengen we je kleur in de winkel.</span></div></div></div></div>
+<div class="sec"><h3>2. Zo pak je het aan (6 stappen, ingeklapt)</h3><div class="det"><div class="h"><span>Stap 1: Meubels verplaatsen en de vloer afdekken</span><span>▸</span></div></div><div class="det"><div class="h"><span>Stap 2: Randen afplakken</span><span>▸</span></div></div><div class="det"><div class="h"><span>Stap 3: Voorstrijk aanbrengen (oude verf)</span><span>▸</span></div></div><div class="det"><div class="h"><span>Stap 4: Eerste laag verf rollen</span><span>▸</span></div></div><div class="det"><div class="h"><span>Stap 5: Tweede laag verf rollen</span><span>▸</span></div></div><div class="det"><div class="h"><span>Stap 6: Tape verwijderen en opruimen</span><span>▸</span></div></div></div>
+<div class="sec g"><h3>3. Doe het niet alleen</h3><div class="row3">
+<div class="card"><div class="ph">Foto of illustratie Sofie</div><b>Praat met Sofie</b>, verf en wandafwerking, in jouw winkel.<br><span class="go">Plan een afspraak</span><p class="mini">Link naar Winkels en advies.</p></div>
+<div class="card ar"><div class="ph">Beeld HUBO Vision (AR-bril, POV)</div><b>Huur de HUBO Vision-bril</b> en laat je bij elke stap begeleiden terwijl je klust. Per dag, week of maand. <span class="todo">tekst en prijs nog aan te leveren door Ilian</span><br><span class="go">Meer over HUBO Vision</span><p class="mini">Bij elke stap hierboven komt een label "Begeleid met bril".</p></div></div></div>
+<div class="sec"><h3>4. Haal het op: HUBO jouw winkel</h3><p class="mini" style="font-size:13px">Adres, openingsuren en adviseurs van de gekozen winkel, met knop "Plan mijn bezoek".</p></div>
+<div class="foot">Footer: logo, links, © HUBO</div></div></body></html>
