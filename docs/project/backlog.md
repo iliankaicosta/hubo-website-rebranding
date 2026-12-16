@@ -403,8 +403,8 @@ Acceptatiecriteria:
 - [ ] Stap 1 toont de beste match voorgeselecteerd, de rest als alternatief en de uitweg naar een adviseur; zonder treffers staan alle klussen neutraal.
 
 Test cases:
-- TC-02.4.a: Gegeven "ik wil mijn slaapkamer een nieuwe kleur geven", dan staat muur schilderen bovenaan met ruimte slaapkamer.
-- TC-02.4.b: Gegeven "nieuw laminaat in mijn living", dan staat laminaat leggen bovenaan met ruimte living.
+- TC-02.4.a: Gegeven "ik wil mijn slaapkamer een nieuwe kleur geven", dan staat muur schilderen bovenaan (ruimte wordt herkend maar niet apart getoond).
+- TC-02.4.b: Gegeven "nieuw laminaat in mijn living", dan staat laminaat leggen bovenaan (ruimte wordt herkend maar niet apart getoond).
 - TC-02.4.c: Gegeven tekst zonder treffers, dan zijn alle klussen neutraal en staat de uitweg naar een adviseur erbij.
 
 ### US-03.7: Voorbeeldklussen en profielen
