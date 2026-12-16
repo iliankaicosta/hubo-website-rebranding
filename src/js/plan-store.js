@@ -1,5 +1,6 @@
 // The saved klusplan (US-03.5), kept per demo profile; visitors without a profile share the guest slot.
 import { getStoredProfileId } from './profile.js';
+import { isPaintColor } from './paint-colors.js';
 import { MIN_CM, MAX_CM, getStepQuestions } from './planner-logic.js';
 
 const owner = (storage) => getStoredProfileId(storage) ?? 'gast';
@@ -17,10 +18,10 @@ function save(key, storage, value) {
   }
 }
 
-function parse({ project, width, height, answer3, answer4, level }) {
+function parse({ project, width, height, answer3, answer4, level, color }) {
   getStepQuestions(project); // throws for an unknown project
   if (!isSize(width) || !isSize(height)) return null;
-  return { project, width, height, answer3: text(answer3), answer4: text(answer4), level: text(level) };
+  return { project, width, height, answer3: text(answer3), answer4: text(answer4), level: text(level), ...(isPaintColor(color) && { color }) };
 }
 
 export const savePlan = (storage, plan) => save(keyFor, storage, plan);

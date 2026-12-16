@@ -491,11 +491,11 @@ Test cases:
 **Status:** Bezig
 
 Acceptatiecriteria:
-- [ ] Stap 2 toont een kamer in 3D (illustratiestijl, naar `docs/project/proeven/kamer-3d.html`) in plaats van de platte tekening; de achtermuur (of de vloer bij laminaat) volgt de ingevulde maten.
-- [ ] Ik kan de kamer draaien door te slepen en met twee knoppen (toetsenbord).
-- [ ] "Scan mijn kamer (demo)" speelt een nagebootste scan af en vult daarna voorbeeldmaten in.
-- [ ] Bij muur schilderen kies ik een kleur; de verfroller schildert de achtermuur in die kleur. Vlak / Met textuur en de pauzeknop blijven. Mijn klusplan toont dezelfde kleur.
-- [ ] Bij verminderde beweging is er geen scananimatie.
+- [x] Stap 2 toont een kamer in 3D (illustratiestijl, naar `docs/project/proeven/kamer-3d.html`) in plaats van de platte tekening; de achtermuur (of de vloer bij laminaat) volgt de ingevulde maten.
+- [x] Ik kan de kamer draaien door te slepen en met twee knoppen (toetsenbord).
+- [x] "Scan mijn kamer (demo)" speelt een nagebootste scan af en vult daarna voorbeeldmaten in.
+- [x] Bij muur schilderen kies ik een kleur; de verfroller schildert de achtermuur in die kleur. Vlak / Met textuur en de pauzeknop blijven. Mijn klusplan toont dezelfde kleur.
+- [x] Bij verminderde beweging is er geen scananimatie.
 
 Test cases:
 - TC-03.12.a: Gegeven stap 2, wanneer ik de breedte verander, dan verandert de achtermuur mee.

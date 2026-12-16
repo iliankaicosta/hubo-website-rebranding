@@ -1,5 +1,8 @@
 // Live drawing of the wall or floor next to the size fields (US-03.3, US-03.11).
 import { parseMeters, formatMeters, secondSizeName } from './planner-logic.js';
+import { PAINT_COLORS, DEFAULT_PAINT_COLOR } from './paint-colors.js';
+import { createRoom3d } from './room3d.js';
+import { createScan } from './room-scan.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -88,11 +91,33 @@ function createPauseButton(document, figure) {
   return button;
 }
 
+function createColorPicker(document, select, current) {
+  const group = Object.assign(document.createElement('div'), { className: 'paint-colors' });
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', 'Kleur van de muur');
+  for (const [id, name] of PAINT_COLORS) {
+    const b = Object.assign(document.createElement('button'), { type: 'button' });
+    b.setAttribute('aria-label', name);
+    b.setAttribute('data-paint', id);
+    b.setAttribute('aria-pressed', String(id === current));
+    b.addEventListener('click', () => {
+      select(id);
+      [...group.children].forEach((other) => other.setAttribute('aria-pressed', String(other === b)));
+    });
+    group.append(b);
+  }
+  return group;
+}
+
+// The example room that the demo scan "finds", in meters.
+const SCANNED = { width: '4,20', hoogte: '2,60', lengte: '3,50' };
+
 // With final: a still image of the finished job, without animation or controls.
-export function createRoomPanel(document, { final = false } = {}) {
+export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT_COLOR, onColor = () => {}, onScanned = () => {} } = {}) {
   const element = document.createElement('figure');
   element.className = 'room-panel';
   element.toggleAttribute('data-final', final);
+  element.setAttribute('data-paint', color);
 
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'room-drawing');
@@ -111,43 +136,58 @@ export function createRoomPanel(document, { final = false } = {}) {
   const description = Object.assign(part('p', 'room-description visually-hidden'), { id: 'room-description' });
 
   const stage = part('div', 'room-stage');
-  stage.append(svg);
+  const room = createRoom3d(document, stage);
+  stage.append(svg, room.world);
   element.append(stage, caption, description);
 
+  let second = null;
+  let scan = null;
+  if (!final) {
+    room.makeTurnable();
+    scan = createScan(document, {
+      figure: element,
+      room,
+      onDone() {
+        onScanned(SCANNED.width, SCANNED[second]);
+        return `${SCANNED.width} × ${SCANNED[second]}`;
+      },
+    });
+    stage.append(scan.line, scan.status);
+    element.append(scan.button);
+  }
+
   const paint = createPaintLayer(document, final);
-  const controls = final ? null : { styleSwitch: createStyleSwitch(document, element), pauseButton: createPauseButton(document, element) };
+  const selectColor = (id) => {
+    element.setAttribute('data-paint', id);
+    onColor(id);
+  };
+  const controls = final
+    ? null
+    : {
+        styleSwitch: createStyleSwitch(document, element),
+        colors: createColorPicker(document, selectColor, color),
+        pauseButton: createPauseButton(document, element),
+      };
   // Only attach or detach on a change of job: re-inserting the layer would restart its animation.
   function showPaint(projectId) {
     if (projectId !== 'muur-schilderen') {
       paint.remove();
       controls?.styleSwitch.remove();
+      controls?.colors.remove();
       controls?.pauseButton.remove();
-    } else if (paint.parentNode !== stage) {
-      stage.append(paint);
+    } else if (paint.parentNode !== room.backWall) {
+      room.backWall.append(paint);
       if (controls) {
         stage.append(controls.pauseButton);
-        caption.after(controls.styleSwitch);
+        caption.after(controls.styleSwitch, controls.colors);
       }
     }
   }
 
-  // Fit the painted wall (contain) in the stage, minus its margins (the animation needs room for the roller drum and handle).
-  let wallRatio = null;
-  function fitPaint() {
-    const width = stage.clientWidth;
-    const height = stage.clientHeight - (final ? 24 : 70);
-    if (!wallRatio || width <= 0 || height <= 0) return;
-    const fitted = Math.min(width, height * wallRatio);
-    paint.style.setProperty('--paint-width', `${fitted}px`);
-    paint.style.setProperty('--paint-height', `${fitted / wallRatio}px`);
-  }
-  const { ResizeObserver } = document.defaultView;
-  if (ResizeObserver) new ResizeObserver(fitPaint).observe(stage);
-
   // Invalid input leaves the last valid drawing of this surface in place.
   function update(widthText, secondText, projectId) {
     showPaint(projectId);
-    const second = secondSizeName(projectId);
+    second = secondSizeName(projectId);
     const isWall = second === 'hoogte';
     const surface = isWall ? 'muur' : 'vloer';
     const width = parseMeters(widthText);
@@ -166,15 +206,12 @@ export function createRoomPanel(document, { final = false } = {}) {
     rect.setAttribute('width', String(width));
     rect.setAttribute('height', String(height));
     svg.append(rect);
-    if (isWall) {
-      wallRatio = width / height;
-      fitPaint();
-    }
+    room.show(width, height, !isWall);
     const areaText = `${((width * height) / 10000).toFixed(1).replace('.', ',')} m²`;
     size.textContent = `${formatMeters(width)} × ${formatMeters(height)} m`;
     area.textContent = areaText;
     description.textContent = `Je ${surface} is ${formatMeters(width)} m breed en ${formatMeters(height)} m ${isWall ? 'hoog' : 'lang'}. Dat is ${areaText}.`;
   }
 
-  return { element, update };
+  return { element, update, cancelScan: () => scan?.cancel() };
 }

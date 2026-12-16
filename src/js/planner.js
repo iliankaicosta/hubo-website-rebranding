@@ -36,6 +36,7 @@ export function initPlanner({ document, data, search = '', container }) {
     answer3: '',
     answer4: '',
     level: '',
+    color: '',
     sizesStarted: false,
     preselected: Boolean(recognised) && !known(requested), // suggestion only, not yet confirmed by the visitor
     notFound: Boolean(requested) && !known(requested),
@@ -58,7 +59,7 @@ export function initPlanner({ document, data, search = '', container }) {
   } catch { /* storage blocked: a fresh planner */ }
   if (saved) {
     const { project, answer3, answer4, level } = saved;
-    Object.assign(state, { project, answer3, answer4, level }, { width: formatMeters(saved.width), height: formatMeters(saved.height), sizesStarted: true });
+    Object.assign(state, { project, answer3, answer4, level, color: saved.color ?? '' }, { width: formatMeters(saved.width), height: formatMeters(saved.height), sizesStarted: true });
   }
 
   const root = document.createElement('div');
@@ -186,7 +187,21 @@ export function initPlanner({ document, data, search = '', container }) {
     if (advisorBubble.textContent !== text) advisorBubble.textContent = text;
   }
 
-  const roomPanel = createRoomPanel(document);
+  // The demo scan fills in the size fields as if the visitor had typed them.
+  function fillSizes(width, second) {
+    const values = { breedte: width, [secondSizeName(state.project)]: second };
+    for (const [id, value] of Object.entries(values)) {
+      const input = root.querySelector(`#${id}`);
+      input.value = value;
+      input.dispatchEvent(new win.Event('input'));
+    }
+  }
+
+  const roomPanel = createRoomPanel(document, {
+    color: state.color || undefined,
+    onColor: (id) => (state.color = id),
+    onScanned: fillSizes,
+  });
   const showRoom = () => roomPanel.update(state.width, state.height, state.project);
 
   function progressBar() {
@@ -235,8 +250,8 @@ export function initPlanner({ document, data, search = '', container }) {
   }
 
   function answers() {
-    const { project, answer3, answer4, level } = state;
-    return { project, width: parseMeters(state.width), height: parseMeters(state.height), answer3, answer4, level };
+    const { project, answer3, answer4, level, color } = state;
+    return { project, width: parseMeters(state.width), height: parseMeters(state.height), answer3, answer4, level, ...(color && { color }) };
   }
 
   function keepDraft() {
@@ -406,6 +421,7 @@ export function initPlanner({ document, data, search = '', container }) {
     if (state.notFound && state.step === 1) status.textContent = 'Dat project vinden we niet. Kies hieronder een project uit de lijst.';
     showAdvisor();
     if (state.step === 2) showRoom();
+    else roomPanel.cancelScan();
     root.replaceChildren(
       // Top level: the big journey bar, with the steps of the plan itself right under it.
       el('div', { className: 'planner-top' }, progressBar(), yourSteps()),

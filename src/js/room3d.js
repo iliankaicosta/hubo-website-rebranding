@@ -1,0 +1,136 @@
+// The illustrated 3D room (US-03.12): CSS 3D faces, fitted in the stage, turned with --room-yaw.
+export const START_YAW = -24;
+const MAX_YAW = 65;
+const TURN_STEP = 15;
+const DRAG_DEG_PER_PX = 0.35;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+// Furniture along the side walls, in meters from the back left corner, so the back wall stays clear.
+function furniture(width, depth) {
+  return [
+    { kind: 'wood', x: 0.05, z: depth * 0.68, w: 0.38, h: 0.42, d: depth * 0.26, lift: 0 },
+    { kind: 'pot', x: width - 0.43, z: depth - 0.47, w: 0.3, h: 0.34, d: 0.3, lift: 0 },
+    { kind: 'plant', x: width - 0.48, z: depth - 0.52, w: 0.4, h: 0.6, d: 0.4, lift: 0.34 },
+  ];
+}
+
+function el(document, className, ...children) {
+  const node = Object.assign(document.createElement('div'), { className });
+  node.append(...children);
+  return node;
+}
+
+export function createRoom3d(document, stage) {
+  const world = el(document, 'room-world');
+  world.setAttribute('aria-hidden', 'true');
+  const faces = {};
+  for (const name of ['floor', 'back', 'left', 'right']) {
+    faces[name] = el(document, 'room-face');
+    faces[name].setAttribute('data-face', name);
+    world.append(faces[name]);
+  }
+  faces.left.append(el(document, 'room-window'));
+  faces.right.append(el(document, 'room-door'));
+  const boxes = furniture(1, 1).map(({ kind }) => {
+    const box = el(document, 'room-box', ...['front', 'back', 'left', 'right', 'top'].map((side) => el(document, `room-box-${side}`)));
+    box.setAttribute('data-kind', kind);
+    world.append(box);
+    return box;
+  });
+
+  let yaw = 0;
+  function turnTo(degrees) {
+    yaw = Math.min(MAX_YAW, Math.max(-MAX_YAW, degrees));
+    world.style.setProperty('--room-yaw', `${yaw}deg`);
+  }
+  turnTo(START_YAW);
+
+  function place(node, width, height, x, y, z, rotate = '') {
+    node.style.width = `${width}px`;
+    node.style.height = `${height}px`;
+    node.style.transform = `translate3d(${x}px, ${y}px, ${z}px) ${rotate}`;
+  }
+
+  // Sizes in cm: width and height of the back wall, or width and length of the floor.
+  let size = null;
+  function fit() {
+    const stageWidth = stage.clientWidth;
+    const stageHeight = stage.clientHeight;
+    if (!size || stageWidth <= 0 || stageHeight <= 0) return;
+    const width = size.width / 100;
+    const depth = size.isFloor ? size.second / 100 : Math.min(3.4, Math.max(1.5, width * 0.85));
+    const height = size.isFloor ? 2.6 : size.second / 100;
+    const scale = Math.min((stageWidth * 0.88) / (width + depth * 0.45), (stageHeight * 0.84) / (height + depth * 0.5));
+    const [W, H, D] = [width * scale, height * scale, depth * scale];
+    world.style.setProperty('--wall-width', `${W.toFixed(3)}px`);
+    world.style.setProperty('--wall-height', `${(size.isFloor ? D : H).toFixed(3)}px`);
+    place(faces.floor, W, D, -W / 2, H / 2, -D / 2, 'rotateX(90deg)');
+    place(faces.back, W, H, -W / 2, -H / 2, -D / 2);
+    place(faces.left, D, H, -W / 2, -H / 2, D / 2, 'rotateY(90deg)');
+    place(faces.right, D, H, W / 2, -H / 2, -D / 2, 'rotateY(-90deg)');
+    const fits = width >= 1.5 && height >= 1.5;
+    furniture(width, depth).forEach((item, i) => {
+      const [x, z, w, h, d] = [item.x * scale - W / 2, item.z * scale - D / 2, item.w * scale, item.h * scale, item.d * scale];
+      const top = H / 2 - item.lift * scale - h;
+      const [front, back, left, right, lid] = boxes[i].children;
+      boxes[i].hidden = !fits;
+      place(front, w, h, x, top, z + d);
+      place(back, w, h, x + w, top, z, 'rotateY(180deg)');
+      place(left, d, h, x, top, z, 'rotateY(-90deg)');
+      place(right, d, h, x + w, top, z + d, 'rotateY(90deg)');
+      place(lid, w, d, x, top, z, 'rotateX(90deg)');
+    });
+  }
+  const { ResizeObserver } = document.defaultView;
+  if (ResizeObserver) new ResizeObserver(fit).observe(stage);
+
+  function show(width, second, isFloor) {
+    for (const [name, face] of Object.entries(faces)) face.toggleAttribute('data-measured', name === (isFloor ? 'floor' : 'back'));
+    size = { width, second, isFloor };
+    fit();
+  }
+
+  function turnButton(label, direction, path) {
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'room-turn' });
+    button.setAttribute('aria-label', label);
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 28 28');
+    svg.setAttribute('aria-hidden', 'true');
+    const icon = document.createElementNS(SVG_NS, 'path');
+    icon.setAttribute('d', path);
+    svg.append(icon);
+    button.append(svg);
+    button.addEventListener('click', () => turnTo(yaw + direction * TURN_STEP));
+    return button;
+  }
+
+  // Turning by dragging over the stage, and with two buttons for the keyboard.
+  function makeTurnable() {
+    let drag = null;
+    stage.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || event.target.closest?.('button')) return;
+      drag = { x: event.clientX, yaw };
+      stage.setPointerCapture?.(event.pointerId);
+      stage.setAttribute('data-dragging', '');
+    });
+    stage.addEventListener('pointermove', (event) => {
+      if (drag) turnTo(drag.yaw + (event.clientX - drag.x) * DRAG_DEG_PER_PX);
+    });
+    const release = () => {
+      drag = null;
+      stage.removeAttribute('data-dragging');
+    };
+    stage.addEventListener('pointerup', release);
+    stage.addEventListener('pointercancel', release);
+    stage.classList.add('is-turnable');
+    const controls = el(
+      document,
+      'room-turns',
+      turnButton('Draai naar links', -1, 'M17 8l-6 6 6 6z'),
+      turnButton('Draai naar rechts', 1, 'M11 8l6 6-6 6z')
+    );
+    stage.append(controls);
+  }
+
+  return { world, backWall: faces.back, show, turnTo, makeTurnable };
+}

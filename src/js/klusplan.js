@@ -76,7 +76,7 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
   }
 
   function endResult(plan, advisor) {
-    const panel = createRoomPanel(document, { final: true });
+    const panel = createRoomPanel(document, { final: true, color: plan.color });
     panel.update(formatMeters(plan.width), formatMeters(plan.height), plan.project);
     return el(
       'aside',
