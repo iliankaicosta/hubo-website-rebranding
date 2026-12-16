@@ -77,6 +77,9 @@ Omvang: klein is minder dan een halve dag, middel een halve tot een hele dag, gr
 - Aanpak: losse pagina `scan-proef.html`, niet in het menu. Scanlogica is een pure functie, de camera een dun laagje erboven. Zonder camera of ondersteuning: melding en knop "Voorbeeldscan". Resultaat per toestel komt in `docs/NOTES.md`.
 - Rode tests: TC-05.3.a tot c (met een testbarcode die in de testdata staat) en het controlecijfer van de EAN (het laatste cijfer van de barcode, dat de rest controleert).
 
+### 6. Jouw kamer in 3D (toegevoegd op 2026-12-16, akkoord Ilian op de proef)
+- US-03.12, zie backlog. Wordt gebouwd vóór story 5, op vraag van Ilian.
+
 ## Feedback uit de demo van T2, en waar die landt
 | Feedback | Landt in |
 | --- | --- |

@@ -486,6 +486,24 @@ Test cases:
 ## Nieuwe story uit de bouw van US-03.10
 - **Pauzeknop voor het animatiepaneel:** het visueel plan noemt een pauzeknop in het paneel (ook WCAG 2.2.2, beweging langer dan 5 seconden); ze zat niet in de tests van US-03.10. **In review** (2026-12-16, `tests/planner-pause.test.js`): klein rondje rechtsonder in de tekening.
 
+### US-03.12: Jouw kamer in 3D
+**Als** bezoeker **wil ik** in stap 2 een geïllustreerde 3D-kamer zien die ik kan instellen en laten scannen, **zodat ik** het gevoel heb dat het mijn eigen kamer is. **Ronde:** T3 (ronde 4), op vraag van Ilian na de proef (akkoord 2026-12-16)
+**Status:** Bezig
+
+Acceptatiecriteria:
+- [ ] Stap 2 toont een kamer in 3D (illustratiestijl, naar `docs/project/proeven/kamer-3d.html`) in plaats van de platte tekening; de achtermuur (of de vloer bij laminaat) volgt de ingevulde maten.
+- [ ] Ik kan de kamer draaien door te slepen en met twee knoppen (toetsenbord).
+- [ ] "Scan mijn kamer (demo)" speelt een nagebootste scan af en vult daarna voorbeeldmaten in.
+- [ ] Bij muur schilderen kies ik een kleur; de verfroller schildert de achtermuur in die kleur. Vlak / Met textuur en de pauzeknop blijven. Mijn klusplan toont dezelfde kleur.
+- [ ] Bij verminderde beweging is er geen scananimatie.
+
+Test cases:
+- TC-03.12.a: Gegeven stap 2, wanneer ik de breedte verander, dan verandert de achtermuur mee.
+- TC-03.12.b: Gegeven de kamer, wanneer ik op "Draai naar links" klik, dan verandert de kijkhoek.
+- TC-03.12.c: Gegeven "Scan mijn kamer (demo)", wanneer de scan klaar is, dan staan de voorbeeldmaten in de velden.
+- TC-03.12.d: Gegeven kleur Salie, wanneer ik mijn klusplan open, dan is de muur in het eindbeeld Salie.
+- TC-03.12.e: Gegeven verminderde beweging, wanneer ik scan, dan staan de maten er meteen.
+
 ## Ideeën voor later
 - Foto-upload en LiDAR-scan als invoer van de klusplanner (besloten: later, 2026-12-13)
 - Zoekresultaten en echte AI-zoekbalk
