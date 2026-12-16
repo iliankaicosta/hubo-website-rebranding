@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proef: jouw kamer in 3D | HUBO</title>
+<link rel="stylesheet" href="https://use.typekit.net/okf7pkx.css">
+<style>
+/* Throwaway prototype for approval. Not part of the site. */
+:root{
+  --blue:#263573; --red:#E61F3B; --white:#fff; --black:#000;
+  --blue-10:#e9ebf2; --blue-20:#d4d7e4;
+  --wall:#f2efe9; --paint:#263573; --floor:#dcc3a1; --wood:#b98d5e; --wood-dark:#8f6840;
+  --line:#263573; --skin:#f7f3ec; --plant:#6f8f6a;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"evert-pe-variable",system-ui,sans-serif;color:var(--blue);background:var(--white)}
+h1,h2,button{font-family:"clother",system-ui,sans-serif}
+header{padding:16px 20px 0}
+header small{display:inline-block;background:var(--blue-10);border-radius:20px;padding:4px 12px}
+h1{margin:10px 0 4px;font-size:1.6rem}
+header p{margin:0;color:var(--black)}
+.app{display:grid;gap:16px;padding:16px 20px 32px}
+@media (min-width:56em){.app{grid-template-columns:1.6fr 1fr}}
+.stage{position:relative;height:min(66vh,560px);min-height:360px;border-radius:16px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 35%,#fff 0%,var(--blue-10) 100%);
+  perspective:1400px;touch-action:none;cursor:grab}
+.stage:active{cursor:grabbing}
+.world{position:absolute;left:50%;top:54%;width:0;height:0;transform-style:preserve-3d}
+.f{position:absolute;left:0;top:0;transform-origin:0 0;border:2px solid var(--line);backface-visibility:hidden;
+  transition:background-color .6s,opacity .6s,border-color .6s}
+.box{position:absolute;transform-style:preserve-3d;transition:opacity .6s}
+.wall{background:var(--wall);overflow:hidden}
+.wall .coat{position:absolute;inset:0;background:var(--paint);clip-path:inset(0 100% 0 0)}
+.wall.painted .coat{clip-path:inset(0 0 0 0);transition:clip-path 2.4s cubic-bezier(.4,0,.2,1)}
+.floor{background:repeating-linear-gradient(90deg,var(--floor) 0 34px,#cfb18b 34px 36px)}
+.win{position:absolute;background:linear-gradient(160deg,#cfe4f5 0 55%,#eaf4fb 55% 70%,#cfe4f5 70%);border:5px solid #fff;outline:2px solid var(--line)}
+.win:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:4px solid #fff}
+.door{position:absolute;bottom:0;background:var(--skin);border:2px solid var(--line);border-bottom:0;border-radius:4px 4px 0 0}
+.door:after{content:"";position:absolute;right:12%;top:52%;width:7px;height:7px;border-radius:50%;background:var(--line)}
+.art{position:absolute;background:var(--red);border:5px solid #fff;outline:2px solid var(--line)}
+/* scan states */
+.world.scanning .f{background:rgba(38,53,115,.04)!important;border-color:rgba(38,53,115,.35);border-style:dashed}
+.world.scanning .f > *{opacity:0}
+.world.scanning .furn{opacity:0}
+.scanline{position:absolute;left:0;right:0;height:90px;pointer-events:none;opacity:0;
+  background:linear-gradient(transparent,rgba(230,31,59,.18));border-bottom:2px solid var(--red)}
+.stage.scan .scanline{opacity:1;animation:sweep 1.5s ease-in-out infinite alternate}
+@keyframes sweep{from{top:-90px}to{top:calc(100% - 90px)}}
+.msg{position:absolute;left:12px;top:12px;background:#fff;border:2px solid var(--blue);border-radius:10px;padding:8px 12px;font-size:.95rem;opacity:0;transition:opacity .3s}
+.msg.on{opacity:1}
+.hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:.85rem;pointer-events:none}
+.panel{display:flex;flex-direction:column;gap:18px}
+.card{border:2px solid var(--blue-20);border-radius:16px;padding:16px}
+.card h2{font-size:1.05rem;margin:0 0 12px}
+.btn{width:100%;min-height:52px;border-radius:8px;border:2px solid var(--blue);background:#fff;color:var(--blue);font-size:1.05rem;font-weight:900;cursor:pointer}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff;font-size:1.2rem}
+label{display:block;margin:12px 0 0}
+label span{display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid #fff;outline:2px solid var(--blue-20);cursor:pointer}
+.sw button[aria-pressed=true]{outline:3px solid var(--red)}
+.walls{display:flex;gap:8px;margin-bottom:12px}
+.walls button{flex:1;min-height:44px;border-radius:8px;border:2px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
+.walls button[aria-pressed=true]{background:var(--blue);color:#fff}
+.total{display:flex;justify-content:space-between;align-items:baseline}
+.total b{font-size:1.6rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <small>Proef, nog niet in de site</small>
+  <h1>Dit is jouw kamer</h1>
+  <p>Scan je kamer (nagebootst) of schuif de maten. Sleep de kamer om rond te kijken, kies een muur en een kleur.</p>
+</header>
+<div class="app">
+  <div class="stage" id="stage">
+    <div class="world" id="world"></div>
+    <div class="scanline"></div>
+    <div class="msg" id="msg" role="status"></div>
+    <div class="hint">Sleep om te draaien</div>
+  </div>
+  <div class="panel">
+    <div class="card">
+      <button class="btn red" id="scan">Scan mijn kamer (demo)</button>
+    </div>
+    <div class="card">
+      <h2>Klopt het? Stel bij</h2>
+      <label><span>Breedte <b id="ow"></b></span><input type="range" id="w" min="2" max="7" step="0.1" value="4"></label>
+      <label><span>Lengte <b id="ol"></b></span><input type="range" id="l" min="2" max="6" step="0.1" value="3.4"></label>
+      <label><span>Hoogte <b id="oh"></b></span><input type="range" id="h" min="2.2" max="3.4" step="0.05" value="2.6"></label>
+    </div>
+    <div class="card">
+      <h2>Welke muur schilder je?</h2>
+      <div class="walls" id="walls">
+        <button data-wall="back" aria-pressed="true">Achter</button>
+        <button data-wall="left" aria-pressed="false">Links</button>
+        <button data-wall="right" aria-pressed="false">Rechts</button>
+      </div>
+      <div class="sw" id="colors"></div>
+    </div>
+    <div class="card total"><span id="what"></span><b id="area"></b></div>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const world = $('world'), stage = $('stage');
+const COLORS = [['Nachtblauw','#263573'],['Salie','#8fa88b'],['Terracotta','#c4704f'],['Oker','#d9a441'],['Poederroze','#e3b3ab']];
+const NAMES = {back:'Achtermuur', left:'Linkermuur', right:'Rechtermuur'};
+let size = {w:4, l:3.4, h:2.6}, view = {x:-24, y:-28}, wall = 'back', coats = {};
+
+function face(parent, cls, w, h, transform, bg){
+  const e = document.createElement('div');
+  e.className = 'f ' + cls;
+  e.style.cssText = `width:${w}px;height:${h}px;transform:${transform};` + (bg ? `background:${bg};` : '');
+  parent.append(e); return e;
+}
+function shade(hex, k){
+  const n = parseInt(hex.slice(1),16);
+  return `rgb(${[n>>16,n>>8&255,n&255].map(c=>Math.round(c*k)).join(',')})`;
+}
+// A closed box; x,y,z is its front-left-bottom corner in px, y up from the floor.
+function box(x, z, w, h, d, color, lift = 0){
+  const b = document.createElement('div');
+  b.className = 'box furn'; b.style.transformStyle = 'preserve-3d';
+  const top = -lift - h;
+  face(b,'',w,h,`translate3d(${x}px,${top}px,${z+d}px)`,color);
+  face(b,'',w,h,`translate3d(${x+w}px,${top}px,${z}px) rotateY(180deg)`,shade(color,.8));
+  face(b,'',d,h,`translate3d(${x}px,${top}px,${z}px) rotateY(-90deg)`,shade(color,.88));
+  face(b,'',d,h,`translate3d(${x+w}px,${top}px,${z+d}px) rotateY(90deg)`,shade(color,.88));
+  face(b,'',w,d,`translate3d(${x}px,${top}px,${z}px) rotateX(90deg)`,shade(color,1));
+  [...b.children].forEach(c => c.style.backfaceVisibility = 'hidden');
+  world.append(b);
+}
+function deco(parent, cls, css){
+  const e = document.createElement('div'); e.className = cls; e.style.cssText = css; parent.append(e);
+}
+function build(){
+  world.textContent = '';
+  const s = Math.min(stage.clientWidth / (size.w + size.l) * 1.05, stage.clientHeight / (size.h + 2.4));
+  const W = size.w*s, L = size.l*s, H = size.h*s, m = (v) => v*s;
+  const x0 = -W/2, z0 = -L/2, y0 = H/2;
+  const floor = face(world,'floor',W,L,`translate3d(${x0}px,${y0}px,${z0}px) rotateX(90deg)`);
+  const walls = {
+    back:  face(world,'wall',W,H,`translate3d(${x0}px,${y0-H}px,${z0}px)`),
+    left:  face(world,'wall',L,H,`translate3d(${x0}px,${y0-H}px,${z0+L}px) rotateY(90deg)`),
+    right: face(world,'wall',L,H,`translate3d(${x0+W}px,${y0-H}px,${z0}px) rotateY(-90deg)`)
+  };
+  for (const [k, e] of Object.entries(walls)) {
+    const coat = document.createElement('div'); coat.className = 'coat'; e.prepend(coat);
+    if (coats[k]) { coat.style.background = coats[k]; e.classList.add('painted'); coat.style.transition = 'none'; }
+    e.dataset.wall = k;
+  }
+  deco(walls.left,'win',`left:${L*.28}px;top:${m(.8)}px;width:${Math.min(m(1.3),L*.5)}px;height:${m(1.15)}px`);
+  deco(walls.right,'door',`left:${L*.62}px;width:${Math.min(m(.85),L*.32)}px;height:${m(2.05)}px`);
+  deco(walls.back,'art',`left:${W*.5-m(.35)}px;top:${m(.55)}px;width:${m(.7)}px;height:${m(.5)}px`);
+  // furniture: bed, pillows, nightstand, plant
+  const fl = y0;
+  const put = (x,z,w,h,d,c,lift=0) => box(x0+m(x), z0+m(z), m(w), m(h), m(d), c, m(lift) - fl);
+  const bw = Math.min(1.5, size.w*.45), bx = (size.w-bw)/2, bl = Math.min(2, size.l*.62);
+  put(bx, .02, bw, .95, .08, '#b98d5e');
+  put(bx, .1, bw, .42, bl, '#f7f3ec');
+  put(bx-.01, .1+bl*.42, bw+.02, .46, bl*.58, '#E61F3B');
+  put(bx+bw*.1, .16, bw*.34, .55, .38, '#ffffff');
+  put(bx+bw*.56, .16, bw*.34, .55, .38, '#ffffff');
+  if (bx > .55) { put(bx-.5, .05, .42, .5, .4, '#b98d5e'); put(bx-.39, .14, .2, .8, .2, '#263573'); }
+  put(size.w-.45, size.l-.5, .32, .38, .32, '#f7f3ec');
+  put(size.w-.5, size.l-.55, .42, .95, .42, '#6f8f6a', .38);
+  turn(); info();
+}
+function turn(){ world.style.transform = `rotateX(${view.x}deg) rotateY(${view.y}deg)`; }
+function info(){
+  const f = (v) => v.toFixed(1).replace('.',',') + ' m';
+  $('ow').textContent = f(size.w); $('ol').textContent = f(size.l); $('oh').textContent = f(size.h);
+  const a = (wall === 'back' ? size.w : size.l) * size.h - (wall === 'left' ? 1.5 : wall === 'right' ? 1.75 : 0);
+  $('what').textContent = NAMES[wall] + (wall === 'left' ? ', zonder raam' : wall === 'right' ? ', zonder deur' : '');
+  $('area').textContent = a.toFixed(1).replace('.',',') + ' m²';
+}
+for (const k of ['w','l','h']) $(k).addEventListener('input', (e) => { size[k] = +e.target.value; build(); });
+$('walls').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  wall = b.dataset.wall;
+  [...$('walls').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+  view = {x:-20, y:{back:-12, left:-42, right:42}[wall]};
+  world.style.transition = 'transform .9s ease'; turn(); info();
+});
+COLORS.forEach(([name, hex]) => {
+  const b = document.createElement('button');
+  b.style.background = hex; b.title = name; b.setAttribute('aria-label', name); b.setAttribute('aria-pressed','false');
+  b.addEventListener('click', () => {
+    [...$('colors').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+    coats[wall] = hex;
+    const e = world.querySelector(`.wall[data-wall="${wall}"]`), c = e.querySelector('.coat');
+    e.classList.remove('painted'); c.style.transition = 'none'; void c.offsetWidth;
+    c.style.transition = ''; c.style.background = hex; e.classList.add('painted');
+  });
+  $('colors').append(b);
+});
+let drag = null;
+stage.addEventListener('pointerdown', (e) => { drag = {px:e.clientX, py:e.clientY, ...view}; world.style.transition = 'none'; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  view.y = Math.max(-65, Math.min(65, drag.y + (e.clientX - drag.px)*.35));
+  view.x = Math.max(-55, Math.min(-5, drag.x - (e.clientY - drag.py)*.25)); turn();
+});
+stage.addEventListener('pointerup', () => drag = null);
+stage.addEventListener('pointercancel', () => drag = null);
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+$('scan').addEventListener('click', async () => {
+  const btn = $('scan'), msg = $('msg');
+  btn.disabled = true; coats = {}; build();
+  stage.classList.add('scan'); world.classList.add('scanning'); msg.classList.add('on');
+  world.style.transition = 'transform 6s ease-in-out';
+  view = {x:-30, y:-55}; turn();
+  const lines = ['Loop rustig rond met je gsm…', 'Muren gevonden', 'Raam en deur gevonden', 'Maten berekend'];
+  for (const t of lines) { msg.textContent = t; if (t === lines[1]) { view = {x:-22, y:40}; turn(); } await wait(1700); }
+  stage.classList.remove('scan'); world.classList.remove('scanning');
+  world.style.transition = 'transform 1.2s ease'; view = {x:-24, y:-28}; turn();
+  msg.textContent = `Klaar: ${size.w.toFixed(1).replace('.',',')} × ${size.l.toFixed(1).replace('.',',')} m. Klopt dat?`;
+  btn.disabled = false; btn.textContent = 'Scan opnieuw';
+  await wait(3500); msg.classList.remove('on');
+});
+new ResizeObserver(build).observe(stage);
+</script>
+</body>
+</html>
