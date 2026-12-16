@@ -2,13 +2,9 @@
 //
 // Conventions (the build must follow these):
 // - Step 1 runs state.description (?klus=) through matchProjects(description, data.projects).
-// Changed: feedback demo T2 - the hint is a checklist (dl.match-hint, rows div.match-row > dt + dd): "Klus" -> name,
-//   and "Ruimte" -> room (only when recognised). No running text, no "Of misschien" line (the other
-//   projects are in the select, best first), no project image in step 1.
 // - The select#project (label "Mijn project") stays. With a best match and no earlier choice
-//   (no ?project=), that project is preselected and a visible .match-hint says
-//   "Dit bedoel je denk ik: <name>." (+ "Ruimte: <room>." when a room is recognised) and
-//   "Of misschien: <other names>.". Options after the placeholder are ordered best first.
+//   (no ?project=), that project is preselected. Options after the placeholder are ordered best first.
+// Changed: feedback Ilian 2026-12-16 - no recognition box (dl.match-hint): it repeated "Jouw stappen".
 // - No match or no text: nothing preselected, no hint, original order.
 // - Step 1 always has a link "Een adviseur helpt me" (winkel.html); with a match it is preceded by "Klopt niet?".
 // - An explicit choice (?project= or an earlier pick) is never overwritten by the recognition.
@@ -20,7 +16,6 @@ import { JSDOM } from 'jsdom';
 const root = process.cwd();
 const html = readFileSync(resolve(root, 'src/klusplanner.html'), 'utf8');
 const data = JSON.parse(readFileSync(resolve(root, 'src/data/mockdata.json'), 'utf8'));
-const names = Object.fromEntries(data.projects.map((p) => [p.id, p.name]));
 
 async function open(search = '') {
   const dom = new JSDOM(html, { url: 'http://localhost/klusplanner.html' + search });
@@ -32,25 +27,20 @@ async function open(search = '') {
 const klus = (t) => '?klus=' + encodeURIComponent(t);
 const $ = (w, sel) => w.document.querySelector(sel);
 const text = (w) => w.document.body.textContent.replace(/\s+/g, ' ');
-const hint = (w) => ($(w, '.match-hint')?.textContent ?? '').replace(/\s+/g, ' ');
-// Changed: feedback demo T2 - rows of the checklist as [term, answer].
-const rows = (w) => [...w.document.querySelectorAll('.match-hint .match-row')].map((r) => [r.querySelector('dt')?.textContent.trim(), r.querySelector('dd')?.textContent.trim()]);
 const select = (w) => $(w, 'select#project');
 const optionIds = (w) => [...select(w).options].map((o) => o.value).filter(Boolean);
 const button = (w, name) => [...w.document.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
 const helpLink = (w) => [...w.document.querySelectorAll('a')].find((a) => a.textContent.includes('Een adviseur helpt me'));
 
 describe('US-03.9 recognition in step 1', () => {
-  it('TC-02.4.a: a bedroom wish preselects "muur schilderen" and shows the room slaapkamer', async () => {
+  it('TC-02.4.a: a bedroom wish preselects "muur schilderen"', async () => {
     const w = await open(klus('ik wil mijn slaapkamer een nieuwe kleur geven'));
     expect(select(w).value).toBe('muur-schilderen');
-    expect(rows(w)).toEqual([['Klus', names['muur-schilderen']], ['Ruimte', 'slaapkamer']]);
   });
 
-  it('TC-02.4.b: a living room wish preselects "laminaat leggen" and shows the room living', async () => {
+  it('TC-02.4.b: a living room wish preselects "laminaat leggen"', async () => {
     const w = await open(klus('nieuw laminaat in mijn living'));
     expect(select(w).value).toBe('laminaat-leggen');
-    expect(rows(w)).toEqual([['Klus', names['laminaat-leggen']], ['Ruimte', 'living']]);
   });
 
   it('TC-02.4.c: nonsense preselects nothing and still offers the adviser link', async () => {
@@ -64,8 +54,6 @@ describe('US-03.9 recognition in step 1', () => {
   it('Changed: feedback demo T2 - no running text: no "Of misschien" line; the alternatives are in the select', async () => {
     const w = await open(klus('nieuw laminaat in mijn living'));
     expect(text(w)).not.toContain('Of misschien');
-    expect(hint(w)).not.toContain('Of misschien');
-    expect($(w, '.match-hint').tagName).toBe('DL');
     expect(optionIds(w).length).toBe(data.projects.length);
   });
 
@@ -84,10 +72,10 @@ describe('US-03.9 recognition in step 1', () => {
     expect([...ids].sort()).toEqual(data.projects.map((p) => p.id).sort());
   });
 
-  it('shows no room line when no room is recognised', async () => {
-    const w = await open(klus('ik wil een rek ophangen'));
-    expect(select(w).value).toBe('rek-ophangen');
-    expect(rows(w)).toEqual([['Klus', names['rek-ophangen']]]);
+  it('Changed: feedback Ilian 2026-12-16 - a recognised job and room show no extra box in step 1', async () => {
+    const w = await open(klus('nieuw laminaat in mijn living'));
+    expect($(w, '.match-hint')).toBeNull();
+    expect($(w, '[aria-label="Dit herken ik uit je tekst"]')).toBeNull();
   });
 
   it('with a match the adviser link is preceded by "Klopt niet?"', async () => {
