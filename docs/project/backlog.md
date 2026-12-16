@@ -488,7 +488,7 @@ Test cases:
 
 ### US-03.12: Jouw kamer in 3D
 **Als** bezoeker **wil ik** in stap 2 een geïllustreerde 3D-kamer zien die ik kan instellen en laten scannen, **zodat ik** het gevoel heb dat het mijn eigen kamer is. **Ronde:** T3 (ronde 4), op vraag van Ilian na de proef (akkoord 2026-12-16)
-**Status:** Bezig
+**Status:** In review
 
 Acceptatiecriteria:
 - [x] Stap 2 toont een kamer in 3D (illustratiestijl, naar `docs/project/proeven/kamer-3d.html`) in plaats van de platte tekening; de achtermuur (of de vloer bij laminaat) volgt de ingevulde maten.
