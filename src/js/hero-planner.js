@@ -12,6 +12,7 @@ export function initHeroPlanner({ document, data }) {
     const host = document.createElement('div');
     host.className = 'hero-planner-host';
     form.replaceWith(host);
+    host.closest('.hero')?.classList.add('is-planning');
     document.querySelector('.hero-advisor')?.setAttribute('hidden', '');
     initPlanner({ document, data, search: klus ? `?klus=${encodeURIComponent(klus)}` : '', container: host });
     document.defaultView.location.hash = '#stap-1';

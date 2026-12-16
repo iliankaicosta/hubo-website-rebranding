@@ -11,7 +11,17 @@ export function initProfileMenu(document, storage, data) {
   const label = (id) => findProfile(data, id)?.name
     ?? panel.querySelector(`button[data-profile="${id}"]`)?.textContent.trim()
     ?? LOGGED_OUT;
+  // The demo job of the profile, unless the visitor typed something of their own.
+  let prefilled = '';
+  const prefill = (id) => {
+    const klus = findProfile(data, id)?.klus ?? '';
+    document.querySelectorAll('[data-klus-prefill]').forEach((field) => {
+      if (field.value === '' || field.value === prefilled) field.value = klus;
+    });
+    prefilled = klus;
+  };
   const show = (id) => {
+    prefill(id);
     toggle.textContent = id ? label(id) : LOGGED_OUT;
     panel.querySelectorAll('button[data-profile]').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.profile === id));

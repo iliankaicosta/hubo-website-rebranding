@@ -471,6 +471,7 @@
       "id": "emma",
       "name": "Emma",
       "advisorId": "a1",
+      "klus": "Ik wil de muur van mijn slaapkamer schilderen",
       "projects": [
         {
           "projectId": "muur-schilderen",
@@ -503,6 +504,7 @@
       "id": "jeroen",
       "name": "Jeroen",
       "advisorId": "a2",
+      "klus": "Ik wil laminaat leggen in mijn living",
       "projects": [
         {
           "projectId": "laminaat-leggen",
@@ -533,6 +535,7 @@
       "id": "karim",
       "name": "Karim",
       "advisorId": "a3",
+      "klus": "Ik wil de muur in mijn badkamer betegelen",
       "projects": [
         {
           "projectId": "badkamer-betegelen",

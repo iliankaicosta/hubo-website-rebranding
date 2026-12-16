@@ -62,6 +62,12 @@ export function initPlanner({ document, data, search = '', container }) {
     Object.assign(state, { project, answer3, answer4, level, color: saved.color ?? '' }, { width: formatMeters(saved.width), height: formatMeters(saved.height), sizesStarted: true });
   }
 
+  // A recognised job of a demo profile needs no project picker; the visitor can still open it.
+  let pickProject = !(recognised && findProfile(data, storedProfileId()));
+  function storedProfileId() {
+    try { return getStoredProfileId(win.localStorage); } catch { return null; }
+  }
+
   const root = document.createElement('div');
   root.className = 'planner';
   main.querySelector('.planner')?.remove();
@@ -283,10 +289,13 @@ export function initPlanner({ document, data, search = '', container }) {
     const nav = el('div', { className: 'planner-nav' });
     let title;
     let body;
+    let helpText = 'Een adviseur helpt me';
+    let helpPrefix = [];
     const validate = () => check(state.step);
 
     if (state.step === 1) {
-      title = 'Welk project wil je doen?';
+      title = pickProject ? 'Welk project wil je doen?' : data.projects.find((p) => p.id === state.project).name;
+      if (recognised) helpPrefix = ['Klopt niet? '];
       const select = el('select', { id: 'project' });
       select.append(el('option', { value: '' }, 'Kies een project'));
       (recognised ? match.projects : data.projects).forEach((p) => select.append(el('option', { value: p.id, selected: p.id === state.project }, p.name)));
@@ -313,8 +322,6 @@ export function initPlanner({ document, data, search = '', container }) {
         showAdvisor();
       });
       showSummary();
-      const help = el('a', { href: 'winkel.html' }, 'Een adviseur helpt me');
-      const helpLine = el('p', {}, ...(recognised ? ['Klopt niet? '] : []), help);
       const levelSet = el('fieldset', {}, el('legend', {}, 'Wat is jouw niveau?'));
       LEVELS.forEach((level, i) => {
         const id = `niveau-${i}`;
@@ -326,7 +333,17 @@ export function initPlanner({ document, data, search = '', container }) {
         });
         levelSet.append(el('div', { className: 'choice' }, radio, el('label', { htmlFor: id }, level)));
       });
-      body = [el('div', { className: 'field' }, el('label', { htmlFor: 'project' }, 'Mijn project'), select), levelSet, summary, helpLine];
+      const field = el('div', { className: 'field', hidden: !pickProject }, el('label', { htmlFor: 'project' }, 'Mijn project'), select);
+      body = [field, levelSet, summary];
+      if (!pickProject) {
+        const other = button('Toch een andere klus?', () => {
+          pickProject = true;
+          field.hidden = false;
+          other.remove();
+          select.focus();
+        }, 'planner-other');
+        body.push(other);
+      }
       if (recognised && state.project === recognised.id) {
         // A small checklist: topic and answer, no running text.
         const row = (term, answer) => el('div', { className: 'match-row' }, el('dt', {}, term), el('dd', {}, answer));
@@ -354,15 +371,11 @@ export function initPlanner({ document, data, search = '', container }) {
           state.height = v;
           showRoom();
         }),
-        el('p', {}, el('a', { href: 'winkel.html' }, 'Een adviseur helpt me')),
       ];
     } else if (state.step === 3) {
       const q = getStepQuestions(state.project).step3;
       title = q.title;
-      body = [
-        radios('antwoord3', q, state.answer3, (v) => (state.answer3 = v)),
-        el('p', {}, el('a', { href: 'winkel.html' }, 'Een adviseur helpt me')),
-      ];
+      body = [radios('antwoord3', q, state.answer3, (v) => (state.answer3 = v))];
     } else {
       const q = getStepQuestions(state.project).step4;
       title = q.title;
@@ -376,8 +389,8 @@ export function initPlanner({ document, data, search = '', container }) {
           el('p', {}, `Voor ${plan.areaM2.toFixed(1).replace('.', ',')} m²: ${plan.quantity} ${UNIT_TEXT[plan.unit]}`)
         ),
         planLink(),
-        el('p', {}, el('a', { href: 'winkel.html' }, 'Liever hulp? Praat met een adviseur')),
       ];
+      helpText = 'Liever hulp? Praat met een adviseur';
     }
 
     if (state.step > 1) nav.append(button('Terug', () => go(state.step - 1), 'btn-secondary'));
@@ -394,7 +407,8 @@ export function initPlanner({ document, data, search = '', container }) {
         })
       );
     }
-    return { title, body, alert, nav };
+    const help = el('p', { className: 'planner-help' }, ...helpPrefix, el('a', { href: 'winkel.html' }, helpText));
+    return { title, body, alert, nav, help };
   }
 
   function go(step) {
@@ -415,7 +429,7 @@ export function initPlanner({ document, data, search = '', container }) {
   }
 
   function render(moveFocus = false) {
-    const { title, body, alert, nav } = stepContent();
+    const { title, body, alert, nav, help } = stepContent();
     const heading = el('h2', { tabIndex: -1 }, title);
     const status = el('p', { className: 'planner-status', role: 'status' });
     if (state.notFound && state.step === 1) status.textContent = 'Dat project vinden we niet. Kies hieronder een project uit de lijst.';
@@ -433,7 +447,8 @@ export function initPlanner({ document, data, search = '', container }) {
         status,
         ...body,
         alert,
-        nav
+        nav,
+        help
       ),
       el('div', { className: 'planner-side' }, ...(state.step === 2 ? [roomPanel.element] : []), advisorBox))
     );

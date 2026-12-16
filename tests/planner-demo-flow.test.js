@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom';
 const read = (f) => readFileSync(resolve(process.cwd(), 'src', f), 'utf8');
 const data = JSON.parse(read('data/mockdata.json'));
 const load = (f) => import(/* @vite-ignore */ resolve(process.cwd(), 'src/js', f));
-const css = read('css/styles.css');
+const css = read('css/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
 function page(file = 'index.html', profile = null) {
   const w = new JSDOM(read(file), { url: `http://localhost/${file}` }).window;
