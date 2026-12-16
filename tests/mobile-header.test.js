@@ -93,3 +93,19 @@ describe('mobile hero hierarchy', () => {
     expect(has(phone, '.hero-actions .btn-secondary', /border-color:\s*transparent/)).toBe(true);
   });
 });
+
+describe('mobile menu (feedback Ilian, 2026-12-16)', () => {
+  it('opens on top of the page instead of pushing it down', () => {
+    expect(has(phone, '.js .site-header nav', /position:\s*absolute/)).toBe(true);
+    expect(has(phone, '.js .site-header nav', /top:\s*100%/)).toBe(true);
+  });
+
+  it('scrolls inside itself when the screen is too low for it', () => {
+    expect(has(phone, '.js .menu.is-open', /overflow-y:\s*auto/)).toBe(true);
+  });
+
+  // The hidden text label is a second grid row, so the rows must be packed to center the icon.
+  it.each(['.js .menu-toggle', '.js .profile-toggle', '.search button'])('%s centers its icon', (selector) => {
+    expect(has(phone, selector, /place-content:\s*center/)).toBe(true);
+  });
+});
