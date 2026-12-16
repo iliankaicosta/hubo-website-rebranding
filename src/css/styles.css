@@ -87,8 +87,19 @@ main > h1 { margin: 0; padding: 24px 16px 8px; color: var(--color-blue); }
 main > p, main > .hero-actions { padding: 0 16px; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .on-dark a:focus-visible { outline-color: var(--color-white); }
-.site-footer { padding: 24px 16px; }
+.site-footer { padding: 48px 16px 24px; }
 .site-footer img { display: block; height: 40px; width: auto; }
+.footer-grid { display: grid; gap: 32px; max-width: 72rem; margin: 0 auto; }
+.footer-grid h2 { margin: 0 0 8px; font-size: 1rem; color: inherit; }
+.footer-grid ul { list-style: none; margin: 0; padding: 0; }
+.footer-grid li a { display: flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 3px; }
+.footer-grid address { font-style: normal; }
+.footer-grid p { margin: 8px 0 0; }
+.footer-grid .footer-baseline { margin-top: 16px; font-weight: 700; }
+.footer-legal { max-width: 72rem; margin: 32px auto 0; padding-top: 16px; border-top: 1px solid currentColor; font-size: 0.875rem; }
+@media (min-width: 48em) {
+  .footer-grid { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; }
+}
 @media (min-width: 48em) {
   .js .menu-toggle { display: none; }
   .site-header nav { flex-basis: auto; order: 1; }

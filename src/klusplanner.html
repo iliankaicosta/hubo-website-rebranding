@@ -39,14 +39,39 @@
   </header>
   <main id="inhoud">
     <h1>Klusplanner</h1>
-    <p class="planner-intro">Kies je project en beantwoord een paar korte vragen. In vier stappen weet je wat je nodig hebt.</p>
+    <p class="planner-intro">Beantwoord een paar korte vragen. In vier stappen weet je wat je nodig hebt.</p>
     <noscript>
       <p class="planner-noscript">De klusplanner heeft JavaScript nodig. Zet het aan in je browser, of <a href="winkel.html">laat je helpen door een adviseur in de winkel</a>.</p>
     </noscript>
   </main>
   <footer class="site-footer on-dark">
-    <img src="assets/images/logo-hubo-white.svg" alt="HUBO">
-    <p>&copy; HUBO. Alle rechten voorbehouden.</p>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="assets/images/logo-hubo-white.svg" alt="HUBO">
+        <p class="footer-baseline">Doe-het-zelf, maar niet alleen.</p>
+      </div>
+      <nav aria-labelledby="footer-klussen">
+        <h2 id="footer-klussen">Klussen</h2>
+        <ul>
+          <li><a href="klusplanner.html">Start een project</a></li>
+          <li><a href="mijn-projecten.html">Mijn projecten</a></li>
+          <li><a href="inspiratie.html">Inspiratie en uitleg</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-winkel">
+        <h2 id="footer-winkel">Winkelen</h2>
+        <ul>
+          <li><a href="producten.html">Producten</a></li>
+          <li><a href="winkel.html">Winkels en advies</a></li>
+        </ul>
+      </nav>
+      <div class="footer-store">
+        <h2>Jouw winkel</h2>
+        <address>HUBO Voorbeeldstad<br>Kleistraat 12, 9000 Gent</address>
+        <p>Ma-za 9u-18u, zondag gesloten</p>
+      </div>
+    </div>
+    <p class="footer-legal">&copy; HUBO. Alle rechten voorbehouden.</p>
   </footer>
   <script src="js/main.js"></script>
   <script type="module" src="js/planner.js"></script>

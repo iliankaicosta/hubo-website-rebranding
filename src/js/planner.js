@@ -22,7 +22,13 @@ export function initPlanner({ document, data, search = '', container }) {
   const win = document.defaultView;
   const params = new URLSearchParams(search);
   const requested = params.get('project');
-  const klus = (params.get('klus') ?? '').trim();
+  const typed = (params.get('klus') ?? '').trim();
+  // Without a typed wish or a chosen job, the job of the active demo profile is the starting point.
+  const ownStart = !typed && !requested && !params.has('wijzig') && !params.has('hervat');
+  let klus = typed;
+  if (ownStart) {
+    try { klus = findProfile(data, getStoredProfileId(win.localStorage))?.klus ?? ''; } catch { /* storage blocked */ }
+  }
   const known = (id) => data.projects.some((p) => p.id === id);
   // Recognition only applies when the visitor typed a wish and did not choose a project already.
   const match = klus && !known(requested) ? matchProjects(klus, data.projects) : null;
@@ -173,7 +179,7 @@ export function initPlanner({ document, data, search = '', container }) {
   function bubbleText(name) {
     if (state.step === 1 && state.level) return `Hoi, ik ben ${name}. ${LEVEL_SENTENCE[state.level]}`;
     return [
-      `Hoi, ik ben ${name}. Kies je project en ik help je op weg.`,
+      `Hoi, ik ben ${name}. ${pickProject ? 'Kies je project en ik' : 'Ik'} help je op weg.`,
       `${name} hier. Met de juiste maten weet ik precies hoeveel je nodig hebt.`,
       `${name} vraagt: nog twee vragen en je lijstje is klaar.`,
       `${name} zegt: je lijstje staat klaar. Bekijk je klusplan.`,
@@ -337,6 +343,7 @@ export function initPlanner({ document, data, search = '', container }) {
       if (!pickProject) {
         const other = button('Toch een andere klus?', () => {
           pickProject = true;
+          showAdvisor();
           field.hidden = false;
           other.remove();
           select.focus();
@@ -455,6 +462,13 @@ export function initPlanner({ document, data, search = '', container }) {
   const listener = new win.AbortController();
   hashListeners.set(win, listener);
   win.addEventListener('hashchange', onHashChange, { signal: listener.signal });
+  if (ownStart) {
+    // Another profile in step 1 brings its own job; the profile menu has stored the choice by now.
+    document.addEventListener('click', (event) => {
+      if (state.step !== 1 || !event.target.closest?.('button[data-profile]')) return;
+      initPlanner({ document, data, search, container });
+    }, { signal: listener.signal });
+  }
 }
 
 // Start by ourselves only on the klusplanner page (the home hero imports this file and starts the planner itself).
