@@ -455,3 +455,43 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .scan-status:not(:empty) { padding: 12px 16px; background: var(--color-blue-10); border-radius: 4px; }
 .scan-photo { display: flex; flex-direction: column; gap: 8px; font-weight: 700; color: var(--color-blue); }
 .scan-photo input { max-width: 100%; min-height: 48px; font: inherit; }
+
+/* Phones: one-row header with icons, compact search and a clear hero hierarchy. */
+@media (min-width: 48em) {
+  .js .menu .menu-start { display: none; }
+}
+@media (max-width: 47.99em) {
+  .js .site-header { display: grid; grid-template-columns: 48px 1fr 48px; grid-template-areas: "toggle logo profile" "nav nav nav"; gap: 0 8px; padding: 8px; }
+  .js .site-header .btn-start { display: none; }
+  .js .site-header .logo-link { grid-area: logo; justify-self: center; display: flex; align-items: center; min-height: 48px; }
+  .js .site-header img { height: 32px; }
+  .js .site-header nav { grid-area: nav; }
+  .js .menu.is-open { padding: 4px 8px 8px; }
+  .js .menu .menu-start a { margin-top: 8px; padding: 14px 16px; background: var(--color-accent); color: var(--color-white); font-family: var(--font-heading); font-size: 1.25rem; font-weight: 900; text-align: center; border-radius: 4px; }
+  .js .profile-menu { grid-area: profile; justify-self: end; }
+  .js .profile-menu.is-ready .profile-panel { left: auto; right: 8px; width: min(20rem, calc(100% - 16px)); }
+  .js .menu-toggle { grid-area: toggle; }
+  .js .menu-toggle, .js .profile-toggle { display: grid; place-items: center; box-sizing: border-box; width: 48px; height: 48px; min-height: 48px; padding: 0; overflow: hidden; font-size: 0; color: var(--color-blue); background: transparent; border: 0; border-radius: 50%; }
+  .js .profile-menu:not(.is-ready) .profile-toggle { display: none; }
+  .js .menu-toggle[aria-expanded="true"], .js .profile-toggle[aria-expanded="true"] { background: var(--color-blue-10); }
+  .js .menu-toggle::before, .js .profile-toggle::before, .search button::before { content: ""; width: 28px; height: 28px; background-color: currentColor; }
+  .js .menu-toggle::before { mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .js .profile-toggle::before { mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+  .search { flex-wrap: wrap; gap: 0; padding: 8px 12px; background: var(--color-blue-10); }
+  .search label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .search input { flex: 1 1 0; min-width: 0; font-size: 1rem; background: var(--color-white); border: 0; border-radius: 6px 0 0 6px; }
+  .search button { display: grid; place-items: center; width: 52px; padding: 0; font-size: 0; border-radius: 0 6px 6px 0; }
+  .search button::before { width: 24px; height: 24px; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .search-status:not(:empty) { padding-top: 8px; font-size: 0.875rem; }
+
+  .hero { padding-top: 20px; }
+  .hero-text { display: flex; flex-direction: column; }
+  .hero-greeting { margin-bottom: 4px; font-size: 0.9375rem; font-weight: 400; }
+  .hero h1 { margin-bottom: 20px; font-size: 1.75rem; line-height: 1.15; text-wrap: balance; }
+  .hero-sub { display: none; }
+  .hero-planner { margin-bottom: 4px; }
+  .hero-actions { margin-bottom: 8px; }
+  .hero-actions .btn-secondary { min-height: 48px; padding: 12px; font-size: 1rem; border-color: transparent; background: transparent; text-decoration: underline; }
+  .hero-baseline { order: 1; margin: 8px 0 0; font-size: 0.875rem; text-align: center; }
+}

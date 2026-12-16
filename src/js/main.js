@@ -52,6 +52,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggle = document.querySelector('.menu-toggle');
   const menu = toggle && document.getElementById(toggle.getAttribute('aria-controls'));
   if (!menu) return;
+  // On phones the header has no room for the project button, so the menu offers it (hidden on desktop by CSS).
+  const start = document.querySelector('.site-header .btn-start');
+  if (start) {
+    const link = Object.assign(document.createElement('a'), { textContent: start.textContent.trim() });
+    link.setAttribute('href', start.getAttribute('href'));
+    const item = Object.assign(document.createElement('li'), { className: 'menu-start' });
+    item.append(link);
+    menu.append(item);
+  }
   toggle.addEventListener('click', () => {
     const open = menu.classList.toggle('is-open');
     toggle.setAttribute('aria-expanded', String(open));
