@@ -428,16 +428,13 @@ describe('the drawing while sliding on a phone', () => {
 });
 
 // The painted wall has the proportions of the real wall.
+// Changed: US-03.12. The paint lives in the back face of the 3D room, so the fitted size is that of the wall itself.
 // Conventions (the build must follow these):
-// - .room-paint is the box of the visible wall; .paint-wall fills it, the lanes and the roller stay inside its coordinates.
-// - panel.js fits that box (contain) in .room-stage and sets --paint-width and --paint-height in px, inline on
-//   .room-paint or an ancestor. styles.css uses them as width and height of .room-paint.
+// - .room-paint fills the back face; .paint-wall fills it, the lanes and the roller stay inside its coordinates.
+// - panel.js fits that face inside .room-stage and sets --wall-width and --wall-height in px, inline on .room-world.
 // - The stage is measured with clientWidth/clientHeight (or getBoundingClientRect), on every valid size change and
 //   whenever window.ResizeObserver reports a new stage size. No container query units.
-// - At least 53px of the stage height stays free: the roller handle hangs that far below the wall.
 describe('the painted wall has the proportions of the entered sizes', () => {
-  const HANDLE = 53;
-
   async function setup(stage = { width: 400, height: 300 }) {
     const size = { ...stage };
     const observers = [];
@@ -467,17 +464,13 @@ describe('the painted wall has the proportions of the entered sizes', () => {
     initPlanner({ document: w.document, data, search: '?project=muur-schilderen' });
     next(w);
     resize({}); // a real ResizeObserver reports once after the first layout
+    // Changed: US-03.12 (was --paint-width / --paint-height on .room-paint or an ancestor).
     const px = (prop) => {
-      for (let el = paint(w); el; el = el.parentElement) {
-        const value = el.style.getPropertyValue(prop).trim();
-        if (value) {
-          expect(value, prop).toMatch(/^[\d.]+px$/);
-          return parseFloat(value);
-        }
-      }
-      throw new Error(`${prop} is not set on .room-paint or an ancestor`);
+      const value = get(w, '.room-world').style.getPropertyValue(prop).trim();
+      expect(value, prop).toMatch(/^[\d.]+px$/);
+      return parseFloat(value);
     };
-    const wall = () => ({ width: px('--paint-width'), height: px('--paint-height') });
+    const wall = () => ({ width: px('--wall-width'), height: px('--wall-height') });
     const enter = (width, height) => {
       fire(w, 'breedte', width);
       fire(w, 'hoogte', height);
@@ -490,8 +483,8 @@ describe('the painted wall has the proportions of the entered sizes', () => {
     expect(box.width).toBeGreaterThan(0);
     expect(box.height).toBeGreaterThan(0);
     expect(box.width, 'no overflow in width').toBeLessThanOrEqual(stage.width);
-    expect(box.height + HANDLE, 'no overflow in height, roller handle included').toBeLessThanOrEqual(stage.height);
-    expect(Math.max(box.width / stage.width, box.height / (stage.height - 70)), 'uses the available room').toBeGreaterThan(0.8);
+    // Changed: US-03.12. In 3D the wall shares the stage with floor and side walls: no minimum fill, no handle margin.
+    expect(box.height, 'no overflow in height').toBeLessThanOrEqual(stage.height);
   }
 
   it.each([
@@ -551,8 +544,11 @@ describe('the painted wall has the proportions of the entered sizes', () => {
   it('the stylesheet gives the paint layer the fitted width and height', async () => {
     const w = await step2();
     const s = styleOf(paint(w));
-    expect(s.width ?? '').toContain('var(--paint-width');
-    expect(s.height ?? '').toContain('var(--paint-height');
+    // Changed: US-03.12. The paint layer fills the back face, which has the fitted size.
+    const fills = (value, prop) => value === '100%' || (value ?? '').includes(`var(--wall-${prop}`);
+    const inset = /^0(px)?$/.test(s.inset ?? '');
+    expect(fills(s.width, 'width') || (inset && (s.width ?? 'auto') === 'auto'), 'width').toBe(true);
+    expect(fills(s.height, 'height') || (inset && (s.height ?? 'auto') === 'auto'), 'height').toBe(true);
   });
 
   it('wall surface, lanes and roller are sized relative to that paint layer', async () => {
