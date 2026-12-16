@@ -5,6 +5,13 @@ const TURN_STEP = 15;
 const DRAG_DEG_PER_PX = 0.35;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+// All in meters. Rooms up to the reference size share one scale, so dragging a slider does not zoom;
+// only a larger room zooms out, as a whole.
+const WALL_JOB = { width: 6, depth: 3.4, height: 4 };
+const FLOOR_JOB = { width: 6, depth: 5, height: 2.6 };
+const DOOR = { width: 0.9, height: 2.05 };
+const WINDOW = { width: 1.3, height: 1.2, sill: 0.9 };
+
 // Furniture along the side walls, in meters from the back left corner, so the back wall stays clear.
 function furniture(width, depth) {
   return [
@@ -29,8 +36,10 @@ export function createRoom3d(document, stage) {
     faces[name].setAttribute('data-face', name);
     world.append(faces[name]);
   }
-  faces.left.append(el(document, 'room-window'));
-  faces.right.append(el(document, 'room-door'));
+  const roomWindow = el(document, 'room-window');
+  const door = el(document, 'room-door');
+  faces.left.append(roomWindow);
+  faces.right.append(door);
   const boxes = furniture(1, 1).map(({ kind }) => {
     const box = el(document, 'room-box', ...['front', 'back', 'left', 'right', 'top'].map((side) => el(document, `room-box-${side}`)));
     box.setAttribute('data-kind', kind);
@@ -58,9 +67,11 @@ export function createRoom3d(document, stage) {
     const stageHeight = stage.clientHeight;
     if (!size || stageWidth <= 0 || stageHeight <= 0) return;
     const width = size.width / 100;
-    const depth = size.isFloor ? size.second / 100 : Math.min(3.4, Math.max(1.5, width * 0.85));
-    const height = size.isFloor ? 2.6 : size.second / 100;
-    const scale = Math.min((stageWidth * 0.88) / (width + depth * 0.45), (stageHeight * 0.84) / (height + depth * 0.5));
+    const reference = size.isFloor ? FLOOR_JOB : WALL_JOB;
+    const depth = size.isFloor ? size.second / 100 : reference.depth;
+    const height = size.isFloor ? reference.height : size.second / 100;
+    const framed = { width: Math.max(width, reference.width), depth: Math.max(depth, reference.depth), height: Math.max(height, reference.height) };
+    const scale = Math.min((stageWidth * 0.88) / (framed.width + framed.depth * 0.45), (stageHeight * 0.84) / (framed.height + framed.depth * 0.5));
     const [W, H, D] = [width * scale, height * scale, depth * scale];
     world.style.setProperty('--wall-width', `${W.toFixed(3)}px`);
     world.style.setProperty('--wall-height', `${(size.isFloor ? D : H).toFixed(3)}px`);
@@ -68,6 +79,13 @@ export function createRoom3d(document, stage) {
     place(faces.back, W, H, -W / 2, -H / 2, -D / 2);
     place(faces.left, D, H, -W / 2, -H / 2, D / 2, 'rotateY(90deg)');
     place(faces.right, D, H, W / 2, -H / 2, -D / 2, 'rotateY(-90deg)');
+    const doorHeight = Math.min(DOOR.height, height * 0.95);
+    door.style.width = `${Math.min(DOOR.width, depth * 0.4) * scale}px`;
+    door.style.height = `${doorHeight * scale}px`;
+    const windowHeight = Math.min(WINDOW.height, height * 0.5);
+    roomWindow.style.width = `${Math.min(WINDOW.width, depth * 0.5) * scale}px`;
+    roomWindow.style.height = `${windowHeight * scale}px`;
+    roomWindow.style.top = `${(height - Math.min(WINDOW.sill, height * 0.35) - windowHeight) * scale}px`;
     const fits = width >= 1.5 && height >= 1.5;
     furniture(width, depth).forEach((item, i) => {
       const [x, z, w, h, d] = [item.x * scale - W / 2, item.z * scale - D / 2, item.w * scale, item.h * scale, item.d * scale];
