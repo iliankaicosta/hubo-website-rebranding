@@ -9,7 +9,7 @@ Afspraak: alle tekst is Nederlands, alle gegevens zijn mockdata, kleuren en lett
 | --- | --- | --- | --- | --- |
 | UC-01 | Basis van de site (huisstijl, menu, footer, online, toegankelijkheid) | 5 | ja | In review (US-01.1 tot US-01.4), Klaar om te bouwen (US-01.5) |
 | UC-02 | Een bezoeker start vanaf de home | 2 | ja | In review (US-02.1), Bezig (US-02.3) |
-| UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 6 | ja | In review (US-03.1, US-03.2, US-03.7, US-03.9), In review (US-03.3, US-03.10, US-03.11), Klaar om te bouwen (US-03.5, US-03.8) |
+| UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 6 | ja | In review (US-03.1, US-03.2, US-03.7, US-03.9), In review (US-03.3, US-03.10, US-03.11), In review (US-03.5), Klaar om te bouwen (US-03.8) |
 | UC-04 | Een bezoeker zoekt winkel, advies en vakmensen | 2 | ja | Idee |
 | UC-05 | Een klant gebruikt zijn klusplan in de winkel (mobiel) | 5 | ja | Idee |
 
@@ -227,14 +227,14 @@ Test cases:
 
 ### US-03.5: Mijn klusplan (materiaal, stappen, prijs, acties)
 **Als** beginner **wil ik** één plan met materiaal, stappen en richtprijs, **zodat ik** weet wat ik nodig heb.
-**PRD:** §3 (Mijn klusplan) · **Status:** Klaar om te bouwen · **Ronde:** T3 (ronde 4)
+**PRD:** §3 (Mijn klusplan) · **Status:** In review · **Ronde:** T3 (ronde 4)
 
 Acceptatiecriteria:
 - [x] Blok Materiaallijst toont producten met prijs en voorraad in de gekozen winkel. (Deel A: gebouwd met mockvoorraad; een winkel kiezen kan nog niet.)
-- [ ] Blok Stappen toont stappen met een ondertitelde video-plaats (mock).
-- [ ] Zijkolom toont richtprijs en de knoppen "Reserveer mijn klusbox", "Bewaar mijn plan" en "Vraag advies of vakman".
-- [ ] "Reserveer mijn klusbox" en "Bewaar mijn plan" tonen een conceptmelding en een QR-code, geen echt account of betaling.
-- [ ] Een QR-code van het plan staat bovenaan (voor US-05.1).
+- [x] Blok Stappen toont stappen met een ondertitelde video-plaats (mock). (Niveau Gevorderd ziet alleen de lijst met staptitels.)
+- [x] Zijkolom toont richtprijs en de knoppen "Reserveer mijn klusbox", "Bewaar mijn plan" en "Vraag advies of vakman". (Volgens de wireframe staan prijs en knoppen onder de materiaallijst; rechts staan eindresultaat en adviseur.)
+- [x] "Reserveer mijn klusbox" en "Bewaar mijn plan" tonen een conceptmelding en een QR-code, geen echt account of betaling. (De QR-code is een voorbeeld en staat altijd boven de materiaallijst.)
+- [x] Een QR-code van het plan staat bovenaan (voor US-05.1).
 
 Test cases:
 - TC-03.5.a: Gegeven een plan, wanneer ik de materiaallijst lees, dan toont elke regel naam, prijs en voorraad.

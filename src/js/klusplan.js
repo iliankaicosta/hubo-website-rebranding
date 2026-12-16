@@ -1,6 +1,8 @@
 // Page "Mijn klusplan" (US-03.5): summary of the answers and the material list.
 import { buildMaterials } from './planner-logic.js';
 import { loadPlan } from './plan-store.js';
+import { createRoomPanel } from './panel.js';
+import { formatMeters } from './planner-logic.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 const COLUMNS = ['Product', 'Aantal', 'Waar in de winkel', 'Prijs'];
@@ -31,25 +33,129 @@ export async function initKlusplan({ document, data, storage }) {
     );
   }
 
+  function materialsSection(lines, total) {
+    const notice = el('p', { className: 'plan-notice', role: 'status' });
+    const action = (label, className, message) => {
+      const button = el('button', { type: 'button', className }, label);
+      button.addEventListener('click', () => (notice.textContent = message));
+      return button;
+    };
+    return el(
+      'section',
+      { className: 'plan-section' },
+      el('h2', {}, '1. Dit heb je nodig'),
+      el(
+        'div',
+        { className: 'plan-qr-row' },
+        el('img', { className: 'plan-qr', src: 'assets/images/qr-voorbeeld.svg', alt: 'Voorbeeld van een QR-code voor je klusplan' }),
+        el('p', {}, 'Zo neem je je klusplan straks mee naar de winkel. Deze QR-code is een voorbeeld en werkt nog niet.')
+      ),
+      el(
+        'table',
+        { className: 'plan-materials' },
+        el('thead', {}, el('tr', {}, ...COLUMNS.map((name) => el('th', { scope: 'col' }, name)))),
+        el('tbody', {}, ...lines.map(materialRow)),
+        el('tfoot', {}, el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 3 }, 'Totaal'), el('td', {}, euro(total))))
+      ),
+      el('p', { className: 'plan-price' }, 'Richtprijs: ', el('strong', {}, euro(total))),
+      el(
+        'div',
+        { className: 'plan-actions' },
+        action('Reserveer mijn klusbox', 'btn-primary', 'Dit is een concept: er wordt niets gereserveerd en je betaalt niets. Later haal je je klusbox af met de QR-code van je plan.'),
+        action('Bewaar mijn plan', 'btn-secondary', 'Dit is een concept: je maakt geen account. Later open je je plan opnieuw met de QR-code.'),
+        el('a', { href: 'winkel.html', className: 'btn-secondary' }, 'Vraag advies of vakman')
+      ),
+      notice
+    );
+  }
+
+  function endResult(plan, advisor) {
+    const panel = createRoomPanel(document, { final: true });
+    panel.update(formatMeters(plan.width), formatMeters(plan.height), plan.project);
+    return el(
+      'aside',
+      { className: 'plan-side' },
+      panel.element,
+      el(
+        'div',
+        { className: 'planner-advisor' },
+        el('img', { src: advisor.image.src, alt: advisor.image.alt }),
+        el('p', { className: 'advisor-bubble' }, `${advisor.name} zegt: je klusplan staat klaar. Twijfel je over iets? Kom langs, ik help je graag.`)
+      )
+    );
+  }
+
+  function stepsSection(steps, level, advisor) {
+    const block = (className, summary, ...body) => el('details', { className }, el('summary', {}, summary), ...body);
+    const video = () => el('p', { className: 'plan-video' }, 'Hier komt een korte video met ondertiteling (voorbeeld).');
+    const content =
+      level === 'Gevorderd'
+        ? [block('plan-steps-short', 'Alle stappen op een rij', el('ol', {}, ...steps.map((s) => el('li', {}, s.title))))]
+        : steps.map((s, i) =>
+            block(
+              'plan-step',
+              `Stap ${i + 1}: ${s.title}`,
+              ...(level === 'Gemiddeld'
+                ? [el('p', {}, s.short)]
+                : [el('p', {}, s.explanation), el('p', { className: 'plan-tip' }, el('strong', {}, `Tip van ${advisor.name}: `), s.tip)]),
+              video()
+            )
+          );
+    return el('section', { className: 'plan-section plan-steps' }, el('h2', {}, '2. Zo pak je het aan'), ...content);
+  }
+
+  function helpSection(advisor) {
+    return el(
+      'section',
+      { className: 'plan-section plan-help' },
+      el('h2', {}, '3. Doe het niet alleen'),
+      el(
+        'div',
+        { className: 'plan-cards' },
+        el(
+          'div',
+          { className: 'plan-card' },
+          el('img', { src: advisor.image.src, alt: advisor.image.alt }),
+          el('h3', {}, `Praat met ${advisor.name}`),
+          el('p', {}, `${advisor.expertise}, in jouw winkel.`),
+          el('a', { href: 'winkel.html', className: 'btn-primary' }, 'Plan een afspraak')
+        ),
+        el(
+          'div',
+          { className: 'plan-card plan-placeholder' },
+          el('h3', {}, 'HUBO Vision'),
+          el('p', {}, 'Beeld, uitleg en prijs nog aan te leveren.')
+        )
+      )
+    );
+  }
+
+  function storeSection(store) {
+    return el(
+      'section',
+      { className: 'plan-section plan-store' },
+      el('h2', {}, '4. Haal het op'),
+      el('h3', {}, store.name),
+      el('p', {}, store.address),
+      el('p', {}, store.openingHours)
+    );
+  }
+
   function planContent(plan) {
     const project = data.projects.find((p) => p.id === plan.project);
+    const advisor = data.advisors.find((a) => a.id === project.advisorId);
+    const store = data.stores.find((s) => s.id === advisor.storeId);
     const { lines, total, areaM2 } = buildMaterials(plan.project, plan.width, plan.height, data);
-    const chips = [`${areaM2.toFixed(1).replace('.', ',')} m²`, plan.answer3, plan.answer4, plan.level || 'Beginner'].filter(Boolean);
+    const level = plan.level || 'Beginner';
+    const chips = [`${areaM2.toFixed(1).replace('.', ',')} m²`, plan.answer3, plan.answer4, level].filter(Boolean);
     return [
       el('h1', {}, `Jouw klusplan: ${project.name.replace(/^Een /, '').toLowerCase()}`),
       el('ul', { className: 'plan-chips' }, ...chips.map((chip) => el('li', {}, chip))),
-      el(
-        'section',
-        { className: 'plan-section' },
-        el('h2', {}, '1. Dit heb je nodig'),
-        el(
-          'table',
-          { className: 'plan-materials' },
-          el('thead', {}, el('tr', {}, ...COLUMNS.map((name) => el('th', { scope: 'col' }, name)))),
-          el('tbody', {}, ...lines.map(materialRow)),
-          el('tfoot', {}, el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 3 }, 'Totaal'), el('td', {}, euro(total))))
-        )
-      ),
+      el('p', { className: 'plan-edit' }, el('a', { href: 'klusplanner.html?wijzig=1' }, 'Wijzig mijn antwoorden')),
+      el('div', { className: 'plan-columns' }, materialsSection(lines, total), endResult(plan, advisor)),
+      stepsSection(project.steps, level, advisor),
+      helpSection(advisor),
+      storeSection(store),
       plannerLink('Terug naar de klusplanner'),
     ];
   }

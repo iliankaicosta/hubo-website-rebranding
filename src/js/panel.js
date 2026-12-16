@@ -31,19 +31,22 @@ function paintFilter(document) {
 }
 
 // Decorative layer: a wall of five paint lanes and a roller. All movement is CSS.
-function createPaintLayer(document) {
+// The end result (final) is only the painted wall, without lanes or roller.
+function createPaintLayer(document, final) {
   const div = (className, ...children) => {
     const node = Object.assign(document.createElement('div'), { className });
     node.append(...children);
     return node;
   };
-  const lanes = Array.from({ length: 5 }, () => div('paint-lane'));
-  const layer = div(
-    'room-paint',
-    paintFilter(document),
-    div('paint-wall', ...lanes),
-    div('paint-roller', div('roller-drum'), div('roller-stem'), div('roller-handle'))
-  );
+  const lanes = () => Array.from({ length: 5 }, () => div('paint-lane'));
+  const layer = final
+    ? div('room-paint', div('paint-wall'))
+    : div(
+        'room-paint',
+        paintFilter(document),
+        div('paint-wall', ...lanes()),
+        div('paint-roller', div('roller-drum'), div('roller-stem'), div('roller-handle'))
+      );
   layer.setAttribute('aria-hidden', 'true');
   return layer;
 }
@@ -85,9 +88,11 @@ function createPauseButton(document, figure) {
   return button;
 }
 
-export function createRoomPanel(document) {
+// With final: a still image of the finished job, without animation or controls.
+export function createRoomPanel(document, { final = false } = {}) {
   const element = document.createElement('figure');
   element.className = 'room-panel';
+  element.toggleAttribute('data-final', final);
 
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'room-drawing');
@@ -109,26 +114,28 @@ export function createRoomPanel(document) {
   stage.append(svg);
   element.append(stage, caption, description);
 
-  const paint = createPaintLayer(document);
-  const styleSwitch = createStyleSwitch(document, element);
-  const pauseButton = createPauseButton(document, element);
+  const paint = createPaintLayer(document, final);
+  const controls = final ? null : { styleSwitch: createStyleSwitch(document, element), pauseButton: createPauseButton(document, element) };
   // Only attach or detach on a change of job: re-inserting the layer would restart its animation.
   function showPaint(projectId) {
     if (projectId !== 'muur-schilderen') {
       paint.remove();
-      styleSwitch.remove();
-      pauseButton.remove();
+      controls?.styleSwitch.remove();
+      controls?.pauseButton.remove();
     } else if (paint.parentNode !== stage) {
-      stage.append(paint, pauseButton);
-      caption.after(styleSwitch);
+      stage.append(paint);
+      if (controls) {
+        stage.append(controls.pauseButton);
+        caption.after(controls.styleSwitch);
+      }
     }
   }
 
-  // Fit the painted wall (contain) in the stage, minus room for the roller drum above and the handle below.
+  // Fit the painted wall (contain) in the stage, minus its margins (the animation needs room for the roller drum and handle).
   let wallRatio = null;
   function fitPaint() {
     const width = stage.clientWidth;
-    const height = stage.clientHeight - 70;
+    const height = stage.clientHeight - (final ? 24 : 70);
     if (!wallRatio || width <= 0 || height <= 0) return;
     const fitted = Math.min(width, height * wallRatio);
     paint.style.setProperty('--paint-width', `${fitted}px`);

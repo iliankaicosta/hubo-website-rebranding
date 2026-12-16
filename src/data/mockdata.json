@@ -42,7 +42,45 @@
           "quantity": 2
         }
       ],
-      "advisorId": "a1"
+      "advisorId": "a1",
+      "steps": [
+        {
+          "title": "Meubels verplaatsen en de vloer afdekken",
+          "explanation": "Zet je meubels in het midden van de kamer en leg afdekfolie op de vloer en over alles wat schoon moet blijven. Haal ook de afdekplaatjes van stopcontacten en schakelaars, met de stroom uit.",
+          "short": "Dek alles af en haal de afdekplaatjes los, stroom uit.",
+          "tip": "Leg liever te veel folie dan te weinig: verfspatten komen verder dan je denkt."
+        },
+        {
+          "title": "Randen afplakken",
+          "explanation": "Plak tape langs plinten, deurlijsten, ramen en het plafond. Duw de tape goed aan met je vinger, zodat er geen verf onder kan lopen.",
+          "short": "Plak alle randen af en duw de tape goed aan.",
+          "tip": "Plak in korte stukken, dan blijft de lijn rechter."
+        },
+        {
+          "title": "Muur voorbereiden en voorstrijk aanbrengen",
+          "explanation": "Maak de muur schoon, vul gaatjes en schuur losse verf weg. Rol daarna de voorstrijk in een dunne laag uit en laat ze drogen zoals op de verpakking staat.",
+          "short": "Schoonmaken, gaatjes vullen, voorstrijken en laten drogen.",
+          "tip": "Voel of de muur poedert. Zo ja, sla de voorstrijk zeker niet over."
+        },
+        {
+          "title": "Eerste laag verf rollen",
+          "explanation": "Roer de verf goed door. Verf eerst de randen met een kwast en rol daarna van boven naar beneden, baan na baan, met een kleine overlap.",
+          "short": "Randen met de kwast, daarna rollen in overlappende banen.",
+          "tip": "Werk een hele muur in een keer af, anders zie je waar je gestopt bent."
+        },
+        {
+          "title": "Tweede laag verf rollen",
+          "explanation": "Laat de eerste laag helemaal drogen, de droogtijd staat op het blik. Rol daarna een tweede laag op dezelfde manier, zodat de kleur overal gelijk is.",
+          "short": "Laten drogen en een tweede laag rollen.",
+          "tip": "Kijk met een lamp schuin langs de muur, dan zie je plekken die je gemist hebt."
+        },
+        {
+          "title": "Tape verwijderen en opruimen",
+          "explanation": "Trek de tape rustig schuin van de muur voordat de verf keihard is. Zet de afdekplaatjes terug, maak je roller schoon en sluit het verfblik goed af.",
+          "short": "Tape schuin lostrekken en alles opruimen.",
+          "tip": "Schrijf de kleur en de kamer op het blik, handig als je later moet bijwerken."
+        }
+      ]
     },
     {
       "id": "laminaat-leggen",
@@ -77,7 +115,39 @@
           "quantity": 6
         }
       ],
-      "advisorId": "a2"
+      "advisorId": "a2",
+      "steps": [
+        {
+          "title": "Laminaat laten wennen en de vloer controleren",
+          "explanation": "Leg de gesloten pakken in de kamer, zo lang als op de verpakking staat. Controleer intussen of de ondergrond vlak, droog en schoon is.",
+          "short": "Pakken laten wennen en de ondergrond controleren.",
+          "tip": "Leg een lange lat op de vloer: zie je er licht onder, maak de vloer dan eerst vlak."
+        },
+        {
+          "title": "Ondervloer leggen",
+          "explanation": "Rol de ondervloer uit over de hele vloer en leg de banen strak tegen elkaar, zonder dat ze over elkaar liggen. Snijd ze op maat met een mes.",
+          "short": "Ondervloer strak tegen elkaar leggen en op maat snijden.",
+          "tip": "Kijk eerst of je een dampscherm nodig hebt, dat hangt af van je ondergrond."
+        },
+        {
+          "title": "De eerste rij leggen",
+          "explanation": "Begin in een hoek langs de langste muur. Zet afstandsblokjes tussen de planken en de muur, want laminaat zet uit en krimpt.",
+          "short": "Start langs de langste muur, met afstandsblokjes.",
+          "tip": "Meet vooraf hoe breed je laatste rij wordt. Is die heel smal, maak dan ook de eerste rij smaller."
+        },
+        {
+          "title": "De volgende rijen leggen",
+          "explanation": "Klik de planken rij na rij in elkaar en laat de naden verspringen. Het reststuk van een rij is vaak het begin van de volgende.",
+          "short": "Rij na rij klikken, met verspringende naden.",
+          "tip": "Mix planken uit verschillende pakken, dan vallen kleurverschillen minder op."
+        },
+        {
+          "title": "De laatste rij en de plinten",
+          "explanation": "Meet de laatste rij per plank op, zaag ze op maat en trek ze aan met een aantrekijzer. Haal de blokjes weg en zet de plinten aan de muur, niet aan de vloer.",
+          "short": "Laatste rij op maat zagen en plinten aan de muur zetten.",
+          "tip": "Controleer voor je boort of er geen leiding of kabel in de muur zit."
+        }
+      ]
     },
     {
       "id": "rek-ophangen",
@@ -108,7 +178,39 @@
           "quantity": 1
         }
       ],
-      "advisorId": "a1"
+      "advisorId": "a1",
+      "steps": [
+        {
+          "title": "Plek kiezen en de muur controleren",
+          "explanation": "Kies waar het rek moet komen en kijk wat voor muur je hebt: steen, beton of gipsplaat. Controleer met een leidingzoeker of er geen kabels of buizen zitten.",
+          "short": "Kies de plek, bepaal het soort muur en zoek leidingen.",
+          "tip": "Boor nooit recht boven of onder een stopcontact of schakelaar."
+        },
+        {
+          "title": "Gaten aftekenen",
+          "explanation": "Houd het rek tegen de muur, leg er een waterpas op en zet een potloodstreepje door elk ophangpunt. Kijk daarna nog eens of alles recht staat.",
+          "short": "Waterpas houden en de ophangpunten aftekenen.",
+          "tip": "Plak een strook tape op de muur en teken daarop, dan hoef je niets weg te gommen."
+        },
+        {
+          "title": "Boren",
+          "explanation": "Neem een boor die past bij je muur en bij je plug. Boor recht in de muur, iets dieper dan de plug lang is, en zuig het stof weg.",
+          "short": "Boor recht, met de boor die past bij muur en plug.",
+          "tip": "Zet een stukje tape op de boor als merkteken, dan weet je wanneer je diep genoeg zit."
+        },
+        {
+          "title": "Pluggen en schroeven plaatsen",
+          "explanation": "Duw of tik de pluggen in de gaten tot ze gelijk zitten met de muur. Draai de schroeven of de steunen erin tot ze stevig vastzitten.",
+          "short": "Pluggen gelijk met de muur, schroeven stevig vast.",
+          "tip": "Een gipsplaat vraagt andere pluggen dan steen. Twijfel je, neem een plug mee naar de winkel."
+        },
+        {
+          "title": "Rek ophangen en testen",
+          "explanation": "Hang het rek op en controleer met de waterpas. Trek er voorzichtig aan om te voelen of het vastzit, en zet de zwaarste spullen onderaan of dicht bij de muur.",
+          "short": "Ophangen, waterpas controleren en voorzichtig testen.",
+          "tip": "Kijk hoeveel gewicht het rek en de pluggen mogen dragen voor je het vol zet."
+        }
+      ]
     },
     {
       "id": "badkamer-betegelen",
@@ -146,7 +248,45 @@
           "quantity": 1
         }
       ],
-      "advisorId": "a3"
+      "advisorId": "a3",
+      "steps": [
+        {
+          "title": "Muur voorbereiden",
+          "explanation": "Zorg dat de muur vlak, droog, schoon en stevig is. Haal losse resten weg en behandel plekken waar water komt met een waterdichte laag die geschikt is voor je badkamer.",
+          "short": "Muur vlak, droog en stevig maken, natte zones waterdicht.",
+          "tip": "Klinkt een stuk muur hol als je erop klopt? Los dat op voor je begint te tegelen."
+        },
+        {
+          "title": "Indeling uittekenen",
+          "explanation": "Zoek het midden van de muur en leg de tegels eerst droog uit. Teken een waterpasse lijn en schuif de indeling tot je aan de randen geen smalle reepjes overhoudt.",
+          "short": "Droog uitleggen en een waterpasse startlijn tekenen.",
+          "tip": "Begin met de wand die je het eerst ziet als je binnenkomt, daar valt een scheve lijn het meest op."
+        },
+        {
+          "title": "Lijmen en de tegels plaatsen",
+          "explanation": "Breng tegellijm aan met een lijmkam, telkens een klein vlak. Druk elke tegel met een lichte draai in de lijm en zet tegelkruisjes tussen de tegels.",
+          "short": "Lijmen per klein vlak, tegels aandrukken met kruisjes ertussen.",
+          "tip": "Haal na een paar tegels er een terug los: de achterkant moet bijna helemaal vol lijm zitten."
+        },
+        {
+          "title": "Snijden en de randen afwerken",
+          "explanation": "Meet de randtegels een voor een op en snijd ze op maat. Werk uitsparingen voor leidingen en kranen als laatste af en laat alles drogen zoals op de verpakking staat.",
+          "short": "Randtegels en uitsparingen op maat snijden, laten drogen.",
+          "tip": "Draag een veiligheidsbril en handschoenen, tegelsplinters zijn scherp."
+        },
+        {
+          "title": "Voegen",
+          "explanation": "Haal de kruisjes weg en werk de voegmortel diagonaal in de voegen met een rubberen spaan. Veeg het overschot weg met een vochtige spons.",
+          "short": "Kruisjes weg, diagonaal voegen en schoonvegen.",
+          "tip": "Spoel je spons vaak uit, anders blijft er een grijze waas op de tegels."
+        },
+        {
+          "title": "Kitten en schoonmaken",
+          "explanation": "Kit de hoeken en de aansluiting met bad, douche of vloer met sanitaire kit, want daar beweegt het. Poets de tegels na en wacht met douchen tot alles uitgehard is.",
+          "short": "Hoeken kitten met sanitaire kit en laten uitharden.",
+          "tip": "Strijk de kit in een beweging glad, hoe minder je eraan komt hoe mooier."
+        }
+      ]
     }
   ],
   "products": [

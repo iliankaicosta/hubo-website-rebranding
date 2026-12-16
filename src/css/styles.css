@@ -17,6 +17,9 @@
   --color-product-wall: #f2efe9;
   --color-product-steel: #bdbdbd;
 
+  /* Marks content that is still to be delivered; not a brand color. */
+  --color-placeholder: #fff3b0;
+
   /* Adobe Fonts kit: loaded in index.html (use.typekit.net/okf7pkx.css). */
   --font-heading: "clother", system-ui, sans-serif;
   --font-body: "evert-pe-variable", "Evert PE Variable", system-ui, sans-serif;
@@ -159,6 +162,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .your-steps li.is-current .step-number { background: var(--color-blue); color: var(--color-white); }
 .your-steps li.is-current .step-label { font-weight: 900; }
 .planner .btn-primary { margin-bottom: 16px; }
+/* White on brand red needs large bold text (at least 18.66px) to be readable. */
+.planner a.btn-primary { font-size: 1.25rem; }
 @media (min-width: 56.25em) {
   .planner-columns { flex-direction: row; align-items: flex-start; }
   .planner-main { flex: 1 1 55%; }
@@ -305,4 +310,42 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .plan-materials { font-size: 1rem; }
   .plan-materials th, .plan-materials td { padding: 10px 8px; }
   .plan-materials thead th, .plan-stock { font-size: 0.875rem; }
+}
+
+/* Mijn klusplan: columns, end result, actions, steps, help and store. */
+.plan-edit { margin: 0; }
+.plan-edit a { display: inline-flex; align-items: center; min-height: 48px; color: var(--color-blue); font-weight: 700; }
+.plan-columns { display: flex; flex-direction: column; max-width: 72em; }
+.plan-columns > * { min-width: 0; }
+.plan-side { display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 16px; }
+.plan-side .room-panel { order: 0; }
+.room-panel[data-final] .room-paint { inset: 12px 0; }
+.room-panel[data-final] .paint-wall { background-color: var(--color-product-paint); animation: none; }
+.plan-qr-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.plan-qr-row p { margin: 0; font-size: 0.875rem; }
+.plan-qr { width: 104px; height: 104px; flex: none; border: 1px solid var(--color-blue-20); border-radius: 4px; }
+.plan-price { color: var(--color-blue); font-size: 1.125rem; }
+.plan-actions { display: flex; flex-direction: column; gap: 12px; }
+.plan-actions > * { cursor: pointer; }
+.plan-section .btn-primary { font-size: 1.25rem; }
+.plan-notice:not(:empty) { margin: 12px 0 0; padding: 12px; background: var(--color-blue-10); border-left: 4px solid var(--color-blue); }
+.plan-step, .plan-steps-short { margin-bottom: 8px; border: 1px solid var(--color-blue-20); border-radius: 4px; }
+.plan-steps summary { box-sizing: border-box; min-height: 48px; padding: 12px; background: var(--color-blue-10); color: var(--color-blue); font-weight: 700; cursor: pointer; }
+.plan-steps summary:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+.plan-steps details > p, .plan-steps details > ol { margin: 12px; }
+.plan-steps details > ol li { margin-bottom: 8px; }
+.plan-video { padding: 24px 12px; text-align: center; border: 1px dashed var(--color-blue); border-radius: 4px; }
+.plan-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.plan-card { padding: 16px; border: 2px solid var(--color-blue); border-radius: 4px; }
+.plan-card h3 { margin: 8px 0; color: var(--color-blue); }
+.plan-card img { display: block; width: 96px; height: 96px; border-radius: 50%; background: var(--color-blue-10); }
+.plan-placeholder { background: var(--color-placeholder); border-style: dashed; }
+.plan-store h3 { margin: 0 0 8px; color: var(--color-blue); }
+.plan-store p { margin: 0 0 4px; }
+@media (min-width: 48em) {
+  .plan-actions { flex-direction: row; flex-wrap: wrap; }
+  .plan-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 62em) {
+  .plan-columns { display: grid; grid-template-columns: 1.2fr 1fr; align-items: start; }
 }

@@ -1,7 +1,7 @@
 // Klusplanner screen (US-03.2): four steps, one question at a time.
 import { matchProjects } from './match-projects.js';
 import { createRoomPanel } from './panel.js';
-import { savePlan } from './plan-store.js';
+import { savePlan, loadPlan } from './plan-store.js';
 import { validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
@@ -39,6 +39,15 @@ export function initPlanner({ document, data, search = '', container }) {
     preselected: Boolean(recognised) && !known(requested), // suggestion only, not yet confirmed by the visitor
     notFound: Boolean(requested) && !known(requested),
   };
+
+  // "Wijzig mijn antwoorden" on the klusplan page: start from the saved answers.
+  let saved = null;
+  if (params.has('wijzig')) {
+    try { saved = loadPlan(win.localStorage); } catch { /* storage blocked: a fresh planner */ }
+  }
+  if (saved) {
+    Object.assign(state, saved, { width: formatMeters(saved.width), height: formatMeters(saved.height), sizesStarted: true });
+  }
 
   const root = document.createElement('div');
   root.className = 'planner';
@@ -255,6 +264,8 @@ export function initPlanner({ document, data, search = '', container }) {
         }
       };
       select.addEventListener('change', () => {
+        // The saved answers belong to the saved job.
+        if (saved && select.value !== state.project) Object.assign(state, { answer3: '', answer4: '' });
         state.project = select.value;
         state.preselected = false;
         showSummary();
