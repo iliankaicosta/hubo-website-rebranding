@@ -480,7 +480,7 @@ describe('feedback demo T2: hierarchy of the two progress indicators', () => {
   it('"Jouw stappen" is no longer inside the side column and the columns come after the top block', async () => {
     const w = await toStep('muur-schilderen', 2);
     expect($(w, '.planner-side .your-steps')).toBeNull();
-    const kids = [...$(w, '.planner').children].map((c) => c.className);
+    const kids = [...$(w, '.planner').children].map((c) => c.classList[0]);
     expect(kids).toEqual(['planner-top', 'planner-columns']);
     expect([...$(w, '.planner-columns').children].map((c) => c.className)).toEqual(['planner-main', 'planner-side']);
   });

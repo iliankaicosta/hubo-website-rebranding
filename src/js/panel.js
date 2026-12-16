@@ -7,32 +7,6 @@ import { createScan } from './room-scan.js';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 
-// Irregular edges and broad brush strokes for the textured paint (from the approved visual plan).
-function paintFilter(document) {
-  const make = (tag, attrs, ...children) => {
-    const node = document.createElementNS(SVG_NS, tag);
-    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
-    node.append(...children);
-    return node;
-  };
-  return make(
-    'svg',
-    { class: 'paint-filter', width: '0', height: '0' },
-    make(
-      'filter',
-      { id: 'room-paint-filter', x: '-4%', y: '-2%', width: '108%', height: '104%', 'color-interpolation-filters': 'sRGB' },
-      make('feTurbulence', { type: 'fractalNoise', baseFrequency: '.03', numOctaves: '2', seed: '7', result: 'edge' }),
-      make('feDisplacementMap', { in: 'SourceGraphic', in2: 'edge', scale: '7', result: 'paint' }),
-      make('feTurbulence', { type: 'fractalNoise', baseFrequency: '.05 .003', numOctaves: '2', seed: '2', result: 'strokes' }),
-      make('feColorMatrix', { in: 'strokes', type: 'matrix', values: '0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .8 0 0 0 -.36', result: 'light' }),
-      make('feColorMatrix', { in: 'strokes', type: 'matrix', values: '0 0 0 0 0 0 0 0 0 0.05 0 0 0 0 .2 0 .8 0 0 -.36', result: 'dark' }),
-      make('feComposite', { in: 'light', in2: 'paint', operator: 'in', result: 'lightPaint' }),
-      make('feComposite', { in: 'dark', in2: 'paint', operator: 'in', result: 'darkPaint' }),
-      make('feMerge', {}, ...['paint', 'darkPaint', 'lightPaint'].map((name) => make('feMergeNode', { in: name })))
-    )
-  );
-}
-
 // Decorative layer: a wall of five paint lanes and a roller. All movement is CSS.
 // The end result (final) is only the painted wall, without lanes or roller.
 function createPaintLayer(document, final) {
@@ -46,30 +20,11 @@ function createPaintLayer(document, final) {
     ? div('room-paint', div('paint-wall'))
     : div(
         'room-paint',
-        paintFilter(document),
         div('paint-wall', ...lanes()),
         div('paint-roller', div('roller-drum'), div('roller-stem'), div('roller-handle'))
       );
   layer.setAttribute('aria-hidden', 'true');
   return layer;
-}
-
-function createStyleSwitch(document, figure) {
-  const group = Object.assign(document.createElement('div'), { className: 'paint-switch' });
-  group.setAttribute('role', 'group');
-  group.setAttribute('aria-label', 'Weergave van de animatie');
-  const choices = [['vlak', 'Vlak'], ['textuur', 'Met textuur']];
-  const select = (style) => {
-    figure.setAttribute('data-style', style);
-    [...group.children].forEach((b, i) => b.setAttribute('aria-pressed', String(choices[i][0] === style)));
-  };
-  for (const [style, label] of choices) {
-    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
-    b.addEventListener('click', () => select(style));
-    group.append(b);
-  }
-  select('textuur');
-  return group;
 }
 
 // Small icon-only toggle in the corner of the drawing (WCAG 2.2.2: moving content can be paused).
@@ -164,7 +119,6 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   const controls = final
     ? null
     : {
-        styleSwitch: createStyleSwitch(document, element),
         colors: createColorPicker(document, selectColor, color),
         pauseButton: createPauseButton(document, element),
       };
@@ -172,14 +126,13 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   function showPaint(projectId) {
     if (projectId !== 'muur-schilderen') {
       paint.remove();
-      controls?.styleSwitch.remove();
       controls?.colors.remove();
       controls?.pauseButton.remove();
     } else if (paint.parentNode !== room.backWall) {
       room.backWall.append(paint);
       if (controls) {
         stage.append(controls.pauseButton);
-        caption.after(controls.styleSwitch, controls.colors);
+        caption.after(controls.colors);
       }
     }
   }

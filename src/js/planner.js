@@ -68,7 +68,7 @@ export function initPlanner({ document, data, search = '', container }) {
   }
 
   // A recognised job of a demo profile needs no project picker; the visitor can still open it.
-  let pickProject = !(recognised && findProfile(data, storedProfileId()));
+  let pickProject = !((recognised || (saved && params.has('hervat'))) && findProfile(data, storedProfileId()));
   function storedProfileId() {
     try { return getStoredProfileId(win.localStorage); } catch { return null; }
   }
@@ -360,7 +360,7 @@ export function initPlanner({ document, data, search = '', container }) {
       }
       const secondName = `${second[0].toUpperCase()}${second.slice(1)}`;
       body = [
-        el('p', {}, `Meet de breedte en de ${second} op. Vul ze in meter (m) in, ${sizeLimitsText()}.`),
+        el('p', { className: 'size-intro' }, `Meet de breedte en de ${second} op. Vul ze in meter (m) in, ${sizeLimitsText()}.`),
         sizeField('breedte', 'Breedte in m', 'Breedte schuifje', state.width, (v) => {
           state.width = v;
           showRoom();
@@ -437,7 +437,7 @@ export function initPlanner({ document, data, search = '', container }) {
     root.replaceChildren(
       // Top level: the big journey bar, with the steps of the plan itself right under it.
       el('div', { className: 'planner-top' }, progressBar(), yourSteps()),
-      el('div', { className: 'planner-columns' }, el(
+      el('div', { className: state.step === 2 ? 'planner-columns is-sizes' : 'planner-columns' }, el(
         'div',
         { className: 'planner-main' },
         ...(klus ? [el('div', { className: 'klus-card' }, el('p', { className: 'klus-card-label' }, 'Jouw klus'), el('p', {}, klus))] : []),
@@ -462,13 +462,31 @@ export function initPlanner({ document, data, search = '', container }) {
   const listener = new win.AbortController();
   hashListeners.set(win, listener);
   win.addEventListener('hashchange', onHashChange, { signal: listener.signal });
-  if (ownStart) {
-    // Another profile in step 1 brings its own job; the profile menu has stored the choice by now.
-    document.addEventListener('click', (event) => {
-      if (state.step !== 1 || !event.target.closest?.('button[data-profile]')) return;
-      initPlanner({ document, data, search, container });
-    }, { signal: listener.signal });
-  }
+  // Another profile brings its own job: back to where that profile left off, otherwise to the start.
+  let profileId = storedProfileId();
+  const isSwitch = (event) => {
+    const id = event.target.closest?.('button[data-profile]')?.dataset.profile;
+    return Boolean(id) && id !== profileId;
+  };
+  // Capture phase: this runs before the profile menu stores the new profile, so the work goes to the old one.
+  document.addEventListener('click', (event) => {
+    if (profileId && isSwitch(event)) keepDraft();
+  }, { capture: true, signal: listener.signal });
+  document.addEventListener('click', (event) => {
+    if (!isSwitch(event)) return;
+    if (!profileId) {
+      // First profile of the visit: only an untouched step 1 takes its job.
+      profileId = storedProfileId();
+      if (ownStart && state.step === 1) initPlanner({ document, data, search, container });
+      return;
+    }
+    let draft = null;
+    try { draft = loadDraft(win.localStorage); } catch { /* storage blocked: start fresh */ }
+    const query = draft ? `?hervat=${draft.project}` : '';
+    const hash = `#stap-${draft ? draft.step : 1}`;
+    win.history.replaceState(null, '', (container ? win.location.search : win.location.pathname + query) + hash);
+    initPlanner({ document, data, search: query, container });
+  }, { signal: listener.signal });
 }
 
 // Start by ourselves only on the klusplanner page (the home hero imports this file and starts the planner itself).

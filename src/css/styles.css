@@ -262,7 +262,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 
 /* Paint animation for wall painting: the roller goes down a lane, then shifts one lane to the right. */
 .room-paint { position: absolute; inset: 0; overflow: hidden; }
-.paint-filter { position: absolute; }
 .paint-wall { position: absolute; inset: 0; overflow: hidden; background-color: var(--color-product-wall); animation: paint-fade 6s linear infinite; }
 .paint-lane { position: absolute; top: 0; bottom: 0; width: 22.5%; background-color: var(--color-product-paint); animation-duration: 6s; animation-iteration-count: infinite; }
 .paint-lane:nth-child(1) { left: 0; animation-name: paint-lane-1; }
@@ -275,27 +274,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .roller-stem, .roller-handle { position: absolute; }
 .roller-stem { top: 22px; left: calc(100% - 50px); width: 50px; height: 30px; background-color: var(--color-product-steel); clip-path: polygon(40px 0, 43.4px 0, 43.4px 11.2px, 15px 22.9px, 15px 30px, 11.6px 30px, 11.6px 20.6px, 40px 8.9px); }
 .roller-handle { top: 50px; left: calc(100% - 42px); width: 10px; height: 29px; border-radius: 5px; background-color: var(--color-black); }
-.room-panel[data-style="textuur"] .paint-wall {
-  background-image:
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-black) 3.5%, transparent) 0 1px, transparent 1px 3px),
-    radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--color-black) 5%, transparent), transparent 45%),
-    radial-gradient(circle at 80% 75%, color-mix(in srgb, var(--color-black) 4%, transparent), transparent 40%);
-}
-.room-panel[data-style="textuur"] .paint-lane {
-  filter: url(#room-paint-filter);
-  background-image:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-white) 7%, transparent), transparent 35%, color-mix(in srgb, var(--color-black) 7%, transparent) 70%, color-mix(in srgb, var(--color-white) 4%, transparent)),
-    linear-gradient(90deg, color-mix(in srgb, var(--color-black) 5%, transparent), transparent 10%, transparent 90%, color-mix(in srgb, var(--color-black) 4%, transparent));
-}
-.room-panel[data-style="textuur"] .roller-drum {
-  background-image:
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-white) 18%, transparent) 0 1px, transparent 1px 3px),
-    linear-gradient(color-mix(in srgb, var(--color-white) 18%, transparent), color-mix(in srgb, var(--color-black) 22%, transparent));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-white) 40%, transparent), 0 2px 3px color-mix(in srgb, var(--color-black) 25%, transparent);
-}
-.paint-switch { display: flex; width: fit-content; margin-top: 12px; border: 2px solid var(--color-blue); border-radius: 8px; }
-.paint-switch button { min-height: 44px; padding: 8px 18px; font: inherit; font-family: var(--font-heading); font-weight: 900; color: var(--color-blue); background: var(--color-white); border: 0; border-radius: 6px; cursor: pointer; }
-.paint-switch button[aria-pressed="true"] { color: var(--color-white); background: var(--color-blue); }
 @keyframes paint-fade { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes paint-lane-1 { 0% { clip-path: inset(0 0 100% 0); animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 15%, 100% { clip-path: inset(0 0 0 0); } }
 @keyframes paint-lane-2 { 0%, 18% { clip-path: inset(0 0 100% 0); animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 33%, 100% { clip-path: inset(0 0 0 0); } }
@@ -556,3 +534,22 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .planner-help { margin: 24px 0 0; text-align: center; }
 .planner .planner-help a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent); font-weight: 700; }
 @media (min-width: 48em) { .planner-help { text-align: left; } }
+
+/* Sizes under the room on phones */
+@media (max-width: 47.99em) {
+  .planner-columns.is-sizes { gap: 8px; }
+  .is-sizes .planner-main, .is-sizes .planner-side, .is-sizes .room-panel { display: contents; }
+  .is-sizes .planner-main > * { order: 0; }
+  .is-sizes .klus-card, .is-sizes .size-intro { display: none; }
+  .is-sizes .planner-main h2 { margin: 0; }
+  .is-sizes .room-stage { order: 1; min-height: 200px; aspect-ratio: 3 / 2; }
+  .is-sizes .size-row { order: 2; display: grid; grid-template-columns: 4.75em minmax(0, 1fr) auto; align-items: center; gap: 10px; margin: 0; }
+  .is-sizes .size-head { display: contents; }
+  .is-sizes .size-head label { grid-column: 1; grid-row: 1; font-size: 0.875rem; line-height: 1.2; }
+  .is-sizes .size-control { grid-column: 2; grid-row: 1; }
+  .is-sizes .size-type { grid-column: 3; grid-row: 1; gap: 6px; }
+  .is-sizes .size-type input[type="text"] { width: 4.25em; min-height: 44px; }
+  .is-sizes .room-caption, .is-sizes .paint-colors, .is-sizes .room-scan { order: 3; margin: 0; }
+  .is-sizes .form-alert, .is-sizes .planner-nav, .is-sizes .planner-help { order: 4; }
+  .is-sizes .planner-advisor { order: 5; }
+}

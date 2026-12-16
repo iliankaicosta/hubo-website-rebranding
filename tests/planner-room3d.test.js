@@ -191,17 +191,13 @@ describe('the paint in the room', () => {
     expect(removed.some((node) => node === layer || node.contains(layer))).toBe(false);
   });
 
-  it('the style switch and the pause button keep working, outside the hidden room', async () => {
+  it('the pause button keeps working, outside the hidden room', async () => {
     const w = await step2();
     world(w);
-    const flatChoice = btn(w, 'Vlak');
     const pause = btn(w, 'Animatie pauzeren');
-    expect(flatChoice.closest('.room-world')).toBeNull();
     expect(pause.closest('.room-world')).toBeNull();
-    flatChoice.click();
     pause.click();
     const figure = get(w, 'figure.room-panel');
-    expect(figure.getAttribute('data-style')).toBe('vlak');
     expect(figure.hasAttribute('data-paused')).toBe(true);
   });
 });
