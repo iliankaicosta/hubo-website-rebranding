@@ -66,6 +66,25 @@ function createStyleSwitch(document, figure) {
   return group;
 }
 
+// Small icon-only toggle in the corner of the drawing (WCAG 2.2.2: moving content can be paused).
+function createPauseButton(document, figure) {
+  const button = Object.assign(document.createElement('button'), { type: 'button', className: 'paint-pause' });
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 28 28');
+  svg.setAttribute('aria-hidden', 'true');
+  const icon = document.createElementNS(SVG_NS, 'path');
+  svg.append(icon);
+  button.append(svg);
+  const show = (paused) => {
+    figure.toggleAttribute('data-paused', paused);
+    button.setAttribute('aria-label', paused ? 'Animatie afspelen' : 'Animatie pauzeren');
+    icon.setAttribute('d', paused ? 'M11 9l8 5-8 5z' : 'M10 9h3v10h-3zM15 9h3v10h-3z');
+  };
+  button.addEventListener('click', () => show(!figure.hasAttribute('data-paused')));
+  show(false);
+  return button;
+}
+
 export function createRoomPanel(document) {
   const element = document.createElement('figure');
   element.className = 'room-panel';
@@ -92,13 +111,15 @@ export function createRoomPanel(document) {
 
   const paint = createPaintLayer(document);
   const styleSwitch = createStyleSwitch(document, element);
+  const pauseButton = createPauseButton(document, element);
   // Only attach or detach on a change of job: re-inserting the layer would restart its animation.
   function showPaint(projectId) {
     if (projectId !== 'muur-schilderen') {
       paint.remove();
       styleSwitch.remove();
+      pauseButton.remove();
     } else if (paint.parentNode !== stage) {
-      stage.append(paint);
+      stage.append(paint, pauseButton);
       caption.after(styleSwitch);
     }
   }
