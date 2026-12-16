@@ -324,15 +324,15 @@ Test cases:
 
 ### US-05.3: Proef: barcode lezen met de camera
 **Als** ontwikkelaar **wil ik** snel weten of barcodescan in de browser werkt, **zodat het** risico klein blijft.
-**PRD:** §5 (risico's), open vraag 4 · **Status:** Klaar om te bouwen · **Ronde:** T3 (ronde 4)
+**PRD:** §5 (risico's), open vraag 4 · **Status:** In review · **Ronde:** T3 (ronde 4)
 
 Acceptatiecriteria:
-- [ ] Een kleine testpagina vraagt cameratoestemming en leest een EAN-barcode.
+- [x] Een kleine testpagina vraagt cameratoestemming en leest een EAN-barcode.
 - [ ] Het resultaat (werkt of niet, op welk toestel) staat in `docs/NOTES.md`.
-- [ ] Is er geen camera of geen toestemming, dan komt er een duidelijke melding en een alternatief (foto of voorbeeldscan).
+- [x] Is er geen camera of geen toestemming, dan komt er een duidelijke melding en een alternatief (foto of voorbeeldscan).
 
 Test cases:
-- TC-05.3.a: Gegeven een barcode-tekst "5412345678901", wanneer de scanlogica hem verwerkt, dan wordt het bijhorende mockproduct gevonden.
+- TC-05.3.a: Gegeven een barcode-tekst "5400900000110", wanneer de scanlogica hem verwerkt, dan wordt het bijhorende mockproduct gevonden.
 - TC-05.3.b: Gegeven geen camera, wanneer ik de scan start, dan zie ik een melding met een alternatief.
 - TC-05.3.c: Gegeven een onbekende barcode, wanneer de scanlogica hem verwerkt, dan zie ik "Product niet gevonden".
 
