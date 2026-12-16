@@ -44,7 +44,9 @@ const failing = (name) => ({
   }),
 });
 
-async function open({ mediaDevices = camera().mediaDevices, BarcodeDetector = detectorFor().Detector } = {}) {
+async function open(options = {}) {
+  // Spread, not default parameters: an explicit `mediaDevices: undefined` must mean "no camera".
+  const { mediaDevices, BarcodeDetector } = { mediaDevices: camera().mediaDevices, BarcodeDetector: detectorFor().Detector, ...options };
   const w = new JSDOM(html(), { url: 'https://localhost/scan-proef.html' }).window;
   // jsdom has no media playback.
   w.HTMLMediaElement.prototype.play = async () => {};
