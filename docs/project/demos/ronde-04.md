@@ -46,7 +46,7 @@ Gsm: dezelfde route via de online link.
 - Camerascan-proef (`scan-proef.html`) is nog niet op een echte gsm getest.
 - QR, reserveren en account zijn een voorbeeld. Echt reserveren of een echt account bestaat nog niet.
 - De tekst en prijzen van HUBO Vision zijn nog niet aangeleverd (gele plaatshouder).
-- Bewaarde antwoorden gelden per browser, niet per profiel. Als je als Emma oefent, zie je haar plan ook bij Karim. Een eigen plan vervangt het voorbeeld van dezelfde klus. Gebruik daarom het privévenster.
+- Bewaarde antwoorden worden per profiel in de browser bewaard. Heb je geoefend als Emma, dan staat haar eigen plan er nog en vervangt het het voorbeeld van dezelfde klus. Gebruik daarom het privévenster.
 
 ## Jouw feedback (invullen door Ilian)
 - Wat bevalt:
