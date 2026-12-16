@@ -26,6 +26,8 @@ function media(query) {
   }
   return out;
 }
+// Changed: desktop feedback 2026-12-16: the compact search applies to every screen size.
+const everywhere = css.replace(/@media[^{]+{((?:[^{}]+{[^}]*})*)\s*}/g, '');
 const phone = media('@media (max-width: 47.99em)');
 const has = (block, selector, declaration) =>
   [...block.matchAll(/([^{}]+){([^}]*)}/g)].some(
@@ -65,14 +67,14 @@ describe('mobile header', () => {
   });
 });
 
-describe('mobile search', () => {
+describe('compact search on every screen', () => {
   it('hides the label visually but keeps it for screen readers', () => {
-    expect(has(phone, '.search label', /clip:\s*rect/)).toBe(true);
-    expect(has(phone, '.search label', /display:\s*none/)).toBe(false);
+    expect(has(everywhere, '.search label', /clip:\s*rect/)).toBe(true);
+    expect(has(everywhere, '.search label', /display:\s*none/)).toBe(false);
   });
 
   it('shows the search button as a magnifier', () => {
-    expect(has(phone, '.search button::before', /mask:/)).toBe(true);
+    expect(has(everywhere, '.search button::before', /mask:/)).toBe(true);
   });
 });
 
@@ -106,6 +108,45 @@ describe('mobile menu (feedback Ilian, 2026-12-16)', () => {
 
   // The hidden text label is a second grid row, so the rows must be packed to center the icon.
   it.each(['.js .menu-toggle', '.js .profile-toggle', '.search button'])('%s centers its icon', (selector) => {
-    expect(has(phone, selector, /place-content:\s*center/)).toBe(true);
+    expect(has(selector === '.search button' ? everywhere : phone, selector, /place-content:\s*center/)).toBe(true);
+  });
+});
+
+describe('desktop header and hero (feedback Ilian, 2026-12-16)', () => {
+  const row = media('@media (min-width: 59em)');
+  const desktop = media('@media (min-width: 48em)');
+
+  it.each([
+    ['.site-header nav', /order:\s*1/],
+    ['.btn-start', /order:\s*2/],
+    ['.profile-menu', /order:\s*3/],
+  ])('orders %s as menu, project button, profile', (selector, rule) => {
+    expect(has(desktop, selector, rule)).toBe(true);
+  });
+
+  it('keeps everything on one row with the menu in the middle', () => {
+    expect(has(row, '.site-header', /flex-wrap:\s*nowrap/)).toBe(true);
+    expect(has(row, '.site-header nav', /margin:\s*0 auto/)).toBe(true);
+  });
+
+  it('opens the profile panel at the right edge', () => {
+    expect(has(desktop, '.js .profile-menu.is-ready .profile-panel', /right:\s*16px/)).toBe(true);
+  });
+
+  it('puts each sentence of the title on its own line', () => {
+    const d = load('index.html');
+    const lines = [...d.querySelectorAll('.hero h1 > span')].map((x) => x.textContent);
+    expect(lines).toEqual(['Beschrijf je klus.', 'Wij maken je plan.']);
+    expect(has(everywhere, '.hero h1 > span', /display:\s*block/)).toBe(true);
+  });
+
+  it('asks for the job idea with the new copy', () => {
+    const d = load('index.html');
+    expect(d.querySelector('label[for="hero-klus"]').textContent).toBe('Beschrijf je klusidee hier!');
+  });
+
+  it('makes the second action a compact button', () => {
+    expect(has(desktop, '.hero-actions .btn-secondary', /min-height:\s*44px/)).toBe(true);
+    expect(has(desktop, '.hero-actions .btn-secondary', /font-size:\s*1rem/)).toBe(true);
   });
 });
