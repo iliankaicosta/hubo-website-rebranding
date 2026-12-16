@@ -483,7 +483,7 @@ Test cases:
 - Kleine toegankelijkheidspunten uit de reviews staan in `docs/project/feedback.md`.
 
 ## Nieuwe story uit de bouw van US-03.10
-- **Pauzeknop voor het animatiepaneel:** het visueel plan noemt een pauzeknop in het paneel (ook WCAG 2.2.2, beweging langer dan 5 seconden); ze zat niet in de tests van US-03.10.
+- **Pauzeknop voor het animatiepaneel:** het visueel plan noemt een pauzeknop in het paneel (ook WCAG 2.2.2, beweging langer dan 5 seconden); ze zat niet in de tests van US-03.10. **In review** (2026-12-16, `tests/planner-pause.test.js`): klein rondje rechtsonder in de tekening.
 
 ## Ideeën voor later
 - Foto-upload en LiDAR-scan als invoer van de klusplanner (besloten: later, 2026-12-13)
