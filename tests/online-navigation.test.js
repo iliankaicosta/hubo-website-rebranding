@@ -73,7 +73,7 @@ describe('US-01.4 "komt eraan" pages and navigation', () => {
     ]);
     expect(links).toEqual([
       ['Home', './'],
-      ['Mijn project', 'klusplanner.html'],
+      ['Mijn projecten', 'mijn-projecten.html'], // Changed: US-03.8
       ['Inspiratie en uitleg', 'inspiratie.html'],
       ['Producten', 'producten.html'],
       ['Winkels en advies', 'winkel.html'],
@@ -90,8 +90,8 @@ describe('US-01.4 "komt eraan" pages and navigation', () => {
 
   it.each(htmlFiles)('TC-01.4.d: %s marks exactly its own menu item as current', (file) => {
     const current = [...doc(file).querySelectorAll('nav[aria-label="Hoofdmenu"] a[aria-current="page"]')];
-    // Changed: US-03.9 deel 3: klusplan.html is part of the "Mijn project" section.
-    const own = file === 'index.html' ? './' : file === 'klusplan.html' ? 'klusplanner.html' : file;
+    // Changed: US-03.8: klusplanner.html and klusplan.html are part of the "Mijn projecten" section.
+    const own = file === 'index.html' ? './' : ['klusplanner.html', 'klusplan.html'].includes(file) ? 'mijn-projecten.html' : file;
     expect(current.map((a) => a.getAttribute('href'))).toEqual([own]);
   });
 

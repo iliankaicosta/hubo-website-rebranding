@@ -21,7 +21,8 @@ const htmlFiles = readdirSync(src).filter((f) => f.endsWith('.html'));
 const mainJs = readFileSync(resolve(src, 'js/main.js'), 'utf8');
 const css = readFileSync(resolve(src, 'css/styles.css'), 'utf8');
 
-const MENU_ITEMS = ['Home', 'Mijn project', 'Inspiratie en uitleg', 'Producten', 'Winkels en advies'];
+// Changed: US-03.8: the menu item is called "Mijn projecten".
+const MENU_ITEMS = ['Home', 'Mijn projecten', 'Inspiratie en uitleg', 'Producten', 'Winkels en advies'];
 
 function load(file) {
   const html = readFileSync(resolve(src, file), 'utf8');
