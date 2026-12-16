@@ -118,11 +118,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .hero-planner button { font-size: 1.25rem; cursor: pointer; }
 .hero-planner-host { margin-bottom: 16px; }
 .hero-planner-host .planner { padding: 0; }
-.match-hint { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; padding: 8px 16px; background: var(--color-blue-10); border-radius: 4px; }
-.match-row { display: flex; align-items: baseline; gap: 12px; min-height: 32px; }
-.match-row dt { flex: none; min-width: 5em; font-weight: 700; color: var(--color-blue); }
-.match-row dt::before { content: "\2713"; margin-right: 8px; }
-.match-row dd { margin: 0; color: var(--color-text); }
 .klus-card { margin: 8px 0; padding: 8px 12px; background: var(--color-blue-10); border-radius: 4px; }
 .klus-card p { margin: 0; }
 .klus-card-label { font-size: 0.875rem; font-weight: 700; color: var(--color-blue); }

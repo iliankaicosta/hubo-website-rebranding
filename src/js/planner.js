@@ -27,7 +27,6 @@ export function initPlanner({ document, data, search = '', container }) {
   // Recognition only applies when the visitor typed a wish and did not choose a project already.
   const match = klus && !known(requested) ? matchProjects(klus, data.projects) : null;
   const recognised = match?.best ?? null;
-  const ROOM_NAMES = { slaapkamer: 'slaapkamer', living: 'living', badkamer: 'badkamer' };
   const state = {
     step: 1,
     project: known(requested) ? requested : (recognised?.id ?? ''),
@@ -343,14 +342,6 @@ export function initPlanner({ document, data, search = '', container }) {
           select.focus();
         }, 'planner-other');
         body.push(other);
-      }
-      if (recognised && state.project === recognised.id) {
-        // A small checklist: topic and answer, no running text.
-        const row = (term, answer) => el('div', { className: 'match-row' }, el('dt', {}, term), el('dd', {}, answer));
-        const hint = el('dl', { className: 'match-hint' }, row('Klus', recognised.name));
-        hint.setAttribute('aria-label', 'Dit herken ik uit je tekst');
-        if (match.room) hint.append(row('Ruimte', ROOM_NAMES[match.room] ?? match.room));
-        body.unshift(hint);
       }
     } else if (state.step === 2) {
       title = 'Hoe groot is je ruimte?';
