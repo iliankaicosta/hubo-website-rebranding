@@ -287,3 +287,22 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 }
 /* The painted wall fills the stage; the plain drawing stays in the page for its accessible name. */
 .room-stage:has(.room-paint) .room-drawing { opacity: 0; }
+
+/* Mijn klusplan: summary chips and the material list. */
+.plan-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 8px 16px; list-style: none; }
+.plan-chips li { padding: 6px 12px; background: var(--color-blue-10); color: var(--color-text); border: 1px solid var(--color-blue-20); border-radius: 999px; }
+.plan-section { box-sizing: border-box; max-width: 52em; padding: 8px 16px 16px; }
+.plan-section h2 { margin: 8px 0 12px; color: var(--color-blue); }
+.plan-materials { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.plan-materials th, .plan-materials td { padding: 8px 3px; text-align: left; vertical-align: top; overflow-wrap: break-word; hyphens: auto; border-bottom: 1px solid var(--color-blue-20); }
+.plan-materials th:first-child, .plan-materials td:first-child { padding-left: 0; }
+.plan-materials th:last-child, .plan-materials td:last-child { padding-right: 0; text-align: right; white-space: nowrap; }
+.plan-materials thead th { color: var(--color-blue); font-size: 0.75rem; vertical-align: bottom; }
+.plan-materials tbody td:first-child { font-weight: 700; }
+.plan-stock { display: block; margin-top: 2px; font-size: 0.75rem; font-weight: 400; }
+.plan-total > * { border-top: 2px solid var(--color-blue); border-bottom: 0; color: var(--color-blue); font-family: var(--font-heading); font-weight: 900; font-size: 1.125rem; }
+@media (min-width: 48em) {
+  .plan-materials { font-size: 1rem; }
+  .plan-materials th, .plan-materials td { padding: 10px 8px; }
+  .plan-materials thead th, .plan-stock { font-size: 0.875rem; }
+}

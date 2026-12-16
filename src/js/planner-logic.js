@@ -101,3 +101,44 @@ export function getStepQuestions(projectId) {
   if (!questions) throw new Error(`Onbekend project: ${projectId}`);
   return questions;
 }
+
+// Material list (US-03.5): product id and how many of it a job of this size needs.
+const perimeterM = ({ widthCm, heightCm }) => (2 * (widthCm + heightCm)) / 100;
+const MATERIAL_RULES = {
+  'muur-schilderen': {
+    p01: ({ area }) => roundUp(area / 50),
+    p02: ({ area }) => roundUp(area / 50),
+    p03: () => 2,
+    p04: (size) => roundUp(perimeterM(size) / 50),
+    p05: () => 2,
+  },
+  'laminaat-leggen': {
+    p06: ({ area }) => roundUp((area * 1.1) / 2.2),
+    p07: ({ area }) => roundUp(area / 10),
+    p08: (size) => roundUp(perimeterM(size) / 2.4),
+  },
+  'rek-ophangen': {
+    p09: ({ widthCm }) => Math.max(1, roundUp(widthCm / 80)),
+    p10: () => 1,
+  },
+  'badkamer-betegelen': {
+    p11: ({ area }) => roundUp(area * 1.1),
+    p12: ({ area }) => roundUp(area / 5),
+    p13: ({ area }) => roundUp(area / 10),
+    p14: ({ area }) => roundUp(area / 10),
+  },
+};
+
+const toCents = (amount) => Math.round(amount * 100) / 100;
+
+export function buildMaterials(projectId, widthCm, heightCm, mockdata) {
+  const rules = MATERIAL_RULES[projectId];
+  if (!rules) throw new Error(`Onbekend project: ${projectId}`);
+  const size = { widthCm, heightCm, area: (widthCm * heightCm) / 10000 };
+  const lines = Object.entries(rules).map(([id, rule]) => {
+    const { name, price, aisle, shelf, stock } = mockdata.products.find((p) => p.id === id);
+    const quantity = rule(size);
+    return { id, name, quantity, unitPrice: price, lineTotal: toCents(quantity * price), aisle, shelf, stock };
+  });
+  return { lines, total: toCents(lines.reduce((sum, line) => sum + line.lineTotal, 0)), areaM2: size.area };
+}

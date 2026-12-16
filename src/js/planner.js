@@ -1,6 +1,7 @@
 // Klusplanner screen (US-03.2): four steps, one question at a time.
 import { matchProjects } from './match-projects.js';
 import { createRoomPanel } from './panel.js';
+import { savePlan } from './plan-store.js';
 import { validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
@@ -212,6 +213,21 @@ export function initPlanner({ document, data, search = '', container }) {
     return el('section', { className: 'your-steps' }, el('h2', {}, 'Jouw stappen'), el('p', { className: 'step-count' }, `Stap ${state.step} van ${TOTAL_STEPS}`), list);
   }
 
+  function saveAnswers() {
+    const { project, answer3, answer4, level } = state;
+    try {
+      savePlan(win.localStorage, { project, width: parseMeters(state.width), height: parseMeters(state.height), answer3, answer4, level });
+    } catch {
+      /* storage blocked: the klusplan page shows its empty state */
+    }
+  }
+
+  function planLink() {
+    const link = el('a', { href: 'klusplan.html', className: 'btn-primary' }, 'Bekijk mijn klusplan');
+    link.addEventListener('click', saveAnswers);
+    return link;
+  }
+
   function stepContent() {
     const alert = el('div', { className: 'form-alert', role: 'alert' });
     const nav = el('div', { className: 'planner-nav' });
@@ -307,7 +323,7 @@ export function initPlanner({ document, data, search = '', container }) {
           el('h3', {}, 'Dit heb je nodig'),
           el('p', {}, `Voor ${plan.areaM2.toFixed(1).replace('.', ',')} m²: ${plan.quantity} ${UNIT_TEXT[plan.unit]}`)
         ),
-        el('a', { href: 'klusplan.html', className: 'btn-primary' }, 'Bekijk mijn klusplan'),
+        planLink(),
         el('p', {}, el('a', { href: 'winkel.html' }, 'Liever hulp? Praat met een adviseur')),
       ];
     }

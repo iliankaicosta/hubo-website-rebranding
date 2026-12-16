@@ -230,7 +230,7 @@ Test cases:
 **PRD:** §3 (Mijn klusplan) · **Status:** Klaar om te bouwen · **Ronde:** T3 (ronde 4)
 
 Acceptatiecriteria:
-- [ ] Blok Materiaallijst toont producten met prijs en voorraad in de gekozen winkel.
+- [x] Blok Materiaallijst toont producten met prijs en voorraad in de gekozen winkel. (Deel A: gebouwd met mockvoorraad; een winkel kiezen kan nog niet.)
 - [ ] Blok Stappen toont stappen met een ondertitelde video-plaats (mock).
 - [ ] Zijkolom toont richtprijs en de knoppen "Reserveer mijn klusbox", "Bewaar mijn plan" en "Vraag advies of vakman".
 - [ ] "Reserveer mijn klusbox" en "Bewaar mijn plan" tonen een conceptmelding en een QR-code, geen echt account of betaling.
