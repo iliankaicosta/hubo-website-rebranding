@@ -1,7 +1,8 @@
 // Klusplanner screen (US-03.2): four steps, one question at a time.
 import { matchProjects } from './match-projects.js';
 import { createRoomPanel } from './panel.js';
-import { savePlan, loadPlan } from './plan-store.js';
+import { savePlan, loadPlan, saveDraft, loadDraft, clearDraft } from './plan-store.js';
+import { findProfile, getStoredProfileId } from './profile.js';
 import { validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
@@ -40,13 +41,24 @@ export function initPlanner({ document, data, search = '', container }) {
     notFound: Boolean(requested) && !known(requested),
   };
 
-  // "Wijzig mijn antwoorden" on the klusplan page: start from the saved answers.
-  let saved = null;
-  if (params.has('wijzig')) {
-    try { saved = loadPlan(win.localStorage); } catch { /* storage blocked: a fresh planner */ }
+  // Answers to resume: the visitor's own work first, then the example job of the active profile.
+  function resumable(id) {
+    const own = [loadDraft(win.localStorage), loadPlan(win.localStorage)].find((work) => work?.project === id);
+    if (own) return own;
+    const example = findProfile(data, getStoredProfileId(win.localStorage))?.projects.find((p) => p.projectId === id);
+    const answers = example?.draft ?? example?.plan;
+    return answers ? { project: id, answer3: '', answer4: '', level: '', ...answers } : null;
   }
+
+  // "Wijzig mijn antwoorden" (?wijzig) and "Hervat" (?hervat=<project>) start from saved answers.
+  let saved = null;
+  try {
+    if (params.has('wijzig')) saved = loadPlan(win.localStorage);
+    else if (known(params.get('hervat'))) saved = resumable(params.get('hervat'));
+  } catch { /* storage blocked: a fresh planner */ }
   if (saved) {
-    Object.assign(state, saved, { width: formatMeters(saved.width), height: formatMeters(saved.height), sizesStarted: true });
+    const { project, answer3, answer4, level } = saved;
+    Object.assign(state, { project, answer3, answer4, level }, { width: formatMeters(saved.width), height: formatMeters(saved.height), sizesStarted: true });
   }
 
   const root = document.createElement('div');
@@ -222,10 +234,24 @@ export function initPlanner({ document, data, search = '', container }) {
     return el('section', { className: 'your-steps' }, el('h2', {}, 'Jouw stappen'), el('p', { className: 'step-count' }, `Stap ${state.step} van ${TOTAL_STEPS}`), list);
   }
 
-  function saveAnswers() {
+  function answers() {
     const { project, answer3, answer4, level } = state;
+    return { project, width: parseMeters(state.width), height: parseMeters(state.height), answer3, answer4, level };
+  }
+
+  function keepDraft() {
+    if (state.step < 2 || check(2)) return;
     try {
-      savePlan(win.localStorage, { project, width: parseMeters(state.width), height: parseMeters(state.height), answer3, answer4, level });
+      saveDraft(win.localStorage, { ...answers(), step: state.step });
+    } catch {
+      /* storage blocked: the planner works without a draft */
+    }
+  }
+
+  function saveAnswers() {
+    try {
+      savePlan(win.localStorage, answers());
+      if (loadDraft(win.localStorage)?.project === state.project) clearDraft(win.localStorage);
     } catch {
       /* storage blocked: the klusplan page shows its empty state */
     }
@@ -360,6 +386,7 @@ export function initPlanner({ document, data, search = '', container }) {
     state.step = step;
     win.location.hash = `#stap-${step}`;
     render(true);
+    keepDraft(); // after render: step 2 fills in its default sizes
   }
 
   // Back button or typed URL: show the step from the hash and keep the answers.

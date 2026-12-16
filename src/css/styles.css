@@ -349,3 +349,26 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 @media (min-width: 62em) {
   .plan-columns { display: grid; grid-template-columns: 1.2fr 1fr; align-items: start; }
 }
+
+/* Mijn projecten (US-03.8) */
+.projects-section { box-sizing: border-box; max-width: 72em; padding: 8px 16px 16px; }
+.projects-section h2 { margin: 8px 0 12px; color: var(--color-blue); }
+.projects-section p { margin: 0 0 12px; }
+.projects-done { background: var(--color-blue-10); border-radius: 4px; }
+.projects-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.project-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; overflow-wrap: anywhere; }
+.project-card img { display: block; width: 100%; height: 96px; object-fit: cover; border-radius: 4px; }
+.project-card h3 { margin: 0; color: var(--color-blue); }
+.project-card p { margin: 0; }
+.project-meta { font-size: 0.875rem; }
+.project-status { padding: 6px 12px; background: var(--color-blue-10); border: 1px solid var(--color-blue-20); border-radius: 999px; }
+.project-progress { display: flex; gap: 4px; width: 100%; }
+.project-progress span { flex: 1; height: 8px; border-radius: 4px; background: var(--color-blue-20); }
+.project-progress span.is-done { background: var(--color-blue); }
+.project-card .btn-primary { margin-top: auto; }
+.project-new { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-height: 120px; padding: 16px; color: var(--color-blue); text-align: center; text-decoration: none; border: 2px dashed var(--color-blue); border-radius: 4px; }
+.project-new strong { font-family: var(--font-heading); font-weight: 900; font-size: 1.125rem; }
+.projects-profiles { display: flex; flex-wrap: wrap; gap: 12px; }
+.projects-profiles button { cursor: pointer; }
+@media (min-width: 48em) { .projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 62em) { .projects-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

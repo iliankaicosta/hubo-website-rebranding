@@ -9,7 +9,7 @@ Afspraak: alle tekst is Nederlands, alle gegevens zijn mockdata, kleuren en lett
 | --- | --- | --- | --- | --- |
 | UC-01 | Basis van de site (huisstijl, menu, footer, online, toegankelijkheid) | 5 | ja | In review (US-01.1 tot US-01.4), Klaar om te bouwen (US-01.5) |
 | UC-02 | Een bezoeker start vanaf de home | 2 | ja | In review (US-02.1), Bezig (US-02.3) |
-| UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 6 | ja | In review (US-03.1, US-03.2, US-03.7, US-03.9), In review (US-03.3, US-03.10, US-03.11), In review (US-03.5), Klaar om te bouwen (US-03.8) |
+| UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 6 | ja | In review (US-03.1, US-03.2, US-03.7, US-03.9), In review (US-03.3, US-03.10, US-03.11), In review (US-03.5), In review (US-03.8) |
 | UC-04 | Een bezoeker zoekt winkel, advies en vakmensen | 2 | ja | Idee |
 | UC-05 | Een klant gebruikt zijn klusplan in de winkel (mobiel) | 5 | ja | Idee |
 
@@ -423,10 +423,11 @@ Test cases:
 
 ### US-03.8: Mijn projecten
 **Als** bezoeker **wil ik** al mijn klussen zien, **zodat ik** kan verdergaan of een afgerond plan bekijken. **Ronde:** T3 (21 dec)
+**Status:** In review
 
 Acceptatiecriteria:
-- [ ] Het menu heet "Mijn projecten" en opent een overzicht met lopende en afgeronde klussen, elk met status.
-- [ ] "Hervat" opent de planner op de juiste stap; "+ Nieuw project" leidt naar de planner.
+- [x] Het menu heet "Mijn projecten" en opent een overzicht met lopende en afgeronde klussen, elk met status.
+- [x] "Hervat" opent de planner op de juiste stap; "+ Nieuw project" leidt naar de planner.
 
 Test cases:
 - TC-03.8.a: Gegeven profiel Karim, wanneer ik de pagina lees, dan staan er 1 lopend en 1 afgerond project.

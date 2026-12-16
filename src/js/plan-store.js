@@ -2,26 +2,55 @@
 import { getStoredProfileId } from './profile.js';
 import { MIN_CM, MAX_CM, getStepQuestions } from './planner-logic.js';
 
-const keyFor = (storage) => `hubo-plan:${getStoredProfileId(storage) ?? 'gast'}`;
+const owner = (storage) => getStoredProfileId(storage) ?? 'gast';
+const keyFor = (storage) => `hubo-plan:${owner(storage)}`;
+const draftKeyFor = (storage) => `hubo-draft:${owner(storage)}`;
 const isSize = (value) => typeof value === 'number' && value >= MIN_CM && value <= MAX_CM;
 const text = (value) => (typeof value === 'string' ? value : '');
 
-export function savePlan(storage, plan) {
+function save(key, storage, value) {
   try {
-    storage.setItem(keyFor(storage), JSON.stringify(plan));
+    storage.setItem(key(storage), JSON.stringify(value));
     return true;
   } catch {
     return false;
   }
 }
 
+function parse({ project, width, height, answer3, answer4, level }) {
+  getStepQuestions(project); // throws for an unknown project
+  if (!isSize(width) || !isSize(height)) return null;
+  return { project, width, height, answer3: text(answer3), answer4: text(answer4), level: text(level) };
+}
+
+export const savePlan = (storage, plan) => save(keyFor, storage, plan);
+
 export function loadPlan(storage) {
   try {
-    const { project, width, height, answer3, answer4, level } = JSON.parse(storage.getItem(keyFor(storage)));
-    getStepQuestions(project); // throws for an unknown project
-    if (!isSize(width) || !isSize(height)) return null;
-    return { project, width, height, answer3: text(answer3), answer4: text(answer4), level: text(level) };
+    return parse(JSON.parse(storage.getItem(keyFor(storage))));
   } catch {
     return null;
+  }
+}
+
+// The unfinished planner (US-03.8): the same answers plus the step the visitor reached.
+export const saveDraft = (storage, draft) => save(draftKeyFor, storage, draft);
+
+export function loadDraft(storage) {
+  try {
+    const stored = JSON.parse(storage.getItem(draftKeyFor(storage)));
+    const answers = parse(stored);
+    const { step } = stored;
+    return answers && Number.isInteger(step) && step >= 1 && step <= 4 ? { ...answers, step } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearDraft(storage) {
+  try {
+    storage.removeItem(draftKeyFor(storage));
+  } catch {
+    /* storage blocked: there is no draft to clear */
   }
 }

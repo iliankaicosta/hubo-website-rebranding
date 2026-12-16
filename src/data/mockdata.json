@@ -474,11 +474,28 @@
       "projects": [
         {
           "projectId": "muur-schilderen",
-          "status": "lopend"
+          "status": "lopend",
+          "title": "Slaapkamermuur schilderen",
+          "draft": {
+            "width": 460,
+            "height": 260,
+            "answer3": "Een muur met oude verf",
+            "level": "Beginner",
+            "step": 3
+          }
         },
         {
           "projectId": "rek-ophangen",
-          "status": "afgerond"
+          "status": "afgerond",
+          "title": "Wandrek in de hal",
+          "statusLabel": "Afgerond op 14 oktober",
+          "plan": {
+            "width": 120,
+            "height": 200,
+            "answer3": "Gipsplaten muur",
+            "answer4": "Lichte spullen, zoals boeken",
+            "level": "Beginner"
+          }
         }
       ]
     },
@@ -489,11 +506,26 @@
       "projects": [
         {
           "projectId": "laminaat-leggen",
-          "status": "lopend"
+          "status": "lopend",
+          "title": "Living: laminaat",
+          "plan": {
+            "width": 500,
+            "height": 400,
+            "answer3": "Kale betonvloer",
+            "answer4": "Recht, evenwijdig aan de muur",
+            "level": "Gemiddeld"
+          }
         },
         {
           "projectId": "muur-schilderen",
-          "status": "lopend"
+          "status": "lopend",
+          "title": "Gang schilderen",
+          "draft": {
+            "width": 360,
+            "height": 250,
+            "level": "Gemiddeld",
+            "step": 2
+          }
         }
       ]
     },
@@ -504,11 +536,28 @@
       "projects": [
         {
           "projectId": "badkamer-betegelen",
-          "status": "lopend"
+          "status": "lopend",
+          "title": "Badkamerwand betegelen",
+          "plan": {
+            "width": 300,
+            "height": 250,
+            "answer3": "Alleen de wand",
+            "answer4": "Grijs",
+            "level": "Gevorderd"
+          }
         },
         {
           "projectId": "muur-schilderen",
-          "status": "afgerond"
+          "status": "afgerond",
+          "title": "Muur in de hal",
+          "statusLabel": "Afgerond op 2 november",
+          "plan": {
+            "width": 400,
+            "height": 260,
+            "answer3": "Een gladde, gepleisterde muur",
+            "answer4": "Mat",
+            "level": "Gevorderd"
+          }
         }
       ]
     }

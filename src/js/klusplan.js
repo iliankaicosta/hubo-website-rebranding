@@ -1,8 +1,8 @@
 // Page "Mijn klusplan" (US-03.5): summary of the answers and the material list.
-import { buildMaterials } from './planner-logic.js';
+import { buildMaterials, formatMeters } from './planner-logic.js';
 import { loadPlan } from './plan-store.js';
+import { findProfile, getStoredProfileId } from './profile.js';
 import { createRoomPanel } from './panel.js';
-import { formatMeters } from './planner-logic.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 const COLUMNS = ['Product', 'Aantal', 'Waar in de winkel', 'Prijs'];
@@ -10,8 +10,14 @@ const COLUMNS = ['Product', 'Aantal', 'Waar in de winkel', 'Prijs'];
 // One profile listener per document, also when the page is started again.
 const listeners = new WeakMap();
 
-export async function initKlusplan({ document, data, storage }) {
+export async function initKlusplan({ document, data, storage, search = '' }) {
   const main = document.getElementById('inhoud');
+  const exampleId = new URLSearchParams(search).get('voorbeeld');
+  // "?voorbeeld=<project>" shows the plan of an example job of the active profile, without saving it.
+  function examplePlan() {
+    const example = findProfile(data, getStoredProfileId(storage))?.projects.find((p) => p.projectId === exampleId);
+    return example?.plan ? { project: exampleId, ...example.plan } : null;
+  }
 
   function el(tag, props = {}, ...children) {
     const node = document.createElement(tag);
@@ -141,7 +147,7 @@ export async function initKlusplan({ document, data, storage }) {
     );
   }
 
-  function planContent(plan) {
+  function planContent(plan, editHref) {
     const project = data.projects.find((p) => p.id === plan.project);
     const advisor = data.advisors.find((a) => a.id === project.advisorId);
     const store = data.stores.find((s) => s.id === advisor.storeId);
@@ -151,7 +157,7 @@ export async function initKlusplan({ document, data, storage }) {
     return [
       el('h1', {}, `Jouw klusplan: ${project.name.replace(/^Een /, '').toLowerCase()}`),
       el('ul', { className: 'plan-chips' }, ...chips.map((chip) => el('li', {}, chip))),
-      el('p', { className: 'plan-edit' }, el('a', { href: 'klusplanner.html?wijzig=1' }, 'Wijzig mijn antwoorden')),
+      el('p', { className: 'plan-edit' }, el('a', { href: editHref }, 'Wijzig mijn antwoorden')),
       el('div', { className: 'plan-columns' }, materialsSection(lines, total), endResult(plan, advisor)),
       stepsSection(project.steps, level, advisor),
       helpSection(advisor),
@@ -161,10 +167,11 @@ export async function initKlusplan({ document, data, storage }) {
   }
 
   function render() {
-    const plan = loadPlan(storage);
+    const example = examplePlan();
+    const plan = example ?? loadPlan(storage);
     main.replaceChildren(
       ...(plan
-        ? planContent(plan)
+        ? planContent(plan, example ? `klusplanner.html?hervat=${exampleId}` : 'klusplanner.html?wijzig=1')
         : [el('h1', {}, 'Mijn klusplan'), el('p', {}, 'Je hebt nog geen klusplan.'), plannerLink('Maak je klusplan in de klusplanner')])
     );
   }
@@ -187,7 +194,7 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
       if (!response.ok) throw new Error(response.status);
       return response.json();
     })
-    .then((data) => initKlusplan({ document, data, storage }))
+    .then((data) => initKlusplan({ document, data, storage, search: window.location.search }))
     .catch(() => {
       document.getElementById('inhoud').append(
         Object.assign(document.createElement('p'), { role: 'status', textContent: 'Je klusplan kan nu niet laden. Probeer het later opnieuw of vraag een adviseur.' })
