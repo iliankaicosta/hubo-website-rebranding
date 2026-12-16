@@ -20,7 +20,13 @@ async function initHero() {
   }
 }
 
-async function loadData() {
+let dataPromise;
+function loadData() {
+  dataPromise ??= fetchData();
+  return dataPromise;
+}
+
+async function fetchData() {
   try {
     const response = await fetch('data/mockdata.json');
     if (!response.ok) throw new Error(response.status);

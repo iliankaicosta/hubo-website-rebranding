@@ -16,6 +16,10 @@ export function initProfileMenu(document, storage, data) {
     panel.querySelectorAll('button[data-profile]').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.profile === id));
     });
+    document.querySelectorAll('[data-greeting]').forEach((el) => {
+      el.textContent = id ? `Dag ${label(id)}` : '';
+      el.hidden = !id;
+    });
   };
 
   show(getStoredProfileId(storage));

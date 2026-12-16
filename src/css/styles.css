@@ -111,9 +111,19 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .klus-card { margin: 8px 0; padding: 8px 12px; background: var(--color-blue-10); border-radius: 4px; }
 .klus-card p { margin: 0; }
 .klus-card-label { font-size: 0.875rem; font-weight: 700; color: var(--color-blue); }
-.hero img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.hero [hidden] { display: none; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.hero-greeting { margin: 0 0 8px; font-size: 1.25rem; font-weight: 700; color: var(--color-blue); }
+.hero-advisor { position: relative; justify-self: center; width: 100%; max-width: 12rem; margin: 0; }
+.hero-advisor img { display: block; width: 100%; height: auto; background: var(--color-blue-10); border-radius: 12px; }
+.hero-advisor figcaption { width: fit-content; margin: 8px auto 0; padding: 8px 12px; background: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: 4px; }
 @media (min-width: 48em) {
   .hero h1 { font-size: 3rem; }
+  .hero-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; }
+  /* The planner brings its own advisor and needs the full width. */
+  .hero-grid:has(> .hero-advisor[hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .hero-advisor { max-width: 26rem; }
+  .hero-advisor figcaption { position: absolute; left: 12px; bottom: 12px; margin: 0; }
   .hero-actions { flex-direction: row; }
   .btn-primary, .btn-secondary { display: inline-block; }
   .hero-planner { max-width: 36em; }

@@ -45,18 +45,26 @@
       <p role="status" class="search-status"></p>
     </form>
     <section class="hero">
-      <p class="hero-baseline">Doe-het-zelf, maar niet alleen.</p>
-      <h1>Beschrijf je klus. Wij maken je plan.</h1>
-      <p class="hero-sub">Met de HUBO-projectplanner.</p>
-      <form class="hero-planner" action="klusplanner.html" method="get">
-        <label for="hero-klus">Welke klus wil je doen?</label>
-        <textarea id="hero-klus" name="klus" rows="3" placeholder="Bijvoorbeeld: ik wil mijn woonkamer schilderen…"></textarea>
-        <button type="submit" class="btn-primary">Maak mijn plan</button>
-      </form>
-      <div class="hero-actions">
-        <a href="winkel.html" class="btn-secondary">Praat met mijn winkel</a>
+      <div class="hero-grid">
+        <div class="hero-text">
+          <p class="hero-baseline">Doe-het-zelf, maar niet alleen.</p>
+          <p class="hero-greeting" data-greeting hidden></p>
+          <h1>Beschrijf je klus. Wij maken je plan.</h1>
+          <p class="hero-sub">Met de HUBO-projectplanner.</p>
+          <form class="hero-planner" action="klusplanner.html" method="get">
+            <label for="hero-klus">Welke klus wil je doen?</label>
+            <textarea id="hero-klus" name="klus" rows="3" maxlength="500" placeholder="Bijvoorbeeld: ik wil mijn woonkamer schilderen…"></textarea>
+            <button type="submit" class="btn-primary">Maak mijn plan</button>
+          </form>
+          <div class="hero-actions">
+            <a href="winkel.html" class="btn-secondary">Praat met mijn winkel</a>
+          </div>
+        </div>
+        <figure class="hero-advisor">
+          <img src="assets/images/advisor-sofie.svg" alt="Illustratie van Sofie, adviseur verf en wandafwerking">
+          <figcaption><strong>Sofie</strong>, verfafdeling</figcaption>
+        </figure>
       </div>
-      <img src="assets/images/hero-placeholder.svg" alt="Plaatshouder: hier komt een beeld van een klusser samen met een HUBO-adviseur">
     </section>
   </main>
   <footer class="site-footer on-dark">

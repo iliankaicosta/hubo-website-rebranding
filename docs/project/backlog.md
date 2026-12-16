@@ -132,11 +132,11 @@ Test cases:
 
 ### US-02.3: Hero met projectomschrijving en persoonlijke adviseur
 **Als** bezoeker **wil ik** op de home mijn project in eigen woorden beschrijven en meteen een echte adviseur van mijn winkel zien die mij helpt, **zodat ik** me geholpen voel door een mens en dezelfde persoon in de winkel terugvind.
-**PRD:** §4 (menselijk en warm) · **Status:** Bezig (rest: Sofie in de hero en Emma begroeten, ronde 4) · **Ronde:** T2 (18 dec), op voorstel van Ilian (2026-12-15)
+**PRD:** §4 (menselijk en warm) · **Status:** In review · **Ronde:** T2 (18 dec), op voorstel van Ilian (2026-12-15)
 
 Acceptatiecriteria:
 - [ ] De hero toont een duidelijk tekstvak "Vertel wat je wilt klussen" met een knop.
-- [ ] Naast het tekstvak staat een visual (illustratie of foto, plaatshouder tot Ilian kiest) van een adviseur met naam en afdeling, bv. "Sofie, verfafdeling" voor een verfklus.
+- [x] Naast het tekstvak staat een visual (illustratie of foto, plaatshouder tot Ilian kiest) van een adviseur met naam en afdeling, bv. "Sofie, verfafdeling" voor een verfklus.
 - [ ] De omschrijving wordt herkend op trefwoorden (verven, laminaat, rek, tegels) en kiest een van de 4 projecten; de adviseur past zich aan het project aan (uit mockdata).
 - [ ] Wordt niets herkend, dan opent de planner met de projectkeuze en een algemene adviseur, zonder foutmelding.
 - [ ] Die adviseur is dezelfde persoon als in de planner en op de winkelpagina ("In jouw winkel helpt Sofie je verder").
