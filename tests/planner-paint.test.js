@@ -1,18 +1,14 @@
-// Ronde 4, story 1, behaviour B: paint roller and the Vlak / Met textuur switch (US-03.10).
+// Ronde 4, story 1, behaviour B: paint roller (US-03.10).
 //
 // Conventions (the build must follow these):
 // - Only for muur-schilderen, inside figure.room-panel > .room-stage:
 //   div.room-paint[aria-hidden="true"] with exactly five .paint-lane (left to right) and one .paint-roller;
 //   the roller contains .roller-drum, .roller-stem (steel) and .roller-handle (black).
-// - The switch is .paint-switch inside figure.room-panel (outside .room-paint and outside the aria-hidden caption):
-//   two button[type="button"] "Vlak" and "Met textuur" with aria-pressed.
-// - figure.room-panel[data-style="textuur"|"vlak"], default "textuur".
-// - For other jobs .room-paint and .paint-switch are not in the document.
+// - No Vlak / Met textuur switch: the paint is always flat (feedback Ilian 2026-12-16).
 // - Size changes never detach or replace .room-paint (re-inserting a node restarts its CSS animation).
 // - Animations: literal 6s, infinite, with easing. Every lane has its own @keyframes that goes from
 //   clip-path inset(0 0 100% 0) to inset(0 0 0 0), one lane after the other. The roller @keyframes use
 //   translate(X%, ...) with X = 0, 100, 200, 300, 400 (the roller is one lane wide).
-// - Texture is a gradient in background(-image) on .paint-lane itself, only under data-style="textuur".
 // - Tokens in :root: --color-product-paint (lanes), --color-product-steel (stem); the handle uses --color-black.
 // - Below 56.25em (900px) the drawing comes before .planner-main visually (for example .planner-side
 //   display: contents and .room-panel order: -1); from 56.25em it stays in the right column, above the advisor.
@@ -69,12 +65,6 @@ const lanes = (w) => {
   return found;
 };
 const roller = (w) => get(w, '.room-paint .paint-roller');
-const choice = (w, name) => {
-  const b = [...get(w, 'figure.room-panel .paint-switch').querySelectorAll('button')].find((x) => flat(x.textContent) === name);
-  expect(b, `button "${name}" in .paint-switch`).toBeTruthy();
-  return b;
-};
-
 // --- A tiny CSS reader: enough to resolve which declarations apply to an element in the rendered page. ---
 function blocks(css) {
   const out = [];
@@ -156,11 +146,6 @@ describe.each([
     expect(paint(w).querySelectorAll('.paint-roller')).toHaveLength(1);
   });
 
-  it('a wall painting job shows the switch with Vlak and Met textuur', async () => {
-    const w = await start();
-    choice(w, 'Vlak');
-    choice(w, 'Met textuur');
-  });
 });
 
 describe('the animation belongs to the job (TC-03.10.a)', () => {
@@ -169,10 +154,9 @@ describe('the animation belongs to the job (TC-03.10.a)', () => {
     for (const part of ['.roller-drum', '.roller-stem', '.roller-handle']) expect(roller(w).querySelector(part), part).not.toBeNull();
   });
 
-  it.each(['laminaat-leggen', 'badkamer-betegelen', 'rek-ophangen'])('changing the job to %s takes the roller and the switch away', async (project) => {
+  it.each(['laminaat-leggen', 'badkamer-betegelen', 'rek-ophangen'])('changing the job to %s takes the roller away', async (project) => {
     const w = await step2();
     roller(w);
-    choice(w, 'Vlak');
     btn(w, 'Terug').click();
     const select = get(w, '#project');
     select.value = project;
@@ -181,7 +165,6 @@ describe('the animation belongs to the job (TC-03.10.a)', () => {
     get(w, 'figure.room-panel');
     expect($(w, '.room-paint')).toBeNull();
     expect($(w, '.paint-roller')).toBeNull();
-    expect($(w, '.paint-switch')).toBeNull();
   });
 });
 
@@ -246,71 +229,14 @@ describe('the roller animation', () => {
   });
 });
 
-describe('switch Vlak / Met textuur (TC-03.10.c)', () => {
-  const state = (w) => [
-    get(w, 'figure.room-panel').getAttribute('data-style'),
-    choice(w, 'Vlak').getAttribute('aria-pressed'),
-    choice(w, 'Met textuur').getAttribute('aria-pressed'),
-  ];
-
-  it('the choices are real buttons in a named group', async () => {
+describe('the paint is flat (TC-03.10.c, changed: feedback Ilian 2026-12-16)', () => {
+  it('there is no switch and the paint has no texture', async () => {
     const w = await step2();
-    for (const name of ['Vlak', 'Met textuur']) expect(choice(w, name).getAttribute('type')).toBe('button');
-    const group = get(w, '.paint-switch');
-    expect(group.getAttribute('role')).toBe('group');
-    expect(group.getAttribute('aria-label') || group.getAttribute('aria-labelledby')).toBeTruthy();
-    expect(group.closest('[aria-hidden="true"]')).toBeNull();
-  });
-
-  it('starts with texture', async () => {
-    const w = await step2();
-    expect(state(w)).toEqual(['textuur', 'false', 'true']);
-  });
-
-  it('clicking Vlak switches to flat', async () => {
-    const w = await step2();
-    choice(w, 'Vlak').click();
-    expect(state(w)).toEqual(['vlak', 'true', 'false']);
-  });
-
-  it('clicking Met textuur switches back', async () => {
-    const w = await step2();
-    choice(w, 'Vlak').click();
-    choice(w, 'Met textuur').click();
-    expect(state(w)).toEqual(['textuur', 'false', 'true']);
-  });
-
-  it('with texture the paint has a texture', async () => {
-    const w = await step2();
-    for (const lane of lanes(w)) {
-      const s = styleOf(lane);
-      expect(`${s.background ?? ''} ${s['background-image'] ?? ''}`).toMatch(/gradient\(/);
-    }
-  });
-
-  it('on Vlak the paint has no texture', async () => {
-    const w = await step2();
-    choice(w, 'Vlak').click();
+    expect($(w, '.paint-switch')).toBeNull();
     for (const lane of lanes(w)) {
       const s = styleOf(lane);
       expect(`${s.background ?? ''} ${s['background-image'] ?? ''}`).not.toMatch(/gradient\(|url\(/);
     }
-  });
-
-  it('the choice stays when the sizes change', async () => {
-    const w = await step2();
-    choice(w, 'Vlak').click();
-    fire(w, 'breedte', '5,00');
-    fire(w, 'hoogte-schuif', '250');
-    expect(state(w)).toEqual(['vlak', 'true', 'false']);
-  });
-
-  it('the choice stays after going to the next step and back', async () => {
-    const w = await step2();
-    choice(w, 'Vlak').click();
-    next(w);
-    btn(w, 'Terug').click();
-    expect(state(w)).toEqual(['vlak', 'true', 'false']);
   });
 });
 
