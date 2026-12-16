@@ -476,16 +476,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .js .menu-toggle, .js .profile-toggle { display: grid; place-items: center; box-sizing: border-box; width: 48px; height: 48px; min-height: 48px; padding: 0; overflow: hidden; font-size: 0; color: var(--color-blue); background: transparent; border: 0; border-radius: 50%; }
   .js .profile-menu:not(.is-ready) .profile-toggle { display: none; }
   .js .menu-toggle[aria-expanded="true"], .js .profile-toggle[aria-expanded="true"] { background: var(--color-blue-10); }
-  .js .menu-toggle::before, .js .profile-toggle::before, .search button::before { content: ""; width: 28px; height: 28px; background-color: currentColor; }
+  .js .menu-toggle::before, .js .profile-toggle::before { content: ""; width: 28px; height: 28px; background-color: currentColor; }
   .js .menu-toggle::before { mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E") center / contain no-repeat; }
   .js .profile-toggle::before { mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E") center / contain no-repeat; }
-
-  .search { flex-wrap: wrap; gap: 0; padding: 8px 12px; background: var(--color-blue-10); }
-  .search label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .search input { flex: 1 1 0; min-width: 0; font-size: 1rem; background: var(--color-white); border: 0; border-radius: 6px 0 0 6px; }
-  .search button { display: grid; place-items: center; place-content: center; width: 52px; padding: 0; font-size: 0; border-radius: 0 6px 6px 0; }
-  .search button::before { width: 24px; height: 24px; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat; }
-  .search-status:not(:empty) { padding-top: 8px; font-size: 0.875rem; }
 
   .hero { padding-top: 20px; }
   .hero-text { display: flex; flex-direction: column; }
@@ -496,4 +489,55 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .hero-actions { margin-bottom: 8px; }
   .hero-actions .btn-secondary { min-height: 48px; padding: 12px; font-size: 1rem; border-color: transparent; background: transparent; text-decoration: underline; }
   .hero-baseline { order: 1; margin: 8px 0 0; font-size: 0.875rem; text-align: center; }
+}
+
+/* Compact search in a band under the header, on every screen size. */
+.search { gap: 0; padding: 8px max(12px, calc((100% - 40rem) / 2)); background: var(--color-blue-10); }
+.search label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.search input { flex: 1 1 0; min-width: 0; min-height: 48px; font-size: 1rem; background: var(--color-white); border: 0; border-radius: 6px 0 0 6px; }
+.search button { display: grid; place-items: center; place-content: center; width: 52px; padding: 0; font-size: 0; border-radius: 0 6px 6px 0; }
+.search button::before { content: ""; width: 24px; height: 24px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat; }
+.search-status:not(:empty) { padding-top: 8px; font-size: 0.875rem; }
+
+.hero h1 > span { display: block; }
+
+/* Desktop: logo, menu, project button, profile. Two rows until everything fits on one. */
+@media (min-width: 48em) {
+  .site-header { gap: 8px 12px; padding: 12px 16px; }
+  .site-header img { height: 40px; }
+  .site-header nav { order: 1; flex-basis: 100%; }
+  .menu, .js .menu { justify-content: center; flex-wrap: wrap; }
+  .btn-start { order: 2; padding: 10px 14px; font-size: 1.1875rem; }
+  .profile-menu { order: 3; }
+  .site-header .logo-link { margin-right: auto; }
+  .js .profile-menu.is-ready .profile-panel { left: auto; right: 16px; }
+  .hero { padding: 40px 16px 48px; }
+  .hero-grid { gap: 48px; max-width: 72rem; margin: 0 auto; }
+  .hero h1 { margin-bottom: 16px; font-size: clamp(2rem, 4.3vw, 3rem); line-height: 1.1; }
+  .hero-greeting { margin-bottom: 4px; font-size: 1rem; font-weight: 400; }
+  .hero-baseline { font-size: 1rem; }
+  .hero-sub { font-size: 1.125rem; }
+  .hero-advisor { max-width: 22rem; }
+  .hero-actions { justify-content: flex-start; margin-bottom: 0; }
+  .hero-actions .btn-secondary { min-height: 44px; padding: 9px 16px; font-size: 1rem; border-width: 2px; }
+}
+@media (min-width: 59em) {
+  .site-header { flex-wrap: nowrap; }
+  .site-header img { height: 32px; }
+  .site-header .logo-link { margin-right: 0; }
+  .site-header nav { order: 1; flex-basis: auto; margin: 0 auto; }
+  .menu, .js .menu { gap: 16px; font-size: 0.9375rem; }
+  .btn-start { flex: none; }
+}
+@media (min-width: 59em) and (max-width: 74.99em) {
+  .js .profile-toggle { display: grid; place-items: center; place-content: center; width: 48px; padding: 0; overflow: hidden; font-size: 0; border-radius: 50%; }
+  .js .profile-toggle::before { content: ""; width: 26px; height: 26px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .js .profile-menu:not(.is-ready) .profile-toggle { display: none; }
+}
+@media (min-width: 75em) {
+  .site-header img { height: 40px; }
+  .menu, .js .menu { gap: 24px; font-size: 1rem; }
+}
+@media (min-width: 48em) and (max-width: 58.99em) {
+  .site-header nav { order: 4; }
 }
