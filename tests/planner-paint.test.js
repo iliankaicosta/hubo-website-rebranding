@@ -43,15 +43,6 @@ async function step2(project) {
   next(w);
   return w;
 }
-async function homeStep2() {
-  const w = new JSDOM(htmlOf('index.html'), { url: 'http://localhost/' }).window;
-  const { initHeroPlanner } = await import(/* @vite-ignore */ resolve(root, 'src/js/hero-planner.js'));
-  initHeroPlanner({ document: w.document, data });
-  $(w, 'form.hero-planner textarea').value = 'ik wil mijn slaapkamermuur schilderen';
-  $(w, 'form.hero-planner').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
-  next(w);
-  return w;
-}
 
 function get(w, sel) {
   const node = $(w, sel);
@@ -138,7 +129,6 @@ const percents = (head) => head.split(',').map((k) => (k.trim() === 'from' ? 0 :
 
 describe.each([
   ['klusplanner.html', () => step2()],
-  ['home hero', homeStep2],
 ])('paint animation on %s (TC-03.10.a)', (_name, start) => {
   it('a wall painting job shows a paint layer with five lanes and one roller', async () => {
     const w = await start();

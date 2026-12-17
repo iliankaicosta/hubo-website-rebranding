@@ -45,16 +45,6 @@ async function step2(project) {
   next(w);
   return w;
 }
-async function homeStep2() {
-  const dom = new JSDOM(htmlOf('index.html'), { url: 'http://localhost/' });
-  const w = dom.window;
-  const { initHeroPlanner } = await import(/* @vite-ignore */ resolve(root, 'src/js/hero-planner.js'));
-  initHeroPlanner({ document: w.document, data });
-  $(w, 'form.hero-planner textarea').value = 'ik wil mijn slaapkamermuur schilderen';
-  $(w, 'form.hero-planner').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
-  next(w);
-  return w;
-}
 
 const panel = (w) => {
   const figure = $(w, '.planner-side figure.room-panel');
@@ -71,7 +61,6 @@ const description = (w) => flat(panel(w).querySelector('.room-description')?.tex
 
 describe.each([
   ['klusplanner.html', () => step2()],
-  ['home hero', homeStep2],
 ])('live room drawing on %s', (_name, start) => {
   it('stands in the right column, above the advisor', async () => {
     const w = await start();

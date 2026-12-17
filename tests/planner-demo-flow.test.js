@@ -1,4 +1,4 @@
-// Demo flow for the jury (feedback Ilian, 2026-12-16): profile-linked job, calm hero while planning, help link last.
+// Demo flow for the jury (feedback Ilian, 2026-12-16): profile-linked job, help link last.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -22,28 +22,6 @@ async function planner(klus, profile) {
   return w;
 }
 const field = (w) => w.document.querySelector('select#project').closest('.field');
-
-describe('1. the hero text makes room for the planner', () => {
-  it('marks the hero as planning once the job is submitted', async () => {
-    const w = page();
-    const { initHeroPlanner } = await load('hero-planner.js');
-    initHeroPlanner({ document: w.document, data });
-    const hero = w.document.querySelector('section.hero');
-    expect(hero.classList.contains('is-planning')).toBe(false);
-    w.document.querySelector('form.hero-planner').dispatchEvent(new w.Event('submit', { cancelable: true }));
-    expect(hero.classList.contains('is-planning')).toBe(true);
-  });
-
-  it.each(['.hero-baseline', '.hero-greeting', '.hero-sub', '.hero-actions'])('hides %s while planning', (part) => {
-    const rule = [...css.matchAll(/([^{}]+){([^}]*)}/g)].find(([, sel]) => sel.split(',').some((s) => s.trim() === `.hero.is-planning ${part}`));
-    expect(rule?.[2]).toMatch(/display:\s*none/);
-  });
-
-  it('keeps the h1 for screen readers only', () => {
-    const rule = [...css.matchAll(/([^{}]+){([^}]*)}/g)].find(([, sel]) => sel.trim() === '.hero.is-planning h1');
-    expect(rule?.[2]).toMatch(/clip:\s*rect/);
-  });
-});
 
 describe('2. the job comes from the profile', () => {
   const expected = { emma: 'muur-schilderen', jeroen: 'laminaat-leggen', karim: 'badkamer-betegelen' };

@@ -219,16 +219,6 @@ describe('TC-03.13.e: saving', () => {
 describe('TC-03.13.f: only the klusplanner page changes', () => {
   const appParts = '.planner-stage, .planner-panel, .planner-rail, .planner-price, .planner-view, .planner-save';
 
-  it('leaves the planner in the home hero as it was, even on a page with the app class', async () => {
-    const w = new JSDOM(read('index.html'), { url: 'http://localhost/' }).window;
-    w.document.body.classList.add('planner-app');
-    const container = w.document.body.appendChild(w.document.createElement('div'));
-    const { initPlanner } = await load('planner.js');
-    initPlanner({ document: w.document, data, search: '?project=muur-schilderen', container });
-    expect(container.querySelector('.planner .planner-columns')).not.toBeNull();
-    expect(container.querySelector(appParts)).toBeNull();
-  });
-
   it('builds none of the app screen on a page without the app class', async () => {
     const w = await planner({ app: false });
     expect($(w, '.planner .planner-columns')).not.toBeNull();

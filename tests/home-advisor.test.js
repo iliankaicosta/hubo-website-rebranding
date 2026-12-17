@@ -1,13 +1,5 @@
-// US-02.3 (rest): Sofie next to the text box in the hero, and a greeting by name.
-//
-// Conventions (the build must follow these):
-// - index.html: section.hero > div.hero-grid with div.hero-text (baseline, greeting, h1, sub, form,
-//   hero-actions) followed by figure.hero-advisor (img + figcaption). All static HTML.
-// - p.hero-greeting[data-greeting][hidden] sits before the h1. initProfileMenu fills every
-//   [data-greeting] with "Dag <name>" and unhides it when a profile is stored.
-// - initHeroPlanner sets `hidden` on figure.hero-advisor when the planner starts.
-// - main.js fetches data/mockdata.json once and shares it between profile menu and hero planner.
-// - The skip link "Naar de inhoud" is already tested for every page (online-navigation.test.js, TC-01.4.f).
+// US-02.3 (rest), adjusted for US-02.6: the room stands next to the text box, Sofie moved to .home-advice.
+// The greeting by name stays in the hero.
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -29,11 +21,11 @@ const memoryStorage = (init = {}) => {
 };
 
 describe('US-02.3 Sofie in the hero', () => {
-  it('the hero has a text column followed by Sofie', () => {
+  it('the hero has a text column followed by the room', () => {
     const grid = doc().querySelector('section.hero div.hero-grid');
     expect(grid).not.toBeNull();
-    expect([...grid.children].map((e) => e.matches('div.hero-text') ? 'text' : e.matches('figure.hero-advisor') ? 'advisor' : e.tagName))
-      .toEqual(['text', 'advisor']);
+    expect([...grid.children].map((e) => e.matches('div.hero-text') ? 'text' : e.matches('.hero-room') ? 'room' : e.tagName))
+      .toEqual(['text', 'room']);
   });
 
   it('the text column holds the baseline, title, subtitle, form and store link in that order', () => {
@@ -45,17 +37,17 @@ describe('US-02.3 Sofie in the hero', () => {
   });
 
   it('a visitor sees the illustration of Sofie with her alt text', () => {
-    const img = doc().querySelector('section.hero figure.hero-advisor img');
+    const img = doc().querySelector('.home-advice img');
     expect(img).not.toBeNull();
     expect(img.getAttribute('src')).toBe('assets/images/advisor-sofie.svg');
     expect(img.getAttribute('alt')).toBe(sofie.image.alt);
   });
 
   it('the caption names Sofie and her department', () => {
-    const caption = doc().querySelector('figure.hero-advisor figcaption');
+    const caption = doc().querySelector('.home-advice');
     expect(caption).not.toBeNull();
     expect(caption.textContent).toContain('Sofie');
-    expect(caption.textContent).toContain('verfafdeling');
+    expect(caption.textContent).toMatch(/verfafdeling/i);
   });
 
   it('the placeholder image is gone from the home page', () => {
@@ -88,7 +80,7 @@ describe('US-02.3 hero layout', () => {
   };
   const gridRules = () => rules().filter((r) => r.sel.split(',').some((s) => s.trim() === '.hero-grid'));
 
-  it('on a phone the text box and Sofie are stacked in one column', () => {
+  it('on a phone the text box and the room are stacked in one column', () => {
     const base = gridRules().filter((r) => !r.media);
     expect(base.length, 'base rule for .hero-grid').toBeGreaterThan(0);
     for (const r of base) {
@@ -98,14 +90,14 @@ describe('US-02.3 hero layout', () => {
     }
   });
 
-  it('on a wider screen Sofie stands in a second column next to the text box', () => {
+  it('on a wider screen the room stands in a second column next to the text box', () => {
     const wide = gridRules().filter((r) => r.media && /min-width/.test(r.media));
     const all = gridRules().filter((r) => !r.media || /min-width/.test(r.media));
     expect(wide.some((r) => tracks(r.style.getPropertyValue('grid-template-columns') || '') === 2), 'two tracks in a min-width query').toBe(true);
     expect(all.some((r) => r.style.getPropertyValue('display') === 'grid'), 'display: grid').toBe(true);
   });
 
-  it.each(['hero-advisor', 'hero-greeting'])('the styling of .%s does not make it visible while it has `hidden`', (cls) => {
+  it.each(['hero-greeting'])('the styling of .%s does not make it visible while it has `hidden`', (cls) => {
     const all = rules();
     expect(doc().querySelector('.' + cls), `.${cls} exists`).not.toBeNull();
     const guard = all.some((r) => !r.media && r.style.getPropertyValue('display') === 'none'
@@ -119,36 +111,11 @@ describe('US-02.3 hero layout', () => {
   });
 });
 
-describe('US-02.3 Sofie makes way for the planner', () => {
-  async function init(initData = data) {
-    const w = page().window;
-    const { initHeroPlanner } = await mod('hero-planner.js');
-    initHeroPlanner({ document: w.document, data: initData });
-    return w;
-  }
-  const submit = (w) => w.document.querySelector('form.hero-planner')
-    .dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
-
-  it('before the visitor starts, Sofie is visible', async () => {
-    const w = await init();
-    const figure = w.document.querySelector('figure.hero-advisor');
-    expect(figure).not.toBeNull();
-    expect(figure.hidden).toBe(false);
-  });
-
-  it('once the planner starts in the hero, Sofie in the hero is hidden (the planner shows its own advisor)', async () => {
-    const w = await init();
-    submit(w);
-    expect(w.document.querySelector('.hero .planner')).not.toBeNull();
-    const figure = w.document.querySelector('figure.hero-advisor');
-    expect(figure).not.toBeNull();
-    expect(figure.hasAttribute('hidden')).toBe(true);
-  });
-
+describe('US-02.3 without JavaScript', () => {
   it('without JavaScript Sofie is there and the form is still a GET to klusplanner.html', () => {
     const d = new JSDOM(html).window.document;
     const form = d.querySelector('section.hero form.hero-planner');
-    expect(d.querySelector('figure.hero-advisor:not([hidden])')).not.toBeNull();
+    expect(d.querySelector('.home-advice img:not([hidden])')).not.toBeNull();
     expect(form.getAttribute('action')).toBe('klusplanner.html');
     expect(form.getAttribute('method').toLowerCase()).toBe('get');
     expect(form.querySelector('textarea[name="klus"]')).not.toBeNull();
@@ -209,20 +176,17 @@ describe('US-02.3 review points', () => {
     expect(doc().querySelector('textarea#hero-klus').getAttribute('maxlength')).toBe('500');
   });
 
-  it('the home page downloads mockdata.json once, for both the profile menu and the planner', async () => {
+  it('the home page downloads mockdata.json once, for the profile menu', async () => {
     const w = page().window;
     const initProfileMenu = vi.fn();
-    const initHeroPlanner = vi.fn();
-    w.__import = async () => ({ initProfileMenu, initHeroPlanner });
+    w.__import = async () => ({ initProfileMenu });
     w.fetch = vi.fn(async () => ({ ok: true, json: async () => data }));
     // jsdom fires DOMContentLoaded by itself after parsing; dispatching it here would start main.js twice.
     w.eval(mainJs.replace(/\bimport\(/g, '__import('));
     await vi.waitFor(() => {
       expect(initProfileMenu).toHaveBeenCalledTimes(1);
-      expect(initHeroPlanner).toHaveBeenCalledTimes(1);
     });
     expect(initProfileMenu.mock.calls[0][2]).toBe(data);
-    expect(initHeroPlanner.mock.calls[0][0].data).toBe(data);
     expect(w.fetch).toHaveBeenCalledTimes(1);
     expect(w.fetch).toHaveBeenCalledWith('data/mockdata.json');
   });

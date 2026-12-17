@@ -47,15 +47,6 @@ async function step2(options) {
   next(w);
   return w;
 }
-async function homeStep2() {
-  const w = new JSDOM(htmlOf('index.html'), { url: 'http://localhost/' }).window;
-  const { initHeroPlanner } = await load('hero-planner.js');
-  initHeroPlanner({ document: w.document, data });
-  $(w, 'form.hero-planner textarea').value = 'ik wil mijn slaapkamermuur schilderen';
-  $(w, 'form.hero-planner').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
-  next(w);
-  return w;
-}
 const world = (w) => get(w, 'figure.room-panel .room-stage .room-world');
 
 function expectRoom(w) {
@@ -68,10 +59,6 @@ function expectRoom(w) {
 describe('the room is shown in 3D', () => {
   it.each(['muur-schilderen', 'laminaat-leggen', 'badkamer-betegelen', 'rek-ophangen'])('%s shows a floor and three walls', async (project) => {
     expectRoom(await step2({ project }));
-  });
-
-  it('the home hero shows the same room', async () => {
-    expectRoom(await homeStep2());
   });
 
   it('the description of the room stays available for screen readers', async () => {

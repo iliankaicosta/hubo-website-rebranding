@@ -102,9 +102,10 @@ describe('US-02.1 home met hero en ingangen', () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
-  it('TC-02.1.e: the hero image has a non-empty alt text', () => {
+  // Changed: US-02.6: the hero shows the 3D room, the illustration of Sofie moved to .home-advice.
+  it('TC-02.1.e: the image of Sofie on the home has a non-empty alt text', () => {
     const { document } = load('index.html');
-    const img = document.querySelector('.hero img');
+    const img = document.querySelector('.home-advice img');
     expect(img).not.toBeNull();
     expect((img.getAttribute('alt') || '').trim().length).toBeGreaterThan(0);
   });
