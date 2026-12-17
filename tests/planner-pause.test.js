@@ -49,8 +49,9 @@ describe('pause button for the paint animation', () => {
     expect(pause(w).querySelector('svg[aria-hidden="true"]')).not.toBeNull();
   });
 
-  it('is not shown for a job without paint animation', async () => {
-    const w = await step2('laminaat-leggen');
+  // Changed: US-03.10 (story 3). Laminate and tiles have an animation now; only rek-ophangen has none.
+  it('is not shown for a job without animation', async () => {
+    const w = await step2('rek-ophangen');
     expect(pause(w)).toBeNull();
   });
 

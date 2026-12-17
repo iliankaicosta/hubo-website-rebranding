@@ -274,6 +274,33 @@ describe('screen 2: the route', () => {
     expect(flat(main(w).textContent)).toMatch(/alles gehad/i);
   });
 
+  it('going back to the plan after the last product and opening the route again starts at product 1', async () => {
+    const w = await route();
+    for (let i = 0; i < 3; i += 1) find(w, 'main button', 'Volgend product').click();
+    go(w, '');
+    go(w, '#route');
+    expect(next(w)).toContain(nameOf('p07'));
+    expect(main(w).textContent).not.toMatch(/alles gehad/i);
+  });
+
+  it('keeps the focus on "Volgend product" after a click, and moves it to the end message or heading after the last', async () => {
+    const w = await route();
+    for (let i = 0; i < 2; i += 1) {
+      find(w, 'main button', 'Volgend product').click();
+      expect(w.document.activeElement).toBe(find(w, 'main button', 'Volgend product'));
+    }
+    find(w, 'main button', 'Volgend product').click();
+    expect(w.document.activeElement?.matches('main .route-done, main h1')).toBe(true);
+  });
+
+  it('marks the current product in the list with aria-current="step" and the finished ones with "(gehad)"', async () => {
+    const w = await route();
+    find(w, 'main button', 'Volgend product').click();
+    const items = visible(w, 'main .route-list li');
+    expect(items.map((li) => li.getAttribute('aria-current'))).toEqual([null, 'step', null]);
+    expect(items.map((li) => li.textContent.includes('(gehad)'))).toEqual([true, false, false]);
+  });
+
   it('"Niet gevonden? Vraag hulp" links to the store page at every product and at the end', async () => {
     const w = await route();
     for (let i = 0; i < 4; i += 1) {
