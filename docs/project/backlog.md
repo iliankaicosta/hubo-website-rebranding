@@ -80,7 +80,7 @@ Acceptatiecriteria:
 Test cases:
 - TC-01.4.a: Gegeven alle HTML-bestanden in `src/`, wanneer ik de links lees, dan staat er nergens `href="#"` en verwijst elke lokale link naar een bestaand bestand.
 - TC-01.4.b: Gegeven het menu, wanneer ik de vijf items lees, dan wijzen ze naar `index.html`, `klusplanner.html`, `inspiratie.html`, `producten.html` en `winkel.html`.
-- TC-01.4.c: Gegeven `producten.html` en `inspiratie.html`, wanneer ik ze lees, dan hebben ze één `h1`, de tekst "komt eraan", een link naar de home en een link naar de klusplanner.
+- TC-01.4.c: Gegeven alle pagina's, wanneer ik ze lees, dan zegt geen enkele pagina nog "komt eraan".
 - TC-01.4.d: Gegeven elke pagina, wanneer ik het menu lees, dan heeft precies één item `aria-current="page"` en dat is het item van die pagina.
 - TC-01.4.e: Gegeven alle pagina's, wanneer ik de `nav` en de `footer` vergelijk (zonder `aria-current`), dan zijn ze op elke pagina gelijk.
 - TC-01.4.f: Gegeven elke pagina, wanneer ik het eerste focusbare element lees, dan is het een link "Naar de inhoud" die naar het `main`-gebied wijst.
