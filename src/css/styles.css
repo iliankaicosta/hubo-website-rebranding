@@ -553,3 +553,51 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .is-sizes .form-alert, .is-sizes .planner-nav, .is-sizes .planner-help { order: 4; }
   .is-sizes .planner-advisor { order: 5; }
 }
+
+/* Winkels en advies (US-04.1) */
+.winkel-section { box-sizing: border-box; max-width: 72em; padding: 8px 16px 24px; }
+.winkel-section h2 { margin: 8px 0 12px; color: var(--color-blue); }
+.winkel-section p { margin: 0 0 12px; }
+.winkel-advisors { background: var(--color-blue-10); border-radius: 4px; }
+.store-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.store-columns > * { min-width: 0; }
+.winkel-store fieldset, .appointment fieldset { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
+.winkel-store legend, .appointment legend { margin-bottom: 8px; padding: 0; font-weight: 700; }
+.store-card { padding: 16px; border: 2px solid var(--color-blue); border-radius: 4px; }
+.store-card h3 { margin: 0 0 8px; color: var(--color-blue); }
+.store-card p { margin: 4px 0 0; }
+.store-map svg { display: block; width: 100%; height: auto; background-color: var(--color-blue-10); border: 1px solid var(--color-blue-20); border-radius: 12px; }
+.map-land { fill: transparent; }
+.map-park { fill: color-mix(in srgb, var(--color-blue) 14%, transparent); }
+.map-road { fill: none; stroke: var(--color-white); stroke-width: 14; }
+.map-pin { fill: var(--color-accent); }
+.map-pin-dot { fill: var(--color-white); }
+.advisor-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.advisor-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; overflow-wrap: anywhere; }
+.advisor-card.is-recommended { border-width: 4px; }
+.advisor-card img { display: block; width: 96px; height: 96px; border-radius: 50%; background: var(--color-blue-10); }
+.advisor-card h3 { margin: 0; color: var(--color-blue); }
+.winkel-section .advisor-card p { margin: 0; }
+.winkel-section .advisor-card .advisor-badge { padding: 6px 12px; color: var(--color-blue); font-weight: 700; background: var(--color-blue-10); border: 1px solid var(--color-blue-20); border-radius: 999px; }
+.advisor-card .btn-primary { margin-top: auto; font-size: 1.25rem; cursor: pointer; }
+.pro-list { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--color-blue); }
+.pro-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--color-blue-20); }
+.pro-list strong { grid-column: 1 / -1; color: var(--color-blue); }
+.pro-distance { font-weight: 700; text-align: right; }
+body.has-appointment { overflow: hidden; }
+.appointment-overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 8px; background: color-mix(in srgb, var(--color-blue) 55%, transparent); }
+.appointment { box-sizing: border-box; width: 100%; max-width: 32rem; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 20px 16px; background: var(--color-white); color: var(--color-text); border-radius: 12px; }
+.appointment h2 { margin: 0 0 12px; color: var(--color-blue); }
+.appointment h2:focus { outline: none; }
+.appointment p { margin: 0 0 16px; }
+.appointment p:first-of-type::first-letter { text-transform: uppercase; }
+.appointment-actions { display: flex; flex-direction: column; gap: 12px; }
+.appointment-actions button { font-size: 1.25rem; cursor: pointer; }
+@media (min-width: 48em) {
+  .store-columns { grid-template-columns: 1.1fr 1fr; align-items: center; }
+  .advisor-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pro-list li { grid-template-columns: 1.2fr 1fr auto; align-items: baseline; }
+  .pro-list strong { grid-column: auto; }
+  .appointment { padding: 28px; }
+  .appointment-actions { flex-direction: row; flex-wrap: wrap; }
+}

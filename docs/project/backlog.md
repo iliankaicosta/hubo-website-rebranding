@@ -268,12 +268,12 @@ Een bezoeker vindt zijn winkel, een adviseur en een lokale vakman.
 
 ### US-04.1: Winkelpagina
 **Als** bezoeker **wil ik** mijn winkel, openingsuren en adviseurs zien, **zodat ik** een afspraak kan plannen.
-**PRD:** §3 (Winkel, advies en vakmensen) · **Status:** Bezig · **Ronde:** 5 (T4)
+**PRD:** §3 (Winkel, advies en vakmensen) · **Status:** In review · **Ronde:** 5 (T4)
 
 Acceptatiecriteria:
-- [ ] Een winkelkeuze toont adres, openingsuren en een kaartvoorstelling (mock).
-- [ ] Adviseurs tonen foto, expertise en een knop "Maak een afspraak".
-- [ ] Een afspraak maken toont een bevestiging als concept.
+- [x] Een winkelkeuze toont adres, openingsuren en een kaartvoorstelling (mock).
+- [x] Adviseurs tonen foto, expertise en een knop "Maak een afspraak".
+- [x] Een afspraak maken toont een bevestiging als concept.
 
 Test cases:
 - TC-04.1.a: Gegeven winkel A gekozen, wanneer ik de pagina lees, dan staan adres en openingsuren van winkel A erop.

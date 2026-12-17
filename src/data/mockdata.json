@@ -564,5 +564,10 @@
         }
       ]
     }
+  ],
+  "professionals": [
+    { "id": "v1", "name": "Schildersbedrijf Voorbeeld", "specialty": "Schilderwerk binnen", "distanceKm": 3 },
+    { "id": "v2", "name": "Vloeren Demo & Zoon", "specialty": "Laminaat en parket", "distanceKm": 5.5 },
+    { "id": "v3", "name": "Tegelzetter Proefmans", "specialty": "Tegelwerk en badkamers", "distanceKm": 8 }
   ]
 }
