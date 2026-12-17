@@ -27,6 +27,18 @@ function createPaintLayer(document, final) {
   return layer;
 }
 
+// Decorative layer of rows of equal pieces (planks or tiles). All movement is CSS, per row.
+function createRowLayer(document, name, rows, perRow) {
+  const div = (className, count = 0, child = () => null) => {
+    const node = Object.assign(document.createElement('div'), { className });
+    node.append(...Array.from({ length: count }, child));
+    return node;
+  };
+  const layer = div(`room-${name}s`, rows, () => div(`${name}-row`, perRow, () => div(name)));
+  layer.setAttribute('aria-hidden', 'true');
+  return layer;
+}
+
 // Small icon-only toggle in the corner of the drawing (WCAG 2.2.2: moving content can be paused).
 function createPauseButton(document, figure) {
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'paint-pause' });
@@ -111,7 +123,12 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     element.append(scan.button);
   }
 
-  const paint = createPaintLayer(document, final);
+  // The animation of each job and the face of the room it is drawn on.
+  const animations = {
+    'muur-schilderen': { layer: createPaintLayer(document, final), face: room.backWall },
+    'laminaat-leggen': { layer: createRowLayer(document, 'plank', 10, 3), face: room.floor },
+    'badkamer-betegelen': { layer: createRowLayer(document, 'tile', 7, 8), face: room.backWall },
+  };
   const selectColor = (id) => {
     element.setAttribute('data-paint', id);
     onColor(id);
@@ -123,23 +140,23 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
         pauseButton: createPauseButton(document, element),
       };
   // Only attach or detach on a change of job: re-inserting the layer would restart its animation.
-  function showPaint(projectId) {
-    if (projectId !== 'muur-schilderen') {
-      paint.remove();
-      controls?.colors.remove();
-      controls?.pauseButton.remove();
-    } else if (paint.parentNode !== room.backWall) {
-      room.backWall.append(paint);
+  function showAnimation(projectId) {
+    const active = animations[projectId];
+    for (const animation of Object.values(animations)) if (animation !== active) animation.layer.remove();
+    if (projectId !== 'muur-schilderen') controls?.colors.remove();
+    if (!active) controls?.pauseButton.remove();
+    else if (active.layer.parentNode !== active.face) {
+      active.face.append(active.layer);
       if (controls) {
         stage.append(controls.pauseButton);
-        caption.after(controls.colors);
+        if (projectId === 'muur-schilderen') caption.after(controls.colors);
       }
     }
   }
 
   // Invalid input leaves the last valid drawing of this surface in place.
   function update(widthText, secondText, projectId) {
-    showPaint(projectId);
+    showAnimation(projectId);
     second = secondSizeName(projectId);
     const isWall = second === 'hoogte';
     const surface = isWall ? 'muur' : 'vloer';

@@ -150,5 +150,5 @@ export function createRoom3d(document, stage) {
     stage.append(controls);
   }
 
-  return { world, backWall: faces.back, show, turnTo, makeTurnable };
+  return { world, backWall: faces.back, floor: faces.floor, show, turnTo, makeTurnable };
 }

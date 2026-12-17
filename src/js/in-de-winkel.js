@@ -26,6 +26,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
   const window = document.defaultView;
   const root = document.querySelector('#inhoud .instore');
   let position = 0;
+  let finished = false;
 
   function el(tag, props = {}, ...children) {
     const node = document.createElement(tag);
@@ -92,9 +93,15 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
       el('p', {}, `${line.quantity}× nodig · `, line.stock > 0 ? `${line.stock} op voorraad` : el('strong', {}, 'Niet op voorraad. Vraag hulp aan een medewerker.')));
   }
 
+  function current(isCurrent, node) {
+    if (isCurrent) node.setAttribute('aria-current', 'step');
+    return node;
+  }
+
   function routeScreen(lines) {
     const route = sortRoute(lines);
     const line = route[position];
+    finished = !line;
     const back = (className) => link('#', className, 'Terug naar mijn plan');
     let top;
     if (line) {
@@ -102,19 +109,20 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
       button.addEventListener('click', () => {
         position += 1;
         render();
+        root.querySelector(finished ? '.route-done' : '.route-next + button')?.focus();
       });
       top = [nextCard(line), button];
     } else {
-      top = [el('p', { className: 'route-done', role: 'status' }, 'Je hebt alles gehad. Veel succes met je klus!'), back('btn-primary')];
+      top = [el('p', { className: 'route-done', role: 'status', tabIndex: -1 }, 'Je hebt alles gehad. Veel succes met je klus!'), back('btn-primary')];
     }
     return [
       el('h1', { tabIndex: -1 }, 'Jouw route'),
       ...top,
       link('winkel.html', 'instore-link', 'Niet gevonden? Vraag hulp'),
-      el('ol', { className: 'route-list' }, ...route.map((item, i) => el('li',
+      el('ol', { className: 'route-list' }, ...route.map((item, i) => current(i === position, el('li',
         { className: i < position ? 'is-done' : i === position ? 'is-now' : '' },
-        el('span', {}, item.name, el('small', {}, `Gang ${item.aisle}, rek ${item.shelf}`)),
-        el('span', {}, `${item.quantity}×`)))),
+        el('span', {}, item.name, ...(i < position ? [el('span', { className: 'visually-hidden' }, ' (gehad)')] : []), el('small', {}, `Gang ${item.aisle}, rek ${item.shelf}`)),
+        el('span', {}, `${item.quantity}×`))))),
       ...(line ? [back('instore-link')] : []),
     ];
   }
@@ -141,6 +149,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
   const { signal } = listener;
   window.addEventListener('hashchange', () => {
     if (window.location.hash === '#inhoud') return; // the skip link does not change the screen
+    if (finished && window.location.hash !== '#route') position = 0; // a finished route starts over next time
     render();
     root.querySelector('h1')?.focus();
   }, { signal });

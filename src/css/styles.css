@@ -21,6 +21,17 @@
   --color-product-paint-terracotta: #c4704f;
   --color-product-paint-oker: #d9a441;
   --color-product-paint-poederroze: #e3b3ab;
+  --color-product-plank: #b5733f;
+  --color-product-plank-light: #c58a55;
+  --color-product-plank-dark: #a05f31;
+  --color-product-plank-grain: #6b3615;
+  --color-product-plank-seam: #4a2813;
+  --color-product-underlay: #dfe3e6;
+  --color-product-tile: #f4f7f9;
+  --color-product-tile-cool: #e6edf3;
+  --color-product-tile-shade: #9fb0c2;
+  --color-product-grout: #b9c2cf;
+  --color-product-adhesive: #cfd2d4;
 
   /* Illustration colors of the 3D room; not brand colors. */
   --color-room-floor: #dcc3a1;
@@ -302,6 +313,75 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .paint-pause { display: none; }
   .room-panel[data-scanning] .room-scanline { animation: none; }
   .room-world, .room-face { transition: none; }
+}
+
+/* Laminate (floor, laid from back to front) and tiles (back wall, from bottom to top). Every row has its
+   own keyframes, so the rows start one after the other but hold and fade out together. */
+.room-planks, .room-tiles { position: absolute; inset: 0; overflow: hidden; display: flex; }
+.room-planks { flex-direction: column; background-color: var(--color-product-underlay); }
+.room-tiles { flex-direction: column-reverse; background-color: var(--color-product-adhesive); }
+.plank-row, .tile-row { box-sizing: border-box; flex: 1; min-height: 0; display: flex; animation: 6s infinite; }
+.plank-row { gap: 1px; padding-bottom: 1px; background-color: var(--color-product-plank-seam); }
+.tile-row { gap: 2px; padding: 1px; background-color: var(--color-product-grout); }
+.plank {
+  flex: 1 1 0; min-width: 0; border-radius: 1px; background-color: var(--color-product-plank);
+  background-image:
+    radial-gradient(ellipse 22% 16% at var(--knot, 38%) 52%, color-mix(in srgb, var(--color-product-plank-grain) 38%, transparent), transparent 70%),
+    repeating-linear-gradient(179.4deg, transparent 0 3px, color-mix(in srgb, var(--color-product-plank-grain) 13%, transparent) 3px 4px, transparent 4px 7px, color-mix(in srgb, var(--color-white) 9%, transparent) 7px 8px),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-white) 14%, transparent), transparent 40%, color-mix(in srgb, var(--color-black) 10%, transparent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-white) 22%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--color-black) 18%, transparent);
+}
+.plank:nth-child(2) { --knot: 64%; }
+.plank:nth-child(3) { --knot: 22%; }
+.plank-row:nth-child(3n + 1) .plank:nth-child(2), .plank-row:nth-child(3n + 2) .plank:nth-child(3), .plank-row:nth-child(3n) .plank:nth-child(1) { background-color: var(--color-product-plank-light); }
+.plank-row:nth-child(3n + 1) .plank:nth-child(3), .plank-row:nth-child(3n + 2) .plank:nth-child(1), .plank-row:nth-child(3n) .plank:nth-child(2) { background-color: var(--color-product-plank-dark); }
+.plank-row:nth-child(1) { animation-name: plank-row-1; } .plank-row:nth-child(1) .plank:nth-child(1) { flex-grow: 8; } .plank-row:nth-child(1) .plank:nth-child(2) { flex-grow: 58; } .plank-row:nth-child(1) .plank:nth-child(3) { flex-grow: 34; }
+.plank-row:nth-child(2) { animation-name: plank-row-2; } .plank-row:nth-child(2) .plank:nth-child(1) { flex-grow: 34; } .plank-row:nth-child(2) .plank:nth-child(2) { flex-grow: 56; } .plank-row:nth-child(2) .plank:nth-child(3) { flex-grow: 10; }
+.plank-row:nth-child(3) { animation-name: plank-row-3; } .plank-row:nth-child(3) .plank:nth-child(1) { flex-grow: 55; } .plank-row:nth-child(3) .plank:nth-child(2) { flex-grow: 40; } .plank-row:nth-child(3) .plank:nth-child(3) { flex-grow: 5; }
+.plank-row:nth-child(4) { animation-name: plank-row-4; } .plank-row:nth-child(4) .plank:nth-child(1) { flex-grow: 20; } .plank-row:nth-child(4) .plank:nth-child(2) { flex-grow: 62; } .plank-row:nth-child(4) .plank:nth-child(3) { flex-grow: 18; }
+.plank-row:nth-child(5) { animation-name: plank-row-5; } .plank-row:nth-child(5) .plank:nth-child(1) { flex-grow: 44; } .plank-row:nth-child(5) .plank:nth-child(2) { flex-grow: 52; } .plank-row:nth-child(5) .plank:nth-child(3) { flex-grow: 4; }
+.plank-row:nth-child(6) { animation-name: plank-row-6; } .plank-row:nth-child(6) .plank:nth-child(1) { flex-grow: 4; } .plank-row:nth-child(6) .plank:nth-child(2) { flex-grow: 60; } .plank-row:nth-child(6) .plank:nth-child(3) { flex-grow: 36; }
+.plank-row:nth-child(7) { animation-name: plank-row-7; } .plank-row:nth-child(7) .plank:nth-child(1) { flex-grow: 62; } .plank-row:nth-child(7) .plank:nth-child(2) { flex-grow: 34; } .plank-row:nth-child(7) .plank:nth-child(3) { flex-grow: 4; }
+.plank-row:nth-child(8) { animation-name: plank-row-8; } .plank-row:nth-child(8) .plank:nth-child(1) { flex-grow: 28; } .plank-row:nth-child(8) .plank:nth-child(2) { flex-grow: 58; } .plank-row:nth-child(8) .plank:nth-child(3) { flex-grow: 14; }
+.plank-row:nth-child(9) { animation-name: plank-row-9; } .plank-row:nth-child(9) .plank:nth-child(1) { flex-grow: 50; } .plank-row:nth-child(9) .plank:nth-child(2) { flex-grow: 46; } .plank-row:nth-child(9) .plank:nth-child(3) { flex-grow: 4; }
+.plank-row:nth-child(10) { animation-name: plank-row-10; } .plank-row:nth-child(10) .plank:nth-child(1) { flex-grow: 14; } .plank-row:nth-child(10) .plank:nth-child(2) { flex-grow: 54; } .plank-row:nth-child(10) .plank:nth-child(3) { flex-grow: 32; }
+
+.tile {
+  flex: 1 1 0; min-width: 0; border-radius: 2px; background-color: var(--color-product-tile);
+  background-image:
+    linear-gradient(120deg, color-mix(in srgb, var(--color-white) 90%, transparent) 0 20%, transparent 34%),
+    linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--color-product-tile-shade) 16%, transparent));
+  box-shadow: inset 0 1px 0 var(--color-white), inset 0 -1px 0 color-mix(in srgb, var(--color-product-tile-shade) 45%, transparent), inset -1px 0 0 color-mix(in srgb, var(--color-product-tile-shade) 25%, transparent);
+}
+.tile-row:nth-child(odd) .tile:nth-child(3n), .tile-row:nth-child(even) .tile:nth-child(3n + 2) { background-color: var(--color-product-tile-cool); }
+.tile-row:nth-child(1) { animation-name: tile-row-1; }
+.tile-row:nth-child(2) { animation-name: tile-row-2; }
+.tile-row:nth-child(3) { animation-name: tile-row-3; }
+.tile-row:nth-child(4) { animation-name: tile-row-4; }
+.tile-row:nth-child(5) { animation-name: tile-row-5; }
+.tile-row:nth-child(6) { animation-name: tile-row-6; }
+.tile-row:nth-child(7) { animation-name: tile-row-7; }
+@keyframes plank-row-1 { 0% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateX(-5%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 14%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes plank-row-2 { 0%, 6.5% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateX(-5%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 20.5%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes plank-row-3 { 0%, 13% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateX(-5%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 27%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes plank-row-4 { 0%, 19.5% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateX(-5%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 33.5%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes plank-row-5 { 0%, 26% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateX(-5%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 40%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes plank-row-6 { 0%, 32.5% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateX(-5%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 46.5%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes plank-row-7 { 0%, 39% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateX(-5%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 53%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes plank-row-8 { 0%, 45.5% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateX(-5%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 59.5%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes plank-row-9 { 0%, 52% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateX(-5%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 66%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes plank-row-10 { 0%, 58.5% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateX(-5%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 72.5%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes tile-row-1 { 0% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateY(18%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 16%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes tile-row-2 { 0%, 10% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateY(18%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 26%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes tile-row-3 { 0%, 20% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateY(18%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 36%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes tile-row-4 { 0%, 30% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateY(18%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 46%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes tile-row-5 { 0%, 40% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateY(18%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 56%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes tile-row-6 { 0%, 50% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateY(18%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 66%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes tile-row-7 { 0%, 60% { opacity: 1; clip-path: inset(0 100% 0 0); transform: translateY(18%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 76%, 93% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: none; } }
+.room-panel[data-paused] .room-planks *, .room-panel[data-paused] .room-tiles * { animation-play-state: paused; }
+.room-panel[data-final] .room-planks *, .room-panel[data-final] .room-tiles * { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .room-planks, .room-planks *, .room-tiles, .room-tiles * { animation: none !important; }
 }
 
 /* The 3D room (US-03.12). Faces get their size and place from room3d.js. No overflow or filter on

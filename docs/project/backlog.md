@@ -459,12 +459,12 @@ Test cases:
 
 ### US-03.10: Animatiepaneel per klus
 **Als** bezoeker **wil ik** rechts een animatie zien die past bij mijn klus, **zodat ik** vertrouwen krijg. **Ronde:** T3 (muur), T4 (tegels en laminaat)
-**Status:** In review (deel 1: muur; tegels en laminaat volgen in T4)
+**Status:** In review
 
 Acceptatiecriteria:
 - [x] Muur schilderen: roller in 5 banen van boven naar beneden (6 s, met easing); tegels en laminaat volgen in T4.
 - [x] Geen schakelaar: verf is altijd vlak (feedback Ilian, 2026-12-16).
-- [ ] Laminaat: planken rij per rij op de vloer. Tegels: rij per rij op de achtermuur, met voegen.
+- [x] Laminaat: planken rij per rij op de vloer. Tegels: rij per rij op de achtermuur, met voegen.
 - [x] Tekstuitleg voor schermlezers; geen animatie bij verminderde beweging.
 
 Test cases:
