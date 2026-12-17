@@ -56,7 +56,7 @@
 - Wat ontbreekt:
 
 ## Wat we hiermee doen
-| Feedback | Actie (story of idee) |
+| Onderwerp | Voorstel, nog niet besproken |
 | --- | --- |
 | Vallende U, scanner, "in je kar", iPhone-scan, toegankelijkheid | T5 (vanaf 27 december) of buffer |
 | QR neemt antwoorden niet mee, wandrek-kaart, filterknoppen, iPhone-test | Open punt, besluit na jouw feedback |
