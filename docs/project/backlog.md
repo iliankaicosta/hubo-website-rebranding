@@ -463,7 +463,7 @@ Test cases:
 
 ### US-05.4: Controleer mijn keuze met de scanner
 **Als** klant **wil ik** een barcode scannen, **zodat ik** zeker het juiste item heb.
-**PRD:** §3 (barcodescan) · **Status:** Idee · **Ronde:** nog niet gepland
+**PRD:** §3 (barcodescan) · **Status:** Bezig · **Ronde:** 6 (T5)
 
 Acceptatiecriteria:
 - [ ] De scan vergelijkt de barcode met de materiaallijst van het plan.
