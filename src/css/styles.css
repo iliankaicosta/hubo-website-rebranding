@@ -1090,3 +1090,12 @@ body.has-appointment { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .site-app * { transition: none !important; }
 }
+
+/* US-02.8 product photos: the photos have a white background, so each sits on a white tile. */
+.product-photo { display: block; object-fit: contain; background: var(--color-white); border-radius: 10px; }
+.product-card .product-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.plan-materials .product-photo { width: 64px; height: 48px; margin-bottom: 4px; }
+.route-next .product-photo { width: 100%; height: auto; max-height: 220px; }
+.route-list .product-photo { width: 56px; height: 42px; flex: none; align-self: center; }
+.route-list li .product-photo + span { flex: 1; }
+.photo-credit { font-size: 0.8125rem; }

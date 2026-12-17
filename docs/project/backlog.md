@@ -296,11 +296,11 @@ Test cases:
 
 ### US-02.8: Productfoto's
 **Als** klusser **wil ik** foto's van de producten zien, **zodat ik** ze herken in de lijst en in de winkel.
-**PRD:** §2 · **Status:** Bezig · **Ronde:** designronde (vraag Ilian 2026-12-17, bron hubo.be)
+**PRD:** §2 · **Status:** In review · **Ronde:** designronde (vraag Ilian 2026-12-17, bron hubo.be)
 
 Acceptatiecriteria:
-- [ ] Elk van de 14 producten heeft een foto op Producten, in de materiaallijst van Mijn klusplan en in de looproute.
-- [ ] De pagina Producten vermeldt dat de foto's van hubo.be komen en voor een schoolproject dienen.
+- [x] Elk van de 14 producten heeft een foto op Producten, in de materiaallijst van Mijn klusplan en in de looproute.
+- [x] De pagina Producten vermeldt dat de foto's van hubo.be komen en voor een schoolproject dienen.
 
 Test cases:
 - TC-02.8.a: bij elk product-id hoort een bestand in `assets/images/products/`.

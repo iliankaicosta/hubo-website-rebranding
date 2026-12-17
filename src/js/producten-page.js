@@ -1,5 +1,6 @@
 // Page "Producten" (US-02.5): all products from the mockdata, with a filter per job.
 import { buildMaterials } from './planner-logic.js';
+import { productPhoto } from './product-photo.js';
 
 const JOBS = [
   ['Schilderen', 'muur-schilderen'],
@@ -24,6 +25,7 @@ export async function initProductenPage({ document, data }) {
     const card = el(
       'li',
       { className: 'product-card' },
+      productPhoto(document, product.id),
       el('h2', {}, product.name),
       el('p', { className: 'product-price' }, `€ ${product.price.toFixed(2).replace('.', ',')}`, el('small', {}, ' voorbeeldprijs')),
       el('p', {}, product.stock > 0 ? `${product.stock} op voorraad` : 'Niet op voorraad'),

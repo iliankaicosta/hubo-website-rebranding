@@ -2,6 +2,7 @@
 import { buildMaterials, formatMeters, secondSizeName } from './planner-logic.js';
 import { loadPlan } from './plan-store.js';
 import { findProfile, getStoredProfileId, setStoredProfileId } from './profile.js';
+import { productPhoto } from './product-photo.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 const natural = (a, b) => String(a).localeCompare(String(b), 'nl', { numeric: true });
@@ -88,6 +89,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
   function nextCard(line) {
     return el('div', { className: 'route-next' },
       el('p', { className: 'route-label' }, 'Volgende product'),
+      productPhoto(document, line.id),
       el('h2', {}, line.name),
       el('p', { className: 'route-place' }, `Gang ${line.aisle}, rek ${line.shelf}`),
       el('p', {}, `${line.quantity}× nodig · `, line.stock > 0 ? `${line.stock} op voorraad` : el('strong', {}, 'Niet op voorraad. Vraag hulp aan een medewerker.')));
@@ -121,6 +123,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
       link('winkel.html', 'instore-link', 'Niet gevonden? Vraag hulp'),
       el('ol', { className: 'route-list' }, ...route.map((item, i) => current(i === position, el('li',
         { className: i < position ? 'is-done' : i === position ? 'is-now' : '' },
+        productPhoto(document, item.id),
         el('span', {}, item.name, ...(i < position ? [el('span', { className: 'visually-hidden' }, ' (gehad)')] : []), el('small', {}, `Gang ${item.aisle}, rek ${item.shelf}`)),
         el('span', {}, `${item.quantity}×`))))),
       ...(line ? [back('instore-link')] : []),

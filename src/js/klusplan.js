@@ -4,6 +4,7 @@ import { loadPlan } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { createRoomPanel } from './panel.js';
 import { START_YAW } from './room3d.js';
+import { productPhoto } from './product-photo.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 const COLUMNS = ['Product', 'Aantal', 'Waar in de winkel', 'Prijs'];
@@ -40,7 +41,7 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
     return el(
       'tr',
       {},
-      el('td', {}, line.name, ' ', el('span', { className: 'plan-stock' }, stock)),
+      el('td', {}, productPhoto(document, line.id), line.name, ' ', el('span', { className: 'plan-stock' }, stock)),
       el('td', {}, `${line.quantity}×`),
       el('td', {}, `Gang ${line.aisle}, ${line.shelf}`),
       el('td', {}, euro(line.lineTotal))
