@@ -117,3 +117,4 @@ Dit hoort bij andere onderdelen van het project (campagne en Horizon 3), niet bi
 | 2026-12-17 | 7 (reviewer, US-02.8) | Reviewer: goedgekeurd. Open: TC-02.8.c en d kijken alleen naar broncode, beter renderen; foto van de witte wandtegel is zwak. | Open, T5 |
 | 2026-12-17 | 7 (designrichting) | "Ja, doe maar" op sfeerfoto's van Unsplash. | US-02.9: foto's op de 4 klustegels en naast de 3D-kamer op Inspiratie. |
 | 2026-12-17 | 7 (reviewer, US-02.9) | Reviewer: goedgekeurd. Waas op de klustegels in het midden donkerder gemaakt. Open: Unsplash-vermelding staat niet op de home; oude tegelkleuren en dubbele pijlregel in de CSS. | Open, T5 |
+| 2026-12-17 | 7 (designrichting) | Op de home rechts een uitgesneden foto van 3 medewerkers (filmposter) in plaats van de kamer; experten met echte foto's in plaats van illustraties. | US-02.10: poster met Sofie, Joren en Amina (Unsplash, uitgeknipt), portretfoto's bij alle adviseurs. |
