@@ -115,3 +115,4 @@ Dit hoort bij andere onderdelen van het project (campagne en Horizon 3), niet bi
 | 2026-12-17 | 7 (reviewer, US-02.7) | Reviewer: goedgekeurd. Open: Mijn klusplan neemt ook titel en zijmarge van de andere pagina's over; rand van filters heeft weinig contrast (meenemen bij US-01.5); overbodige hero-actions-CSS. | Open, T5 |
 | 2026-12-17 | 7 (designrichting) | Meer visuals en foto's, productfoto's van hubo.be. | US-02.8: 14 productfoto's op Producten, Mijn klusplan en looproute, met bronvermelding. Sfeerfoto's (Unsplash) voorgesteld, nog geen antwoord. |
 | 2026-12-17 | 7 (reviewer, US-02.8) | Reviewer: goedgekeurd. Open: TC-02.8.c en d kijken alleen naar broncode, beter renderen; foto van de witte wandtegel is zwak. | Open, T5 |
+| 2026-12-17 | 7 (designrichting) | "Ja, doe maar" op sfeerfoto's van Unsplash. | US-02.9: foto's op de 4 klustegels en naast de 3D-kamer op Inspiratie. |
