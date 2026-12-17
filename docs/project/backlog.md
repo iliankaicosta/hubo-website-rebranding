@@ -308,6 +308,19 @@ Test cases:
 - TC-02.8.c en d: materiaallijst en looproute tonen de foto per regel.
 - TC-02.8.e: de bronvermelding staat op Producten.
 
+### US-02.9: Sfeerfoto's
+**Als** bezoeker **wil ik** echte foto's van klussen en kamers zien, **zodat ik** zin krijg om te beginnen.
+**PRD:** §2 · **Status:** Bezig · **Ronde:** designronde (akkoord Ilian 2026-12-17, bron Unsplash)
+
+Acceptatiecriteria:
+- [ ] De vier klustegels op de home hebben een foto, met leesbare tekst erop.
+- [ ] Elke kaart op Inspiratie toont een voorbeeldfoto naast de 3D-kamer, en de pagina vermeldt Unsplash.
+
+Test cases:
+- TC-02.9.a: elke klustegel toont zijn foto (lege alt, lazy).
+- TC-02.9.b: elke inspiratiekaart toont zijn foto (met alt) naast de 3D-kamer.
+- TC-02.9.c: de bronvermelding Unsplash staat op Inspiratie.
+
 ### US-02.6: Home in het nieuwe design
 **Als** bezoeker **wil ik** een home die meteen laat zien wat ik met mijn kamer kan doen, **zodat ik** zin krijg om te starten.
 **PRD:** §2 · **Status:** In review · **Ronde:** designronde, fase 2 (voorstel `docs/project/voorstel-design/`, scherm home)
