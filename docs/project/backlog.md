@@ -294,6 +294,20 @@ Test cases:
 - TC-02.7.b: Gegeven de pagina Producten, dan zijn de filterknoppen rechthoekig (hoek 8 px), niet rond.
 - TC-02.7.c: Gegeven de home, dan is er één link "Praat met mijn winkel" en die staat in het blok met Sofie.
 
+### US-02.8: Productfoto's
+**Als** klusser **wil ik** foto's van de producten zien, **zodat ik** ze herken in de lijst en in de winkel.
+**PRD:** §2 · **Status:** Bezig · **Ronde:** designronde (vraag Ilian 2026-12-17, bron hubo.be)
+
+Acceptatiecriteria:
+- [ ] Elk van de 14 producten heeft een foto op Producten, in de materiaallijst van Mijn klusplan en in de looproute.
+- [ ] De pagina Producten vermeldt dat de foto's van hubo.be komen en voor een schoolproject dienen.
+
+Test cases:
+- TC-02.8.a: bij elk product-id hoort een bestand in `assets/images/products/`.
+- TC-02.8.b: elke productkaart toont zijn foto (lege alt, lazy).
+- TC-02.8.c en d: materiaallijst en looproute tonen de foto per regel.
+- TC-02.8.e: de bronvermelding staat op Producten.
+
 ### US-02.6: Home in het nieuwe design
 **Als** bezoeker **wil ik** een home die meteen laat zien wat ik met mijn kamer kan doen, **zodat ik** zin krijg om te starten.
 **PRD:** §2 · **Status:** In review · **Ronde:** designronde, fase 2 (voorstel `docs/project/voorstel-design/`, scherm home)
