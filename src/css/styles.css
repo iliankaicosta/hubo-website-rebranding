@@ -880,8 +880,6 @@ body.has-appointment { overflow: hidden; }
 @media (min-width: 64em) {
   .hero-grid { grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); }
 }
-.home-app .site-header { border-bottom: 1px solid var(--color-blue-10); }
-.home-app .site-header .btn-start { border-radius: 8px; }
 .home-app .search { background: var(--color-white); padding-top: 10px; padding-bottom: 0; }
 .home-app .search input { min-height: 50px; padding: 0 18px; background: var(--color-paper); border-radius: 8px 0 0 8px; }
 .home-app .search button { min-height: 50px; border-radius: 0 8px 8px 0; }
@@ -898,12 +896,10 @@ body.has-appointment { overflow: hidden; }
 .home-app .hero-planner textarea { min-height: 84px; padding: 8px 12px; font-size: 1.0625rem; border: 0; border-radius: 8px; resize: none; }
 .home-app .hero-planner textarea:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 0; }
 .home-app .hero-planner button { display: block; min-height: 48px; padding: 10px 24px; font-size: 1.1875rem; border-width: 2px; border-radius: 8px; }
-.home-app .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.home-app .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .home-app .hero-chips a { box-sizing: border-box; display: flex; align-items: center; min-height: 44px; padding: 8px 16px; color: var(--color-white); text-decoration: none; border: 1px solid color-mix(in srgb, var(--color-white) 35%, transparent); border-radius: 8px; transition: background-color .2s, color .2s; }
 .home-app .hero-chips a:hover { color: var(--color-blue); background: var(--color-white); }
 .home-app .hero-text a:focus-visible { outline-color: var(--color-white); }
-.home-app .hero-actions { margin: 0; }
-.home-app .hero-actions .btn-secondary { display: inline-flex; align-items: center; justify-content: center; width: auto; color: var(--color-white); background: transparent; border-color: transparent; border-radius: 8px; text-decoration: underline; text-underline-offset: 4px; }
 .home-app .hero-room { position: relative; min-width: 0; min-height: 340px; overflow: hidden; border-radius: 16px; background: color-mix(in srgb, var(--color-product-paint) 28%, var(--color-white)); transition: background-color .6s; }
 .home-app .hero-room .room-panel { position: absolute; inset: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
 .home-app .hero-room .room-stage { position: absolute; inset: -4% -12% 40px; width: auto; height: auto; min-height: 0; aspect-ratio: auto; background: none; border-radius: 0; }
@@ -941,7 +937,6 @@ body.has-appointment { overflow: hidden; }
 .home-app .home-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 24px; color: var(--color-white); background: var(--color-blue); font-family: var(--font-heading); font-weight: 900; font-size: 1.0625rem; text-decoration: none; border-radius: 8px; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
 .home-app .home-btn:hover { transform: translateY(-2px); }
 .home-app .home-advice img { display: block; width: min(230px, 60%); height: auto; background: var(--color-white); border-radius: 14px; }
-.home-app .site-footer { border-radius: 16px 16px 0 0; }
 @media (min-width: 40em) {
   .home-app .home-colors-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .home-app .home-advice { grid-template-columns: minmax(0, 1fr) auto; }
@@ -1014,4 +1009,84 @@ body.has-appointment { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-app *, .plan-app * { transition: none !important; }
+}
+
+/* One design for the whole site (US-02.7). Everything is scoped to body.site-app; the klusplanner keeps its own design. */
+.site-app .site-header { background: var(--color-white); border-bottom: 1px solid var(--color-blue-10); }
+.site-app .site-header .btn-start { border-radius: 8px; }
+.site-app .profile-panel { border: 1px solid var(--color-blue-20); border-radius: 14px; }
+.site-app .profile-switch button { border-radius: 8px; }
+@media (min-width: 75em) { .site-app .profile-toggle { border-radius: 8px; } }
+.site-app .site-footer { border-radius: 16px 16px 0 0; }
+
+/* Page frame and title. The home has its own full-width layout. */
+.site-app:not(.home-app) main { box-sizing: border-box; max-width: 72rem; margin: 0 auto; padding: 8px 16px 64px; }
+.site-app:not(.home-app) main > h1 { padding: clamp(24px, 4vw, 56px) 0 12px; color: var(--color-blue); font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; }
+.site-app:not(.home-app) main > p, .site-app:not(.home-app) main > .hero-actions { padding: 0; }
+.site-app:not(.home-app) main > h1 + p { max-width: 40rem; margin: 0 0 24px; font-size: 1.125rem; }
+.site-app:not(.home-app) :is(.btn-primary, .btn-secondary) { border-width: 2px; border-radius: 8px; }
+.site-app:not(.home-app) .btn-primary { font-size: 1.1875rem; }
+.site-app:not(.home-app) main :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) { border-radius: 10px; }
+.site-app:not(.home-app) main .choice { box-sizing: border-box; margin-bottom: 8px; padding: 0 14px; border: 1px solid var(--color-blue-20); border-radius: 10px; }
+.site-app:not(.home-app) main .choice:has(input:checked) { background: var(--color-blue-10); border-color: transparent; }
+
+/* Mijn projecten */
+.site-app .projects-section { max-width: none; padding: 12px 0 20px; }
+.site-app .projects-section h2, .site-app .winkel-section h2 { font-size: clamp(1.5rem, 2.6vw, 2.25rem); line-height: 1.08; letter-spacing: -0.02em; }
+.site-app .projects-done { margin-top: 16px; padding: 20px 16px; background: var(--color-paper); border-radius: 16px; }
+.site-app .project-card { padding: 16px; border: 1px solid var(--color-blue-20); border-radius: 14px; }
+.site-app .projects-done .project-card { border: 0; }
+.site-app .project-card img { border-radius: 10px; }
+.site-app .project-status { border: 0; border-radius: 8px; }
+.site-app .project-new { background: var(--color-paper); border: 0; border-radius: 14px; transition: background-color .2s; }
+.site-app .project-new:hover { background: var(--color-blue-10); }
+
+/* Inspiratie */
+.site-app .inspire-content { max-width: none; padding: 0; }
+.site-app .inspire-grid { gap: 20px; }
+.site-app .inspire-card { padding: 16px; border: 1px solid var(--color-blue-20); border-radius: 14px; }
+.site-app .inspire-image .room-stage { border-radius: 10px; }
+.site-app .inspire-steps { overflow: hidden; border: 0; border-radius: 10px; }
+.site-app .inspire-steps summary { background: var(--color-paper); }
+.site-app .inspire-steps summary:focus-visible { outline-offset: -3px; }
+
+/* Producten */
+.site-app .producten-content { max-width: none; padding: 0 0 24px; }
+.site-app .product-filters button { border: 1px solid var(--color-blue-20); border-radius: 8px; transition: background-color .2s, border-color .2s; }
+.site-app .product-filters button:hover { border-color: var(--color-blue); }
+.site-app .product-filters button[aria-pressed="true"] { border-color: var(--color-blue); }
+.site-app .product-card { padding: 20px 16px; background: var(--color-paper); border: 0; border-radius: 14px; }
+
+/* Winkels en advies */
+.site-app .winkel-section { max-width: none; padding: 12px 0 28px; }
+.site-app .store-card { background: var(--color-paper); border: 0; border-radius: 14px; }
+.site-app .store-map svg { border: 0; border-radius: 14px; }
+.site-app .winkel-advisors { margin-bottom: 16px; padding: 20px 16px; background: var(--color-paper); border-radius: 16px; }
+.site-app .advisor-card { padding: 16px; border: 0; border-radius: 14px; }
+.site-app .advisor-card.is-recommended { background: var(--color-blue-10); }
+.site-app .advisor-card img { border-radius: 14px; background: var(--color-blue-10); }
+.site-app .advisor-card.is-recommended img { background: var(--color-white); }
+.site-app .winkel-section .advisor-card .advisor-badge { background: var(--color-white); border: 0; border-radius: 8px; }
+.site-app .pro-list { border-top: 1px solid var(--color-blue-20); }
+.site-app .appointment { border-radius: 16px; }
+
+/* In de winkel: one narrow column inside the shared frame. */
+.site-app .instore { padding: clamp(16px, 3vw, 40px) 0 0; }
+.site-app .instore h1 { font-size: clamp(2rem, 4.4vw, 2.75rem); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+.site-app .instore-qr { border-radius: 14px; }
+.site-app .instore-switch { background: var(--color-paper); border: 0; border-radius: 10px; }
+.site-app .instore .expert-sizes:not([hidden]) { border-radius: 14px; }
+.site-app .instore .instore-notice:not(:empty), .site-app .instore .route-done { border-left: 0; border-radius: 14px; }
+.site-app .route-next { border: 0; border-radius: 14px; }
+.site-app .route-list li { border-radius: 14px; }
+.site-app .route-list li.is-done { border-color: transparent; }
+
+/* Mijn klusplan already has the new design; it only takes the shared width. */
+.site-app.plan-app main { max-width: 72rem; padding-bottom: 64px; }
+
+@media (min-width: 48em) {
+  .site-app .projects-done, .site-app .winkel-advisors { padding: 28px 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-app * { transition: none !important; }
 }

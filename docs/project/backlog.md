@@ -282,12 +282,12 @@ Test cases:
 
 ### US-02.7: Overige pagina's in het nieuwe design
 **Als** bezoeker **wil ik** dat elke pagina er hetzelfde uitziet als de home en de planner, **zodat ik** het gevoel heb dat ik op één site zit.
-**PRD:** §2 · **Status:** Bezig · **Ronde:** designronde, fase 3 (voorstel `docs/project/voorstel-design/`)
+**PRD:** §2 · **Status:** In review · **Ronde:** designronde, fase 3 (voorstel `docs/project/voorstel-design/`)
 
 Acceptatiecriteria:
-- [ ] Mijn projecten, Inspiratie, Producten, Winkels en advies, Mijn klusplan en In de winkel hebben dezelfde header als de home.
-- [ ] Kaarten, knoppen, filters, velden en vensters volgen het design: rechthoekig met licht ronde hoeken, blauwe koppen, lichte vlakken.
-- [ ] "Praat met mijn winkel" staat één keer op de home, in het blok met Sofie.
+- [x] Mijn projecten, Inspiratie, Producten, Winkels en advies, Mijn klusplan en In de winkel hebben dezelfde header als de home.
+- [x] Kaarten, knoppen, filters, velden en vensters volgen het design: rechthoekig met licht ronde hoeken, blauwe koppen, lichte vlakken.
+- [x] "Praat met mijn winkel" staat één keer op de home, in het blok met Sofie.
 
 Test cases:
 - TC-02.7.a: Gegeven elke genoemde pagina, dan gebruikt de body het gedeelde design (class `site-app`).
