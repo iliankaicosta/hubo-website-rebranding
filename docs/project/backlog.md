@@ -312,6 +312,8 @@ Test cases:
 - TC-05.1.a: Gegeven het scherm, wanneer ik het lees, dan staan QR, samenvatting en vragenveld erop.
 - TC-05.1.b: Gegeven de toestemming uit, wanneer ik het scherm open, dan worden maten en foto's niet getoond voor de expert.
 - TC-05.1.c: Gegeven "Roep een expert", wanneer ik klik, dan zie ik een conceptbevestiging.
+- TC-05.1.d: Gegeven profiel Emma, wanneer ik Mijn klusplan open, dan wijst de QR naar de winkelpagina voor de gsm met haar profiel, en is er ook een knop "Toon in de winkel".
+- TC-05.1.e: Gegeven een gsm zonder bewaard plan, wanneer ik de link met `?profiel=karim` open, dan zie ik het voorbeeldplan van Karim.
 
 ### US-05.2: Looproute door de winkel
 **Als** klant **wil ik** de producten in logische volgorde met gang en rek, **zodat ik** niets mis.
@@ -325,6 +327,8 @@ Acceptatiecriteria:
 Test cases:
 - TC-05.2.a: Gegeven een plan met 3 producten in gangen 5, 2 en 9, wanneer ik de route open, dan staan ze in volgorde 2, 5, 9.
 - TC-05.2.b: Gegeven het volgende product, wanneer ik het lees, dan staan gang, rek en voorraad erbij.
+- TC-05.2.c: Gegeven gangen 10 en 9, wanneer ik de route open, dan komt gang 9 eerst.
+- TC-05.2.d: Gegeven een product met voorraad 0, wanneer het aan de beurt is, dan lees ik "Niet op voorraad" en "Vraag hulp".
 
 ### US-05.3: Proef: barcode lezen met de camera
 **Als** ontwikkelaar **wil ik** snel weten of barcodescan in de browser werkt, **zodat het** risico klein blijft.
