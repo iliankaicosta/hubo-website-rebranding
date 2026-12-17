@@ -161,6 +161,21 @@ Test cases:
 - TC-02.2.a: Gegeven de home, wanneer ik de rij projecten tel, dan zijn het er minstens 4 en heeft elk een alt-tekst.
 - TC-02.2.b: Gegeven een project, wanneer ik erop klik, dan opent de klusplanner met de projectnaam in de URL of op de pagina.
 
+### US-02.5: Productoverzicht per klus
+**Als** ervaren klusser **wil ik** per klus zien welk materiaal er is en waar het ligt, **zodat ik** snel weet wat ik nodig heb.
+**PRD:** §3 · **Status:** Bezig · **Ronde:** 5 (T4)
+
+Acceptatiecriteria:
+- [ ] `producten.html` toont alle producten uit de mockdata met naam, voorbeeldprijs, voorraad, gang en rek.
+- [ ] Filterknoppen per klus tonen alleen het materiaal van die klus, met een link naar de planner voor die klus.
+- [ ] De pagina zegt dat prijzen en voorraad voorbeelden zijn.
+
+Test cases:
+- TC-02.5.a: Gegeven de pagina, wanneer ik de kaarten tel, dan zijn het er evenveel als producten in de mockdata.
+- TC-02.5.b: Gegeven het filter "Laminaat", wanneer ik klik, dan staat alleen het laminaatmateriaal er en is de knop actief.
+- TC-02.5.c: Gegeven een gekozen klus, wanneer ik "Maak mijn plan" volg, dan opent de planner met die klus.
+- TC-02.5.d: Gegeven de pagina, dan lees ik dat prijzen en voorraad voorbeelden zijn.
+
 ## UC-03: Een klusplan maken
 Een beginnende klusser beantwoordt vragen en krijgt een klusplan met materiaal, stappen en richtprijs.
 
