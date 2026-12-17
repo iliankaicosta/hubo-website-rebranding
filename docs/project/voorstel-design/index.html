@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUBO designvoorstel</title>
+<link rel="stylesheet" href="https://use.typekit.net/okf7pkx.css">
+<style>
+/* Design proposal only. Not part of the site; nothing here is deployed. */
+:root {
+  --white: #ffffff; --red: #e61f3b; --blue: #263573; --blue-10: #e9ebf3; --blue-20: #d3d7e7; --black: #000000;
+  --paper: #f4f5f9;
+  --wall: #8fa88b;
+  --head: "clother", system-ui, sans-serif;
+  --body: "evert-pe-variable", "Evert PE Variable", system-ui, sans-serif;
+  --r: 14px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--white); color: var(--black); font-family: var(--body); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--head); font-weight: 900; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+a { color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+::selection { background: var(--blue-20); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+[hidden] { display: none !important; }
+svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 10px 24px; border-radius: 999px; border: 2px solid transparent; font-family: var(--head); font-weight: 900; font-size: 1.0625rem; text-decoration: none; transition: transform .25s cubic-bezier(.16,1,.3,1); }
+.btn:hover { transform: translateY(-2px); }
+.btn.red { background: var(--red); color: var(--white); font-size: 1.1875rem; }
+.btn.blue { background: var(--blue); color: var(--white); }
+.btn.line { border-color: var(--blue); color: var(--blue); background: var(--white); }
+
+/* ---------- Header: Coolblue structure ---------- */
+.top { position: sticky; top: 0; z-index: 20; background: var(--white); border-bottom: 1px solid var(--blue-10); }
+.top-row { display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center; padding: 14px clamp(16px, 4vw, 48px); }
+.top-row img { height: 34px; display: block; }
+.search { display: flex; align-items: center; gap: 10px; background: var(--paper); border-radius: 999px; padding: 0 6px 0 20px; min-height: 50px; max-width: 640px; }
+.search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: 0; }
+.search:focus-within { outline: 2px solid var(--blue); }
+.search button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--blue); color: var(--white); }
+.top-actions { display: flex; gap: 6px; }
+.icon-link { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--blue); }
+.icon-link:hover { background: var(--blue-10); }
+.cats { display: flex; gap: 4px; padding: 0 clamp(16px, 4vw, 48px) 10px; overflow-x: auto; scrollbar-width: none; }
+.cats a { white-space: nowrap; padding: 9px 16px; border-radius: 999px; text-decoration: none; }
+.cats a:hover { background: var(--paper); }
+.cats a.go { margin-left: auto; color: var(--blue); font-weight: 700; }
+
+/* ---------- Home: Lick look ---------- */
+.hero { display: grid; grid-template-columns: 1.02fr 1fr; gap: 12px; padding: 12px; min-height: min(640px, calc(100svh - 130px)); }
+.hero-copy { background: var(--blue); color: var(--white); border-radius: 24px; padding: clamp(28px, 4.5vw, 72px); display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+.hero-copy h1 { font-size: clamp(2.6rem, 5.2vw, 5.2rem); }
+.hero-copy > p { font-size: 1.1875rem; max-width: 32rem; }
+.ask { background: var(--white); color: var(--black); border-radius: 22px; padding: 8px; display: flex; flex-direction: column; gap: 6px; max-width: 34rem; }
+.ask textarea { border: 0; resize: none; outline: 0; padding: 14px 16px; min-height: 84px; font-size: 1.0625rem; }
+.ask .btn { align-self: flex-end; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips a { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--blue-20); text-decoration: none; }
+.chips a:hover { background: var(--white); color: var(--blue); }
+.hero-room { position: relative; border-radius: 24px; background: color-mix(in srgb, var(--wall) 28%, var(--white)); transition: background .6s; overflow: hidden; min-height: 420px; }
+.hero-paints { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; background: var(--white); border-radius: 999px; padding: 8px 12px; }
+.sw { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--white); box-shadow: 0 0 0 1px var(--blue-20); background: var(--c); transition: transform .25s cubic-bezier(.16,1,.3,1); }
+.sw:hover { transform: scale(1.12); }
+.sw[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--blue); }
+.usps { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 40px; padding: 22px 16px; color: var(--blue); }
+.usps span { display: flex; gap: 10px; align-items: center; }
+section.block { padding: clamp(48px, 7vw, 104px) clamp(16px, 4vw, 48px) 0; }
+.block > h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); color: var(--blue); }
+.block > p.lead { margin-top: 12px; max-width: 36rem; font-size: 1.125rem; }
+.jobs { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; margin-top: 32px; }
+.job { position: relative; border-radius: 22px; min-height: 290px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; overflow: hidden; }
+.job h3 { font-size: clamp(1.5rem, 2.2vw, 2.1rem); }
+.job .meta { display: flex; justify-content: space-between; align-items: center; }
+.job .arrow { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--white); color: var(--blue); transition: transform .35s cubic-bezier(.16,1,.3,1); }
+.job:hover .arrow { transform: translateX(6px); }
+.job.a { grid-column: span 7; background: #8fa88b; }
+.job.b { grid-column: span 5; background: #d9a878; }
+.job.c { grid-column: span 5; background: var(--blue-20); }
+.job.d { grid-column: span 7; background: #e3b3ab; }
+.colors { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 32px; }
+.paint { text-decoration: none; }
+.paint i { display: block; aspect-ratio: 3 / 4; border-radius: 18px; background: var(--c); border: 1px solid var(--blue-10); transition: border-radius .45s cubic-bezier(.16,1,.3,1); }
+.paint:hover i { border-radius: 999px 999px 18px 18px; }
+.paint b { display: block; margin-top: 10px; font-family: var(--head); font-size: 1.125rem; }
+.advice { margin: clamp(48px, 7vw, 104px) 12px 12px; border-radius: 24px; background: var(--blue-10); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; padding: clamp(28px, 4.5vw, 64px); }
+.advice h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); color: var(--blue); }
+.advice p { margin: 14px 0 26px; max-width: 34rem; font-size: 1.125rem; }
+.advice img { width: min(230px, 40vw); display: block; border-radius: 999px 999px 18px 18px; background: var(--white); }
+footer.foot { background: var(--blue); color: var(--white); padding: 40px clamp(16px, 4vw, 48px); display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; border-radius: 24px 24px 0 0; }
+footer.foot img { height: 34px; }
+
+/* ---------- Planner: IKEA layout ---------- */
+.planner { position: fixed; inset: 0; display: grid; grid-template-columns: 1fr 390px 104px; background: var(--paper); }
+.stage { position: relative; overflow: hidden; touch-action: none; cursor: grab; }
+.stage:active { cursor: grabbing; }
+.pill { display: flex; align-items: center; gap: 8px; background: var(--white); border-radius: 999px; padding: 6px; }
+.tool { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 48px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--white); color: var(--blue); text-decoration: none; font-weight: 700; }
+.tool:hover { background: var(--blue-10); }
+.tool[aria-pressed="true"] { background: var(--blue); color: var(--white); }
+.tl { position: absolute; top: 16px; left: 16px; display: flex; gap: 10px; }
+.tr { position: absolute; top: 16px; right: 16px; }
+.price { font-family: var(--head); font-weight: 900; font-size: 1.6rem; padding: 0 12px; font-variant-numeric: tabular-nums; border: 0; }
+.bl { position: absolute; left: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+.saved { position: absolute; top: 78px; left: 16px; background: var(--blue); color: var(--white); padding: 10px 18px; border-radius: 999px; }
+.panel { background: var(--white); overflow-y: auto; padding: 26px 24px 40px; scrollbar-color: var(--blue-20) transparent; }
+.panel h2 { font-size: 1.75rem; color: var(--blue); }
+.panel .sub { margin-top: 8px; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 16px; margin-top: 22px; }
+.opt { text-align: left; padding: 0; background: none; border: 0; display: flex; flex-direction: column; gap: 4px; }
+.opt i { display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--r); background: var(--c, var(--paper)); border: 2px solid transparent; color: var(--blue); }
+.opt i svg.i { width: 64px; height: 64px; stroke-width: 1.1; }
+.opt[aria-pressed="true"] i { border-color: var(--blue); box-shadow: inset 0 0 0 3px var(--white); }
+.opt b { font-family: var(--head); font-size: 1.0625rem; line-height: 1.2; margin-top: 6px; }
+.opt small { font-size: .875rem; line-height: 1.35; }
+.opt em { font-style: normal; font-family: var(--head); font-weight: 900; font-size: 1.375rem; font-variant-numeric: tabular-nums; }
+.opt .state { font-size: .875rem; color: var(--blue); font-weight: 700; }
+.field { margin-top: 28px; }
+.field label { display: flex; justify-content: space-between; font-weight: 700; }
+.field output { font-variant-numeric: tabular-nums; color: var(--blue); }
+.field input { width: 100%; height: 44px; accent-color: var(--blue); }
+.calc { margin-top: 28px; background: var(--paper); border-radius: var(--r); padding: 18px; }
+.calc b { display: block; font-family: var(--head); font-size: 1.5rem; color: var(--blue); }
+.next { width: 100%; margin-top: 28px; }
+.rail { background: var(--white); border-left: 1px solid var(--blue-10); display: flex; flex-direction: column; gap: 6px; padding: 16px 8px; }
+.rail button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border-radius: var(--r); border: 2px solid transparent; background: none; font-size: .8125rem; color: var(--blue); }
+.rail button:hover { background: var(--paper); }
+.rail button[aria-selected="true"] { border-color: var(--blue); background: var(--blue-10); font-weight: 700; }
+.sofie { display: flex; gap: 16px; align-items: center; margin-top: 22px; }
+.sofie img { width: 96px; border-radius: 50%; background: var(--blue-10); }
+
+/* ---------- Summary ---------- */
+.sum { padding: 22px clamp(16px, 2.6vw, 48px) 60px; }
+.sum-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 12px 0 28px; }
+.sum-head h1 { font-size: clamp(2rem, 3.6vw, 3.2rem); color: var(--blue); }
+.sum-grid { display: grid; grid-template-columns: 112px 1.15fr 1fr; gap: 28px; align-items: start; }
+.thumbs { display: grid; gap: 16px; }
+.thumbs button { aspect-ratio: 1; border-radius: var(--r); border: 2px solid transparent; background: var(--paper); color: var(--blue); font-size: .8125rem; }
+.thumbs button[aria-pressed="true"] { border-color: var(--blue); }
+.sum-stage { position: relative; aspect-ratio: 1; max-height: 74svh; width: 100%; background: var(--paper); border-radius: 24px; overflow: hidden; }
+.sum-side .total { font-family: var(--head); font-weight: 900; font-size: 4rem; line-height: 1; margin: 6px 0; font-variant-numeric: tabular-nums; }
+.sum-side .btn { width: 100%; margin-top: 10px; }
+.list { list-style: none; margin: 26px 0 0; padding: 4px 20px; border: 1px solid var(--blue-20); border-radius: var(--r); }
+.list li { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; }
+.list li + li { border-top: 1px solid var(--blue-10); }
+.list li span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { margin-top: 14px; font-size: .875rem; }
+
+/* ---------- The room ---------- */
+.scene { position: absolute; inset: 0; display: grid; place-items: center; perspective: 2400px; pointer-events: none; }
+.room { position: relative; width: 0; height: 0; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.16,1,.3,1); }
+.dragging .room { transition: none; }
+.f { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.f.floor { background: repeating-linear-gradient(90deg, #d9bd97 0 46px, #cfb088 46px 48px); box-shadow: inset 0 0 60px rgb(74 40 19 / .14); }
+.f.back { background: linear-gradient(100deg, rgb(0 0 0 / .12), transparent 30%), var(--wall); transition: background-color .7s cubic-bezier(.16,1,.3,1); }
+.f.left { background: linear-gradient(90deg, #e9e6df, #f7f5f0); }
+.f.left::after { content: ""; position: absolute; left: 30%; top: 22%; width: 38%; height: 42%; background: linear-gradient(135deg, #eaf4fb, #cfe4f5); border: 7px solid var(--white); box-shadow: inset 0 0 0 2px #cfe4f5; }
+.box { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+.box > * { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: var(--b); border-radius: 3px; }
+.box > .t { filter: brightness(1.08); }
+.box > .s { filter: brightness(.84); }
+.dim { position: absolute; background: var(--blue); color: var(--white); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 1023px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; }
+  .jobs { grid-template-columns: 1fr; }
+  .job { grid-column: auto !important; min-height: 190px; }
+  .colors { grid-template-columns: repeat(3, 1fr); }
+  .sum-grid { grid-template-columns: 1fr; }
+  .thumbs { grid-template-columns: repeat(4, 1fr); order: 2; }
+}
+@media (max-width: 899px) {
+  .planner { grid-template-columns: 1fr; grid-template-rows: 46% auto 1fr; }
+  .rail { flex-direction: row; border-left: 0; border-bottom: 1px solid var(--blue-10); padding: 8px; gap: 2px; }
+  .rail button { flex: 1; padding: 8px 0; font-size: .75rem; min-width: 0; }
+  .rail { order: 1; }
+  .panel { order: 2; padding: 20px 16px 40px; }
+  .tl .label, .bl .label { display: none; }
+  .tl, .tr { top: 10px; } .tl { left: 10px; } .tr { right: 10px; }
+  .bl { left: 10px; bottom: 10px; }
+  .price { font-size: 1.25rem; padding: 0 6px; }
+  .room-edit { display: none; }
+  .tr .btn { padding: 10px 14px; } .tr .btn .label { display: none; }
+}
+@media (max-width: 640px) {
+  .top-row { grid-template-columns: auto auto; justify-content: space-between; gap: 10px 8px; padding: 10px 16px; }
+  .search { grid-column: 1 / -1; grid-row: 2; min-height: 46px; }
+  .cats { display: none; }
+  .advice { grid-template-columns: 1fr; }
+  .colors { grid-template-columns: repeat(2, 1fr); }
+  .hero-room { min-height: 340px; }
+  .sw { width: 36px; height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11.5A7 7 0 0 0 5 9.500C5 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v6h7V4M8 20v-6h8v6"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></symbol>
+  <symbol id="i-square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/></symbol>
+  <symbol id="i-center" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11.5a6 6 0 0 1-12 0C6 10 12 3 12 3z"/></symbol>
+  <symbol id="i-can" viewBox="0 0 24 24"><path d="M5 8h14v13H5zM5 8c0-6 14-6 14 0M5 12h14"/></symbol>
+  <symbol id="i-roller" viewBox="0 0 24 24"><rect x="4" y="3" width="14" height="6" rx="2"/><path d="M18 6h2v6h-8v3M10 15h4v6h-4z"/></symbol>
+  <symbol id="i-tape" viewBox="0 0 24 24"><circle cx="10" cy="11" r="7"/><circle cx="10" cy="11" r="3"/><path d="M10 18h11"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M4 5h16v11l-5 4H4zM15 20v-4h5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4h16v12H10l-6 5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12.500 5 5L20 6.500"/></symbol>
+</svg>
+
+<!-- ================= HOME ================= -->
+<div id="home" data-view>
+  <header class="top">
+    <div class="top-row">
+      <a href="#home"><img src="assets/logo-hubo.svg" alt="HUBO"></a>
+      <form class="search" role="search" onsubmit="return false">
+        <input type="search" aria-label="Zoek in HUBO" placeholder="Waar ben je naar op zoek?">
+        <button aria-label="Zoek"><svg class="i"><use href="#i-search"/></svg></button>
+      </form>
+      <div class="top-actions">
+        <a class="icon-link" href="#home" aria-label="Jouw winkel"><svg class="i"><use href="#i-pin"/></svg></a>
+        <a class="icon-link" href="#home" aria-label="Profiel"><svg class="i"><use href="#i-user"/></svg></a>
+      </div>
+    </div>
+    <nav class="cats" aria-label="Hoofdmenu">
+      <a href="#home">Mijn projecten</a><a href="#home">Inspiratie en uitleg</a><a href="#home">Producten</a><a href="#home">Winkels en advies</a>
+      <a class="go" href="#planner">Start een project</a>
+    </nav>
+  </header>
+  <main>
+    <div class="hero">
+      <div class="hero-copy">
+        <h1>Beschrijf je klus. Wij maken je plan.</h1>
+        <p>Doe-het-zelf, maar niet alleen.</p>
+        <form class="ask" onsubmit="location.hash='planner'; return false">
+          <textarea aria-label="Beschrijf je klusidee" placeholder="Ik wil mijn slaapkamermuur groen verven…"></textarea>
+          <button class="btn red">Maak mijn plan</button>
+        </form>
+        <div class="chips">
+          <a href="#planner">Muur schilderen</a><a href="#planner">Laminaat leggen</a><a href="#planner">Betegelen</a><a href="#planner">Rek ophangen</a>
+        </div>
+      </div>
+      <div class="hero-room">
+        <div class="scene" data-room data-w="440" data-d="360" data-h="260" data-fit="0.8"></div>
+        <div class="hero-paints" role="group" aria-label="Probeer een kleur" data-swatches></div>
+      </div>
+    </div>
+    <div class="usps">
+      <span><svg class="i"><use href="#i-check"/></svg>Precies genoeg materiaal</span>
+      <span><svg class="i"><use href="#i-pin"/></svg>Klaar in jouw winkel</span>
+      <span><svg class="i"><use href="#i-chat"/></svg>Advies van iemand die het kan</span>
+    </div>
+    <section class="block">
+      <h2>Wat ga je doen dit weekend?</h2>
+      <div class="jobs">
+        <a class="job a" href="#planner"><h3>Een muur schilderen</h3><span class="meta">3 tot 5 uur · Beginner<span class="arrow"><svg class="i"><use href="#i-arrow"/></svg></span></span></a>
+        <a class="job b" href="#planner"><h3>Laminaat leggen</h3><span class="meta">1 dag · Gemiddeld<span class="arrow"><svg class="i"><use href="#i-arrow"/></svg></span></span></a>
+        <a class="job c" href="#planner"><h3>Wandrek ophangen</h3><span class="meta">Beginner<span class="arrow"><svg class="i"><use href="#i-arrow"/></svg></span></span></a>
+        <a class="job d" href="#planner"><h3>Badkamer betegelen</h3><span class="meta">Gevorderd<span class="arrow"><svg class="i"><use href="#i-arrow"/></svg></span></span></a>
+      </div>
+    </section>
+    <section class="block">
+      <h2>Begin bij een kleur</h2>
+      <p class="lead">Tik op een kleur en zie haar meteen op je muur in de planner.</p>
+      <div class="colors" data-paints></div>
+    </section>
+    <div class="advice">
+      <div>
+        <h2>Twijfel je? Vraag het Sofie.</h2>
+        <p>Sofie staat op de verfafdeling in jouw winkel. Neem je plan mee of maak een afspraak.</p>
+        <a class="btn blue" href="#home">Praat met mijn winkel</a>
+      </div>
+      <img src="assets/advisor-sofie.svg" alt="Illustratie van Sofie, adviseur verf">
+    </div>
+  </main>
+  <footer class="foot">
+    <img src="assets/logo-hubo-white.svg" alt="HUBO">
+    <span>Doe-het-zelf, maar niet alleen.</span>
+  </footer>
+</div>
+
+<!-- ================= PLANNER ================= -->
+<div id="planner" class="planner" data-view hidden>
+  <div class="stage" data-stage>
+    <div class="scene" data-room data-main data-fit="0.66"></div>
+    <div class="tl">
+      <a class="tool" href="#home" aria-label="Sluit de planner"><svg class="i"><use href="#i-close"/></svg></a>
+      <button class="tool" data-save><svg class="i"><use href="#i-save"/></svg><span class="label">Opslaan</span></button>
+    </div>
+    <p class="saved" role="status" data-saved hidden>Bewaard bij Mijn projecten</p>
+    <div class="tr pill">
+      <span class="price" data-total></span>
+      <a class="btn red" href="#overzicht"><span class="label">Samenvatting</span><svg class="i"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="bl">
+      <div class="pill" role="group" aria-label="Weergave">
+        <button class="tool" data-view2d aria-pressed="false" aria-label="Bovenaanzicht"><svg class="i"><use href="#i-square"/></svg></button>
+        <button class="tool" data-view3d aria-pressed="true" aria-label="3D"><svg class="i"><use href="#i-cube"/></svg></button>
+      </div>
+      <div class="pill">
+        <button class="tool" data-recenter aria-label="Centreer"><svg class="i"><use href="#i-center"/></svg></button>
+        <button class="tool" data-measure aria-pressed="false" aria-label="Toon maten"><svg class="i"><use href="#i-ruler"/></svg></button>
+      </div>
+      <div class="pill room-edit"><button class="tool" data-goto="maten"><svg class="i"><use href="#i-ruler"/></svg><span class="label">Ruimte aanpassen</span></button></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <section data-panel="maten" hidden>
+      <h2>Hoe groot is je ruimte?</h2>
+      <p class="sub">Schuif tot de kamer klopt. We rekenen meteen mee.</p>
+      <div class="field"><label for="w">Breedte <output data-out="w"></output></label><input id="w" type="range" min="2" max="7" step="0.1" value="4.6"></div>
+      <div class="field"><label for="h">Hoogte <output data-out="h"></output></label><input id="h" type="range" min="2" max="3.4" step="0.05" value="2.6"></div>
+      <div class="field"><label for="d">Diepte <output data-out="d"></output></label><input id="d" type="range" min="2" max="6" step="0.1" value="3.6"></div>
+      <div class="calc"><b data-area></b><span data-cans></span></div>
+      <button class="btn blue next" data-goto="kleur">Kies je kleur</button>
+    </section>
+    <section data-panel="kleur">
+      <h2>Welke kleur wordt het?</h2>
+      <p class="sub">Tik op een kleur, je muur verandert mee.</p>
+      <div class="opts" data-coloropts></div>
+      <button class="btn blue next" data-goto="verf">Kies je verf</button>
+    </section>
+    <section data-panel="verf" hidden>
+      <h2>Verf en voorbereiding</h2>
+      <p class="sub" data-cans></p>
+      <div class="opts" data-products="verf"></div>
+      <button class="btn blue next" data-goto="gereedschap">Kies je gereedschap</button>
+    </section>
+    <section data-panel="gereedschap" hidden>
+      <h2>Wat heb je al?</h2>
+      <p class="sub">Tik weg wat thuis ligt, dan betaal je het niet.</p>
+      <div class="opts" data-products="gereedschap"></div>
+      <a class="btn red next" href="#overzicht">Bekijk mijn klusplan</a>
+    </section>
+    <section data-panel="hulp" hidden>
+      <h2>Sofie kijkt mee</h2>
+      <div class="sofie"><img src="assets/advisor-sofie.svg" alt=""><p>Was de muur eerst af en laat hem een dag drogen. Zit er oude glansverf op? Schuur dan licht.</p></div>
+      <button class="btn line next">Maak een afspraak</button>
+    </section>
+  </div>
+
+  <div class="rail" role="tablist" aria-label="Onderdelen van je klus">
+    <button role="tab" data-tab="maten" aria-selected="false"><svg class="i"><use href="#i-ruler"/></svg>Maten</button>
+    <button role="tab" data-tab="kleur" aria-selected="true"><svg class="i"><use href="#i-drop"/></svg>Kleur</button>
+    <button role="tab" data-tab="verf" aria-selected="false"><svg class="i"><use href="#i-can"/></svg>Verf</button>
+    <button role="tab" data-tab="gereedschap" aria-selected="false"><svg class="i"><use href="#i-roller"/></svg>Gereedschap</button>
+    <button role="tab" data-tab="hulp" aria-selected="false"><svg class="i"><use href="#i-chat"/></svg>Advies</button>
+  </div>
+</div>
+
+<!-- ================= SUMMARY ================= -->
+<div id="overzicht" data-view hidden>
+  <header class="top"><div class="top-row">
+    <a href="#home"><img src="assets/logo-hubo.svg" alt="HUBO"></a><span></span>
+    <a class="icon-link" href="#home" aria-label="Sluiten"><svg class="i"><use href="#i-close"/></svg></a>
+  </div></header>
+  <main class="sum">
+    <div class="sum-head"><h1>Jouw klusplan</h1><a class="btn line" href="#planner">Bewerk ontwerp</a></div>
+    <div class="sum-grid">
+      <div class="thumbs" role="group" aria-label="Hoek">
+        <button data-angle="-32" aria-pressed="true">Voor</button><button data-angle="-58" aria-pressed="false">Schuin</button><button data-angle="-8" aria-pressed="false">Recht</button><button data-angle="top" aria-pressed="false">Boven</button>
+      </div>
+      <div class="sum-stage"><div class="scene" data-room data-sum data-fit="0.74"></div></div>
+      <div class="sum-side">
+        <p data-summary-line></p>
+        <p class="total" data-total></p>
+        <p class="note">Voorbeeldprijzen.</p>
+        <a class="btn red" href="#overzicht">Toon in de winkel</a>
+        <a class="btn line" href="#overzicht">Opslaan</a>
+        <ul class="list" data-list></ul>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const colors = [
+  ['Salie', '#8fa88b'], ['Nachtblauw', '#263573'], ['Terracotta', '#c4704f'], ['Oker', '#d9a441'], ['Poederroze', '#e3b3ab']
+];
+const products = {
+  verf: [
+    { id: 'verf', name: 'Muurverf mat 10 L', info: 'Gang 3, rek B2', price: 54.95, icon: 'can', perCan: true, on: true },
+    { id: 'primer', name: 'Voorstrijk 5 L', info: 'Gang 3, rek B1', price: 29.95, icon: 'can', on: true },
+  ],
+  gereedschap: [
+    { id: 'roller', name: 'Verfroller 18 cm', info: 'Gang 3, rek C4', price: 6.95, icon: 'roller', on: true },
+    { id: 'tape', name: 'Afplaktape 50 m', info: 'Gang 3, rek C2', price: 3.49, icon: 'tape', on: true },
+    { id: 'folie', name: 'Afdekfolie 4 x 5 m', info: 'Gang 3, rek C3', price: 2.99, icon: 'sheet', on: true },
+  ],
+};
+const state = { color: 0, w: 4.6, h: 2.6, d: 3.6, yaw: -32, top: false, measure: false, sumYaw: -32, sumTop: false };
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const euro = (n) => '€ ' + n.toFixed(2).replace('.', ',');
+const m = (n) => n.toFixed(2).replace('.', ',') + ' m';
+const icon = (n) => `<svg class="i"><use href="#i-${n}"/></svg>`;
+const cans = () => Math.max(1, Math.ceil(state.w * state.h * 2 / 90));
+const lines = () => Object.values(products).flat().filter((p) => p.on)
+  .map((p) => ({ name: p.perCan && cans() > 1 ? `${cans()} × ${p.name}` : p.name, price: p.price * (p.perCan ? cans() : 1) }));
+
+function box(x, y, z, w, h, d, color) {
+  const face = (cls, fw, fh, t) => `<i class="${cls}" style="width:${fw}px;height:${fh}px;transform:${t}"></i>`;
+  return `<div class="box" style="--b:${color};transform:translate3d(${x}px,${y - h}px,${z}px)">`
+    + face('', w, h, `translateZ(${d}px)`) + face('s', d, h, 'rotateY(-90deg)')
+    + face('s', d, h, `translateX(${w}px) rotateY(-90deg)`) + face('t', w, d, 'rotateX(90deg)') + '</div>';
+}
+
+function draw(scene) {
+  const hero = scene.dataset.w;
+  const W = hero ? +scene.dataset.w : state.w * 100, D = hero ? +scene.dataset.d : state.d * 100, H = hero ? +scene.dataset.h : state.h * 100;
+  const sum = scene.hasAttribute('data-sum');
+  const top = sum ? state.sumTop : scene.hasAttribute('data-main') && state.top;
+  const yaw = sum ? state.sumYaw : state.yaw;
+  if (!scene.firstElementChild) scene.innerHTML = '<div class="room"></div>';
+  const room = scene.firstElementChild;
+  const r = scene.getBoundingClientRect();
+  if (!r.width) return;
+  const s = Math.min(r.width / (W + D * 0.55), r.height / (H + D * 0.7)) * +scene.dataset.fit;
+  const x0 = -W / 2, y1 = H / 2, z0 = -D / 2;
+  const f = (cls, fw, fh, t) => `<div class="f ${cls}" style="width:${fw}px;height:${fh}px;transform:${t}"></div>`;
+  const dim = (text, x, y, z) => `<span class="dim" style="left:0;top:0;transform:translate3d(${x}px,${y}px,${z}px) rotateY(${-yaw}deg)">${text}</span>`;
+  room.innerHTML = f('floor', W, D, `translate3d(${x0}px,${y1}px,${z0}px) rotateX(90deg)`)
+    + f('back', W, H, `translate3d(${x0}px,${-y1}px,${z0}px)`)
+    + f('left', D, H, `translate3d(${x0}px,${-y1}px,${-z0}px) rotateY(90deg)`)
+    + box(x0 + W * 0.2, y1, z0 + 8, W * 0.56, 42, 85, '#263573')
+    + box(x0 + W * 0.2, y1, z0 + 8, W * 0.56, 84, 22, '#263573')
+    + box(x0 + W * 0.3, y1, z0 + D * 0.55, W * 0.34, 34, 55, '#c58a55')
+    + box(x0 + W * 0.86, y1, z0 + 30, 34, 38, 34, '#f7f3ec')
+    + box(x0 + W * 0.85, y1 - 38, z0 + 26, 42, 82, 42, '#6f8f6a')
+    + (state.measure && scene.hasAttribute('data-main') ? dim(m(state.w), -20, -y1 - 40, z0) + dim(m(state.h), W / 2 + 14, -10, z0) + dim(m(state.d), x0 - 30, y1 + 26, 0) : '');
+  room.style.transform = top
+    ? `scale3d(${s},${s},${s}) rotateX(-90deg)`
+    : `scale3d(${s},${s},${s}) rotateX(-24deg) rotateY(${yaw}deg)`;
+}
+const drawAll = () => $$('[data-room]').forEach(draw);
+
+function render() {
+  const c = colors[state.color];
+  document.documentElement.style.setProperty('--wall', c[1]);
+  $('[data-swatches]').innerHTML = colors.map(([n, hex], i) => `<button class="sw" style="--c:${hex}" data-color="${i}" aria-label="${n}" aria-pressed="${i === state.color}"></button>`).join('');
+  $('[data-paints]').innerHTML = colors.map(([n, hex], i) => `<a class="paint" style="--c:${hex}" href="#planner" data-color="${i}"><i></i><b>${n}</b></a>`).join('');
+  $('[data-coloropts]').innerHTML = colors.map(([n, hex], i) => `<button class="opt" style="--c:${hex}" data-color="${i}" aria-pressed="${i === state.color}"><i></i><b>${n}</b><small>Mat, afwasbaar</small></button>`).join('');
+  for (const [group, list] of Object.entries(products)) {
+    $(`[data-products="${group}"]`).innerHTML = list.map((p) => `<button class="opt" data-product="${p.id}" aria-pressed="${p.on}"><i>${icon(p.icon)}</i><b>${p.name}</b><small>${p.info}</small><em>${euro(p.price)}</em><span class="state">${p.on ? 'In je plan' : 'Voeg toe'}</span></button>`).join('');
+  }
+  for (const k of ['w', 'h', 'd']) $(`[data-out="${k}"]`).textContent = m(state[k]);
+  $('[data-area]').textContent = (state.w * state.h).toFixed(1).replace('.', ',') + ' m² muur';
+  const need = `Twee lagen: ${cans()} ${cans() > 1 ? 'potten' : 'pot'} verf van 10 L.`;
+  $$('[data-cans]').forEach((e) => { e.textContent = need; });
+  const all = lines();
+  $$('[data-total]').forEach((e) => { e.textContent = euro(all.reduce((t, l) => t + l.price, 0)); });
+  $('[data-list]').innerHTML = all.map((l) => `<li><span>${l.name}</span><span>${euro(l.price)}</span></li>`).join('');
+  $('[data-summary-line]').textContent = `${c[0]}, ${(state.w * state.h).toFixed(1).replace('.', ',')} m² muur`;
+  drawAll();
+}
+
+function tab(name) {
+  $$('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === name));
+  $$('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== name; });
+}
+function route() {
+  const id = ['planner', 'overzicht'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+  $$('[data-view]').forEach((v) => { v.hidden = v.id !== id; });
+  window.scrollTo(0, 0);
+  requestAnimationFrame(drawAll);
+}
+function setTop(on) {
+  state.top = on;
+  $('[data-view2d]').setAttribute('aria-pressed', on);
+  $('[data-view3d]').setAttribute('aria-pressed', !on);
+  drawAll();
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-color],[data-product],[data-tab],[data-goto],[data-view2d],[data-view3d],[data-recenter],[data-measure],[data-save],[data-angle]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.color !== undefined) { state.color = +d.color; render(); }
+  else if (d.product) { const p = Object.values(products).flat().find((x) => x.id === d.product); p.on = !p.on; render(); }
+  else if (d.tab) tab(d.tab);
+  else if (d.goto) tab(d.goto);
+  else if ('view2d' in d) setTop(true);
+  else if ('view3d' in d) setTop(false);
+  else if ('recenter' in d) { state.yaw = -32; setTop(false); }
+  else if ('measure' in d) { state.measure = !state.measure; t.setAttribute('aria-pressed', state.measure); drawAll(); }
+  else if ('save' in d) { $('[data-saved]').hidden = false; setTimeout(() => { $('[data-saved]').hidden = true; }, 2200); }
+  else if (d.angle) {
+    state.sumTop = d.angle === 'top';
+    if (!state.sumTop) state.sumYaw = +d.angle;
+    $$('[data-angle]').forEach((b) => b.setAttribute('aria-pressed', b === t));
+    drawAll();
+  }
+});
+for (const k of ['w', 'h', 'd']) $('#' + k).addEventListener('input', (e) => { state[k] = +e.target.value; render(); });
+
+const stage = $('[data-stage]');
+let drag = null;
+stage.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('a, button')) return;
+  drag = { x: e.clientX, yaw: state.yaw };
+  stage.setPointerCapture(e.pointerId);
+  stage.classList.add('dragging');
+});
+stage.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  state.yaw = Math.max(-72, Math.min(-4, drag.yaw + (e.clientX - drag.x) * 0.3));
+  draw($('[data-main]'));
+});
+for (const ev of ['pointerup', 'pointercancel']) stage.addEventListener(ev, () => { drag = null; stage.classList.remove('dragging'); });
+
+addEventListener('hashchange', route);
+new ResizeObserver(drawAll).observe(document.body);
+addEventListener('resize', drawAll);
+render();
+route();
+</script>
+</body>
+</html>

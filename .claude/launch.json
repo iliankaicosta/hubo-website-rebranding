@@ -4,8 +4,28 @@
     {
       "name": "hubo-site",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8000", "-d", "src"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8000",
+        "-d",
+        "src"
+      ],
       "port": 8000
+    },
+    {
+      "name": "hubo-voorstel",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8011",
+        "--bind",
+        "127.0.0.1",
+        "-d",
+        "docs/project/voorstel-design"
+      ],
+      "port": 8011
     }
   ]
 }
