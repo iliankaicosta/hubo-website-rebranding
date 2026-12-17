@@ -463,13 +463,17 @@ Test cases:
 
 Acceptatiecriteria:
 - [x] Muur schilderen: roller in 5 banen van boven naar beneden (6 s, met easing); tegels en laminaat volgen in T4.
-- [x] Schakelaar Vlak / Met textuur (standaard textuur).
+- [x] Geen schakelaar: verf is altijd vlak (feedback Ilian, 2026-12-16).
+- [ ] Laminaat: planken rij per rij op de vloer. Tegels: rij per rij op de achtermuur, met voegen.
 - [x] Tekstuitleg voor schermlezers; geen animatie bij verminderde beweging.
 
 Test cases:
 - TC-03.10.a: Gegeven een klus, wanneer ik het paneel lees, dan hoort de animatie bij die klus.
 - TC-03.10.b: Gegeven verminderde beweging, dan toont het paneel alleen het eindbeeld.
-- TC-03.10.c: Gegeven de schakelaar op Vlak, dan heeft het paneel geen textuur.
+- TC-03.10.c: Gegeven muur schilderen, dan is de verf vlak en is er geen schakelaar.
+- TC-03.10.d: Gegeven laminaat leggen, dan komen planken rij per rij op de vloer, zonder roller.
+- TC-03.10.e: Gegeven badkamer betegelen, dan komen tegels rij per rij op de achtermuur, zonder roller.
+- TC-03.10.f: Gegeven een andere klus na laminaat of tegels, dan blijft er niets van de vorige animatie staan.
 
 ### US-03.11: Maten met schuifjes en nagebootste iPhone-scan
 **Als** bezoeker **wil ik** mijn ruimte met schuifjes instellen of scannen, **zodat ik** snel maten heb. **Ronde:** T3 (schuifjes), T5 (scan)
