@@ -112,12 +112,15 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .footer-grid { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; }
 }
 @media (min-width: 48em) {
-  .js .menu-toggle { display: none; }
   .site-header nav { flex-basis: auto; order: 1; }
   .btn-start { order: 2; margin-left: 0; }
   .site-header .logo-link { margin-right: auto; }
-  .menu, .js .menu { display: flex; gap: 24px; }
+  .menu { display: flex; gap: 24px; }
   .menu a { padding: 8px 0; }
+}
+@media (min-width: 59em) {
+  .js .menu-toggle { display: none; }
+  .js .menu, .js .menu.is-open { display: flex; gap: 24px; }
 }
 .on-dark { background: var(--color-blue); color: var(--color-white); }
 .search { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; }
@@ -520,11 +523,13 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .scan-photo { display: flex; flex-direction: column; gap: 8px; font-weight: 700; color: var(--color-blue); }
 .scan-photo input { max-width: 100%; min-height: 48px; font: inherit; }
 
-/* Phones: one-row header with icons, compact search and a clear hero hierarchy. */
-@media (min-width: 48em) {
+/* Until the full menu fits on one row: header with icons and a menu that opens over the page. */
+@media (min-width: 59em) {
   .js .menu .menu-start { display: none; }
 }
-@media (max-width: 47.99em) {
+@media (max-width: 58.99em) {
+  .js .site-header .logo-link { margin: 0; }
+  .js .menu a { padding: 12px 0; }
   .js .site-header { display: grid; grid-template-columns: 48px 1fr 48px; grid-template-areas: "toggle logo profile" "nav nav nav"; gap: 0 8px; padding: 8px; }
   .js .site-header .btn-start { display: none; }
   .js .site-header .logo-link { grid-area: logo; justify-self: center; display: flex; align-items: center; min-height: 48px; }
@@ -543,7 +548,10 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .js .menu-toggle::before, .js .profile-toggle::before { content: ""; width: 28px; height: 28px; background-color: currentColor; }
   .js .menu-toggle::before { mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E") center / contain no-repeat; }
   .js .profile-toggle::before { mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E") center / contain no-repeat; }
+}
 
+/* Phones: a clear hero hierarchy. */
+@media (max-width: 47.99em) {
   .hero { padding-top: 20px; }
   .hero-text { display: flex; flex-direction: column; }
   .hero-greeting { margin-bottom: 4px; font-size: 0.9375rem; font-weight: 400; }
@@ -565,7 +573,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 
 .hero h1 > span { display: block; }
 
-/* Desktop: logo, menu, project button, profile. Two rows until everything fits on one. */
+/* Desktop: logo, menu, project button, profile. Without JavaScript the menu takes a second row until it fits. */
 @media (min-width: 48em) {
   .site-header { gap: 8px 12px; padding: 12px 16px; }
   .site-header img { height: 40px; }

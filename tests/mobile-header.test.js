@@ -164,6 +164,10 @@ describe('collapsed menu between phone and desktop (feedback Ilian, 2026-12-17)'
     expect(has(media('@media (min-width: 48em)'), '.js .menu-toggle', /display:\s*none/)).toBe(false);
   });
 
+  it('shows the row again when the window grows while the menu is open', () => {
+    expect(has(media('@media (min-width: 59em)'), '.js .menu.is-open', /display:\s*flex/)).toBe(true);
+  });
+
   it('centers the logo between the two icons', () => {
     expect(has(collapsed, '.js .site-header .logo-link', /margin:\s*0/)).toBe(true);
   });
