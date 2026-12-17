@@ -80,7 +80,7 @@ describe('US-01.4 "komt eraan" pages and navigation', () => {
     ]);
   });
 
-  it.each(['producten.html', 'inspiratie.html'])('TC-01.4.c: %s says it is coming and links onward', (file) => {
+  it.each(['inspiratie.html'])('TC-01.4.c: %s says it is coming and links onward', (file) => { // Changed: US-02.5, producten.html is a real page now.
     const d = doc(file);
     expect(d.querySelectorAll('h1')).toHaveLength(1);
     expect(d.querySelector('main').textContent).toMatch(/komt eraan/i);
