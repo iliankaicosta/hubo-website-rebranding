@@ -123,3 +123,4 @@ Dit hoort bij andere onderdelen van het project (campagne en Horizon 3), niet bi
 | 2026-12-17 | 7 (reviewer, US-02.10) | Reviewer: goedgekeurd. Open: poster is 470 KB (verkleinen of srcset); foto van Sofie op de home mist width/height. | Open, T5 |
 | 2026-12-17 | 7 (ronde 5) | "Ja, sluit af": functioneel akkoord op ronde 5 en de designronde. | Verwerkt: tag `mijlpaal-T4`. Volgende: rondeplan T5. |
 | 2026-12-17 | 4 (ronde 6) | Rondeplan akkoord; scanproef werkt niet op zijn gsm, bouw de Voorbeeldscan uit. | Ronde 6 gestart, "Voorbeeldscan" is de vaste weg. |
+| 2026-12-17 | 7 (reviewer, US-05.4) | Reviewer: goedgekeurd. Open: scanresultaat krijgt ook role="status" en focusrand nakijken (story 4); "Scan dit product" mogelijk boven "Volgend product" (story 2). | Open, ronde 6 |
