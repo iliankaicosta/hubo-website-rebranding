@@ -149,17 +149,19 @@ Test cases:
 - TC-02.3.d: Gegeven een onbegrijpelijke tekst, wanneer ik verstuur, dan opent de planner met de projectkeuze.
 - Opmerking: de mockdata mist een adviseur voor 'wandrek ophangen'; die voegen we toe. Welke winkel is "mijn winkel" regelen we met een eenvoudige standaardwinkel in mockdata.
 
-### US-02.2: Voorbeeldprojecten op de home
-**Als** inspiratiezoeker **wil ik** voorbeeldprojecten zien, **zodat ik** er een kan starten.
-**PRD:** §2, open vraag 1 · **Status:** Idee · **Ronde:** Cool (30 dec)
+### US-02.2: Inspiratie en uitleg
+**Als** inspiratiezoeker **wil ik** voorbeeldklussen met uitleg zien, **zodat ik** er een kan starten.
+**PRD:** §2, open vraag 1 · **Status:** Bezig · **Ronde:** 5 (T4). Verruimd op 2026-12-17: een eigen pagina in plaats van een rij op de home.
 
 Acceptatiecriteria:
-- [ ] Een rij toont minstens 4 voorbeeldprojecten uit mockdata, met beeld, titel en alt-tekst.
-- [ ] Een klik op een project opent de klusplanner met dat project voorgekozen.
+- [ ] `inspiratie.html` toont de 4 klussen uit de mockdata als kaart, met een illustratie (met tekstalternatief), titel, duur en niveau.
+- [ ] De stappen van een klus staan ingeklapt op de kaart.
+- [ ] "Start deze klus" opent de klusplanner met dat project voorgekozen, ook als er een profiel actief is.
 
 Test cases:
-- TC-02.2.a: Gegeven de home, wanneer ik de rij projecten tel, dan zijn het er minstens 4 en heeft elk een alt-tekst.
-- TC-02.2.b: Gegeven een project, wanneer ik erop klik, dan opent de klusplanner met de projectnaam in de URL of op de pagina.
+- TC-02.2.a: Gegeven de pagina, wanneer ik de kaarten tel, dan zijn het er 4 en heeft elke illustratie een tekstalternatief.
+- TC-02.2.b: Gegeven een klus, wanneer ik "Start deze klus" volg, dan opent de klusplanner met dat project, ook met profiel Emma.
+- TC-02.2.c: Gegeven een kaart, wanneer ik de stappen openklap, dan lees ik de stappen van die klus uit de mockdata.
 
 ### US-02.5: Productoverzicht per klus
 **Als** ervaren klusser **wil ik** per klus zien welk materiaal er is en waar het ligt, **zodat ik** snel weet wat ik nodig heb.
