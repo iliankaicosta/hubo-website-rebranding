@@ -280,6 +280,25 @@ Test cases:
 - TC-03.6.f: Gegeven de korte route doorlopen, wanneer ik de opgeslagen antwoorden lees, dan staat het niveau op "ervaren".
 - TC-03.6.g: Gegeven het resultaat, wanneer ik zoek naar "adviseur", dan staat er een link naar de winkelpagina.
 
+### US-03.13: Klusplanner in het nieuwe design
+**Als** klusser **wil ik** de planner schermvullend, met mijn kamer groot in beeld en mijn keuzes ernaast, **zodat ik** meteen zie wat mijn keuzes doen.
+**PRD:** §2 · **Status:** Bezig · **Ronde:** designronde (voorstel `docs/project/voorstel-design/`, akkoord Ilian 2026-12-17)
+
+Acceptatiecriteria:
+- [ ] `klusplanner.html` is schermvullend: 3D-kamer links, paneel met de huidige stap rechts, een balk met de stappen helemaal rechts; op de gsm kamer boven, stappen en paneel eronder.
+- [ ] De kamer staat in elke stap in beeld, met een knop voor bovenaanzicht en 3D.
+- [ ] De totaalprijs (voorbeeldprijs) staat in beeld zodra klus en maten bekend zijn.
+- [ ] "Opslaan" bewaart de antwoorden; het logo leidt naar de home en het profiel blijft wisselbaar.
+- [ ] Rechthoekige knoppen met licht afgeronde hoeken, in de merkkleuren.
+
+Test cases:
+- TC-03.13.a: Gegeven stap 1, 3 of 4, dan staat de 3D-kamer in beeld.
+- TC-03.13.b: Gegeven stap 1 zonder maten, dan is stap 3 in de stappenbalk niet bereikbaar; na geldige maten wel.
+- TC-03.13.c: Gegeven een klus en geldige maten, wanneer ik een maat wijzig, dan past de totaalprijs mee.
+- TC-03.13.d: Gegeven de knop bovenaanzicht, wanneer ik klik, dan toont de kamer van boven en weer 3D na de 3D-knop.
+- TC-03.13.e: Gegeven antwoorden, wanneer ik op Opslaan klik, dan staat het concept bewaard en lees ik een bevestiging.
+- TC-03.13.f: Gegeven de planner op de home (hero), dan verandert daar niets.
+
 ## UC-04: Winkel, advies en vakmensen
 Een bezoeker vindt zijn winkel, een adviseur en een lokale vakman.
 
