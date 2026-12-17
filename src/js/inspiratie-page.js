@@ -3,10 +3,10 @@ import { createRoomPanel } from './panel.js';
 
 // Example room per job: width and height of the wall or width and length of the floor, in meters.
 const EXAMPLES = {
-  'muur-schilderen': { size: ['5', '3'], alt: 'Kamer met een pas geschilderde blauwe muur' },
-  'laminaat-leggen': { size: ['5', '4'], alt: 'Kamer met een nieuwe laminaatvloer' },
-  'badkamer-betegelen': { size: ['4', '2,6'], alt: 'Ruimte met een pas betegelde lichte wand' },
-  'rek-ophangen': { size: ['5', '3'], alt: 'Kamer met een vrije muur voor een wandrek' },
+  'muur-schilderen': { size: ['5', '3'], alt: 'Kamer met een pas geschilderde blauwe muur', photoAlt: 'Woonkamer met blauw geschilderde muren' },
+  'laminaat-leggen': { size: ['5', '4'], alt: 'Kamer met een nieuwe laminaatvloer', photoAlt: 'Woonkamer met een lichte houten vloer' },
+  'badkamer-betegelen': { size: ['4', '2,6'], alt: 'Ruimte met een pas betegelde lichte wand', photoAlt: 'Badkamer met witte tegels' },
+  'rek-ophangen': { size: ['5', '3'], alt: 'Kamer met een vrije muur voor een wandrek', photoAlt: 'Houten wandrek met een plant en een glazen pot' },
 };
 
 export async function initInspiratiePage({ document, data }) {
@@ -29,11 +29,18 @@ export async function initInspiratiePage({ document, data }) {
     return image;
   }
 
+  function visuals(project) {
+    const photo = el('img', { className: 'inspire-photo', alt: EXAMPLES[project.id].photoAlt });
+    photo.setAttribute('loading', 'lazy');
+    photo.setAttribute('src', `assets/images/photos/klaar-${project.id}.jpg`);
+    return el('div', { className: 'inspire-visuals' }, photo, illustration(project));
+  }
+
   function card(project) {
     const item = el(
       'li',
       { className: 'inspire-card' },
-      illustration(project),
+      visuals(project),
       el('h2', {}, project.name),
       el('p', {}, project.description),
       el('p', { className: 'inspire-meta' }, `${project.estimatedTime} · ${project.level}`),

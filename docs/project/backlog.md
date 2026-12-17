@@ -310,11 +310,11 @@ Test cases:
 
 ### US-02.9: Sfeerfoto's
 **Als** bezoeker **wil ik** echte foto's van klussen en kamers zien, **zodat ik** zin krijg om te beginnen.
-**PRD:** §2 · **Status:** Bezig · **Ronde:** designronde (akkoord Ilian 2026-12-17, bron Unsplash)
+**PRD:** §2 · **Status:** In review · **Ronde:** designronde (akkoord Ilian 2026-12-17, bron Unsplash)
 
 Acceptatiecriteria:
-- [ ] De vier klustegels op de home hebben een foto, met leesbare tekst erop.
-- [ ] Elke kaart op Inspiratie toont een voorbeeldfoto naast de 3D-kamer, en de pagina vermeldt Unsplash.
+- [x] De vier klustegels op de home hebben een foto, met leesbare tekst erop.
+- [x] Elke kaart op Inspiratie toont een voorbeeldfoto naast de 3D-kamer, en de pagina vermeldt Unsplash.
 
 Test cases:
 - TC-02.9.a: elke klustegel toont zijn foto (lege alt, lazy).
