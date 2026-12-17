@@ -332,6 +332,7 @@ Acceptatiecriteria:
 Test cases:
 - TC-02.10.a: de home toont de poster in de hero, zonder kamer of verfstalen.
 - TC-02.10.b: elke adviseur in de data heeft een foto, en het blok met Sofie op de home toont haar foto.
+- TC-02.10.c: de poster is 1600 px breed en de portretten 640 px, scherp genoeg voor schermen met veel pixels.
 
 ### US-02.6: Home in het nieuwe design
 **Als** bezoeker **wil ik** een home die meteen laat zien wat ik met mijn kamer kan doen, **zodat ik** zin krijg om te starten.
