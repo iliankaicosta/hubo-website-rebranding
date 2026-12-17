@@ -113,3 +113,4 @@ Dit hoort bij andere onderdelen van het project (campagne en Horizon 3), niet bi
 | 2026-12-17 | 7 (reviewer, US-02.6 en US-03.14) | Reviewer: goedgekeurd. Open: klusknoppen in de hero (zaten in het voorstel) nog geen test; "Praat met mijn winkel" staat twee keer op de home; hoekknoppen op het klusplan zijn klein. | Open, fase 3 |
 | 2026-12-17 | 7 (designrichting) | "Ja, de rest ook" op fase 3. | Alle pagina's in het nieuwe design (US-02.7); "Praat met mijn winkel" nog één keer op de home. |
 | 2026-12-17 | 7 (reviewer, US-02.7) | Reviewer: goedgekeurd. Open: Mijn klusplan neemt ook titel en zijmarge van de andere pagina's over; rand van filters heeft weinig contrast (meenemen bij US-01.5); overbodige hero-actions-CSS. | Open, T5 |
+| 2026-12-17 | 7 (designrichting) | Meer visuals en foto's, productfoto's van hubo.be. | US-02.8: 14 productfoto's op Producten, Mijn klusplan en looproute, met bronvermelding. Sfeerfoto's (Unsplash) voorgesteld, nog geen antwoord. |
