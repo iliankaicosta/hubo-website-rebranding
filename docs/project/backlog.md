@@ -280,6 +280,33 @@ Test cases:
 - TC-03.6.f: Gegeven de korte route doorlopen, wanneer ik de opgeslagen antwoorden lees, dan staat het niveau op "ervaren".
 - TC-03.6.g: Gegeven het resultaat, wanneer ik zoek naar "adviseur", dan staat er een link naar de winkelpagina.
 
+### US-02.6: Home in het nieuwe design
+**Als** bezoeker **wil ik** een home die meteen laat zien wat ik met mijn kamer kan doen, **zodat ik** zin krijg om te starten.
+**PRD:** §2 · **Status:** Bezig · **Ronde:** designronde, fase 2 (voorstel `docs/project/voorstel-design/`, scherm home)
+
+Acceptatiecriteria:
+- [ ] Hero met blauw vlak (klusvraag) en daarnaast de 3D-kamer met verfstalen; een staal verandert de muur.
+- [ ] "Maak mijn plan" opent de schermvullende planner met mijn tekst (vervangt de planner in de hero van US-03.9).
+- [ ] Onder de hero: drie beloftes, vier klustegels naar de planner, een rij kleuren en een blok met Sofie.
+- [ ] Een kleur kiezen in de rij opent de planner met die kleur.
+
+Test cases:
+- TC-02.6.a: Gegeven de home, wanneer ik op het staal Terracotta klik, dan is de muur terracotta.
+- TC-02.6.b: Gegeven een getypte klus, wanneer ik "Maak mijn plan" kies, dan gaat het formulier naar klusplanner.html met die tekst.
+- TC-02.6.c: Gegeven de home, dan zijn er vier klustegels en linkt elke tegel naar de planner met die klus.
+- TC-02.6.d: Gegeven de kleur Oker in de rij, wanneer ik die volg, dan opent de planner op muur schilderen met Oker gekozen.
+
+### US-03.14: Mijn klusplan in het nieuwe design
+**Als** klusser **wil ik** mijn plan zien als een overzicht van mijn kamer met de prijs ernaast, **zodat ik** in één blik weet wat het wordt.
+**PRD:** §2 · **Status:** Bezig · **Ronde:** designronde, fase 2 (voorstel, scherm overzicht)
+
+Acceptatiecriteria:
+- [ ] Bovenaan links het eindbeeld van de kamer met vier hoeken (Voor, Schuin, Recht, Boven), rechts de totaalprijs en de knoppen; daaronder de rest van het plan.
+
+Test cases:
+- TC-03.14.a: Gegeven een plan, dan staan totaalprijs en "Toon in de winkel" in het blok naast het eindbeeld.
+- TC-03.14.b: Gegeven de hoek Boven, wanneer ik klik, dan toont de kamer van boven; Voor zet hem terug.
+
 ### US-03.13: Klusplanner in het nieuwe design
 **Als** klusser **wil ik** de planner schermvullend, met mijn kamer groot in beeld en mijn keuzes ernaast, **zodat ik** meteen zie wat mijn keuzes doen.
 **PRD:** §2 · **Status:** In review · **Ronde:** designronde (voorstel `docs/project/voorstel-design/`, akkoord Ilian 2026-12-17)
