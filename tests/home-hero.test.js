@@ -66,9 +66,10 @@ describe('US-02.1 home met hero en ingangen', () => {
     expect(form.getAttribute('action')).toMatch(/(^|\/)klusplanner\.html$/);
   });
 
-  it('TC-02.1.c: the secondary button "Praat met mijn winkel" leads to the winkel page', () => {
+  // Changed: US-02.7: the link stands only once on the home, in the block with Sofie.
+  it('TC-02.1.c: the button "Praat met mijn winkel" leads to the winkel page', () => {
     const { document } = load('index.html');
-    const a = document.querySelector('section.hero a.btn-secondary');
+    const a = document.querySelector('.home-advice a[href$="winkel.html"]');
     expect(a).not.toBeNull();
     expect(a.textContent.trim()).toBe('Praat met mijn winkel');
     expect(a.getAttribute('href')).toMatch(/(^|\/)winkel\.html$/);

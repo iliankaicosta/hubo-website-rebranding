@@ -28,8 +28,9 @@ describe('US-03.9 hero markup', () => {
     expect(area.getAttribute('placeholder')).toBe('Bijvoorbeeld: ik wil mijn woonkamer schilderen…');
   });
 
-  it('the hero keeps "Praat met mijn winkel" as a link to winkel.html', () => {
-    const a = page().window.document.querySelector('section.hero a.btn-secondary');
+  // Changed: US-02.7: the link moved from the hero to the block with Sofie.
+  it('the home keeps "Praat met mijn winkel" as a link to winkel.html', () => {
+    const a = page().window.document.querySelector('.home-advice a[href$="winkel.html"]');
     expect(a.textContent.trim()).toBe('Praat met mijn winkel');
     expect(a.getAttribute('href')).toMatch(/winkel\.html$/);
   });

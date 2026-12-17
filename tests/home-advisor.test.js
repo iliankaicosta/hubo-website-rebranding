@@ -28,12 +28,13 @@ describe('US-02.3 Sofie in the hero', () => {
       .toEqual(['text', 'room']);
   });
 
-  it('the text column holds the baseline, title, subtitle, form and store link in that order', () => {
+  // Changed: US-02.7: the store link is no longer in the hero.
+  it('the text column holds the baseline, title, subtitle and form in that order', () => {
     const col = doc().querySelector('.hero-grid > .hero-text');
     expect(col).not.toBeNull();
-    const parts = [...col.querySelectorAll('.hero-baseline, h1, .hero-sub, form.hero-planner, .hero-actions')];
+    const parts = [...col.querySelectorAll('.hero-baseline, h1, .hero-sub, form.hero-planner')];
     expect(parts.map((e) => e.matches('h1') ? 'h1' : e.classList[0]))
-      .toEqual(['hero-baseline', 'h1', 'hero-sub', 'hero-planner', 'hero-actions']);
+      .toEqual(['hero-baseline', 'h1', 'hero-sub', 'hero-planner']);
   });
 
   it('a visitor sees the illustration of Sofie with her alt text', () => {
