@@ -80,7 +80,7 @@ function createColorPicker(document, select, current) {
 const SCANNED = { width: '4,20', hoogte: '2,60', lengte: '3,50' };
 
 // With final: a still image of the finished job, without animation or controls.
-export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT_COLOR, onColor = () => {}, onScanned = () => {} } = {}) {
+export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT_COLOR, onColor = () => {}, onScanned = () => {}, descriptionId = 'room-description' } = {}) {
   const element = document.createElement('figure');
   element.className = 'room-panel';
   element.toggleAttribute('data-final', final);
@@ -89,7 +89,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'room-drawing');
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-labelledby', 'room-description');
+  svg.setAttribute('aria-labelledby', descriptionId);
   const rect = document.createElementNS(SVG_NS, 'rect');
   rect.setAttribute('data-room-surface', '');
 
@@ -100,7 +100,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   const size = part('span', 'room-size');
   const area = part('strong', 'room-area');
   caption.append(size, area);
-  const description = Object.assign(part('p', 'room-description visually-hidden'), { id: 'room-description' });
+  const description = Object.assign(part('p', 'room-description visually-hidden'), { id: descriptionId });
 
   const stage = part('div', 'room-stage');
   const room = createRoom3d(document, stage);

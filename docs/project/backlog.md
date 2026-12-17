@@ -151,12 +151,12 @@ Test cases:
 
 ### US-02.2: Inspiratie en uitleg
 **Als** inspiratiezoeker **wil ik** voorbeeldklussen met uitleg zien, **zodat ik** er een kan starten.
-**PRD:** §2, open vraag 1 · **Status:** Bezig · **Ronde:** 5 (T4). Verruimd op 2026-12-17: een eigen pagina in plaats van een rij op de home.
+**PRD:** §2, open vraag 1 · **Status:** In review · **Ronde:** 5 (T4). Verruimd op 2026-12-17: een eigen pagina in plaats van een rij op de home.
 
 Acceptatiecriteria:
-- [ ] `inspiratie.html` toont de 4 klussen uit de mockdata als kaart, met een illustratie (met tekstalternatief), titel, duur en niveau.
-- [ ] De stappen van een klus staan ingeklapt op de kaart.
-- [ ] "Start deze klus" opent de klusplanner met dat project voorgekozen, ook als er een profiel actief is.
+- [x] `inspiratie.html` toont de 4 klussen uit de mockdata als kaart, met een illustratie (met tekstalternatief), titel, duur en niveau.
+- [x] De stappen van een klus staan ingeklapt op de kaart.
+- [x] "Start deze klus" opent de klusplanner met dat project voorgekozen, ook als er een profiel actief is.
 
 Test cases:
 - TC-02.2.a: Gegeven de pagina, wanneer ik de kaarten tel, dan zijn het er 4 en heeft elke illustratie een tekstalternatief.

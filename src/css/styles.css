@@ -733,3 +733,24 @@ body.has-appointment { overflow: hidden; }
 .route-list li.is-done { text-decoration: line-through; background: var(--color-blue-10); }
 .route-list small { display: block; font-size: 0.8125rem; }
 @media (prefers-reduced-motion: reduce) { .instore-switch input::after { transition: none; } }
+
+/* Inspiratie en uitleg (US-02.2): one card per example job, with the finished 3D room as a still image. */
+.inspire-content { box-sizing: border-box; max-width: 64em; padding: 8px 16px 24px; }
+.inspire-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; margin: 0; padding: 0; list-style: none; }
+.inspire-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; overflow-wrap: anywhere; }
+.inspire-card h2 { margin: 0; font-size: 1.25rem; color: var(--color-blue); }
+.inspire-card p { margin: 0; }
+.inspire-meta { color: var(--color-blue); font-weight: 700; }
+.inspire-image .room-panel { order: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.inspire-image .room-stage { min-height: 0; aspect-ratio: 3 / 2; touch-action: auto; }
+.inspire-image .room-caption { display: none; }
+.inspire-steps { border: 1px solid var(--color-blue-20); border-radius: 4px; }
+.inspire-steps summary { box-sizing: border-box; min-height: 48px; padding: 12px; background: var(--color-blue-10); color: var(--color-blue); font-weight: 700; cursor: pointer; }
+.inspire-steps summary:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+.inspire-steps ol { margin: 12px; padding-left: 1.5em; }
+.inspire-steps li + li { margin-top: 8px; }
+/* White on brand red needs large bold text to be readable. */
+.inspire-card .btn-primary { display: block; font-size: 1.25rem; }
+@media (min-width: 48em) {
+  .inspire-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
