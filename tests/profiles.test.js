@@ -62,7 +62,7 @@ describe('US-03.7 dataset', () => {
     for (const a of data.advisors) {
       expect(a.role, `${a.name} role`).toMatch(/\S/);
       expect(existsSync(resolve(src, a.image?.src ?? 'missing')), `${a.name} file`).toBe(true);
-      expect(a.image.src).toMatch(/^assets\/images\/.+\.svg$/);
+      expect(a.image.src).toMatch(/^assets\/images\/photos\/advisor-.+\.jpg$/); // TC-02.10.b
       expect(a.image.alt.length).toBeGreaterThanOrEqual(15);
       expect(a.image.alt).toContain(a.name);
       expect(a.image.alt.toLowerCase()).toContain('illustratie');

@@ -40,7 +40,7 @@ describe('US-02.3 Sofie in the hero', () => {
   it('a visitor sees the illustration of Sofie with her alt text', () => {
     const img = doc().querySelector('.home-advice img');
     expect(img).not.toBeNull();
-    expect(img.getAttribute('src')).toBe('assets/images/advisor-sofie.svg');
+    expect(img.getAttribute('src')).toBe('assets/images/photos/advisor-sofie.jpg');
     expect(img.getAttribute('alt')).toBe(sofie.image.alt);
   });
 

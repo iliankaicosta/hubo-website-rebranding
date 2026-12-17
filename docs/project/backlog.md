@@ -321,6 +321,18 @@ Test cases:
 - TC-02.9.b: elke inspiratiekaart toont zijn foto (met alt) naast de 3D-kamer.
 - TC-02.9.c: de bronvermelding Unsplash staat op Inspiratie.
 
+### US-02.10: Echte gezichten voor de experten
+**Als** bezoeker **wil ik** de experten als echte mensen zien, **zodat** het advies persoonlijk voelt.
+**PRD:** §2 · **Status:** Bezig · **Ronde:** designronde (vraag Ilian 2026-12-17, foto's van Unsplash)
+
+Acceptatiecriteria:
+- [ ] Rechts in de hero van de home staat een uitgesneden poster van Sofie, Joren en Amina, in plaats van de 3D-kamer met verfstalen.
+- [ ] Overal waar een adviseur met illustratie stond, staat zijn of haar foto.
+
+Test cases:
+- TC-02.10.a: de home toont de poster in de hero, zonder kamer of verfstalen.
+- TC-02.10.b: elke adviseur in de data heeft een foto, en het blok met Sofie op de home toont haar foto.
+
 ### US-02.6: Home in het nieuwe design
 **Als** bezoeker **wil ik** een home die meteen laat zien wat ik met mijn kamer kan doen, **zodat ik** zin krijg om te starten.
 **PRD:** §2 · **Status:** In review · **Ronde:** designronde, fase 2 (voorstel `docs/project/voorstel-design/`, scherm home)

@@ -14,46 +14,24 @@ const staticPage = () => open().document;
 const $ = (w, sel) => w.document.querySelector(sel);
 const hrefs = (nodes) => [...nodes].map((a) => a.getAttribute('href'));
 
-async function home() {
-  const w = open();
-  const { initHomePage } = await load('home-page.js');
-  initHomePage({ document: w.document });
-  return w;
-}
-const room = (w) => $(w, '.hero-room figure.room-panel');
-const swatch = (w, id) => $(w, `.hero-room .hero-paints button[data-color="${id}"]`);
+const home = async () => open();
 
-describe('US-02.6 hero with the room and paint swatches', () => {
-  it('the page is marked as the new home and loads the home module', () => {
+// Changed: US-02.10, the team poster replaced the 3D room and its swatches in the hero.
+describe('US-02.10 hero with the team poster', () => {
+  it('the page is marked as the new home and no longer loads the room module', () => {
     const d = staticPage();
     expect(d.body.classList.contains('home-app')).toBe(true);
-    expect(d.querySelector('script[type="module"][src="js/home-page.js"]')).not.toBeNull();
+    expect(d.querySelector('script[src="js/home-page.js"]')).toBeNull();
   });
 
-  it('shows the 3D room next to the question', async () => {
-    const w = await home();
-    expect(room(w)?.querySelector('.room-world')).not.toBeNull();
-    expect($(w, 'section.hero .hero-room')).not.toBeNull();
+  it('TC-02.10.a: shows the poster of the three experts next to the question, without JavaScript', () => {
+    const img = staticPage().querySelector('section.hero .hero-poster img');
+    expect(img?.getAttribute('src')).toBe('assets/images/photos/team-poster.jpg');
+    expect(img.getAttribute('alt')).toMatch(/Sofie.*Joren.*Amina|Joren.*Sofie.*Amina/);
   });
 
-  it('offers one named swatch per paint colour', async () => {
-    const w = await home();
-    const buttons = [...w.document.querySelectorAll('.hero-paints button[data-color]')];
-    expect(buttons.map((b) => [b.dataset.color, b.getAttribute('aria-label')])).toEqual(PAINT_COLORS);
-  });
-
-  it('TC-02.6.a: clicking the Terracotta swatch makes the wall terracotta', async () => {
-    const w = await home();
-    swatch(w, 'terracotta').click();
-    expect(room(w).getAttribute('data-paint')).toBe('terracotta');
-  });
-
-  it('only the chosen swatch is marked as pressed', async () => {
-    const w = await home();
-    swatch(w, 'terracotta').click();
-    swatch(w, 'salie').click();
-    const pressed = [...w.document.querySelectorAll('.hero-paints button[aria-pressed="true"]')];
-    expect(pressed.map((b) => b.dataset.color)).toEqual(['salie']);
+  it('TC-02.10.a: the hero no longer holds a room or paint swatches', () => {
+    expect(staticPage().querySelector('.hero-room, .hero-paints')).toBeNull();
   });
 });
 
@@ -121,7 +99,7 @@ describe('US-02.6 below the hero, without JavaScript', () => {
 
   it('shows Sofie with a link to the store', () => {
     const block = staticPage().querySelector('.home-advice');
-    expect(block?.querySelector('img[src="assets/images/advisor-sofie.svg"]')).not.toBeNull();
+    expect(block?.querySelector('img[src="assets/images/photos/advisor-sofie.jpg"]')).not.toBeNull();
     expect(block.textContent).toContain('Sofie');
     expect(block.querySelector('a[href="winkel.html"]')).not.toBeNull();
   });
