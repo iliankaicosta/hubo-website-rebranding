@@ -229,13 +229,13 @@ describe('price and actions', () => {
 });
 
 describe('QR code', () => {
-  it('an example QR code with alt text stands above the material list (TC-03.5.d)', async () => {
+  it('the guest QR code with alt text stands above the material list (TC-03.5.d)', async () => {
     const w = await open(muurPlan);
     expect(follows(w, 'main#inhoud img.plan-qr', 'table.plan-materials')).toBe(true);
     const img = $(w, 'img.plan-qr');
-    expect(img.getAttribute('src')).toBe('assets/images/qr-voorbeeld.svg');
-    expect(img.getAttribute('alt')).toMatch(/voorbeeld/i);
-    expect(existsSync(resolve(root, 'src/assets/images/qr-voorbeeld.svg'))).toBe(true);
+    expect(img.getAttribute('src')).toBe('assets/images/qr-gast.svg');
+    expect(img.getAttribute('alt')).toMatch(/QR/i);
+    expect(existsSync(resolve(root, 'src/assets/images/qr-gast.svg'))).toBe(true);
   });
 });
 

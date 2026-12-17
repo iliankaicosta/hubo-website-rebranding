@@ -56,6 +56,7 @@ const confirm = (w, consent) => {
 };
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.resetModules();
 });
@@ -202,6 +203,19 @@ describe('making an appointment', () => {
     }
   });
 
+  it.each([
+    ['2026-12-23', '25 december', new Date(2026, 11, 23, 12)],
+    ['2026-12-30', '1 januari', new Date(2026, 11, 30, 12)],
+  ])('on %s it offers three days, and never %s', async (_today, holiday, today) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(today);
+    const w = await open();
+    book(w, 'a1');
+    const days = radios(w, 'dag').map(labelOf);
+    expect(new Set(days).size).toBe(3);
+    expect(days.filter((day) => new RegExp(`\\b${holiday}\\b`).test(day))).toEqual([]);
+  });
+
   it('step 2 asks about sharing the plan, with "Nee, alleen de afspraak" as the default', async () => {
     const w = await open();
     book(w, 'a1');
@@ -261,6 +275,17 @@ describe('making an appointment', () => {
     const w = await open();
     const button = book(w, 'a2');
     w.document.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(dialog(w)).toBeNull();
+    expect(w.document.activeElement).toBe(button);
+  });
+
+  it('Escape also closes the window when a click on the background left the focus on the page', async () => {
+    const w = await open();
+    const button = book(w, 'a2');
+    $(w, '.appointment-overlay').click();
+    w.document.activeElement.blur();
+    expect(w.document.activeElement).toBe(w.document.body);
+    w.document.body.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     expect(dialog(w)).toBeNull();
     expect(w.document.activeElement).toBe(button);
   });
