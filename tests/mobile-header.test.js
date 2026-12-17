@@ -29,6 +29,8 @@ function media(query) {
 // Changed: desktop feedback 2026-12-16: the compact search applies to every screen size.
 const everywhere = css.replace(/@media[^{]+{((?:[^{}]+{[^}]*})*)\s*}/g, '');
 const phone = media('@media (max-width: 47.99em)');
+// Feedback 2026-12-17: the menu collapses as soon as it no longer fits on one row (below 59em).
+const collapsed = media('@media (max-width: 58.99em)');
 const has = (block, selector, declaration) =>
   [...block.matchAll(/([^{}]+){([^}]*)}/g)].some(
     ([, sel, body]) => sel.split(',').some((s) => s.trim() === selector) && declaration.test(body)
@@ -41,29 +43,29 @@ describe('mobile header', () => {
     expect(links[0].textContent.trim()).toBe('Start een project');
   });
 
-  it('shows that menu item on phones only', () => {
-    expect(has(media('@media (min-width: 48em)'), '.js .menu .menu-start', /display:\s*none/)).toBe(true);
+  it('shows that menu item only while the menu is collapsed', () => {
+    expect(has(media('@media (min-width: 59em)'), '.js .menu .menu-start', /display:\s*none/)).toBe(true);
   });
 
   it('hides the large project button on phones, only when the menu works', () => {
-    expect(has(phone, '.js .site-header .btn-start', /display:\s*none/)).toBe(true);
+    expect(has(collapsed, '.js .site-header .btn-start', /display:\s*none/)).toBe(true);
   });
 
   it('puts menu, logo and profile on one row', () => {
-    expect(has(phone, '.js .site-header', /grid-template-areas:\s*"toggle logo profile"\s*"nav nav nav"/)).toBe(true);
+    expect(has(collapsed, '.js .site-header', /grid-template-areas:\s*"toggle logo profile"\s*"nav nav nav"/)).toBe(true);
   });
 
   it('uses a smaller logo', () => {
-    expect(has(phone, '.js .site-header img', /height:\s*32px/)).toBe(true);
+    expect(has(collapsed, '.js .site-header img', /height:\s*32px/)).toBe(true);
   });
 
   it('shows the profile button as an icon with a full touch target', () => {
-    expect(has(phone, '.js .profile-toggle', /width:\s*48px/)).toBe(true);
-    expect(has(phone, '.js .profile-toggle::before', /mask:/)).toBe(true);
+    expect(has(collapsed, '.js .profile-toggle', /width:\s*48px/)).toBe(true);
+    expect(has(collapsed, '.js .profile-toggle::before', /mask:/)).toBe(true);
   });
 
   it('shows the menu button as an icon', () => {
-    expect(has(phone, '.js .menu-toggle::before', /mask:/)).toBe(true);
+    expect(has(collapsed, '.js .menu-toggle::before', /mask:/)).toBe(true);
   });
 });
 
@@ -98,17 +100,17 @@ describe('mobile hero hierarchy', () => {
 
 describe('mobile menu (feedback Ilian, 2026-12-16)', () => {
   it('opens on top of the page instead of pushing it down', () => {
-    expect(has(phone, '.js .site-header nav', /position:\s*absolute/)).toBe(true);
-    expect(has(phone, '.js .site-header nav', /top:\s*100%/)).toBe(true);
+    expect(has(collapsed, '.js .site-header nav', /position:\s*absolute/)).toBe(true);
+    expect(has(collapsed, '.js .site-header nav', /top:\s*100%/)).toBe(true);
   });
 
   it('scrolls inside itself when the screen is too low for it', () => {
-    expect(has(phone, '.js .menu.is-open', /overflow-y:\s*auto/)).toBe(true);
+    expect(has(collapsed, '.js .menu.is-open', /overflow-y:\s*auto/)).toBe(true);
   });
 
   // The hidden text label is a second grid row, so the rows must be packed to center the icon.
   it.each(['.js .menu-toggle', '.js .profile-toggle', '.search button'])('%s centers its icon', (selector) => {
-    expect(has(selector === '.search button' ? everywhere : phone, selector, /place-content:\s*center/)).toBe(true);
+    expect(has(selector === '.search button' ? everywhere : collapsed, selector, /place-content:\s*center/)).toBe(true);
   });
 });
 
@@ -148,5 +150,21 @@ describe('desktop header and hero (feedback Ilian, 2026-12-16)', () => {
   it('makes the second action a compact button', () => {
     expect(has(desktop, '.hero-actions .btn-secondary', /min-height:\s*44px/)).toBe(true);
     expect(has(desktop, '.hero-actions .btn-secondary', /font-size:\s*1rem/)).toBe(true);
+  });
+});
+
+describe('collapsed menu between phone and desktop (feedback Ilian, 2026-12-17)', () => {
+  it('only lays the menu out in a row from 59em when the menu button works', () => {
+    expect(has(media('@media (min-width: 59em)'), '.js .menu', /display:\s*flex/)).toBe(true);
+    expect(has(media('@media (min-width: 48em)'), '.js .menu', /display:\s*flex/)).toBe(false);
+  });
+
+  it('keeps the menu button until 59em', () => {
+    expect(has(media('@media (min-width: 59em)'), '.js .menu-toggle', /display:\s*none/)).toBe(true);
+    expect(has(media('@media (min-width: 48em)'), '.js .menu-toggle', /display:\s*none/)).toBe(false);
+  });
+
+  it('centers the logo between the two icons', () => {
+    expect(has(collapsed, '.js .site-header .logo-link', /margin:\s*0/)).toBe(true);
   });
 });
