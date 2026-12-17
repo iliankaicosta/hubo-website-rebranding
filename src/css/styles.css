@@ -601,3 +601,37 @@ body.has-appointment { overflow: hidden; }
   .appointment { padding: 28px; }
   .appointment-actions { flex-direction: row; flex-wrap: wrap; }
 }
+
+/* In de winkel (US-05.1 + US-05.2): one narrow column, also on desktop. */
+.plan-instore, .instore-link { display: flex; align-items: center; min-height: 44px; color: var(--color-blue); font-weight: 700; }
+.instore { box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; max-width: 28rem; margin: 0 auto; padding: 24px 16px 40px; overflow-wrap: anywhere; }
+.instore h1, .instore h2, .instore p, .instore ol { margin: 0; }
+.instore h1 { color: var(--color-blue); }
+.instore h1:focus { outline: none; }
+.instore .btn-primary, .instore .btn-secondary { display: block; width: 100%; }
+.instore .btn-primary { font-size: 1.25rem; cursor: pointer; }
+.instore-link { justify-content: center; text-align: center; }
+.instore-qr { display: block; width: 176px; max-width: 100%; height: auto; margin: 0 auto; border: 1px solid var(--color-blue-20); border-radius: 4px; }
+.instore-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 4px 12px; font-weight: 700; border: 2px solid var(--color-blue); border-radius: 4px; cursor: pointer; }
+.instore-switch input { appearance: none; position: relative; box-sizing: border-box; flex: none; width: 52px; height: 44px; margin: 0; cursor: pointer; border-radius: 999px; }
+.instore-switch input::before { content: ""; position: absolute; inset: 7px 0; background: var(--color-blue-20); border: 2px solid var(--color-blue); border-radius: 999px; }
+.instore-switch input::after { content: ""; position: absolute; top: 12px; left: 5px; width: 20px; height: 20px; background: var(--color-blue); border-radius: 50%; transition: transform 0.15s; }
+.instore-switch input:checked::before { background: var(--color-blue); }
+.instore-switch input:checked::after { background: var(--color-white); transform: translateX(22px); }
+.instore-switch input:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+.instore .instore-hint { font-size: 0.875rem; }
+.instore .expert-sizes:not([hidden]) { padding: 12px; background: var(--color-blue-10); border-radius: 4px; }
+.instore-question { display: flex; flex-direction: column; gap: 8px; font-weight: 700; }
+.instore-question textarea { box-sizing: border-box; width: 100%; padding: 12px; font: inherit; font-weight: 400; border: 2px solid var(--color-blue); border-radius: 4px; resize: vertical; }
+.instore .instore-notice:not(:empty), .instore .route-done { padding: 12px; background: var(--color-blue-10); border-left: 4px solid var(--color-blue); }
+.instore .instore-notice:empty { margin-top: -16px; }
+.route-next { display: flex; flex-direction: column; gap: 8px; padding: 20px 16px; background: var(--color-blue-10); border: 3px solid var(--color-blue); border-radius: 12px; }
+.route-next h2 { color: var(--color-blue); font-size: 1.75rem; line-height: 1.15; }
+.instore .route-label { font-size: 0.875rem; font-weight: 700; }
+.instore .route-place { font-size: 1.375rem; font-weight: 700; }
+.route-list { display: flex; flex-direction: column; gap: 8px; padding: 0; list-style: none; }
+.route-list li { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--color-blue-20); border-radius: 4px; }
+.route-list li.is-now { border: 2px solid var(--color-blue); }
+.route-list li.is-done { text-decoration: line-through; background: var(--color-blue-10); }
+.route-list small { display: block; font-size: 0.8125rem; }
+@media (prefers-reduced-motion: reduce) { .instore-switch input::after { transition: none; } }

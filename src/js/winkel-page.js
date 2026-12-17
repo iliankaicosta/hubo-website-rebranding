@@ -6,14 +6,15 @@ const HOURS = ['10:00', '11:30', '14:00', '16:30'];
 const NO_SHARE = 'Nee, alleen de afspraak';
 const SHARE = 'Ja, deel mijn plan';
 
-// The next three days on which the stores are open (all are closed on Sunday).
+// The next three days on which the stores are open (all are closed on Sunday and on these holidays).
+const isHoliday = (date) => (date.getMonth() === 11 && date.getDate() === 25) || (date.getMonth() === 0 && date.getDate() === 1);
 function nextDays() {
   const format = new Intl.DateTimeFormat('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
   const days = [];
   const date = new Date();
   while (days.length < 3) {
     date.setDate(date.getDate() + 1);
-    if (date.getDay() !== 0) days.push(format.format(date));
+    if (date.getDay() !== 0 && !isHoliday(date)) days.push(format.format(date));
   }
   return days;
 }
@@ -100,6 +101,7 @@ export async function initWinkelPage({ document, data, storage }) {
 
     function close() {
       overlay.remove();
+      document.removeEventListener('keydown', onKeydown);
       background.forEach((node) => { node.inert = false; });
       document.body.classList.remove('has-appointment');
       opener.focus();
@@ -138,7 +140,8 @@ export async function initWinkelPage({ document, data, storage }) {
         actions(button('btn-primary', 'Sluiten', close)));
     }
 
-    overlay.addEventListener('keydown', (event) => {
+    // On the document: a click on the background moves the focus out of the window.
+    function onKeydown(event) {
       if (event.key === 'Escape') {
         event.preventDefault();
         close();
@@ -150,7 +153,8 @@ export async function initWinkelPage({ document, data, storage }) {
         const next = index === -1 ? (event.shiftKey ? stops.length - 1 : 0) : (index + (event.shiftKey ? -1 : 1) + stops.length) % stops.length;
         stops[next]?.focus();
       }
-    });
+    }
+    document.addEventListener('keydown', onKeydown);
 
     background.forEach((node) => { node.inert = true; });
     document.body.classList.add('has-appointment');

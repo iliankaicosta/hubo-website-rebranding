@@ -301,12 +301,12 @@ Een klant komt met zijn gsm de winkel in, toont zijn plan, volgt een route en co
 
 ### US-05.1: Plan tonen aan de expert via QR
 **Als** klant **wil ik** mijn plan met een QR-code tonen, **zodat de** medewerker het kan bekijken zonder dat ik alles herhaal.
-**PRD:** §3 (mobiel, QR) · **Status:** Idee · **Ronde:** nog niet gepland
+**PRD:** §3 (mobiel, QR) · **Status:** In review · **Ronde:** 5 (T4)
 
 Acceptatiecriteria:
-- [ ] Het scherm toont de QR-code, een samenvatting van het plan en mijn vragen voor de expert.
-- [ ] Delen van maten en foto's vraagt eerst toestemming (schakelaar, standaard uit).
-- [ ] De knop "Roep een expert" toont een bevestiging als concept.
+- [x] Het scherm toont de QR-code, een samenvatting van het plan en mijn vragen voor de expert.
+- [x] Delen van maten en foto's vraagt eerst toestemming (schakelaar, standaard uit).
+- [x] De knop "Roep een expert" toont een bevestiging als concept.
 
 Test cases:
 - TC-05.1.a: Gegeven het scherm, wanneer ik het lees, dan staan QR, samenvatting en vragenveld erop.
@@ -317,12 +317,12 @@ Test cases:
 
 ### US-05.2: Looproute door de winkel
 **Als** klant **wil ik** de producten in logische volgorde met gang en rek, **zodat ik** niets mis.
-**PRD:** §3 (looproute) · **Status:** Idee · **Ronde:** nog niet gepland
+**PRD:** §3 (looproute) · **Status:** In review · **Ronde:** 5 (T4)
 
 Acceptatiecriteria:
-- [ ] De lijst is gesorteerd op looproute (gang, dan rek).
-- [ ] Het volgende product toont gang, rek en voorraad.
-- [ ] "Niet gevonden? Vraag hulp" is zichtbaar.
+- [x] De lijst is gesorteerd op looproute (gang, dan rek).
+- [x] Het volgende product toont gang, rek en voorraad.
+- [x] "Niet gevonden? Vraag hulp" is zichtbaar.
 
 Test cases:
 - TC-05.2.a: Gegeven een plan met 3 producten in gangen 5, 2 en 9, wanneer ik de route open, dan staan ze in volgorde 2, 5, 9.

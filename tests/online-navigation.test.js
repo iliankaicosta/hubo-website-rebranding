@@ -92,7 +92,7 @@ describe('US-01.4 "komt eraan" pages and navigation', () => {
     const current = [...doc(file).querySelectorAll('nav[aria-label="Hoofdmenu"] a[aria-current="page"]')];
     // Changed: US-03.8: klusplanner.html and klusplan.html are part of the "Mijn projecten" section.
     const own = file === 'index.html' ? './' : ['klusplanner.html', 'klusplan.html'].includes(file) ? 'mijn-projecten.html' : file;
-    expect(current.map((a) => a.getAttribute('href'))).toEqual(file === 'scan-proef.html' ? [] : [own]); // Changed: US-05.3, the scan proof is deliberately not in the menu.
+    expect(current.map((a) => a.getAttribute('href'))).toEqual(['scan-proef.html', 'in-de-winkel.html'].includes(file) ? [] : [own]); // Changed: US-05.3 and US-05.1, these pages are deliberately not in the menu.
   });
 
   it('TC-01.4.e: nav and footer are the same on every page (apart from aria-current)', () => {

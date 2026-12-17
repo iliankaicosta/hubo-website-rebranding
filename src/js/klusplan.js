@@ -53,8 +53,10 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
       el(
         'div',
         { className: 'plan-qr-row' },
-        el('img', { className: 'plan-qr', src: 'assets/images/qr-voorbeeld.svg', alt: 'Voorbeeld van een QR-code voor je klusplan' }),
-        el('p', {}, 'Zo neem je je klusplan straks mee naar de winkel. Deze QR-code is een voorbeeld en werkt nog niet.')
+        el('img', { className: 'plan-qr', src: `assets/images/qr-${getStoredProfileId(storage) ?? 'gast'}.svg`, alt: 'QR-code van je klusplan' }),
+        el('div', {},
+          el('p', {}, 'Scan met je gsm en neem je klusplan mee naar de winkel.'),
+          el('a', { className: 'plan-instore', href: 'in-de-winkel.html' }, 'Toon in de winkel'))
       ),
       el(
         'table',

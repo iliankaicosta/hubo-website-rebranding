@@ -1,0 +1,171 @@
+// Page "In de winkel" (US-05.1 + US-05.2): show the plan to an expert, then walk the route through the store.
+import { buildMaterials, formatMeters, secondSizeName } from './planner-logic.js';
+import { loadPlan } from './plan-store.js';
+import { findProfile, getStoredProfileId, setStoredProfileId } from './profile.js';
+
+const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
+const natural = (a, b) => String(a).localeCompare(String(b), 'nl', { numeric: true });
+
+// Walking order: aisle first, then shelf.
+export function sortRoute(lines) {
+  return [...lines].sort((a, b) => natural(a.aisle, b.aisle) || natural(a.shelf, b.shelf));
+}
+
+// One set of page listeners per document, also when the page is started again.
+const listeners = new WeakMap();
+
+// "?profiel=<id>" comes from the QR code; unknown ids are refused by setStoredProfileId.
+function applyLinkedProfile(document, storage, search) {
+  const id = new URLSearchParams(search).get('profiel');
+  if (!setStoredProfileId(storage, id)) return;
+  // Also lets an already started header menu show the new profile.
+  [...document.querySelectorAll('header button[data-profile]')].find((b) => b.dataset.profile === id)?.click();
+}
+
+export async function initInStorePage({ document, data, storage, search = '' }) {
+  const window = document.defaultView;
+  const root = document.querySelector('#inhoud .instore');
+  let position = 0;
+
+  function el(tag, props = {}, ...children) {
+    const node = document.createElement(tag);
+    Object.assign(node, props);
+    node.append(...children);
+    return node;
+  }
+  const link = (href, className, text) => el('a', { href, className }, text);
+
+  // The saved plan of the profile, or else the answers of its first example job.
+  function currentPlan() {
+    const saved = loadPlan(storage);
+    if (saved) return saved;
+    const first = findProfile(data, getStoredProfileId(storage))?.projects[0];
+    const answers = first?.plan ?? first?.draft;
+    return answers ? { project: first.projectId, ...answers } : null;
+  }
+
+  function sharing(plan) {
+    const sizes = el('p', { className: 'expert-sizes', hidden: true });
+    const input = el('input', { type: 'checkbox' });
+    input.setAttribute('role', 'switch');
+    input.addEventListener('change', () => {
+      sizes.hidden = !input.checked;
+      // Sizes are only put in the page after consent.
+      sizes.textContent = input.checked
+        ? `Breedte ${formatMeters(plan.width)} m, ${secondSizeName(plan.project)} ${formatMeters(plan.height)} m`
+        : '';
+    });
+    return [
+      el('label', { className: 'instore-switch' }, el('span', {}, 'Deel mijn maten'), input),
+      el('p', { className: 'instore-hint' }, 'Staat dit uit, dan ziet de expert alleen je materiaallijst.'),
+      sizes,
+    ];
+  }
+
+  function expertScreen(plan, lines, total) {
+    const project = data.projects.find((p) => p.id === plan.project);
+    const id = getStoredProfileId(storage) ?? 'gast';
+    const status = el('p', { className: 'instore-notice', role: 'status' });
+    const call = el('button', { type: 'button', className: 'btn-primary' }, 'Roep een expert');
+    call.addEventListener('click', () => {
+      status.textContent = 'Dit is een concept: er wordt geen echte expert opgeroepen en er wordt niets verstuurd.';
+    });
+    return [
+      el('h1', { tabIndex: -1 }, 'Toon je plan aan een expert'),
+      el('p', { className: 'instore-summary' }, `${project.name}, ${lines.length} producten, ${euro(total)}`),
+      el('img', { className: 'instore-qr', src: `assets/images/qr-${id}.svg`, alt: 'QR-code van je klusplan' }),
+      ...sharing(plan),
+      el('label', { className: 'instore-question' },
+        el('span', {}, 'Mijn vraag voor de expert'),
+        el('textarea', { rows: 3 })),
+      call,
+      status,
+      link('#route', 'btn-secondary', 'Start mijn looproute'),
+    ];
+  }
+
+  function nextCard(line) {
+    return el('div', { className: 'route-next' },
+      el('p', { className: 'route-label' }, 'Volgende product'),
+      el('h2', {}, line.name),
+      el('p', { className: 'route-place' }, `Gang ${line.aisle}, rek ${line.shelf}`),
+      el('p', {}, `${line.quantity}× nodig · `, line.stock > 0 ? `${line.stock} op voorraad` : el('strong', {}, 'Niet op voorraad. Vraag hulp aan een medewerker.')));
+  }
+
+  function routeScreen(lines) {
+    const route = sortRoute(lines);
+    const line = route[position];
+    const back = (className) => link('#', className, 'Terug naar mijn plan');
+    let top;
+    if (line) {
+      const button = el('button', { type: 'button', className: 'btn-primary' }, 'Volgend product');
+      button.addEventListener('click', () => {
+        position += 1;
+        render();
+      });
+      top = [nextCard(line), button];
+    } else {
+      top = [el('p', { className: 'route-done', role: 'status' }, 'Je hebt alles gehad. Veel succes met je klus!'), back('btn-primary')];
+    }
+    return [
+      el('h1', { tabIndex: -1 }, 'Jouw route'),
+      ...top,
+      link('winkel.html', 'instore-link', 'Niet gevonden? Vraag hulp'),
+      el('ol', { className: 'route-list' }, ...route.map((item, i) => el('li',
+        { className: i < position ? 'is-done' : i === position ? 'is-now' : '' },
+        el('span', {}, item.name, el('small', {}, `Gang ${item.aisle}, rek ${item.shelf}`)),
+        el('span', {}, `${item.quantity}×`)))),
+      ...(line ? [back('instore-link')] : []),
+    ];
+  }
+
+  function render() {
+    const plan = currentPlan();
+    if (!plan) {
+      root.replaceChildren(
+        el('h1', { tabIndex: -1 }, 'Toon je plan aan een expert'),
+        el('p', {}, 'Je hebt nog geen klusplan op dit toestel.'),
+        link('klusplanner.html', 'btn-primary', 'Maak je klusplan'));
+      return;
+    }
+    const { lines, total } = buildMaterials(plan.project, plan.width, plan.height, data);
+    root.replaceChildren(...(window.location.hash === '#route' ? routeScreen(lines) : expertScreen(plan, lines, total)));
+  }
+
+  applyLinkedProfile(document, storage, search);
+  render();
+
+  listeners.get(document)?.abort();
+  const listener = new window.AbortController();
+  listeners.set(document, listener);
+  const { signal } = listener;
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#inhoud') return; // the skip link does not change the screen
+    render();
+    root.querySelector('h1')?.focus();
+  }, { signal });
+  // The header buttons store the profile in their own handler first.
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest?.('header button[data-profile]')) return;
+    position = 0;
+    render();
+  }, { signal });
+}
+
+if (typeof document !== 'undefined' && typeof fetch === 'function' && document.querySelector('main#inhoud[data-page="in-de-winkel"]')) {
+  let storage = { getItem: () => null };
+  try { storage = window.localStorage; } catch { /* storage blocked: there is no saved plan */ }
+  // Stored before the data loads, so the header menu (started on DOMContentLoaded) already sees it.
+  setStoredProfileId(storage, new URLSearchParams(location.search).get('profiel'));
+  fetch('data/mockdata.json')
+    .then((response) => {
+      if (!response.ok) throw new Error(response.status);
+      return response.json();
+    })
+    .then((data) => initInStorePage({ document, data, storage, search: location.search }))
+    .catch(() => {
+      document.getElementById('inhoud').append(
+        Object.assign(document.createElement('p'), { role: 'status', textContent: 'Je klusplan kan nu niet laden. Probeer het later opnieuw of vraag een medewerker.' })
+      );
+    });
+}
