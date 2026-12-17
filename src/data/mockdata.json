@@ -439,8 +439,8 @@
       "storeId": "s1",
       "role": "Adviseur verf en wandafwerking",
       "image": {
-        "src": "assets/images/advisor-sofie.svg",
-        "alt": "Illustratie van Sofie, adviseur verf en wandafwerking"
+        "src": "assets/images/photos/advisor-sofie.jpg",
+        "alt": "Foto van Sofie, adviseur verf en wandafwerking"
       }
     },
     {
@@ -450,8 +450,8 @@
       "storeId": "s1",
       "role": "Adviseur vloeren en plinten",
       "image": {
-        "src": "assets/images/advisor-joren.svg",
-        "alt": "Illustratie van Joren, adviseur vloeren en plinten"
+        "src": "assets/images/photos/advisor-joren.jpg",
+        "alt": "Foto van Joren, adviseur vloeren en plinten"
       }
     },
     {
@@ -461,8 +461,8 @@
       "storeId": "s2",
       "role": "Adviseur tegelwerk en badkamers",
       "image": {
-        "src": "assets/images/advisor-amina.svg",
-        "alt": "Illustratie van Amina, adviseur tegelwerk en badkamers"
+        "src": "assets/images/photos/advisor-amina.jpg",
+        "alt": "Foto van Amina, adviseur tegelwerk en badkamers"
       }
     }
   ],

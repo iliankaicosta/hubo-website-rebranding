@@ -323,11 +323,11 @@ Test cases:
 
 ### US-02.10: Echte gezichten voor de experten
 **Als** bezoeker **wil ik** de experten als echte mensen zien, **zodat** het advies persoonlijk voelt.
-**PRD:** §2 · **Status:** Bezig · **Ronde:** designronde (vraag Ilian 2026-12-17, foto's van Unsplash)
+**PRD:** §2 · **Status:** In review · **Ronde:** designronde (vraag Ilian 2026-12-17, foto's van Unsplash)
 
 Acceptatiecriteria:
-- [ ] Rechts in de hero van de home staat een uitgesneden poster van Sofie, Joren en Amina, in plaats van de 3D-kamer met verfstalen.
-- [ ] Overal waar een adviseur met illustratie stond, staat zijn of haar foto.
+- [x] Rechts in de hero van de home staat een uitgesneden poster van Sofie, Joren en Amina, in plaats van de 3D-kamer met verfstalen.
+- [x] Overal waar een adviseur met illustratie stond, staat zijn of haar foto.
 
 Test cases:
 - TC-02.10.a: de home toont de poster in de hero, zonder kamer of verfstalen.
