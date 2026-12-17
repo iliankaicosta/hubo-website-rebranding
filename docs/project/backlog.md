@@ -280,6 +280,20 @@ Test cases:
 - TC-03.6.f: Gegeven de korte route doorlopen, wanneer ik de opgeslagen antwoorden lees, dan staat het niveau op "ervaren".
 - TC-03.6.g: Gegeven het resultaat, wanneer ik zoek naar "adviseur", dan staat er een link naar de winkelpagina.
 
+### US-02.7: Overige pagina's in het nieuwe design
+**Als** bezoeker **wil ik** dat elke pagina er hetzelfde uitziet als de home en de planner, **zodat ik** het gevoel heb dat ik op één site zit.
+**PRD:** §2 · **Status:** Bezig · **Ronde:** designronde, fase 3 (voorstel `docs/project/voorstel-design/`)
+
+Acceptatiecriteria:
+- [ ] Mijn projecten, Inspiratie, Producten, Winkels en advies, Mijn klusplan en In de winkel hebben dezelfde header als de home.
+- [ ] Kaarten, knoppen, filters, velden en vensters volgen het design: rechthoekig met licht ronde hoeken, blauwe koppen, lichte vlakken.
+- [ ] "Praat met mijn winkel" staat één keer op de home, in het blok met Sofie.
+
+Test cases:
+- TC-02.7.a: Gegeven elke genoemde pagina, dan gebruikt de body het gedeelde design (class `site-app`).
+- TC-02.7.b: Gegeven de pagina Producten, dan zijn de filterknoppen rechthoekig (hoek 8 px), niet rond.
+- TC-02.7.c: Gegeven de home, dan is er één link "Praat met mijn winkel" en die staat in het blok met Sofie.
+
 ### US-02.6: Home in het nieuwe design
 **Als** bezoeker **wil ik** een home die meteen laat zien wat ik met mijn kamer kan doen, **zodat ik** zin krijg om te starten.
 **PRD:** §2 · **Status:** In review · **Ronde:** designronde, fase 2 (voorstel `docs/project/voorstel-design/`, scherm home)
