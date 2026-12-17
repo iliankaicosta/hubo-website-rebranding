@@ -682,6 +682,24 @@ body.has-appointment { overflow: hidden; }
   .appointment-actions { flex-direction: row; flex-wrap: wrap; }
 }
 
+/* Producten (US-02.5): filter per job and product cards. */
+.producten-content { box-sizing: border-box; max-width: 72em; padding: 8px 16px 24px; }
+.product-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.product-filters button { min-width: 44px; min-height: 48px; padding: 8px 16px; font: inherit; font-weight: 700; color: var(--color-blue); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 999px; cursor: pointer; }
+.product-filters button[aria-pressed="true"] { color: var(--color-white); background: var(--color-blue); }
+.product-filters button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+.product-status { margin: 16px 0 12px; }
+.product-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.product-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; overflow-wrap: anywhere; }
+.product-card[hidden] { display: none; }
+.product-card h2 { margin: 0; font-size: 1.25rem; color: var(--color-blue); }
+.product-card p { margin: 0; }
+.product-card .product-price { font-weight: 700; }
+.product-price small { font-weight: 400; }
+@media (min-width: 48em) {
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 /* In de winkel (US-05.1 + US-05.2): one narrow column, also on desktop. */
 .plan-instore, .instore-link { display: flex; align-items: center; min-height: 44px; color: var(--color-blue); font-weight: 700; }
 .instore { box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; max-width: 28rem; margin: 0 auto; padding: 24px 16px 40px; overflow-wrap: anywhere; }

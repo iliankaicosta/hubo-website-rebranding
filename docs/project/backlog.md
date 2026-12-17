@@ -163,12 +163,12 @@ Test cases:
 
 ### US-02.5: Productoverzicht per klus
 **Als** ervaren klusser **wil ik** per klus zien welk materiaal er is en waar het ligt, **zodat ik** snel weet wat ik nodig heb.
-**PRD:** §3 · **Status:** Bezig · **Ronde:** 5 (T4)
+**PRD:** §3 · **Status:** In review · **Ronde:** 5 (T4)
 
 Acceptatiecriteria:
-- [ ] `producten.html` toont alle producten uit de mockdata met naam, voorbeeldprijs, voorraad, gang en rek.
-- [ ] Filterknoppen per klus tonen alleen het materiaal van die klus, met een link naar de planner voor die klus.
-- [ ] De pagina zegt dat prijzen en voorraad voorbeelden zijn.
+- [x] `producten.html` toont alle producten uit de mockdata met naam, voorbeeldprijs, voorraad, gang en rek.
+- [x] Filterknoppen per klus tonen alleen het materiaal van die klus, met een link naar de planner voor die klus.
+- [x] De pagina zegt dat prijzen en voorraad voorbeelden zijn.
 
 Test cases:
 - TC-02.5.a: Gegeven de pagina, wanneer ik de kaarten tel, dan zijn het er evenveel als producten in de mockdata.
