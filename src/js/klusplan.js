@@ -3,9 +3,17 @@ import { buildMaterials, formatMeters } from './planner-logic.js';
 import { loadPlan } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { createRoomPanel } from './panel.js';
+import { START_YAW } from './room3d.js';
 
-const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
+const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 const COLUMNS = ['Product', 'Aantal', 'Waar in de winkel', 'Prijs'];
+// Viewing angles of the finished room; without a yaw the room is seen from above.
+const ANGLES = [
+  { id: 'voor', label: 'Voor', yaw: START_YAW },
+  { id: 'schuin', label: 'Schuin', yaw: -50 },
+  { id: 'recht', label: 'Recht', yaw: 0 },
+  { id: 'boven', label: 'Boven' },
+];
 
 // One profile listener per document, also when the page is started again.
 const listeners = new WeakMap();
@@ -40,12 +48,6 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
   }
 
   function materialsSection(lines, total) {
-    const notice = el('p', { className: 'plan-notice', role: 'status' });
-    const action = (label, className, message) => {
-      const button = el('button', { type: 'button', className }, label);
-      button.addEventListener('click', () => (notice.textContent = message));
-      return button;
-    };
     return el(
       'section',
       { className: 'plan-section' },
@@ -54,9 +56,7 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
         'div',
         { className: 'plan-qr-row' },
         el('img', { className: 'plan-qr', src: `assets/images/qr-${getStoredProfileId(storage) ?? 'gast'}.svg`, alt: 'QR-code van je klusplan' }),
-        el('div', {},
-          el('p', {}, 'Scan met je gsm en neem je klusplan mee naar de winkel.'),
-          el('a', { className: 'plan-instore', href: 'in-de-winkel.html' }, 'Toon in de winkel'))
+        el('p', {}, 'Scan met je gsm en neem je klusplan mee naar de winkel.')
       ),
       el(
         'table',
@@ -64,26 +64,52 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
         el('thead', {}, el('tr', {}, ...COLUMNS.map((name) => el('th', { scope: 'col' }, name)))),
         el('tbody', {}, ...lines.map(materialRow)),
         el('tfoot', {}, el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 3 }, 'Totaal'), el('td', {}, euro(total))))
-      ),
-      el('p', { className: 'plan-price' }, 'Richtprijs: ', el('strong', {}, euro(total))),
-      el(
-        'div',
-        { className: 'plan-actions' },
-        action('Reserveer mijn klusbox', 'btn-primary', 'Dit is een concept: er wordt niets gereserveerd en je betaalt niets. Later haal je je klusbox af met de QR-code van je plan.'),
-        action('Bewaar mijn plan', 'btn-secondary', 'Dit is een concept: je maakt geen account. Later open je je plan opnieuw met de QR-code.'),
-        el('a', { href: 'winkel.html', className: 'btn-secondary' }, 'Vraag advies of vakman')
-      ),
-      notice
+      )
     );
   }
 
-  function endResult(plan, advisor) {
+  // The finished room with buttons to look at it from four angles.
+  function visual(plan) {
     const panel = createRoomPanel(document, { final: true, color: plan.color });
     panel.update(formatMeters(plan.width), formatMeters(plan.height), plan.project);
+    const angles = el('div', { className: 'plan-angles', role: 'group' });
+    angles.setAttribute('aria-label', 'Hoek');
+    const show = (angle) => {
+      panel.element.toggleAttribute('data-top', angle.yaw === undefined);
+      if (angle.yaw !== undefined) panel.turnTo(angle.yaw);
+      [...angles.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.angle === angle.id)));
+    };
+    for (const angle of ANGLES) {
+      const button = el('button', { type: 'button' }, angle.label);
+      button.dataset.angle = angle.id;
+      button.addEventListener('click', () => show(angle));
+      angles.append(button);
+    }
+    show(ANGLES[0]);
+    return el('div', { className: 'plan-visual' }, angles, panel.element);
+  }
+
+  function side(total, advisor) {
+    const notice = el('p', { className: 'plan-notice', role: 'status' });
+    const action = (label, message) => {
+      const button = el('button', { type: 'button', className: 'btn-secondary' }, label);
+      button.addEventListener('click', () => (notice.textContent = message));
+      return button;
+    };
     return el(
       'aside',
       { className: 'plan-side' },
-      panel.element,
+      el('p', { className: 'plan-price' }, el('span', {}, 'Richtprijs: '), el('strong', {}, euro(total))),
+      el('p', { className: 'plan-price-note' }, 'Voorbeeldprijzen.'),
+      el('a', { className: 'plan-instore btn-primary', href: 'in-de-winkel.html' }, 'Toon in de winkel'),
+      el(
+        'div',
+        { className: 'plan-actions' },
+        action('Reserveer mijn klusbox', 'Dit is een concept: er wordt niets gereserveerd en je betaalt niets. Later haal je je klusbox af met de QR-code van je plan.'),
+        action('Bewaar mijn plan', 'Dit is een concept: je maakt geen account. Later open je je plan opnieuw met de QR-code.'),
+        el('a', { href: 'winkel.html', className: 'btn-secondary' }, 'Vraag advies of vakman')
+      ),
+      notice,
       el(
         'div',
         { className: 'planner-advisor' },
@@ -160,7 +186,8 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
       el('h1', {}, `Jouw klusplan: ${project.name.replace(/^Een /, '').toLowerCase()}`),
       el('ul', { className: 'plan-chips' }, ...chips.map((chip) => el('li', {}, chip))),
       el('p', { className: 'plan-edit' }, el('a', { href: editHref }, 'Wijzig mijn antwoorden')),
-      el('div', { className: 'plan-columns' }, materialsSection(lines, total), endResult(plan, advisor)),
+      el('div', { className: 'plan-overview' }, visual(plan), side(total, advisor)),
+      materialsSection(lines, total),
       stepsSection(project.steps, level, advisor),
       helpSection(advisor),
       storeSection(store),

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://use.typekit.net/okf7pkx.css">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body class="home-app">
   <a href="#inhoud" class="skip-link">Naar de inhoud</a>
   <header class="site-header">
     <a href="./" class="logo-link"><img src="assets/images/logo-hubo.svg" alt="HUBO"></a>
@@ -56,15 +56,63 @@
             <textarea id="hero-klus" data-klus-prefill name="klus" rows="3" maxlength="500" placeholder="Bijvoorbeeld: ik wil mijn woonkamer schilderen…"></textarea>
             <button type="submit" class="btn-primary">Maak mijn plan</button>
           </form>
+          <ul class="hero-chips" aria-label="Of start met een klus">
+            <li><a href="klusplanner.html?project=muur-schilderen">Muur schilderen</a></li>
+            <li><a href="klusplanner.html?project=laminaat-leggen">Laminaat leggen</a></li>
+            <li><a href="klusplanner.html?project=badkamer-betegelen">Betegelen</a></li>
+            <li><a href="klusplanner.html?project=rek-ophangen">Rek ophangen</a></li>
+          </ul>
           <div class="hero-actions">
             <a href="winkel.html" class="btn-secondary">Praat met mijn winkel</a>
           </div>
         </div>
-        <figure class="hero-advisor">
-          <img src="assets/images/advisor-sofie.svg" alt="Illustratie van Sofie, adviseur verf en wandafwerking">
-          <figcaption><strong>Sofie</strong>, verfafdeling</figcaption>
-        </figure>
+        <div class="hero-room" data-paint="salie"></div>
       </div>
+    </section>
+    <ul class="home-usps">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>Precies genoeg materiaal</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11.5A7 7 0 0 0 5 9.5C5 15 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>Klaar in jouw winkel</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H10l-6 5z"/></svg>Advies van iemand die het kan</li>
+    </ul>
+    <section class="home-block home-jobs" aria-labelledby="home-jobs-title">
+      <h2 id="home-jobs-title">Wat ga je doen dit weekend?</h2>
+      <div class="home-jobs-grid">
+        <a href="klusplanner.html?project=muur-schilderen" data-job="muur-schilderen">
+          <h3>Een muur schilderen</h3>
+          <span class="job-meta">3 tot 5 uur · Beginner<span class="job-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span></span>
+        </a>
+        <a href="klusplanner.html?project=laminaat-leggen" data-job="laminaat-leggen">
+          <h3>Laminaat leggen</h3>
+          <span class="job-meta">1 dag · Gemiddeld<span class="job-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span></span>
+        </a>
+        <a href="klusplanner.html?project=rek-ophangen" data-job="rek-ophangen">
+          <h3>Wandrek ophangen</h3>
+          <span class="job-meta">1 tot 2 uur · Beginner<span class="job-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span></span>
+        </a>
+        <a href="klusplanner.html?project=badkamer-betegelen" data-job="badkamer-betegelen">
+          <h3>Badkamer betegelen</h3>
+          <span class="job-meta">1 tot 2 dagen · Gevorderd<span class="job-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span></span>
+        </a>
+      </div>
+    </section>
+    <section class="home-block home-colors" aria-labelledby="home-colors-title">
+      <h2 id="home-colors-title">Begin bij een kleur</h2>
+      <p>Tik op een kleur en zie haar meteen op je muur in de planner.</p>
+      <div class="home-colors-grid">
+        <a href="klusplanner.html?project=muur-schilderen&amp;kleur=nachtblauw" data-paint="nachtblauw"><span class="home-chip" aria-hidden="true"></span><strong>Nachtblauw</strong></a>
+        <a href="klusplanner.html?project=muur-schilderen&amp;kleur=salie" data-paint="salie"><span class="home-chip" aria-hidden="true"></span><strong>Salie</strong></a>
+        <a href="klusplanner.html?project=muur-schilderen&amp;kleur=terracotta" data-paint="terracotta"><span class="home-chip" aria-hidden="true"></span><strong>Terracotta</strong></a>
+        <a href="klusplanner.html?project=muur-schilderen&amp;kleur=oker" data-paint="oker"><span class="home-chip" aria-hidden="true"></span><strong>Oker</strong></a>
+        <a href="klusplanner.html?project=muur-schilderen&amp;kleur=poederroze" data-paint="poederroze"><span class="home-chip" aria-hidden="true"></span><strong>Poederroze</strong></a>
+      </div>
+    </section>
+    <section class="home-advice" aria-labelledby="home-advice-title">
+      <div>
+        <h2 id="home-advice-title">Twijfel je? Vraag het Sofie.</h2>
+        <p>Sofie staat op de verfafdeling in jouw winkel. Neem je plan mee of maak een afspraak.</p>
+        <a href="winkel.html" class="home-btn">Praat met mijn winkel</a>
+      </div>
+      <img src="assets/images/advisor-sofie.svg" alt="Illustratie van Sofie, adviseur verf en wandafwerking">
     </section>
   </main>
   <footer class="site-footer on-dark">
@@ -97,5 +145,6 @@
     <p class="footer-legal">&copy; HUBO. Alle rechten voorbehouden.</p>
   </footer>
   <script src="js/main.js"></script>
+  <script type="module" src="js/home-page.js"></script>
 </body>
 </html>

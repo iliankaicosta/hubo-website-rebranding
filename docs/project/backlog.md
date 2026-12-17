@@ -282,13 +282,13 @@ Test cases:
 
 ### US-02.6: Home in het nieuwe design
 **Als** bezoeker **wil ik** een home die meteen laat zien wat ik met mijn kamer kan doen, **zodat ik** zin krijg om te starten.
-**PRD:** §2 · **Status:** Bezig · **Ronde:** designronde, fase 2 (voorstel `docs/project/voorstel-design/`, scherm home)
+**PRD:** §2 · **Status:** In review · **Ronde:** designronde, fase 2 (voorstel `docs/project/voorstel-design/`, scherm home)
 
 Acceptatiecriteria:
-- [ ] Hero met blauw vlak (klusvraag) en daarnaast de 3D-kamer met verfstalen; een staal verandert de muur.
-- [ ] "Maak mijn plan" opent de schermvullende planner met mijn tekst (vervangt de planner in de hero van US-03.9).
-- [ ] Onder de hero: drie beloftes, vier klustegels naar de planner, een rij kleuren en een blok met Sofie.
-- [ ] Een kleur kiezen in de rij opent de planner met die kleur.
+- [x] Hero met blauw vlak (klusvraag) en daarnaast de 3D-kamer met verfstalen; een staal verandert de muur.
+- [x] "Maak mijn plan" opent de schermvullende planner met mijn tekst (vervangt de planner in de hero van US-03.9).
+- [x] Onder de hero: drie beloftes, vier klustegels naar de planner, een rij kleuren en een blok met Sofie.
+- [x] Een kleur kiezen in de rij opent de planner met die kleur.
 
 Test cases:
 - TC-02.6.a: Gegeven de home, wanneer ik op het staal Terracotta klik, dan is de muur terracotta.
@@ -298,10 +298,10 @@ Test cases:
 
 ### US-03.14: Mijn klusplan in het nieuwe design
 **Als** klusser **wil ik** mijn plan zien als een overzicht van mijn kamer met de prijs ernaast, **zodat ik** in één blik weet wat het wordt.
-**PRD:** §2 · **Status:** Bezig · **Ronde:** designronde, fase 2 (voorstel, scherm overzicht)
+**PRD:** §2 · **Status:** In review · **Ronde:** designronde, fase 2 (voorstel, scherm overzicht)
 
 Acceptatiecriteria:
-- [ ] Bovenaan links het eindbeeld van de kamer met vier hoeken (Voor, Schuin, Recht, Boven), rechts de totaalprijs en de knoppen; daaronder de rest van het plan.
+- [x] Bovenaan links het eindbeeld van de kamer met vier hoeken (Voor, Schuin, Recht, Boven), rechts de totaalprijs en de knoppen; daaronder de rest van het plan.
 
 Test cases:
 - TC-03.14.a: Gegeven een plan, dan staan totaalprijs en "Toon in de winkel" in het blok naast het eindbeeld.

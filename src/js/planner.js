@@ -4,6 +4,7 @@ import { createRoomPanel } from './panel.js';
 import { createAppScreen } from './planner-app.js';
 import { savePlan, loadPlan, saveDraft, loadDraft, clearDraft } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
+import { isPaintColor } from './paint-colors.js';
 import { validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
@@ -44,7 +45,7 @@ export function initPlanner({ document, data, search = '', container }) {
     answer3: '',
     answer4: '',
     level: '',
-    color: '',
+    color: isPaintColor(params.get('kleur')) ? params.get('kleur') : '',
     sizesStarted: false,
     preselected: Boolean(recognised) && !known(requested), // suggestion only, not yet confirmed by the visitor
     notFound: Boolean(requested) && !known(requested),
@@ -519,7 +520,7 @@ export function initPlanner({ document, data, search = '', container }) {
   }, { signal: listener.signal });
 }
 
-// Start by ourselves only on the klusplanner page (the home hero imports this file and starts the planner itself).
+// Start by ourselves only on the klusplanner page.
 if (typeof document !== 'undefined' && typeof fetch === 'function' && document.querySelector('main#inhoud .planner-intro')) {
   fetch('data/mockdata.json')
     .then((response) => response.json())

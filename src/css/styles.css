@@ -143,24 +143,14 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .hero-planner textarea { box-sizing: border-box; width: 100%; min-height: 96px; padding: 12px; font: inherit; color: var(--color-text); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; resize: vertical; }
 .hero-planner textarea:focus-visible, .hero-planner button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .hero-planner button { font-size: 1.25rem; cursor: pointer; }
-.hero-planner-host { margin-bottom: 16px; }
-.hero-planner-host .planner { padding: 0; }
 .klus-card { margin: 8px 0; padding: 8px 12px; background: var(--color-blue-10); border-radius: 4px; }
 .klus-card p { margin: 0; }
 .klus-card-label { font-size: 0.875rem; font-weight: 700; color: var(--color-blue); }
 .hero [hidden] { display: none; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .hero-greeting { margin: 0 0 8px; font-size: 1.25rem; font-weight: 700; color: var(--color-blue); }
-.hero-advisor { position: relative; justify-self: center; width: 100%; max-width: 12rem; margin: 0; }
-.hero-advisor img { display: block; width: 100%; height: auto; background: var(--color-blue-10); border-radius: 12px; }
-.hero-advisor figcaption { width: fit-content; margin: 8px auto 0; padding: 8px 12px; background: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: 4px; }
 @media (min-width: 48em) {
   .hero h1 { font-size: 3rem; }
-  .hero-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; }
-  /* The planner brings its own advisor and needs the full width. */
-  .hero-grid:has(> .hero-advisor[hidden]) { grid-template-columns: minmax(0, 1fr); }
-  .hero-advisor { max-width: 26rem; }
-  .hero-advisor figcaption { position: absolute; left: 12px; bottom: 12px; margin: 0; }
   .hero-actions { flex-direction: row; }
   .btn-primary, .btn-secondary { display: inline-block; }
   .hero-planner { max-width: 36em; }
@@ -456,10 +446,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 /* Mijn klusplan: columns, end result, actions, steps, help and store. */
 .plan-edit { margin: 0; }
 .plan-edit a { display: inline-flex; align-items: center; min-height: 48px; color: var(--color-blue); font-weight: 700; }
-.plan-columns { display: flex; flex-direction: column; max-width: 72em; }
-.plan-columns > * { min-width: 0; }
-.plan-side { display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 16px; }
-.plan-side .room-panel { order: 0; }
 .room-panel[data-final] .paint-wall { background-color: var(--color-product-paint); animation: none; }
 .plan-qr-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .plan-qr-row p { margin: 0; font-size: 0.875rem; }
@@ -485,9 +471,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 @media (min-width: 48em) {
   .plan-actions { flex-direction: row; flex-wrap: wrap; }
   .plan-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 62em) {
-  .plan-columns { display: grid; grid-template-columns: 1.2fr 1fr; align-items: start; }
 }
 
 /* Mijn projecten (US-03.8) */
@@ -591,7 +574,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .hero-greeting { margin-bottom: 4px; font-size: 1rem; font-weight: 400; }
   .hero-baseline { font-size: 1rem; }
   .hero-sub { font-size: 1.125rem; }
-  .hero-advisor { max-width: 22rem; }
   .hero-actions { justify-content: flex-start; margin-bottom: 0; }
   .hero-actions .btn-secondary { min-height: 44px; padding: 9px 16px; font-size: 1rem; border-width: 2px; }
 }
@@ -616,9 +598,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .site-header nav { order: 4; }
 }
 
-/* While the planner runs in the hero, only the planner asks for attention. */
-.hero.is-planning .hero-baseline, .hero.is-planning .hero-greeting, .hero.is-planning .hero-sub, .hero.is-planning .hero-actions { display: none; }
-.hero.is-planning h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .planner .field[hidden] { display: none; }
 .planner-other { display: block; min-height: 44px; margin: 0 0 16px; padding: 0; color: var(--color-blue); background: none; border: 0; font: inherit; text-decoration: underline; cursor: pointer; }
 .planner-help { margin: 24px 0 0; text-align: center; }
@@ -895,4 +874,144 @@ body.has-appointment { overflow: hidden; }
   .planner-app .planner-stage .room-status, .planner-app .planner-saved { left: 8px; top: 60px; max-width: calc(100% - 68px); }
   .planner-app .planner h2 { font-size: 1.5rem; }
   .planner-app .planner-advisor { margin-top: 20px; }
+}
+
+/* Home in the new design (US-02.6), from the approved proposal. The column rules of .hero-grid are unscoped. */
+@media (min-width: 64em) {
+  .hero-grid { grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); }
+}
+.home-app .site-header { border-bottom: 1px solid var(--color-blue-10); }
+.home-app .site-header .btn-start { border-radius: 8px; }
+.home-app .search { background: var(--color-white); padding-top: 10px; padding-bottom: 0; }
+.home-app .search input { min-height: 50px; padding: 0 18px; background: var(--color-paper); border-radius: 8px 0 0 8px; }
+.home-app .search button { min-height: 50px; border-radius: 0 8px 8px 0; }
+.home-app .search input:focus-visible { outline: 2px solid var(--color-blue); outline-offset: -2px; }
+.home-app .hero { padding: 12px; }
+.home-app .hero-grid { gap: 12px; max-width: none; margin: 0; align-items: stretch; }
+.home-app .hero-text { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 28px 20px; color: var(--color-white); background: var(--color-blue); border-radius: 16px; }
+.home-app .hero-text > * { box-sizing: border-box; width: 100%; max-width: 34rem; }
+.home-app .hero h1 { margin: 0 0 20px; color: var(--color-white); font-size: clamp(2.25rem, 9vw, 3.25rem); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+.home-app .hero-baseline, .home-app .hero-greeting { color: var(--color-white); }
+.home-app .hero-sub { margin-bottom: 24px; font-size: 1.1875rem; }
+.home-app .hero-planner { gap: 6px; margin: 0 0 20px; padding: 8px; color: var(--color-text); background: var(--color-white); border-radius: 14px; }
+.home-app .hero-planner label { padding: 8px 12px 0; color: var(--color-blue); }
+.home-app .hero-planner textarea { min-height: 84px; padding: 8px 12px; font-size: 1.0625rem; border: 0; border-radius: 8px; resize: none; }
+.home-app .hero-planner textarea:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 0; }
+.home-app .hero-planner button { display: block; min-height: 48px; padding: 10px 24px; font-size: 1.1875rem; border-width: 2px; border-radius: 8px; }
+.home-app .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.home-app .hero-chips a { box-sizing: border-box; display: flex; align-items: center; min-height: 44px; padding: 8px 16px; color: var(--color-white); text-decoration: none; border: 1px solid color-mix(in srgb, var(--color-white) 35%, transparent); border-radius: 8px; transition: background-color .2s, color .2s; }
+.home-app .hero-chips a:hover { color: var(--color-blue); background: var(--color-white); }
+.home-app .hero-text a:focus-visible { outline-color: var(--color-white); }
+.home-app .hero-actions { margin: 0; }
+.home-app .hero-actions .btn-secondary { display: inline-flex; align-items: center; justify-content: center; width: auto; color: var(--color-white); background: transparent; border-color: transparent; border-radius: 8px; text-decoration: underline; text-underline-offset: 4px; }
+.home-app .hero-room { position: relative; min-width: 0; min-height: 340px; overflow: hidden; border-radius: 16px; background: color-mix(in srgb, var(--color-product-paint) 28%, var(--color-white)); transition: background-color .6s; }
+.home-app .hero-room .room-panel { position: absolute; inset: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
+.home-app .hero-room .room-stage { position: absolute; inset: -4% -12% 40px; width: auto; height: auto; min-height: 0; aspect-ratio: auto; background: none; border-radius: 0; }
+.home-app .hero-room .room-caption { display: none; }
+.home-app :is(.hero-room, .plan-visual) :is(.room-face, .room-box > div) { border-color: color-mix(in srgb, var(--color-blue) 10%, transparent); border-width: 1px; }
+.home-app .hero-room .room-face[data-measured] { box-shadow: none; }
+.home-app .hero-paints { position: absolute; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 6px; padding: 8px; background: var(--color-white); border-radius: 8px; }
+.home-app .hero-paints button { box-sizing: border-box; width: 44px; height: 44px; padding: 0; background-color: var(--color-product-paint); border: 3px solid var(--color-white); border-radius: 6px; outline: 1px solid color-mix(in srgb, var(--color-blue) 20%, transparent); cursor: pointer; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+.home-app .hero-paints button:hover { transform: scale(1.12); }
+.home-app .hero-paints button[aria-pressed="true"] { outline: 2.5px solid var(--color-blue); }
+.home-app .hero-paints button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+.home-app .home-usps { display: flex; flex-direction: column; align-items: flex-start; width: fit-content; gap: 12px 40px; margin: 0 auto; padding: 14px 16px 0; list-style: none; color: var(--color-blue); }
+.home-app .home-usps li { display: flex; align-items: center; gap: 10px; }
+.home-app :is(.home-usps, .job-arrow) svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.home-app .home-block { padding: clamp(48px, 7vw, 104px) clamp(16px, 4vw, 48px) 0; }
+.home-app :is(.home-block, .home-advice) h2 { margin: 0; color: var(--color-blue); font-size: clamp(2rem, 3.6vw, 3.4rem); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+.home-app .home-block > p { margin: 12px 0 0; max-width: 36rem; font-size: 1.125rem; }
+.home-app .home-jobs-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 32px; }
+.home-app .home-jobs-grid a { box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-width: 0; min-height: 190px; padding: 26px; color: var(--color-text); text-decoration: none; border-radius: 14px; }
+.home-app [data-job="muur-schilderen"] { background: var(--color-product-paint-salie); }
+.home-app [data-job="laminaat-leggen"] { background: color-mix(in srgb, var(--color-product-paint-oker) 62%, var(--color-product-paint-poederroze)); }
+.home-app [data-job="rek-ophangen"] { background: var(--color-blue-20); }
+.home-app [data-job="badkamer-betegelen"] { background: var(--color-product-paint-poederroze); }
+.home-app .home-jobs-grid h3 { margin: 0; font-size: clamp(1.5rem, 2.2vw, 2.1rem); line-height: 1.04; letter-spacing: -0.02em; }
+.home-app .job-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.home-app .job-arrow { display: grid; place-items: center; width: 48px; height: 48px; flex: none; color: var(--color-blue); background: var(--color-white); border-radius: 6px; transition: transform .35s cubic-bezier(.16, 1, .3, 1); }
+.home-app .home-jobs-grid a:hover .job-arrow { transform: translateX(6px); }
+.home-app .home-colors-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 32px; }
+.home-app .home-colors-grid a { min-width: 0; color: var(--color-text); text-decoration: none; border-radius: 12px; }
+.home-app .home-chip { display: block; aspect-ratio: 3 / 4; background-color: var(--color-product-paint); border: 1px solid var(--color-blue-10); border-radius: 12px; transition: border-radius .45s cubic-bezier(.16, 1, .3, 1); }
+.home-app .home-colors-grid a:hover .home-chip { border-radius: 6px; }
+.home-app .home-colors-grid strong { display: block; margin-top: 10px; font-family: var(--font-heading); font-size: 1.125rem; }
+.home-app .home-advice { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 24px; margin: clamp(48px, 7vw, 104px) 12px 12px; padding: clamp(28px, 4.5vw, 64px) clamp(20px, 4.5vw, 64px); background: var(--color-blue-10); border-radius: 16px; }
+.home-app .home-advice p { margin: 14px 0 26px; max-width: 34rem; font-size: 1.125rem; }
+.home-app .home-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 24px; color: var(--color-white); background: var(--color-blue); font-family: var(--font-heading); font-weight: 900; font-size: 1.0625rem; text-decoration: none; border-radius: 8px; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+.home-app .home-btn:hover { transform: translateY(-2px); }
+.home-app .home-advice img { display: block; width: min(230px, 60%); height: auto; background: var(--color-white); border-radius: 14px; }
+.home-app .site-footer { border-radius: 16px 16px 0 0; }
+@media (min-width: 40em) {
+  .home-app .home-colors-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .home-app .home-advice { grid-template-columns: minmax(0, 1fr) auto; }
+  .home-app .home-advice img { width: min(230px, 32vw); }
+}
+@media (min-width: 48em) {
+  .home-app .hero-text { padding: clamp(28px, 4.5vw, 72px); }
+  .home-app .hero-planner { max-width: 34rem; }
+  .home-app .hero-planner button { align-self: flex-end; }
+  .home-app .hero-room { min-height: 420px; }
+  .home-app .home-usps { flex-direction: row; flex-wrap: wrap; justify-content: center; width: auto; padding-top: 10px; }
+}
+@media (min-width: 64em) {
+  .home-app .hero-grid { min-height: min(640px, calc(100svh - 150px)); }
+  .home-app .hero h1 { font-size: clamp(2.6rem, 4.6vw, 4.6rem); }
+  .home-app .home-jobs-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .home-app .home-jobs-grid a { grid-column: span 7; min-height: 290px; }
+  .home-app .home-jobs-grid a:nth-child(2), .home-app .home-jobs-grid a:nth-child(3) { grid-column: span 5; }
+  .home-app .home-colors-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* Mijn klusplan in the new design (US-03.14), from the approved proposal. */
+.plan-app main { box-sizing: border-box; max-width: 90rem; margin: 0 auto; padding: 8px clamp(16px, 2.6vw, 48px) 48px; }
+.plan-app main > h1 { padding: 16px 0 8px; font-size: clamp(2rem, 3.6vw, 3.2rem); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+.plan-app main > p { padding: 0; }
+.plan-app .plan-chips { padding: 8px 0; }
+.plan-app .plan-chips li { border-radius: 8px; }
+.plan-app .plan-overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; margin: 12px 0 32px; }
+.plan-app .plan-overview > * { min-width: 0; }
+.plan-app .plan-visual { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.plan-app .plan-angles { order: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-content: start; }
+.plan-app .plan-angles button { box-sizing: border-box; min-width: 0; min-height: 48px; padding: 8px 2px; font: inherit; font-size: 0.8125rem; color: var(--color-blue); background: var(--color-paper); border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
+.plan-app .plan-angles button:hover { background: var(--color-blue-10); }
+.plan-app .plan-angles button[aria-pressed="true"] { border-color: var(--color-blue); font-weight: 700; }
+.plan-app .plan-visual .room-panel { position: relative; order: 0; box-sizing: border-box; width: 100%; aspect-ratio: 1; max-height: 74svh; margin: 0; padding: 0; overflow: hidden; background: var(--color-paper); border: 0; border-radius: 16px; }
+.plan-app .plan-visual .room-stage { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; aspect-ratio: auto; background: none; border-radius: 0; }
+.plan-app .plan-visual .room-caption { display: none; }
+.plan-app .plan-visual .room-panel[data-top] .room-world { transform: rotateX(-90deg); }
+.plan-app .plan-visual :is(.room-face, .room-box > div) { border-color: color-mix(in srgb, var(--color-blue) 10%, transparent); border-width: 1px; }
+.plan-app .plan-visual .room-face[data-measured] { box-shadow: none; }
+.plan-app .plan-side { display: flex; flex-direction: column; gap: 10px; }
+.plan-app .plan-price { display: flex; flex-direction: column; margin: 0; color: var(--color-blue); }
+.plan-app .plan-price strong { color: var(--color-text); font-family: var(--font-heading); font-weight: 900; font-size: clamp(2.75rem, 13vw, 4rem); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plan-app .plan-price-note { margin: 0 0 6px; font-size: 0.875rem; }
+.plan-app :is(.btn-primary, .btn-secondary) { box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 24px; border-width: 2px; border-radius: 8px; cursor: pointer; }
+.plan-app .btn-primary { font-size: 1.1875rem; color: var(--color-white); }
+.plan-app .btn-secondary { font-size: 1.0625rem; }
+.plan-app .plan-actions { flex-direction: column; flex-wrap: nowrap; gap: 10px; }
+.plan-app .plan-notice:not(:empty) { margin: 0; border-radius: 8px; }
+.plan-app .plan-side .planner-advisor { flex-direction: row; align-items: center; margin-top: 16px; }
+.plan-app .plan-side .planner-advisor img { align-self: center; width: 80px; height: 80px; border-radius: 10px; }
+.plan-app .plan-side .advisor-bubble::before { left: -8px; top: 50%; margin: -8px 0 0; border: 8px solid transparent; border-left: 0; border-right-color: var(--color-blue-10); }
+.plan-app .plan-section { box-sizing: border-box; max-width: none; margin-top: 16px; padding: 20px 16px; border: 1px solid var(--color-blue-20); border-radius: 14px; }
+.plan-app .plan-section h2 { margin-top: 0; font-size: 1.75rem; line-height: 1.08; letter-spacing: -0.02em; }
+.plan-app :is(.plan-step, .plan-steps-short) { overflow: hidden; border: 0; border-radius: 10px; }
+.plan-app .plan-steps summary { background: var(--color-paper); }
+.plan-app .plan-video { border-radius: 10px; }
+.plan-app .plan-card { border: 1px solid var(--color-blue-20); border-radius: 14px; }
+.plan-app .plan-card.plan-placeholder { border-style: dashed; }
+.plan-app .plan-card img { border-radius: 10px; }
+.plan-app .plan-qr { border-radius: 8px; }
+@media (min-width: 48em) {
+  .plan-app .plan-section { padding: 24px; }
+}
+@media (min-width: 1024px) {
+  .plan-app .plan-overview { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .plan-app .plan-visual { grid-template-columns: 104px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .plan-app .plan-angles { order: 0; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .plan-app .plan-angles button { aspect-ratio: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-app *, .plan-app * { transition: none !important; }
 }

@@ -183,5 +183,5 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     description.textContent = `Je ${surface} is ${formatMeters(width)} m breed en ${formatMeters(height)} m ${isWall ? 'hoog' : 'lang'}. Dat is ${areaText}.`;
   }
 
-  return { element, update, cancelScan: () => scan?.cancel() };
+  return { element, update, turnTo: room.turnTo, cancelScan: () => scan?.cancel() };
 }
