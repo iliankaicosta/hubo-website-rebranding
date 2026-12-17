@@ -125,3 +125,5 @@ Zie `docs/project/rondes/ronde-03.md` en `docs/project/backlog.md`. Alles in de 
 - T5 (27 dec): US-05.4 scanner; US-05.5 voortgang; US-03.11 nagebootste scan; US-01.5 toegankelijkheid.
 - Cool (30 dec): US-03.4, US-03.6, US-02.2, US-04.2 (klein, de vakmensen zitten al in US-04.1).
 
+
+**Stand 2026-12-17:** T4 (ronde 5, inclusief de designronde) is goedgekeurd door Ilian, tag `mijlpaal-T4`. US-01.7 (vallende U) is niet gebouwd en gaat naar T5 of de buffer.

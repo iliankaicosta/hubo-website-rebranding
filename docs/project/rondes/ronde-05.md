@@ -125,3 +125,5 @@ Wordt het verder krap, dan in deze volgorde:
 - Open na de demo: de QR neemt antwoorden niet mee, de kaart "Wandrek ophangen" is leeg, de filterknoppen zijn rond, en animaties en QR zijn nog niet op een echte gsm getest.
 - Teststatus: 1084 groen, 0 rood.
 - Demo: `docs/project/demos/ronde-05.md`
+- Na de demo, in dezelfde ronde (designronde): nieuw design op de hele site, productfoto's, sfeerfoto's en echte foto's van de experten. 1164 tests groen.
+- **Functioneel akkoord van Ilian op 2026-12-17.** Tag `mijlpaal-T4`.

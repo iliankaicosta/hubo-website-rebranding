@@ -121,3 +121,4 @@ Dit hoort bij andere onderdelen van het project (campagne en Horizon 3), niet bi
 | 2026-12-17 | 7 (reviewer, US-02.10) | Reviewer: goedgekeurd. Open: Unsplash-vermelding ook op de home; vóór een echte lancering foto's van echte medewerkers met toestemming; ongebruikte hero-room-CSS en oude adviseur-svg's opruimen. | Open, T5 |
 | 2026-12-17 | 7 (designrichting) | Fotokwaliteit niet goed genoeg; Ilian leverde zelf 3 foto's aan. | Poster (1600 px) en portretten (640 px) vervangen. Check nog of de foto's een bronvermelding vragen (bijv. Freepik gratis). |
 | 2026-12-17 | 7 (reviewer, US-02.10) | Reviewer: goedgekeurd. Open: poster is 470 KB (verkleinen of srcset); foto van Sofie op de home mist width/height. | Open, T5 |
+| 2026-12-17 | 7 (ronde 5) | "Ja, sluit af": functioneel akkoord op ronde 5 en de designronde. | Verwerkt: tag `mijlpaal-T4`. Volgende: rondeplan T5. |

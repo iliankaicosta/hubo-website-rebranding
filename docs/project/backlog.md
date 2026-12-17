@@ -151,7 +151,7 @@ Test cases:
 
 ### US-02.2: Inspiratie en uitleg
 **Als** inspiratiezoeker **wil ik** voorbeeldklussen met uitleg zien, **zodat ik** er een kan starten.
-**PRD:** §2, open vraag 1 · **Status:** In review · **Ronde:** 5 (T4). Verruimd op 2026-12-17: een eigen pagina in plaats van een rij op de home.
+**PRD:** §2, open vraag 1 · **Status:** Klaar · **Ronde:** 5 (T4). Verruimd op 2026-12-17: een eigen pagina in plaats van een rij op de home.
 
 Acceptatiecriteria:
 - [x] `inspiratie.html` toont de 4 klussen uit de mockdata als kaart, met een illustratie (met tekstalternatief), titel, duur en niveau.
@@ -165,7 +165,7 @@ Test cases:
 
 ### US-02.5: Productoverzicht per klus
 **Als** ervaren klusser **wil ik** per klus zien welk materiaal er is en waar het ligt, **zodat ik** snel weet wat ik nodig heb.
-**PRD:** §3 · **Status:** In review · **Ronde:** 5 (T4)
+**PRD:** §3 · **Status:** Klaar · **Ronde:** 5 (T4)
 
 Acceptatiecriteria:
 - [x] `producten.html` toont alle producten uit de mockdata met naam, voorbeeldprijs, voorraad, gang en rek.
@@ -282,7 +282,7 @@ Test cases:
 
 ### US-02.7: Overige pagina's in het nieuwe design
 **Als** bezoeker **wil ik** dat elke pagina er hetzelfde uitziet als de home en de planner, **zodat ik** het gevoel heb dat ik op één site zit.
-**PRD:** §2 · **Status:** In review · **Ronde:** designronde, fase 3 (voorstel `docs/project/voorstel-design/`)
+**PRD:** §2 · **Status:** Klaar · **Ronde:** designronde, fase 3 (voorstel `docs/project/voorstel-design/`)
 
 Acceptatiecriteria:
 - [x] Mijn projecten, Inspiratie, Producten, Winkels en advies, Mijn klusplan en In de winkel hebben dezelfde header als de home.
@@ -296,7 +296,7 @@ Test cases:
 
 ### US-02.8: Productfoto's
 **Als** klusser **wil ik** foto's van de producten zien, **zodat ik** ze herken in de lijst en in de winkel.
-**PRD:** §2 · **Status:** In review · **Ronde:** designronde (vraag Ilian 2026-12-17, bron hubo.be)
+**PRD:** §2 · **Status:** Klaar · **Ronde:** designronde (vraag Ilian 2026-12-17, bron hubo.be)
 
 Acceptatiecriteria:
 - [x] Elk van de 14 producten heeft een foto op Producten, in de materiaallijst van Mijn klusplan en in de looproute.
@@ -310,7 +310,7 @@ Test cases:
 
 ### US-02.9: Sfeerfoto's
 **Als** bezoeker **wil ik** echte foto's van klussen en kamers zien, **zodat ik** zin krijg om te beginnen.
-**PRD:** §2 · **Status:** In review · **Ronde:** designronde (akkoord Ilian 2026-12-17, bron Unsplash)
+**PRD:** §2 · **Status:** Klaar · **Ronde:** designronde (akkoord Ilian 2026-12-17, bron Unsplash)
 
 Acceptatiecriteria:
 - [x] De vier klustegels op de home hebben een foto, met leesbare tekst erop.
@@ -323,7 +323,7 @@ Test cases:
 
 ### US-02.10: Echte gezichten voor de experten
 **Als** bezoeker **wil ik** de experten als echte mensen zien, **zodat** het advies persoonlijk voelt.
-**PRD:** §2 · **Status:** In review · **Ronde:** designronde (vraag Ilian 2026-12-17, foto's van Unsplash)
+**PRD:** §2 · **Status:** Klaar · **Ronde:** designronde (vraag Ilian 2026-12-17, foto's van Unsplash)
 
 Acceptatiecriteria:
 - [x] Rechts in de hero van de home staat een uitgesneden poster van Sofie, Joren en Amina, in plaats van de 3D-kamer met verfstalen.
@@ -336,7 +336,7 @@ Test cases:
 
 ### US-02.6: Home in het nieuwe design
 **Als** bezoeker **wil ik** een home die meteen laat zien wat ik met mijn kamer kan doen, **zodat ik** zin krijg om te starten.
-**PRD:** §2 · **Status:** In review · **Ronde:** designronde, fase 2 (voorstel `docs/project/voorstel-design/`, scherm home)
+**PRD:** §2 · **Status:** Klaar · **Ronde:** designronde, fase 2 (voorstel `docs/project/voorstel-design/`, scherm home)
 
 Acceptatiecriteria:
 - [x] Hero met blauw vlak (klusvraag) en daarnaast de 3D-kamer met verfstalen; een staal verandert de muur.
@@ -352,7 +352,7 @@ Test cases:
 
 ### US-03.14: Mijn klusplan in het nieuwe design
 **Als** klusser **wil ik** mijn plan zien als een overzicht van mijn kamer met de prijs ernaast, **zodat ik** in één blik weet wat het wordt.
-**PRD:** §2 · **Status:** In review · **Ronde:** designronde, fase 2 (voorstel, scherm overzicht)
+**PRD:** §2 · **Status:** Klaar · **Ronde:** designronde, fase 2 (voorstel, scherm overzicht)
 
 Acceptatiecriteria:
 - [x] Bovenaan links het eindbeeld van de kamer met vier hoeken (Voor, Schuin, Recht, Boven), rechts de totaalprijs en de knoppen; daaronder de rest van het plan.
@@ -363,7 +363,7 @@ Test cases:
 
 ### US-03.13: Klusplanner in het nieuwe design
 **Als** klusser **wil ik** de planner schermvullend, met mijn kamer groot in beeld en mijn keuzes ernaast, **zodat ik** meteen zie wat mijn keuzes doen.
-**PRD:** §2 · **Status:** In review · **Ronde:** designronde (voorstel `docs/project/voorstel-design/`, akkoord Ilian 2026-12-17)
+**PRD:** §2 · **Status:** Klaar · **Ronde:** designronde (voorstel `docs/project/voorstel-design/`, akkoord Ilian 2026-12-17)
 
 Acceptatiecriteria:
 - [x] `klusplanner.html` is schermvullend: 3D-kamer links, paneel met de huidige stap rechts, een balk met de stappen helemaal rechts; op de gsm kamer boven, stappen en paneel eronder.
@@ -385,7 +385,7 @@ Een bezoeker vindt zijn winkel, een adviseur en een lokale vakman.
 
 ### US-04.1: Winkelpagina
 **Als** bezoeker **wil ik** mijn winkel, openingsuren en adviseurs zien, **zodat ik** een afspraak kan plannen.
-**PRD:** §3 (Winkel, advies en vakmensen) · **Status:** In review · **Ronde:** 5 (T4)
+**PRD:** §3 (Winkel, advies en vakmensen) · **Status:** Klaar · **Ronde:** 5 (T4)
 
 Acceptatiecriteria:
 - [x] Een winkelkeuze toont adres, openingsuren en een kaartvoorstelling (mock).
@@ -418,7 +418,7 @@ Een klant komt met zijn gsm de winkel in, toont zijn plan, volgt een route en co
 
 ### US-05.1: Plan tonen aan de expert via QR
 **Als** klant **wil ik** mijn plan met een QR-code tonen, **zodat de** medewerker het kan bekijken zonder dat ik alles herhaal.
-**PRD:** §3 (mobiel, QR) · **Status:** In review · **Ronde:** 5 (T4)
+**PRD:** §3 (mobiel, QR) · **Status:** Klaar · **Ronde:** 5 (T4)
 
 Acceptatiecriteria:
 - [x] Het scherm toont de QR-code, een samenvatting van het plan en mijn vragen voor de expert.
@@ -434,7 +434,7 @@ Test cases:
 
 ### US-05.2: Looproute door de winkel
 **Als** klant **wil ik** de producten in logische volgorde met gang en rek, **zodat ik** niets mis.
-**PRD:** §3 (looproute) · **Status:** In review · **Ronde:** 5 (T4)
+**PRD:** §3 (looproute) · **Status:** Klaar · **Ronde:** 5 (T4)
 
 Acceptatiecriteria:
 - [x] De lijst is gesorteerd op looproute (gang, dan rek).
@@ -576,7 +576,7 @@ Test cases:
 
 ### US-03.10: Animatiepaneel per klus
 **Als** bezoeker **wil ik** rechts een animatie zien die past bij mijn klus, **zodat ik** vertrouwen krijg. **Ronde:** T3 (muur), T4 (tegels en laminaat)
-**Status:** In review
+**Status:** Klaar
 
 Acceptatiecriteria:
 - [x] Muur schilderen: roller in 5 banen van boven naar beneden (6 s, met easing); tegels en laminaat volgen in T4.
