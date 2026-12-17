@@ -463,13 +463,13 @@ Test cases:
 
 ### US-05.4: Controleer mijn keuze met de scanner
 **Als** klant **wil ik** een barcode scannen, **zodat ik** zeker het juiste item heb.
-**PRD:** §3 (barcodescan) · **Status:** Bezig · **Ronde:** 6 (T5)
+**PRD:** §3 (barcodescan) · **Status:** In review · **Ronde:** 6 (T5)
 
 Acceptatiecriteria:
-- [ ] De scan vergelijkt de barcode met de materiaallijst van het plan.
-- [ ] Het resultaat is "Klopt met je plan" of "Klopt niet", met uitleg en het juiste product.
-- [ ] De klant of expert bevestigt; de scan keurt nooit zelf goed.
-- [ ] "Twijfel? Vraag de expert" is zichtbaar.
+- [x] De scan vergelijkt de barcode met de materiaallijst van het plan.
+- [x] Het resultaat is "Klopt met je plan" of "Klopt niet", met uitleg en het juiste product.
+- [x] De klant of expert bevestigt; de scan keurt nooit zelf goed.
+- [x] "Twijfel? Vraag de expert" is zichtbaar.
 
 Test cases:
 - TC-05.4.a: Gegeven een plan met product P, wanneer ik de barcode van P scan, dan zie ik "Klopt met je plan".
