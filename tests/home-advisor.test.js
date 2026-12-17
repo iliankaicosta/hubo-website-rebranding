@@ -21,11 +21,11 @@ const memoryStorage = (init = {}) => {
 };
 
 describe('US-02.3 Sofie in the hero', () => {
-  it('the hero has a text column followed by the room', () => {
+  it('the hero has a text column followed by the team poster (US-02.10)', () => {
     const grid = doc().querySelector('section.hero div.hero-grid');
     expect(grid).not.toBeNull();
-    expect([...grid.children].map((e) => e.matches('div.hero-text') ? 'text' : e.matches('.hero-room') ? 'room' : e.tagName))
-      .toEqual(['text', 'room']);
+    expect([...grid.children].map((e) => e.matches('div.hero-text') ? 'text' : e.matches('.hero-poster') ? 'poster' : e.tagName))
+      .toEqual(['text', 'poster']);
   });
 
   // Changed: US-02.7: the store link is no longer in the hero.

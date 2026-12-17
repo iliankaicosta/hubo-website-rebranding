@@ -65,7 +65,7 @@ describe('US-03.7 dataset', () => {
       expect(a.image.src).toMatch(/^assets\/images\/photos\/advisor-.+\.jpg$/); // TC-02.10.b
       expect(a.image.alt.length).toBeGreaterThanOrEqual(15);
       expect(a.image.alt).toContain(a.name);
-      expect(a.image.alt.toLowerCase()).toContain('illustratie');
+      expect(a.image.alt.toLowerCase()).toContain('foto');
     }
   });
 });
