@@ -61,7 +61,7 @@ describe('US-01.4 "komt eraan" pages and navigation', () => {
       const href = a.getAttribute('href');
       expect(href, `${file}: empty anchor`).not.toBe('#');
       if (/^(https:|mailto:|tel:)/.test(href) || href.startsWith('#')) continue;
-      const target = href === './' ? 'index.html' : href.split('#')[0];
+      const target = href === './' ? 'index.html' : href.split(/[?#]/)[0];
       expect(existsSync(resolve(src, target)), `${file}: ${href} does not exist`).toBe(true);
     }
   });
