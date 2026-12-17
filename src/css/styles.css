@@ -5,6 +5,8 @@
   --color-blue: #263573;
   --color-blue-10: #e9ebf3;
   --color-blue-20: #d3d7e7;
+  /* Light grey surface of the klusplanner app screen (approved design proposal). */
+  --color-paper: #f4f5f9;
 
   /* Semantic roles. General text color is black (decided by Ilian, not in the brandbook). */
   --color-bg: var(--color-white);
@@ -761,4 +763,135 @@ body.has-appointment { overflow: hidden; }
 .inspire-card .btn-primary { display: block; font-size: 1.25rem; }
 @media (min-width: 48em) {
   .inspire-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Klusplanner as a full-screen app (US-03.13): the room on the stage, the step in a panel, the steps in a rail.
+   Only active on body.planner-app, and only once the planner has rendered, so the page works without JavaScript. */
+.planner-app .planner {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px 104px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  background: var(--color-paper);
+}
+.planner-app:has(.planner) { overflow: hidden; }
+.planner-app [hidden] { display: none !important; }
+.planner-app:has(.planner) .site-footer, .planner-app:has(.planner) .planner-intro { display: none; }
+.planner-app:has(.planner) main > h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* The site header shrinks to a floating block with the logo and the profile button. */
+.planner-app:has(.planner) .site-header.site-header { position: fixed; z-index: 10; top: 16px; left: 16px; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; padding: 4px 4px 4px 14px; background: var(--color-white); border-radius: 10px; }
+.planner-app:has(.planner) .site-header.site-header :is(nav, .menu-toggle, .btn-start) { display: none; }
+.planner-app:has(.planner) .site-header.site-header .logo-link { display: flex; align-items: center; min-height: 48px; margin: 0; }
+.planner-app:has(.planner) .site-header.site-header img { height: 30px; }
+.js .planner-app:has(.planner) .profile-menu.profile-menu { order: 0; }
+.js .planner-app:has(.planner) .profile-menu.is-ready .profile-toggle { display: grid; place-items: center; place-content: center; box-sizing: border-box; width: 48px; height: 48px; min-height: 48px; padding: 0; overflow: hidden; font-size: 0; color: var(--color-blue); background: transparent; border: 0; border-radius: 8px; }
+.js .planner-app:has(.planner) .profile-menu.is-ready .profile-toggle[aria-expanded="true"] { background: var(--color-blue-10); }
+.js .planner-app:has(.planner) .profile-menu.is-ready .profile-toggle::before { content: ""; width: 26px; height: 26px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E") center / contain no-repeat; }
+.js .planner-app:has(.planner) .profile-menu.is-ready .profile-panel { top: calc(100% + 8px); left: 0; right: auto; width: min(20rem, calc(100vw - 32px)); max-height: calc(100dvh - 96px); overflow-y: auto; border-radius: 10px; }
+
+/* Panel with the current step. */
+.planner-app .planner-top { display: none; }
+.planner-app .planner-columns { grid-column: 2; grid-row: 1; box-sizing: border-box; min-height: 0; overflow-y: auto; overflow-x: hidden; flex-wrap: wrap; align-content: flex-start; gap: 0; padding: 26px 24px 32px; background: var(--color-white); }
+.planner-app .planner-main, .planner-app .planner-side { box-sizing: border-box; flex: 1 1 100%; min-width: 0; max-width: 100%; }
+.planner-app .planner-side { position: static; }
+.planner-app .planner h2 { margin: 0 0 18px; font-size: 1.75rem; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+.planner-app .planner :is(.btn-primary, .btn-secondary) { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 10px 20px; font-size: 1.1875rem; border-width: 2px; border-radius: 8px; }
+.planner-app .planner .btn-primary { margin-bottom: 0; }
+.planner-app .planner .plan-result + .btn-primary { margin-bottom: 12px; }
+.planner-app .planner-nav { flex-direction: column-reverse; gap: 10px; margin-top: 20px; }
+.planner-app .planner-help { margin-top: 12px; text-align: center; }
+.planner-app .planner fieldset { display: grid; gap: 10px; }
+.planner-app .planner legend { float: left; width: 100%; }
+.planner-app .planner legend.visually-hidden { float: none; width: 1px; }
+.planner-app .choice { position: relative; box-sizing: border-box; gap: 12px; min-height: 56px; padding: 0 14px; background: var(--color-white); border: 2px solid var(--color-blue-20); border-radius: 10px; transition: background-color .2s, border-color .2s; }
+.planner-app .choice:hover { border-color: var(--color-blue); }
+.planner-app .choice:has(input:checked) { background: var(--color-blue-10); border-color: var(--color-blue); }
+.planner-app .choice:has(input:focus-visible) { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+.planner-app .choice input { flex: none; width: 22px; height: 22px; margin: 0; }
+.planner-app .choice label { flex: 1; align-self: stretch; display: flex; align-items: center; padding: 10px 0; cursor: pointer; }
+.planner-app .planner :is(.field select, .size-type input[type="text"], .klus-card, .form-alert, .plan-result) { border-radius: 8px; }
+.planner-app .planner .klus-card { margin: 0 0 16px; }
+.planner-app .planner .plan-result { background: var(--color-paper); border: 0; border-radius: 10px; }
+.planner-app .size-row { margin-bottom: 16px; }
+.planner-app .size-intro { margin: 0 0 20px; }
+.planner-app .planner-status:empty { margin: 0; }
+.planner-app .planner-advisor { flex-direction: row; align-items: center; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--color-blue-10); }
+.planner-app .planner-advisor img { align-self: center; width: 64px; height: 64px; border-radius: 10px; }
+.planner-app .advisor-bubble { padding: 10px 12px; font-size: 0.9375rem; border-radius: 10px; }
+.planner-app .advisor-bubble::before { left: -8px; top: 50%; margin: -8px 0 0; border: 8px solid transparent; border-left: 0; border-right-color: var(--color-blue-10); }
+
+/* Stage: the room without a frame, with floating controls. */
+.planner-app .planner-stage { position: fixed; z-index: 1; left: 0; top: 0; bottom: 0; right: 494px; overflow: hidden; }
+.planner-app .planner-stage .room-panel { position: absolute; inset: 0; display: block; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
+.planner-app .planner-stage .room-stage { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; aspect-ratio: auto; border-radius: 0; background: none; touch-action: none; }
+.planner-app .room-panel[data-top] .room-world { transform: rotateX(-90deg); }
+.planner-app .room-panel[data-top] .room-turns { visibility: hidden; }
+.planner-app .planner-price { position: absolute; z-index: 3; top: 16px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; box-sizing: border-box; min-height: 56px; margin: 0; padding: 6px 16px; background: var(--color-white); border-radius: 8px; pointer-events: none; }
+.planner-app .planner-price strong { font-family: var(--font-heading); font-weight: 900; font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.planner-app .planner-price small { font-size: 0.75rem; color: var(--color-blue); }
+.planner-app .planner-stage .room-caption { position: absolute; z-index: 2; right: 16px; bottom: 16px; flex-direction: column; align-items: flex-end; justify-content: center; gap: 0; box-sizing: border-box; min-height: 60px; margin: 0; padding: 8px 14px; font-size: 0.875rem; background: var(--color-white); border-radius: 8px; pointer-events: none; }
+.planner-app .planner-stage .room-caption:has(.room-size:empty) { display: none; }
+.planner-app .planner-stage .paint-colors { position: absolute; z-index: 2; left: 16px; bottom: 86px; flex-wrap: nowrap; gap: 2px; margin: 0; padding: 4px; background: var(--color-white); border-radius: 8px; }
+.planner-app .planner-stage .paint-colors button { border-radius: 6px; }
+.planner-app .planner-stage .paint-colors button::before { border-radius: 6px; }
+.planner-app .planner-stage .room-scan.room-scan { position: absolute; z-index: 2; left: 16px; bottom: 148px; width: auto; min-height: 48px; margin: 0; padding: 8px 16px; font-size: 1rem; }
+.planner-app .planner-stage .paint-pause { right: 16px; top: 80px; bottom: auto; width: 48px; height: 48px; background: var(--color-white); border-radius: 8px; }
+.planner-app .planner-stage .paint-pause svg, .planner-app .planner-stage .room-turn svg { border: 0; border-radius: 0; background: none; }
+.planner-app .planner-stage .room-status { left: 16px; top: 84px; max-width: calc(100% - 96px); border-radius: 8px; }
+.planner-app .planner-view, .planner-app .planner-stage .room-turns { position: absolute; z-index: 2; bottom: 16px; display: flex; gap: 4px; padding: 6px; background: var(--color-white); border-radius: 8px; }
+.planner-app .planner-view { left: 16px; }
+.planner-app .planner-stage .room-turns { left: 138px; }
+.planner-app .planner-view button, .planner-app .planner-stage .room-turn { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; color: var(--color-blue); background: var(--color-white); border: 0; border-radius: 6px; cursor: pointer; }
+.planner-app .planner-view button:hover, .planner-app .planner-stage .room-turn:hover { background: var(--color-blue-10); }
+.planner-app .planner-view button[aria-pressed="true"] { color: var(--color-white); background: var(--color-blue); }
+.planner-app .planner-save { position: absolute; z-index: 2; left: 260px; bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 60px; height: 60px; padding: 0 16px; color: var(--color-blue); background: var(--color-white); border: 0; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; }
+.planner-app .planner-save:hover { background: var(--color-blue-10); }
+.planner-app .planner-saved { position: absolute; z-index: 4; left: 16px; top: 84px; max-width: calc(100% - 32px); box-sizing: border-box; margin: 0; color: var(--color-white); background: var(--color-blue); border-radius: 8px; }
+.planner-app .planner-saved:not(:empty) { padding: 10px 16px; }
+.planner-app .app-icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Rail with the steps. */
+.planner-app .planner-rail { position: fixed; z-index: 2; top: 0; right: 0; bottom: 0; box-sizing: border-box; width: 104px; display: flex; flex-direction: column; gap: 6px; padding: 16px 8px; overflow-y: auto; background: var(--color-white); border-left: 1px solid var(--color-blue-10); }
+.planner-app .planner-rail button { display: flex; flex-direction: column; align-items: center; gap: 6px; box-sizing: border-box; min-width: 0; min-height: 64px; padding: 12px 2px; font: inherit; font-size: 0.8125rem; line-height: 1.2; color: var(--color-blue); background: none; border: 2px solid transparent; border-radius: 10px; overflow-wrap: anywhere; cursor: pointer; }
+.planner-app .planner-rail button:hover:not(:disabled) { background: var(--color-paper); }
+.planner-app .planner-rail button[aria-current="step"] { background: var(--color-blue-10); border-color: var(--color-blue); font-weight: 700; }
+.planner-app .planner-rail button:disabled { opacity: 0.4; cursor: default; }
+
+/* Smaller desktops: the save button keeps only its icon, the sizes of the room move out of the way. */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .planner-app .planner-save { padding: 0; }
+  .planner-app .planner-save span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .planner-app .planner-stage .room-caption { display: none; }
+}
+
+/* Phones and tablets: room on top, the rail as a row, the panel scrolls below. */
+@media (max-width: 899px) {
+  .planner-app .planner { grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(42svh + 76px) minmax(0, 1fr); }
+  .planner-app .planner-columns { grid-column: 1; grid-row: 2; flex-wrap: nowrap; padding: 20px 16px 32px; }
+  .planner-app .planner-main, .planner-app .planner-side { flex: none; }
+  .planner-app .is-sizes .size-row { margin-bottom: 4px; }
+  .planner-app .planner-stage { right: 0; bottom: auto; height: 42svh; }
+  .planner-app .planner-rail { top: 42svh; left: 0; right: 0; bottom: auto; width: auto; height: 76px; flex-direction: row; gap: 2px; padding: 6px; overflow: hidden; border-left: 0; border-bottom: 1px solid var(--color-blue-10); }
+  .planner-app .planner-rail button { flex: 1 1 0; justify-content: center; gap: 2px; min-height: 44px; padding: 4px 0; font-size: 0.75rem; }
+  .planner-app:has(.planner) .site-header.site-header { top: 8px; left: 8px; gap: 4px; padding: 0 0 0 10px; }
+  .planner-app:has(.planner) .site-header.site-header img { height: 24px; }
+  .planner-app .planner-price { top: 8px; right: 8px; min-height: 48px; padding: 4px 10px; }
+  .planner-app .planner-price strong { font-size: 1.125rem; }
+  .planner-app .planner-stage .room-caption { display: none; }
+  .planner-app .planner-view, .planner-app .planner-stage .room-turns { bottom: 8px; gap: 2px; padding: 3px; }
+  .planner-app .planner-view { left: 8px; }
+  .planner-app .planner-stage .room-turns { left: 114px; }
+  .planner-app .planner-view button, .planner-app .planner-stage .room-turn { width: 47px; height: 47px; }
+  .planner-app .planner-save { left: 220px; bottom: 8px; min-width: 53px; height: 53px; padding: 0; }
+  .planner-app .planner-save span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .planner-app .planner-stage .paint-colors { left: 8px; bottom: 67px; padding: 2px; gap: 0; }
+  .planner-app .planner-stage .paint-pause { right: 8px; top: 62px; width: 44px; height: 44px; }
+  .planner-app .planner-stage .room-scan.room-scan { left: auto; right: 8px; bottom: auto; top: 112px; min-height: 44px; max-width: 11rem; padding: 6px 10px; font-size: 0.875rem; line-height: 1.2; }
+  .planner-app .planner-stage .room-status, .planner-app .planner-saved { left: 8px; top: 60px; max-width: calc(100% - 68px); }
+  .planner-app .planner h2 { font-size: 1.5rem; }
+  .planner-app .planner-advisor { margin-top: 20px; }
 }

@@ -1,6 +1,7 @@
 // Klusplanner screen (US-03.2): four steps, one question at a time.
 import { matchProjects } from './match-projects.js';
 import { createRoomPanel } from './panel.js';
+import { createAppScreen } from './planner-app.js';
 import { savePlan, loadPlan, saveDraft, loadDraft, clearDraft } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
@@ -11,6 +12,8 @@ const UNIT_TEXT = { liter: 'liter verf', pak: 'pakken laminaat', bevestiging: 'b
 const PHASES = ['Beschrijf', 'Plan', 'Haal op'];
 const PHASE_OF_STEP = [0, 1, 1, 2];
 const DEFAULT_ADVISOR_ID = 'a1';
+// Shown in the app screen until the visitor has a job and sizes of their own.
+const EXAMPLE_ROOM = { project: 'muur-schilderen', width: '4,00', height: '3,00' };
 
 const STEP_HASH = /^#stap-([1-4])$/;
 
@@ -76,6 +79,7 @@ export function initPlanner({ document, data, search = '', container }) {
   const root = document.createElement('div');
   root.className = 'planner';
   main.querySelector('.planner')?.remove();
+  main.querySelector('.planner-rail')?.remove();
   main.append(root);
 
   function el(tag, props = {}, ...children) {
@@ -133,7 +137,10 @@ export function initPlanner({ document, data, search = '', container }) {
     step.options.forEach((option, i) => {
       const id = `${name}-${i}`;
       const radio = el('input', { type: 'radio', id, name, value: option, checked: option === selected });
-      radio.addEventListener('change', () => onPick(option));
+      radio.addEventListener('change', () => {
+        onPick(option);
+        app?.update();
+      });
       set.append(el('div', { className: 'choice' }, radio, el('label', { htmlFor: id }, option)));
     });
     return set;
@@ -213,7 +220,23 @@ export function initPlanner({ document, data, search = '', container }) {
     onColor: (id) => (state.color = id),
     onScanned: fillSizes,
   });
-  const showRoom = () => roomPanel.update(state.width, state.height, state.project);
+  const app = !container && document.body.classList.contains('planner-app')
+    ? createAppScreen(document, { room: roomPanel, state: () => state, data, check, allowedStep, go, save: saveNow })
+    : null;
+  if (app) {
+    main.append(app.rail);
+  }
+  function showRoom() {
+    const example = app && !state.sizesStarted;
+    roomPanel.update(example ? EXAMPLE_ROOM.width : state.width, example ? EXAMPLE_ROOM.height : state.height, state.project || (app ? EXAMPLE_ROOM.project : ''));
+  }
+
+  // The "Opslaan" button of the app screen; returns the message for the visitor.
+  function saveNow() {
+    if (!state.project || state.preselected) return 'Kies eerst een klus, dan kunnen we je werk bewaren.';
+    if (!state.sizesStarted || check(2)) return 'Vul eerst je maten in, dan kunnen we je werk bewaren.';
+    return saveDraft(win.localStorage, { ...answers(), step: state.step }) ? 'Bewaard bij Mijn projecten' : 'Bewaren lukt niet in deze browser.';
+  }
 
   function progressBar() {
     const current = PHASE_OF_STEP[state.step - 1];
@@ -325,6 +348,10 @@ export function initPlanner({ document, data, search = '', container }) {
         state.preselected = false;
         showSummary();
         showAdvisor();
+        if (app) {
+          showRoom();
+          app.update();
+        }
       });
       showSummary();
       const levelSet = el('fieldset', {}, el('legend', {}, 'Wat is jouw niveau?'));
@@ -364,10 +391,12 @@ export function initPlanner({ document, data, search = '', container }) {
         sizeField('breedte', 'Breedte in m', 'Breedte schuifje', state.width, (v) => {
           state.width = v;
           showRoom();
+          app?.update();
         }),
         sizeField(second, `${secondName} in m`, `${secondName} schuifje`, state.height, (v) => {
           state.height = v;
           showRoom();
+          app?.update();
         }),
       ];
     } else if (state.step === 3) {
@@ -432,12 +461,12 @@ export function initPlanner({ document, data, search = '', container }) {
     const status = el('p', { className: 'planner-status', role: 'status' });
     if (state.notFound && state.step === 1) status.textContent = 'Dat project vinden we niet. Kies hieronder een project uit de lijst.';
     showAdvisor();
-    if (state.step === 2) showRoom();
-    else roomPanel.cancelScan();
+    if (state.step === 2 || app) showRoom();
+    if (state.step !== 2) roomPanel.cancelScan();
     root.replaceChildren(
       // Top level: the big journey bar, with the steps of the plan itself right under it.
       el('div', { className: 'planner-top' }, progressBar(), yourSteps()),
-      el('div', { className: state.step === 2 ? 'planner-columns is-sizes' : 'planner-columns' }, el(
+      el('div', { className: `planner-columns${app ? ' planner-panel' : ''}${state.step === 2 ? ' is-sizes' : ''}` }, el(
         'div',
         { className: 'planner-main' },
         ...(klus ? [el('div', { className: 'klus-card' }, el('p', { className: 'klus-card-label' }, 'Jouw klus'), el('p', {}, klus))] : []),
@@ -448,8 +477,9 @@ export function initPlanner({ document, data, search = '', container }) {
         nav,
         help
       ),
-      el('div', { className: 'planner-side' }, ...(state.step === 2 ? [roomPanel.element] : []), advisorBox))
+      el('div', { className: 'planner-side' }, ...(app ? [app.stage] : state.step === 2 ? [roomPanel.element] : []), advisorBox))
     );
+    app?.update();
     if (moveFocus) heading.focus();
   }
 
