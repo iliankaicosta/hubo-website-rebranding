@@ -76,8 +76,8 @@ Vijf blokken. Na elk blok is de site te tonen. Omvang is ten opzichte van elkaar
 - Aanpak: we halen US-02.2 naar voren uit de rij Cool en zetten het op `inspiratie.html`. Vier klussen als kaart met duur, niveau, ingeklapte stappen (die tekst bestaat al) en "Start deze klus". Geen video's, geen rij op de home.
 - Rode tests: TC-02.2.a en b, op deze pagina; "Start deze klus" wint van de klus van het actieve profiel; TC-01.4.c geldt niet meer voor deze pagina.
 
-## Feedback uit de vorige demo, en waar die landt
-| Feedback | Landt in |
+## Nog open na ronde 4, en waar dat landt
+| Open punt (storymap en demo) | Landt in |
 | --- | --- |
 | Winkel en advies ontbreekt | Story 1 |
 | QR en looproute ontbreken; de QR "werkt nog niet" | Story 2 |
