@@ -80,12 +80,9 @@ describe('US-01.4 "komt eraan" pages and navigation', () => {
     ]);
   });
 
-  it.each(['inspiratie.html'])('TC-01.4.c: %s says it is coming and links onward', (file) => { // Changed: US-02.5, producten.html is a real page now.
-    const d = doc(file);
-    expect(d.querySelectorAll('h1')).toHaveLength(1);
-    expect(d.querySelector('main').textContent).toMatch(/komt eraan/i);
-    expect(d.querySelector('main a[href="./"]')).not.toBeNull();
-    expect(d.querySelector('main a[href="klusplanner.html"]')).not.toBeNull();
+  // Changed: US-02.2, inspiratie.html was the last "komt eraan" page and is a real page now.
+  it('TC-01.4.c: no page says "komt eraan" anymore', () => {
+    expect(htmlFiles.filter((file) => /komt eraan/i.test(doc(file).body.textContent))).toEqual([]);
   });
 
   it.each(htmlFiles)('TC-01.4.d: %s marks exactly its own menu item as current', (file) => {
