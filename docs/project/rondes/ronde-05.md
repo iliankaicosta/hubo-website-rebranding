@@ -2,7 +2,7 @@
 
 **Periode:** 2026-12-17 tot 2026-12-23. Voorstel voor de review: **woensdag 23 december**, met donderdag 24 december (T4 in de storymap) als uitloop.
 **Doel in één zin:** Elk menu-item leidt naar een echte pagina, je neemt je klusplan op je gsm mee naar de winkel, en ook laminaat en tegels bewegen in de 3D-kamer.
-**Status:** Voorstel, wacht op akkoord van Ilian
+**Status:** Goedgekeurd door Ilian op 2026-12-17. HUBO Vision-blok blijft weg zolang er geen tekst is.
 
 ## Demo-doel
 In de review van 23 december klik je het hele menu door zonder "komt eraan" te zien. Daarna loop je met Emma van haar klusplan naar de winkel.
