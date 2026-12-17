@@ -121,7 +121,7 @@ Omvang: klein is minder dan een halve dag, middel een halve tot een hele dag, gr
 3. **Camerascan:** als de proef niet werkt op jouw gsm, mogen we een kleine gratis bibliotheek (kant-en-klare code van anderen, zonder build-stap) toevoegen? Zonder antwoord houden we het op "Voorbeeldscan".
 
 ## Resultaat (invullen na afloop)
-- Gebouwd:
-- Niet gehaald en waarom:
-- Teststatus:
+- Gebouwd: alle vijf de stories, plus de kamer in 3D (US-03.12). Goedgekeurd door Ilian op 2026-12-17, tag `mijlpaal-T3`.
+- Niet gehaald en waarom: de camerascan-proef is nog niet op een echte gsm getest; HUBO Vision-info is nog niet aangeleverd.
+- Teststatus: 931 groen, 0 rood
 - Demo: `docs/project/demos/ronde-04.md`

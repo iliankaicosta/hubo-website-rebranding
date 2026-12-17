@@ -49,11 +49,9 @@ Gsm: dezelfde route via de online link.
 - Bewaarde antwoorden worden per profiel in de browser bewaard. Heb je geoefend als Emma, dan staat haar eigen plan er nog en vervangt het het voorbeeld van dezelfde klus. Gebruik daarom het privévenster.
 
 ## Jouw feedback (invullen door Ilian)
-- Wat bevalt:
-- Wat moet anders:
-- Wat ontbreekt:
+- Goedgekeurd door Ilian op 2026-12-17. Zijn punten tijdens de review (klus per profiel, footer, verf, profielwissel, schuifjes op gsm) zijn vóór het akkoord verwerkt, zie `docs/project/feedback.md`.
 
 ## Wat we hiermee doen
 | Feedback | Actie (story of idee) |
 | --- | --- |
-| | |
+| Winkel en advies, QR en looproute, animaties laminaat en tegels, lege pagina's | Voorstel voor ronde 5 |
