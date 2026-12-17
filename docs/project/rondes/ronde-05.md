@@ -120,7 +120,8 @@ Wordt het verder krap, dan in deze volgorde:
 2. **Camerascan:** kun je deze week `scan-proef.html` (achter de online link) op je gsm proberen? Dat bepaalt hoe we de scanner in T5 bouwen. Deze ronde wacht er niet op.
 
 ## Resultaat (invullen na afloop)
-- Gebouwd:
-- Niet gehaald en waarom:
-- Teststatus:
+- Gebouwd: alle vijf stories. US-04.1 Winkels en advies. US-05.1 + US-05.2 QR-plan en looproute (`in-de-winkel.html`). Rest van US-03.10: laminaat en tegels in 3D. US-02.5 Producten. US-02.2 verruimd: Inspiratie en uitleg. Gereviewd en gepusht naar `main`.
+- Niet gehaald en waarom: US-01.7, de vallende U. De ronde was vol, dus die gaat naar T5 of de buffer. De scanner, "in je kar", de iPhone-scan en de toegankelijkheidscontrole stonden al in T5.
+- Open na de demo: de QR neemt antwoorden niet mee, de kaart "Wandrek ophangen" is leeg, de filterknoppen zijn rond, en animaties en QR zijn nog niet op een echte gsm getest.
+- Teststatus: 1084 groen, 0 rood.
 - Demo: `docs/project/demos/ronde-05.md`
