@@ -87,7 +87,7 @@ Test cases:
 
 ### US-01.5: Toegankelijkheid en bijschaven
 **Als** bezoeker met een beperking of een gsm **wil ik** een site die goed leesbaar en bedienbaar is, **zodat ik** hem zonder hulp kan gebruiken.
-**PRD:** §3 (toegankelijkheid) · **Status:** In review · **Ronde:** T5 (ronde 5)
+**PRD:** §3 (toegankelijkheid) · **Status:** In review · **Ronde:** T5 (ronde 6)
 
 Acceptatiecriteria:
 - [x] Elke pagina heeft `lang="nl"`, één `h1`, en de gebieden `nav`, `main` en `footer`.
