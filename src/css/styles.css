@@ -781,6 +781,7 @@ body.has-appointment { overflow: hidden; }
 .planner-app:has(.planner) .site-header.site-header .logo-link { display: flex; align-items: center; min-height: 48px; margin: 0; }
 .planner-app:has(.planner) .site-header.site-header img { height: 30px; }
 .js .planner-app:has(.planner) .profile-menu.profile-menu { order: 0; }
+.js .planner-app:has(.planner) .store-menu.store-menu { order: 0; }
 .js .planner-app:has(.planner) .store-toggle { border-radius: 8px; }
 .js .planner-app:has(.planner) .store-panel.is-open { top: calc(100% + 8px); left: 0; right: auto; width: min(20rem, calc(100vw - 32px)); max-height: calc(100dvh - 96px); overflow-y: auto; }
 .js .planner-app:has(.planner) .profile-menu.is-ready .profile-toggle { display: grid; place-items: center; place-content: center; box-sizing: border-box; width: 48px; height: 48px; min-height: 48px; padding: 0; overflow: hidden; font-size: 0; color: var(--color-blue); background: transparent; border: 0; border-radius: 8px; }

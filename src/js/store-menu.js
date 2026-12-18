@@ -27,6 +27,7 @@ export function initStoreMenu(document) {
     toggle.focus();
   });
   document.addEventListener('click', (e) => {
-    if (!menu.contains(e.target)) setOpen(false);
+    // Also after a tap on a link: on the in-store page only the hash changes, so the page would stay covered.
+    if (!menu.contains(e.target) || e.target.closest?.('a')) setOpen(false);
   });
 }
