@@ -213,10 +213,11 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
       return;
     }
     const { lines, total } = buildMaterials(plan.project, plan.width, plan.height, data);
-    root.replaceChildren(...(window.location.hash === '#route' ? routeScreen(lines) : expertScreen(plan, lines, total)));
+    root.replaceChildren(...(['#route', '#scan'].includes(window.location.hash) ? routeScreen(lines) : expertScreen(plan, lines, total)));
   }
 
   applyLinkedProfile(document, storage, search);
+  if (window.location.hash === '#scan') scan = { step: 'aim' };
   render();
 
   listeners.get(document)?.abort();
@@ -225,8 +226,8 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
   const { signal } = listener;
   window.addEventListener('hashchange', () => {
     if (window.location.hash === '#inhoud') return; // the skip link does not change the screen
-    scan = null;
-    if (finished && window.location.hash !== '#route') position = 0; // a finished route starts over next time
+    scan = window.location.hash === '#scan' ? { step: 'aim' } : null;
+    if (finished && !['#route', '#scan'].includes(window.location.hash)) position = 0; // a finished route starts over next time
     render();
     root.querySelector('h1')?.focus();
   }, { signal });

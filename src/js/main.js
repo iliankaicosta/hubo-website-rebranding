@@ -27,8 +27,18 @@ async function fetchData() {
   }
 }
 
+async function initStore() {
+  try {
+    const { initStoreMenu } = await import('./store-menu.js');
+    initStoreMenu(document);
+  } catch {
+    /* the header still works without the cart menu */
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initProfile();
+  initStore();
   const search = document.querySelector('form.search');
   if (search) {
     search.addEventListener('submit', (event) => {

@@ -51,8 +51,9 @@ describe('mobile header', () => {
     expect(has(collapsed, '.js .site-header .btn-start', /display:\s*none/)).toBe(true);
   });
 
-  it('puts menu, logo and profile on one row', () => {
-    expect(has(collapsed, '.js .site-header', /grid-template-areas:\s*"toggle logo profile"\s*"nav nav nav"/)).toBe(true);
+  it('puts menu, logo, cart and profile on one row', () => {
+    // Ronde 6: the store cart sits next to the profile icon, so the grid gets a fourth column.
+    expect(has(collapsed, '.js .site-header', /grid-template-areas:\s*"toggle logo store profile"\s*"nav nav nav nav"/)).toBe(true);
   });
 
   it('uses a smaller logo', () => {
