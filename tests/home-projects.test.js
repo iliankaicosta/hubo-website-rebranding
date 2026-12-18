@@ -10,7 +10,7 @@ const doc = () => new JSDOM(read('index.html')).window.document;
 const css = read('css/styles.css');
 
 const EXPECTED = [
-  { name: 'Emma', id: 'muur-schilderen', href: 'klusplanner.html?project=muur-schilderen&kleur=salie' },
+  { name: 'Emma', id: 'muur-schilderen', href: 'klusplanner.html?project=muur-schilderen&kleur=nachtblauw' },
   { name: 'Jeroen', id: 'laminaat-leggen', href: 'klusplanner.html?project=laminaat-leggen' },
   { name: 'Karim', id: 'badkamer-betegelen', href: 'klusplanner.html?project=badkamer-betegelen' },
 ];
@@ -46,6 +46,13 @@ describe('home example projects', () => {
       expect(img.getAttribute('height')).toBeTruthy();
       expect(img.getAttribute('loading')).toBe('lazy');
       expect(existsSync(resolve(process.cwd(), 'src', img.getAttribute('src')))).toBe(true);
+    });
+  });
+
+  it('each card has an h3 with the project name from the data', () => {
+    cards().forEach((c, i) => {
+      const p = data.projects.find((x) => x.id === EXPECTED[i].id);
+      expect(c.querySelector('h3')?.textContent.trim()).toBe(p.name ?? p.title);
     });
   });
 

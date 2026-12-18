@@ -53,8 +53,20 @@ describe('home benefits on phones', () => {
 });
 
 describe('planner controls on phones', () => {
-  it.each(['.paint-colors', '.planner-view', '.room-turns'])('%s no longer floats over the room on phones', (cls) => {
+  it.each(['.paint-colors', '.planner-view'])('%s no longer floats over the room on phones', (cls) => {
     expect(String(last(plannerPhone, cls, 'position'))).toMatch(/^(static|relative)$/);
+  });
+  it('shows the turn buttons on the sides of the room on phones, not in the bar', () => {
+    const rule = rules(plannerPhone).filter((r) => r.sels.some((x) => x.endsWith('.room-turns'))).map((r) => r.body).join(';');
+    expect(rule).not.toMatch(/display:\s*none|visibility:\s*hidden/);
+    expect(rule).toMatch(/position:\s*absolute/);
+    expect(rule).toMatch(/inset:\s*0/);
+    expect(rule).toMatch(/align-items:\s*center/);
+    expect(rule).toMatch(/justify-content:\s*space-between/);
+    expect(String(last(plannerPhone, '.room-turns', 'position'))).toBe('absolute');
+  });
+  it('resets the left offset of the save button on phones so it stays a small button', () => {
+    expect(last(plannerPhone, '.planner-save', 'left')).toBe('auto');
   });
   it('gives the room its own height on phones', () => {
     const h = last(plannerPhone, '.room-stage', 'min-height') || '';
@@ -62,7 +74,10 @@ describe('planner controls on phones', () => {
     expect(/^(\d+)(vh|svh)$/.test(h) && parseInt(h) >= 40 || /\d\s*\/\s*\d/.test(ar)).toBe(true);
   });
   it('keeps the controls floating over the room on desktop', () => {
-    expect(css).toMatch(/\.planner-app \.planner-view, \.planner-app \.planner-stage \.room-turns \{ position: absolute/);
-    expect(css).toMatch(/\.planner-app \.planner-stage \.paint-colors \{ position: absolute/);
+    const desk = rules(everywhere);
+    for (const cls of ['.planner-view', '.room-turns', '.paint-colors']) {
+      const body = desk.filter((r) => r.sels.some((x) => x.endsWith(cls))).map((r) => r.body).join(';');
+      expect(body, cls).toMatch(/position:\s*absolute/);
+    }
   });
 });

@@ -103,12 +103,12 @@ describe('US-02.6 the chosen colour arrives in the planner', () => {
   const click = (w, text) => [...w.document.querySelectorAll('button')].find((b) => b.textContent.trim() === text).click();
   const oker = '?project=muur-schilderen&kleur=oker';
 
-  it('TC-02.6.d: the Emma example project opens wall painting with Salie chosen', async () => {
-    const link = [...staticPage().querySelectorAll('.home-project a')].find((a) => a.getAttribute('href').endsWith('kleur=salie'));
+  it('TC-02.6.d: the Emma example project opens wall painting with Nachtblauw chosen', async () => {
+    const link = [...staticPage().querySelectorAll('.home-project a')].find((a) => a.getAttribute('href').endsWith('kleur=nachtblauw'));
     expect(link, 'link for Emma').toBeDefined();
     const w = await planner(new URL(link.getAttribute('href'), 'http://localhost/').search);
     expect($(w, 'select#project').value).toBe('muur-schilderen');
-    expect($(w, 'figure.room-panel').getAttribute('data-paint')).toBe('salie');
+    expect($(w, 'figure.room-panel').getAttribute('data-paint')).toBe('nachtblauw');
   });
 
   it('the colour from the link is kept when the work is saved', async () => {
