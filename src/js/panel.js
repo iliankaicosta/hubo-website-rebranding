@@ -1,6 +1,6 @@
 // Live drawing of the wall or floor next to the size fields (US-03.3, US-03.11).
 import { parseMeters, formatMeters, secondSizeName } from './planner-logic.js';
-import { PAINT_COLORS, DEFAULT_PAINT_COLOR } from './paint-colors.js';
+import { PAINT_COLORS, PAINT_PALETTE, DEFAULT_PAINT_COLOR, paintHex } from './paint-colors.js';
 import { createRoom3d } from './room3d.js';
 import { createScan } from './room-scan.js';
 
@@ -58,6 +58,60 @@ function createPauseButton(document, figure) {
   return button;
 }
 
+const isQuick = (id) => PAINT_COLORS.some(([quick]) => quick === id);
+
+// Modal list with all colours. It exists in the page only while it is open.
+function openPaintDialog(document, { current, onChoose, onClose }) {
+  const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, ...(text && { textContent: text }) });
+  const backdrop = el('div', 'paint-backdrop');
+  const dialog = el('div', 'paint-dialog');
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-labelledby', 'paint-dialog-title');
+  const heading = Object.assign(el('h2', 'paint-title', 'Kies je kleur'), { id: 'paint-dialog-title' });
+  const closeButton = Object.assign(el('button', 'paint-close', 'Sluiten'), { type: 'button' });
+  const list = el('ul', 'paint-list');
+  let selected = null;
+  for (const { id, name, code, hex } of PAINT_PALETTE) {
+    const b = Object.assign(el('button', ''), { type: 'button' });
+    const chip = el('span', 'paint-chip');
+    chip.style.backgroundColor = hex;
+    chip.setAttribute('aria-hidden', 'true');
+    b.append(chip, el('span', 'paint-name', name), el('span', 'paint-code', code));
+    b.setAttribute('aria-pressed', String(id === current));
+    if (id === current) selected = b;
+    b.addEventListener('click', () => onChoose(id));
+    const li = document.createElement('li');
+    li.append(b);
+    list.append(li);
+  }
+  dialog.append(el('div', 'paint-head'), list);
+  dialog.firstChild.append(heading, closeButton);
+  document.body.append(backdrop, dialog);
+
+  const close = () => {
+    backdrop.remove();
+    dialog.remove();
+    onClose();
+  };
+  closeButton.addEventListener('click', close);
+  backdrop.addEventListener('click', close);
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close();
+    if (event.key !== 'Tab') return;
+    const items = [...dialog.querySelectorAll('button')];
+    const edge = event.shiftKey ? items[0] : items.at(-1);
+    if (document.activeElement === edge) {
+      event.preventDefault();
+      (event.shiftKey ? items.at(-1) : items[0]).focus();
+    }
+  });
+  const first = selected ?? closeButton;
+  first.focus();
+  first.scrollIntoView?.({ block: 'center' });
+  return close;
+}
+
 function createColorPicker(document, select, current) {
   const group = Object.assign(document.createElement('div'), { className: 'paint-colors' });
   group.setAttribute('role', 'group');
@@ -67,12 +121,34 @@ function createColorPicker(document, select, current) {
     b.setAttribute('aria-label', name);
     b.setAttribute('data-paint', id);
     b.setAttribute('aria-pressed', String(id === current));
-    b.addEventListener('click', () => {
-      select(id);
-      [...group.children].forEach((other) => other.setAttribute('aria-pressed', String(other === b)));
-    });
+    b.addEventListener('click', () => select(id));
     group.append(b);
   }
+  const more = Object.assign(document.createElement('button'), { type: 'button', className: 'paint-more', textContent: 'Alle kleuren' });
+  more.setAttribute('aria-haspopup', 'dialog');
+  more.setAttribute('aria-expanded', 'false');
+  let closeDialog = null;
+  more.addEventListener('click', () => {
+    more.setAttribute('aria-expanded', 'true');
+    closeDialog = openPaintDialog(document, {
+      current,
+      onChoose: (id) => {
+        select(id);
+        closeDialog();
+      },
+      onClose: () => {
+        closeDialog = null;
+        more.setAttribute('aria-expanded', 'false');
+        more.focus();
+      },
+    });
+  });
+  group.append(more);
+  group.sync = (id) => {
+    current = id;
+    for (const b of group.querySelectorAll('button[data-paint]')) b.setAttribute('aria-pressed', String(b.getAttribute('data-paint') === id));
+  };
+  group.dismiss = () => closeDialog?.();
   return group;
 }
 
@@ -84,7 +160,13 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   const element = document.createElement('figure');
   element.className = 'room-panel';
   element.toggleAttribute('data-final', final);
-  element.setAttribute('data-paint', color);
+  // A quick choice takes its colour from the tokens in styles.css; any other colour is set inline.
+  const applyColor = (id) => {
+    element.setAttribute('data-paint', id);
+    if (isQuick(id)) element.style.removeProperty('--color-product-paint');
+    else element.style.setProperty('--color-product-paint', paintHex(id));
+  };
+  applyColor(color);
 
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'room-drawing');
@@ -130,7 +212,8 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     'badkamer-betegelen': { layer: createRowLayer(document, 'tile', 7, 8), face: room.backWall },
   };
   const selectColor = (id) => {
-    element.setAttribute('data-paint', id);
+    applyColor(id);
+    controls?.colors.sync(id);
     onColor(id);
   };
   const controls = final
@@ -143,7 +226,10 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   function showAnimation(projectId) {
     const active = animations[projectId];
     for (const animation of Object.values(animations)) if (animation !== active) animation.layer.remove();
-    if (projectId !== 'muur-schilderen') controls?.colors.remove();
+    if (projectId !== 'muur-schilderen' && controls) {
+      controls.colors.dismiss();
+      controls.colors.remove();
+    }
     if (!active) controls?.pauseButton.remove();
     else if (active.layer.parentNode !== active.face) {
       active.face.append(active.layer);

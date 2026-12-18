@@ -383,7 +383,7 @@ describe('choosing the paint colour', () => {
     const group = get(w, 'figure.room-panel .paint-colors');
     expect(group.getAttribute('role')).toBe('group');
     expect(group.closest('[aria-hidden="true"]')).toBeNull();
-    expect([...group.querySelectorAll('button[type="button"]')].map((b) => b.getAttribute('aria-label'))).toEqual(COLORS);
+    expect([...group.querySelectorAll('button[data-paint]')].map((b) => b.getAttribute('aria-label'))).toEqual(COLORS);
   });
 
   it('Nachtblauw is chosen at the start', async () => {

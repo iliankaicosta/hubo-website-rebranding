@@ -420,7 +420,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .room-box > .room-box-back { background-color: color-mix(in srgb, var(--room-box) 80%, var(--color-black)); }
 .room-box > .room-box-left, .room-box > .room-box-right { background-color: color-mix(in srgb, var(--room-box) 88%, var(--color-black)); }
 .room-turns { position: absolute; z-index: 2; left: 0; bottom: 0; display: flex; }
-.room-turn, .paint-colors button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; color: var(--color-blue); background: transparent; border: 0; border-radius: 50%; cursor: pointer; }
+.room-turn, .paint-colors button[data-paint] { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; color: var(--color-blue); background: transparent; border: 0; border-radius: 50%; cursor: pointer; }
 .room-turn svg { width: 28px; height: 28px; box-sizing: border-box; fill: currentColor; background-color: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: 50%; }
 .room-turn:focus-visible, .paint-pause:focus-visible { outline-offset: -3px; }
 [data-paint="nachtblauw"] { --color-product-paint: var(--color-product-paint-nachtblauw); }
@@ -428,9 +428,27 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 [data-paint="terracotta"] { --color-product-paint: var(--color-product-paint-terracotta); }
 [data-paint="oker"] { --color-product-paint: var(--color-product-paint-oker); }
 [data-paint="poederroze"] { --color-product-paint: var(--color-product-paint-poederroze); }
-.paint-colors { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-.paint-colors button::before { content: ""; box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; background-color: var(--color-product-paint); border: 3px solid var(--color-white); outline: 1px solid color-mix(in srgb, var(--color-blue) 20%, transparent); }
-.paint-colors button[aria-pressed="true"]::before { outline: 3px solid var(--color-red); }
+.paint-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
+.paint-more { box-sizing: border-box; min-height: 44px; padding: 0 12px; font: inherit; font-size: 0.875rem; font-weight: 700; color: var(--color-blue); background: transparent; border: 0; border-radius: 6px; text-decoration: underline; cursor: pointer; }
+.paint-more:hover { background: var(--color-blue-10); }
+.paint-backdrop { position: fixed; z-index: 40; inset: 0; background: color-mix(in srgb, var(--color-blue) 55%, transparent); }
+.paint-dialog { position: fixed; z-index: 41; top: 50%; left: 50%; display: flex; flex-direction: column; box-sizing: border-box; width: min(28rem, calc(100vw - 32px)); max-height: 80dvh; transform: translate(-50%, -50%); background: var(--color-white); color: var(--color-blue); border-radius: 16px; box-shadow: 0 12px 32px color-mix(in srgb, var(--color-blue) 30%, transparent); }
+.paint-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 8px; }
+.paint-title { margin: 0; font-size: 1.25rem; }
+.paint-close { min-height: 44px; padding: 0 12px; font: inherit; font-weight: 700; color: var(--color-blue); background: var(--color-blue-10); border: 0; border-radius: 8px; cursor: pointer; }
+.paint-dialog .paint-list { flex: 1 1 auto; margin: 0; padding: 0 8px 12px; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
+.paint-list button { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 48px; padding: 6px 8px; font: inherit; text-align: left; color: var(--color-blue); background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
+.paint-list button:hover { background: var(--color-blue-10); }
+.paint-list button[aria-pressed="true"] { background: var(--color-blue-10); font-weight: 700; }
+.paint-list button[aria-pressed="true"]::after { content: "\2713"; margin-left: 4px; }
+.paint-chip { flex: none; box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--color-white); outline: 1px solid color-mix(in srgb, var(--color-blue) 30%, transparent); }
+.paint-name { flex: 1 1 auto; }
+.paint-code { font-size: 0.8125rem; font-variant-numeric: tabular-nums; opacity: 0.75; }
+@media (max-width: 47.99em) {
+  .paint-dialog { position: fixed; top: auto; bottom: 0; left: 0; width: 100%; max-height: 80dvh; transform: none; border-radius: 16px 16px 0 0; }
+}
+.paint-colors button[data-paint]::before { content: ""; box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; background-color: var(--color-product-paint); border: 3px solid var(--color-white); outline: 1px solid color-mix(in srgb, var(--color-blue) 20%, transparent); }
+.paint-colors button[data-paint][aria-pressed="true"]::before { outline: 3px solid var(--color-red); }
 .room-scan { width: 100%; min-height: 48px; margin-top: 12px; padding: 10px 16px; font-size: 1rem; cursor: pointer; }
 .room-scan:disabled { opacity: 0.6; cursor: default; }
 .room-status { position: absolute; z-index: 2; left: 8px; top: 8px; max-width: calc(100% - 16px); box-sizing: border-box; margin: 0; font-size: 0.8125rem; color: var(--color-blue); pointer-events: none; }
@@ -841,8 +859,8 @@ body.has-appointment { overflow: hidden; }
 .planner-app .planner-stage .room-caption { position: absolute; z-index: 2; right: 16px; bottom: 16px; flex-direction: column; align-items: flex-end; justify-content: center; gap: 0; box-sizing: border-box; min-height: 60px; margin: 0; padding: 8px 14px; font-size: 0.875rem; background: var(--color-white); border-radius: 8px; pointer-events: none; }
 .planner-app .planner-stage .room-caption:has(.room-size:empty) { display: none; }
 .planner-app .planner-stage .paint-colors { position: absolute; z-index: 2; left: 16px; bottom: 86px; flex-wrap: nowrap; gap: 2px; margin: 0; padding: 4px; background: var(--color-white); border-radius: 8px; }
-.planner-app .planner-stage .paint-colors button { border-radius: 6px; }
-.planner-app .planner-stage .paint-colors button::before { border-radius: 6px; }
+.planner-app .planner-stage .paint-colors button[data-paint] { border-radius: 6px; }
+.planner-app .planner-stage .paint-colors button[data-paint]::before { border-radius: 6px; }
 .planner-app .planner-stage .room-scan.room-scan { position: absolute; z-index: 2; left: 16px; bottom: 148px; width: auto; min-height: 48px; margin: 0; padding: 8px 16px; font-size: 1rem; }
 .planner-app .planner-stage .paint-pause { right: 16px; top: 80px; bottom: auto; width: 48px; height: 48px; background: var(--color-white); border-radius: 8px; }
 .planner-app .planner-stage .paint-pause svg, .planner-app .planner-stage .room-turn svg { border: 0; border-radius: 0; background: none; }
@@ -875,14 +893,14 @@ body.has-appointment { overflow: hidden; }
 
 /* Phones and tablets: room on top, the rail as a row, the panel scrolls below. */
 @media (max-width: 899px) {
-  .planner-app .planner { grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(40svh + 64px + 76px) minmax(0, 1fr); }
+  .planner-app .planner { grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(40svh + 116px + 76px) minmax(0, 1fr); }
   .planner-app .planner-columns { grid-column: 1; grid-row: 2; flex-wrap: nowrap; padding: 20px 16px 32px; }
   .planner-app .planner-main, .planner-app .planner-side { flex: none; }
   .planner-app .is-sizes .size-row { margin-bottom: 4px; }
-  .planner-app .planner-stage { right: 0; bottom: auto; height: calc(40svh + 64px); display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 8px; box-sizing: border-box; padding-bottom: 8px; background: var(--color-white); }
+  .planner-app .planner-stage { right: 0; bottom: auto; height: calc(40svh + 116px); display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 8px; box-sizing: border-box; padding-bottom: 8px; background: var(--color-white); }
   .planner-app .planner-stage .room-panel { display: contents; }
   .planner-app .planner-stage .room-stage { position: relative; inset: auto; flex: 1 0 100%; height: 40svh; min-height: 40svh; }
-  .planner-app .planner-rail { top: calc(40svh + 64px); left: 0; right: 0; bottom: auto; width: auto; height: 76px; flex-direction: row; gap: 2px; padding: 6px; overflow: hidden; border-left: 0; border-bottom: 1px solid var(--color-blue-10); }
+  .planner-app .planner-rail { top: calc(40svh + 116px); left: 0; right: 0; bottom: auto; width: auto; height: 76px; flex-direction: row; gap: 2px; padding: 6px; overflow: hidden; border-left: 0; border-bottom: 1px solid var(--color-blue-10); }
   .planner-app .planner-rail button { flex: 1 1 0; justify-content: center; gap: 2px; min-height: 44px; padding: 4px 0; font-size: 0.75rem; }
   .planner-app:has(.planner) .site-header.site-header { top: 8px; left: 8px; gap: 4px; padding: 0 0 0 10px; }
   .planner-app:has(.planner) .site-header.site-header img { height: 24px; }
@@ -894,11 +912,12 @@ body.has-appointment { overflow: hidden; }
   .planner-app .planner-stage .room-turns { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; gap: 0; padding: 0 8px; background: none; pointer-events: none; }
   .planner-app .planner-stage .room-turn { pointer-events: auto; border-radius: 50%; }
   .planner-app .planner-view button, .planner-app .planner-stage .room-turn { width: 44px; height: 44px; }
-  .planner-app .planner-stage .paint-colors button { width: 40px; height: 40px; }
-  .planner-app .planner-stage .paint-colors button::before { width: 28px; height: 28px; }
+  .planner-app .planner-stage .paint-colors button[data-paint] { width: 40px; height: 40px; }
+  .planner-app .planner-stage .paint-colors button[data-paint]::before { width: 28px; height: 28px; }
   .planner-app .planner-save { position: absolute; right: 8px; left: auto; top: 112px; min-width: 44px; height: 44px; margin: 0; padding: 0; }
   .planner-app .planner-save span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .planner-app .planner-stage .paint-colors { flex-wrap: nowrap; gap: 0; padding: 2px; }
+  .planner-app .planner-stage .paint-colors { display: grid; grid-template-columns: repeat(5, 40px); gap: 0; padding: 2px; }
+  .planner-app .planner-stage .paint-more { grid-column: 1 / -1; }
   .planner-app .planner-stage .paint-pause { right: 8px; top: 62px; width: 44px; height: 44px; }
   .planner-app .planner-stage .room-scan.room-scan:not([hidden]) { display: grid; place-items: center; place-content: center; left: auto; right: 8px; bottom: auto; top: 162px; box-sizing: border-box; width: 44px; height: 44px; min-height: 44px; padding: 0; overflow: hidden; font-size: 0; }
   .planner-app .planner-stage .room-scan.room-scan::before { content: ""; width: 24px; height: 24px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16'/%3E%3C/svg%3E") center / contain no-repeat; }

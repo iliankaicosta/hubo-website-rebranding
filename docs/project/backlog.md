@@ -628,6 +628,7 @@ Acceptatiecriteria:
 - [x] "Scan mijn kamer (demo)" speelt een nagebootste scan af en vult daarna voorbeeldmaten in.
 - [x] Bij muur schilderen kies ik een kleur; de verfroller schildert de achtermuur in die kleur. Vlak / Met textuur en de pauzeknop blijven. Mijn klusplan toont dezelfde kleur.
 - [x] Bij verminderde beweging is er geen scananimatie.
+- [x] Uitgebreid 2026-12-18: 'Alle kleuren'-pop-up met 24+ voorbeeldkleuren met naam en code (feedback Ilian)
 
 Test cases:
 - TC-03.12.a: Gegeven stap 2, wanneer ik de breedte verander, dan verandert de achtermuur mee.
