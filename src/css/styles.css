@@ -875,27 +875,30 @@ body.has-appointment { overflow: hidden; }
 
 /* Phones and tablets: room on top, the rail as a row, the panel scrolls below. */
 @media (max-width: 899px) {
-  .planner-app .planner { grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(42svh + 76px) minmax(0, 1fr); }
+  .planner-app .planner { grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(40svh + 112px + 76px) minmax(0, 1fr); }
   .planner-app .planner-columns { grid-column: 1; grid-row: 2; flex-wrap: nowrap; padding: 20px 16px 32px; }
   .planner-app .planner-main, .planner-app .planner-side { flex: none; }
   .planner-app .is-sizes .size-row { margin-bottom: 4px; }
-  .planner-app .planner-stage { right: 0; bottom: auto; height: 42svh; }
-  .planner-app .planner-rail { top: 42svh; left: 0; right: 0; bottom: auto; width: auto; height: 76px; flex-direction: row; gap: 2px; padding: 6px; overflow: hidden; border-left: 0; border-bottom: 1px solid var(--color-blue-10); }
+  .planner-app .planner-stage { right: 0; bottom: auto; height: calc(40svh + 112px); display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 8px; box-sizing: border-box; padding-bottom: 8px; background: var(--color-white); }
+  .planner-app .planner-stage .room-panel { display: contents; }
+  .planner-app .planner-stage .room-stage { position: relative; inset: auto; flex: 1 0 100%; height: 40svh; min-height: 40svh; }
+  .planner-app .planner-rail { top: calc(40svh + 112px); left: 0; right: 0; bottom: auto; width: auto; height: 76px; flex-direction: row; gap: 2px; padding: 6px; overflow: hidden; border-left: 0; border-bottom: 1px solid var(--color-blue-10); }
   .planner-app .planner-rail button { flex: 1 1 0; justify-content: center; gap: 2px; min-height: 44px; padding: 4px 0; font-size: 0.75rem; }
   .planner-app:has(.planner) .site-header.site-header { top: 8px; left: 8px; gap: 4px; padding: 0 0 0 10px; }
   .planner-app:has(.planner) .site-header.site-header img { height: 24px; }
   .planner-app .planner-price { top: 8px; right: 8px; min-height: 48px; padding: 4px 10px; }
   .planner-app .planner-price strong { font-size: 1.125rem; }
   .planner-app .planner-stage .room-caption { display: none; }
-  .planner-app .planner-view, .planner-app .planner-stage .room-turns { bottom: 8px; gap: 2px; padding: 3px; }
-  .planner-app .planner-view { left: 8px; }
-  .planner-app .planner-stage .room-turns { left: 114px; }
-  .planner-app .planner-view button, .planner-app .planner-stage .room-turn { width: 47px; height: 47px; }
-  .planner-app .planner-save { left: 220px; bottom: 8px; min-width: 53px; height: 53px; padding: 0; }
+  /* Controls form a white bar under the room instead of floating over it. */
+  .planner-app .planner-view, .planner-app .planner-stage .room-turns, .planner-app .planner-stage .paint-colors { position: static; flex: none; margin: 0 0 0 8px; gap: 2px; padding: 3px; }
+  .planner-app .planner-view button, .planner-app .planner-stage .room-turn { width: 44px; height: 44px; }
+  .planner-app .planner-stage .paint-colors button { width: 40px; height: 40px; }
+  .planner-app .planner-stage .paint-colors button::before { width: 28px; height: 28px; }
+  .planner-app .planner-save { position: absolute; right: 8px; top: 112px; min-width: 44px; height: 44px; margin: 0; padding: 0; }
   .planner-app .planner-save span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .planner-app .planner-stage .paint-colors { left: 8px; bottom: 67px; padding: 2px; gap: 0; }
+  .planner-app .planner-stage .paint-colors { flex-wrap: nowrap; gap: 0; padding: 2px; }
   .planner-app .planner-stage .paint-pause { right: 8px; top: 62px; width: 44px; height: 44px; }
-  .planner-app .planner-stage .room-scan.room-scan:not([hidden]) { display: grid; place-items: center; place-content: center; left: auto; right: 8px; bottom: auto; top: 112px; box-sizing: border-box; width: 44px; height: 44px; min-height: 44px; padding: 0; overflow: hidden; font-size: 0; }
+  .planner-app .planner-stage .room-scan.room-scan:not([hidden]) { display: grid; place-items: center; place-content: center; left: auto; right: 8px; bottom: auto; top: 162px; box-sizing: border-box; width: 44px; height: 44px; min-height: 44px; padding: 0; overflow: hidden; font-size: 0; }
   .planner-app .planner-stage .room-scan.room-scan::before { content: ""; width: 24px; height: 24px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16'/%3E%3C/svg%3E") center / contain no-repeat; }
   .planner-app .planner-stage .room-status, .planner-app .planner-saved { left: 8px; top: 60px; max-width: calc(100% - 68px); }
   .planner-app .planner h2 { font-size: 1.5rem; }
@@ -939,6 +942,10 @@ body.has-appointment { overflow: hidden; }
 .home-app .hero-paints button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .home-app .home-usps { display: flex; flex-direction: column; align-items: flex-start; width: fit-content; gap: 12px 40px; margin: 0 auto; padding: 14px 16px 0; list-style: none; color: var(--color-blue); }
 .home-app .home-usps li { display: flex; align-items: center; gap: 10px; }
+@media (max-width: 47.99em) {
+  .home-app .home-usps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; box-sizing: border-box; gap: 8px; padding: 12px 8px 0; font-size: 0.75rem; text-align: center; }
+  .home-app .home-usps li { flex-direction: column; justify-content: flex-start; gap: 4px; }
+}
 .home-app :is(.home-usps, .job-arrow) svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .home-app .home-block { padding: clamp(48px, 7vw, 104px) clamp(16px, 4vw, 48px) 0; }
 .home-app :is(.home-block, .home-advice) h2 { margin: 0; color: var(--color-blue); font-size: clamp(2rem, 3.6vw, 3.4rem); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
