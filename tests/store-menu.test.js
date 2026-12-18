@@ -53,6 +53,16 @@ describe('store menu in the header', () => {
     ]);
   });
 
+  it('shows the links as tiles with a short explanation, the scan tile first and as the main action', () => {
+    const links = [...dom('index.html').document.querySelectorAll('#store-panel a')];
+    links.forEach((a) => {
+      expect(a.classList.contains('store-link')).toBe(true);
+      expect((a.dataset.hint ?? '').length).toBeGreaterThan(10);
+    });
+    expect(links[0].classList.contains('store-link-scan')).toBe(true);
+    expect(links.slice(1).some((a) => a.classList.contains('store-link-scan'))).toBe(false);
+  });
+
   it('says it is a demo', () => {
     expect(flat(dom('index.html').document.getElementById('store-panel').textContent)).toMatch(/demo|voorbeeld/i);
   });
@@ -167,6 +177,14 @@ describe('store menu styling', () => {
     const size = (prop) => Math.max(0, ...[...body.matchAll(new RegExp(`(?<![-\\w])${prop}:\\s*(\\d+)px`, 'g'))].map((m) => +m[1]));
     expect(size('min-height') || size('height')).toBeGreaterThanOrEqual(44);
     expect(size('min-width') || size('width')).toBeGreaterThanOrEqual(44);
+  });
+
+  it('styles the scan tile as the main action with an icon and gives every tile an icon and a hint', () => {
+    const has = (sel, re) => storeRules.concat([...css.matchAll(/([^{}]+){([^}]*)}/g)]).some(([, s, b]) => s.includes(sel) && re.test(b));
+    expect(has('.store-link-scan', /background(-color)?:\s*var\(--color-blue\)/)).toBe(true);
+    expect(has('.store-link::before', /mask:/)).toBe(true);
+    expect(has('.store-link::after', /content:\s*attr\(data-hint\)/)).toBe(true);
+    expect(has('.store-link', /min-height:\s*(5\d|6\d)px/)).toBe(true);
   });
 
   it('hides the menu until the script is ready', () => {
