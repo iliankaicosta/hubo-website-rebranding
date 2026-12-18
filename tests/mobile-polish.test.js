@@ -1,0 +1,68 @@
+// Mobile polish (feedback Ilian, 2026-12-18): home benefits in one row, planner controls under the room.
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const css = readFileSync(resolve(process.cwd(), 'src/css/styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+function media(query) {
+  let out = '';
+  for (let i = css.indexOf(query); i !== -1; i = css.indexOf(query, i + 1)) {
+    let j = css.indexOf('{', i) + 1;
+    const start = j;
+    for (let depth = 1; depth > 0; j++) depth += css[j] === '{' ? 1 : css[j] === '}' ? -1 : 0;
+    out += css.slice(start, j - 1);
+  }
+  return out;
+}
+const everywhere = css.replace(/@media[^{]+{((?:[^{}]+{[^}]*})*)\s*}/g, '');
+const rules = (block) => [...block.matchAll(/([^{}]+){([^}]*)}/g)].map(([, sel, body]) => ({ sels: sel.split(',').map((s) => s.trim()), body }));
+// Last matching declaration wins, like the cascade (same specificity assumed).
+function last(block, cls, prop) {
+  let v = null;
+  for (const r of rules(block)) {
+    if (!r.sels.some((s) => s.endsWith(cls) || s.includes(cls + ' ') || s.includes(cls + ':'))) continue;
+    const m = r.body.match(new RegExp('(?:^|;|\\s)' + prop + ':\\s*([^;]+)'));
+    if (m) v = m[1].trim();
+  }
+  return v;
+}
+
+const phone = media('@media (max-width: 47.99em)');
+// The planner switches to its phone layout at 899px (the existing breakpoint of the planner).
+const plannerPhone = media('@media (max-width: 899px)');
+
+describe('home benefits on phones', () => {
+  it('puts the three benefits next to each other on phones', () => {
+    const body = rules(phone).filter((r) => r.sels.some((s) => s.endsWith('.home-usps'))).map((r) => r.body).join(';');
+    expect(body).toMatch(/flex-direction:\s*row|grid-template-columns:\s*repeat\(3/);
+  });
+  it('shows the icon above the text on phones', () => {
+    const body = rules(phone).filter((r) => r.sels.some((s) => /\.home-usps li$/.test(s))).map((r) => r.body).join(';');
+    expect(body).toMatch(/flex-direction:\s*column/);
+  });
+  it('uses small text for the benefits on phones', () => {
+    const body = rules(phone).filter((r) => r.sels.some((s) => /\.home-usps( li)?$/.test(s))).map((r) => r.body).join(';');
+    const m = body.match(/font-size:\s*([\d.]+)rem/);
+    expect(m && parseFloat(m[1]) <= 0.8125).toBe(true);
+  });
+  it('lets the benefit list fill the width so it stays centred on phones', () => {
+    const body = rules(phone).filter((r) => r.sels.some((s) => s.endsWith('.home-usps'))).map((r) => r.body).join(';');
+    expect(body).toMatch(/width:\s*(100%|auto)/);
+    expect(body).not.toMatch(/width:\s*fit-content/);
+  });
+});
+
+describe('planner controls on phones', () => {
+  it.each(['.paint-colors', '.planner-view', '.room-turns'])('%s no longer floats over the room on phones', (cls) => {
+    expect(String(last(plannerPhone, cls, 'position'))).toMatch(/^(static|relative)$/);
+  });
+  it('gives the room its own height on phones', () => {
+    const h = last(plannerPhone, '.room-stage', 'min-height') || '';
+    const ar = last(plannerPhone, '.room-stage', 'aspect-ratio') || '';
+    expect(/^(\d+)(vh|svh)$/.test(h) && parseInt(h) >= 40 || /\d\s*\/\s*\d/.test(ar)).toBe(true);
+  });
+  it('keeps the controls floating over the room on desktop', () => {
+    expect(css).toMatch(/\.planner-app \.planner-view, \.planner-app \.planner-stage \.room-turns \{ position: absolute/);
+    expect(css).toMatch(/\.planner-app \.planner-stage \.paint-colors \{ position: absolute/);
+  });
+});
