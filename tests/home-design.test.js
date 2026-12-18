@@ -7,7 +7,6 @@ import { JSDOM } from 'jsdom';
 const read = (f) => readFileSync(resolve(process.cwd(), 'src', f), 'utf8');
 const data = JSON.parse(read('data/mockdata.json'));
 const load = (f) => import(/* @vite-ignore */ resolve(process.cwd(), 'src/js', f));
-const { PAINT_COLORS } = await load('paint-colors.js');
 
 const open = (file = 'index.html', search = '') => new JSDOM(read(file), { url: `http://localhost/${file}${search}`, runScripts: 'outside-only' }).window;
 const staticPage = () => open().document;
@@ -68,11 +67,11 @@ describe('US-02.6 "Maak mijn plan" opens the full-screen planner', () => {
 });
 
 describe('US-02.6 below the hero, without JavaScript', () => {
-  it('shows promises, jobs, colours and Sofie in that order below the hero', () => {
+  it('shows promises, jobs, example projects and Sofie in that order below the hero', () => {
     const d = staticPage();
-    const parts = [...d.querySelectorAll('section.hero, .home-usps, .home-jobs, .home-colors, .home-advice')];
-    expect(parts.map((e) => ['hero', 'home-usps', 'home-jobs', 'home-colors', 'home-advice'].find((c) => e.classList.contains(c))))
-      .toEqual(['hero', 'home-usps', 'home-jobs', 'home-colors', 'home-advice']);
+    const parts = [...d.querySelectorAll('section.hero, .home-usps, .home-jobs, .home-projects, .home-advice')];
+    expect(parts.map((e) => ['hero', 'home-usps', 'home-jobs', 'home-projects', 'home-advice'].find((c) => e.classList.contains(c))))
+      .toEqual(['hero', 'home-usps', 'home-jobs', 'home-projects', 'home-advice']);
   });
 
   it('shows three promises with text', () => {
@@ -84,17 +83,6 @@ describe('US-02.6 below the hero, without JavaScript', () => {
   it('TC-02.6.c: there are four job tiles, each linking to the planner with that job', () => {
     expect(hrefs(staticPage().querySelectorAll('.home-jobs a')).sort())
       .toEqual(data.projects.map((p) => `klusplanner.html?project=${p.id}`).sort());
-  });
-
-  it('has one link per paint colour, to wall painting in that colour', () => {
-    expect(hrefs(staticPage().querySelectorAll('.home-colors a')))
-      .toEqual(PAINT_COLORS.map(([id]) => `klusplanner.html?project=muur-schilderen&kleur=${id}`));
-  });
-
-  it('every colour link names its colour', () => {
-    const links = [...staticPage().querySelectorAll('.home-colors a')];
-    expect(links).toHaveLength(PAINT_COLORS.length);
-    links.forEach((a, i) => expect(a.getAttribute('aria-label') ?? a.textContent).toContain(PAINT_COLORS[i][1]));
   });
 
   it('shows Sofie with a link to the store', () => {
@@ -115,12 +103,12 @@ describe('US-02.6 the chosen colour arrives in the planner', () => {
   const click = (w, text) => [...w.document.querySelectorAll('button')].find((b) => b.textContent.trim() === text).click();
   const oker = '?project=muur-schilderen&kleur=oker';
 
-  it('TC-02.6.d: following Oker in the row opens wall painting with Oker chosen', async () => {
-    const link = [...staticPage().querySelectorAll('.home-colors a')].find((a) => a.getAttribute('href').endsWith('kleur=oker'));
-    expect(link, 'link for Oker').toBeDefined();
+  it('TC-02.6.d: the Emma example project opens wall painting with Salie chosen', async () => {
+    const link = [...staticPage().querySelectorAll('.home-project a')].find((a) => a.getAttribute('href').endsWith('kleur=salie'));
+    expect(link, 'link for Emma').toBeDefined();
     const w = await planner(new URL(link.getAttribute('href'), 'http://localhost/').search);
     expect($(w, 'select#project').value).toBe('muur-schilderen');
-    expect($(w, 'figure.room-panel').getAttribute('data-paint')).toBe('oker');
+    expect($(w, 'figure.room-panel').getAttribute('data-paint')).toBe('salie');
   });
 
   it('the colour from the link is kept when the work is saved', async () => {
