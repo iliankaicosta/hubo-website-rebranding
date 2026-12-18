@@ -335,14 +335,15 @@ Test cases:
 - TC-02.10.c: de poster is 1600 px breed en de portretten 640 px, scherp genoeg voor schermen met veel pixels.
 
 ### US-02.6: Home in het nieuwe design
+_Aangepast 2026-12-18: kleurenrij vervangen door voorbeeldprojecten (feedback Ilian)_
 **Als** bezoeker **wil ik** een home die meteen laat zien wat ik met mijn kamer kan doen, **zodat ik** zin krijg om te starten.
 **PRD:** §2 · **Status:** Klaar · **Ronde:** designronde, fase 2 (voorstel `docs/project/voorstel-design/`, scherm home)
 
 Acceptatiecriteria:
 - [x] Hero met blauw vlak (klusvraag) en daarnaast de 3D-kamer met verfstalen; een staal verandert de muur.
 - [x] "Maak mijn plan" opent de schermvullende planner met mijn tekst (vervangt de planner in de hero van US-03.9).
-- [x] Onder de hero: drie beloftes, vier klustegels naar de planner, een rij kleuren en een blok met Sofie.
-- [x] Een kleur kiezen in de rij opent de planner met die kleur.
+- [x] Onder de hero: drie beloftes, vier klustegels naar de planner, drie voorbeeldprojecten en een blok met Sofie.
+- [x] Het voorbeeldproject van Emma opent de planner met muur schilderen in Salie.
 
 Test cases:
 - TC-02.6.a: Gegeven de home, wanneer ik op het staal Terracotta klik, dan is de muur terracotta.

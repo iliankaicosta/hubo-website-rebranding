@@ -960,22 +960,25 @@ body.has-appointment { overflow: hidden; }
 .home-app .job-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .home-app .job-arrow { display: grid; place-items: center; width: 48px; height: 48px; flex: none; color: var(--color-blue); background: var(--color-white); border-radius: 6px; transition: transform .35s cubic-bezier(.16, 1, .3, 1); }
 .home-app .home-jobs-grid a:hover .job-arrow { transform: translateX(6px); }
-.home-app .home-colors-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 32px; }
-.home-app .home-colors-grid a { min-width: 0; color: var(--color-text); text-decoration: none; border-radius: 12px; }
-.home-app .home-chip { display: block; aspect-ratio: 3 / 4; background-color: var(--color-product-paint); border: 1px solid var(--color-blue-10); border-radius: 12px; transition: border-radius .45s cubic-bezier(.16, 1, .3, 1); }
-.home-app .home-colors-grid a:hover .home-chip { border-radius: 6px; }
-.home-app .home-colors-grid strong { display: block; margin-top: 10px; font-family: var(--font-heading); font-size: 1.125rem; }
+.home-app .home-projects-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }
+.home-app .home-project { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--color-blue-10); border-radius: 14px; }
+.home-app .home-project img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.home-app .home-project-body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 20px 22px 24px; }
+.home-app .home-project blockquote { margin: 0; font-family: var(--font-heading); font-size: 1.25rem; line-height: 1.25; color: var(--color-blue); }
+.home-app .home-project-by { margin: 0; font-size: 0.875rem; }
+.home-app .home-project-meta { margin: 0; font-size: 0.9375rem; font-weight: 700; }
+.home-app .home-project .btn-secondary { align-self: flex-start; margin-top: auto; }
 .home-app .home-advice { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 24px; margin: clamp(48px, 7vw, 104px) 12px 12px; padding: clamp(28px, 4.5vw, 64px) clamp(20px, 4.5vw, 64px); background: var(--color-blue-10); border-radius: 16px; }
 .home-app .home-advice p { margin: 14px 0 26px; max-width: 34rem; font-size: 1.125rem; }
 .home-app .home-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 24px; color: var(--color-white); background: var(--color-blue); font-family: var(--font-heading); font-weight: 900; font-size: 1.0625rem; text-decoration: none; border-radius: 8px; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
 .home-app .home-btn:hover { transform: translateY(-2px); }
 .home-app .home-advice img { display: block; width: min(230px, 60%); height: auto; background: var(--color-white); border-radius: 14px; }
 @media (min-width: 40em) {
-  .home-app .home-colors-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .home-app .home-advice { grid-template-columns: minmax(0, 1fr) auto; }
+    .home-app .home-advice { grid-template-columns: minmax(0, 1fr) auto; }
   .home-app .home-advice img { width: min(230px, 32vw); }
 }
 @media (min-width: 48em) {
+  .home-app .home-projects-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .home-app .hero-text { padding: clamp(28px, 4.5vw, 72px); }
   .home-app .hero-planner { max-width: 34rem; }
   .home-app .hero-planner button { align-self: flex-end; }
@@ -988,8 +991,7 @@ body.has-appointment { overflow: hidden; }
   .home-app .home-jobs-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .home-app .home-jobs-grid a { grid-column: span 7; min-height: 290px; }
   .home-app .home-jobs-grid a:nth-child(2), .home-app .home-jobs-grid a:nth-child(3) { grid-column: span 5; }
-  .home-app .home-colors-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-}
+  }
 
 /* Mijn klusplan in the new design (US-03.14), from the approved proposal. */
 .plan-app main { box-sizing: border-box; max-width: 90rem; margin: 0 auto; padding: 8px clamp(16px, 2.6vw, 48px) 48px; }
