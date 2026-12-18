@@ -5,7 +5,7 @@ import { createAppScreen } from './planner-app.js';
 import { savePlan, loadPlan, saveDraft, loadDraft, clearDraft } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { isPaintColor } from './paint-colors.js';
-import { levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
+import { advisorTips, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
 const UNIT_TEXT = { liter: 'liter verf', pak: 'pakken laminaat', bevestiging: 'bevestigingen', m2: 'm² tegels' };
@@ -81,6 +81,7 @@ export function initPlanner({ document, data, search = '', container }) {
   root.className = 'planner';
   main.querySelector('.planner')?.remove();
   main.querySelector('.planner-rail')?.remove();
+  document.querySelectorAll('.advisor-fab, .advisor-popup').forEach((node) => node.remove());
   main.append(root);
 
   function el(tag, props = {}, ...children) {
@@ -204,7 +205,81 @@ export function initPlanner({ document, data, search = '', container }) {
     Object.assign(advisorImage, { src: advisor.image.src, alt: advisor.image.alt });
     const text = bubbleText(advisor.name);
     if (advisorBubble.textContent !== text) advisorBubble.textContent = text;
+    Object.assign(fabImage, { src: advisor.image.src });
+    fabLabel.textContent = `Vraag ${advisor.name}`;
+    syncAdvice();
   }
+
+  // The advisor button with its pop-up (US-02.11): advice that follows the visitor's choices.
+  const fabImage = el('img', { alt: '' });
+  const fabLabel = el('span', { className: 'advisor-fab-label' });
+  const fabNote = el('span', { className: 'visually-hidden' });
+  const fab = el('button', { type: 'button', className: 'advisor-fab' }, fabImage, fabLabel, fabNote);
+  fab.setAttribute('aria-haspopup', 'dialog');
+  fab.setAttribute('aria-expanded', 'false');
+  let popup = null;
+  let lastSeen = null; // advice as it was when the pop-up was last open
+
+  function currentTips() {
+    if (!state.project) return ['Kies eerst je klus, dan geef ik tips voor precies die klus.', 'Vertel me ook je niveau, dan pas ik mijn advies aan.'];
+    const sized = state.sizesStarted;
+    const width = (sized && parseMeters(state.width)) || 400;
+    const height = (sized && parseMeters(state.height)) || 300;
+    return advisorTips(state.project, { level: state.level, color: state.color, width, height }, data);
+  }
+  const signature = () => `${advisorBubble.textContent}|${currentTips().join('|')}`;
+
+  function fillPopup() {
+    const advisor = advisorFor(state.project);
+    popup.querySelector('.advisor-popup-title').textContent = `${advisor.name} over jouw klus`;
+    Object.assign(popup.querySelector('img'), { src: advisor.image.src });
+    popup.querySelector('.advisor-popup-text').textContent = advisorBubble.textContent;
+    popup.querySelector('.advisor-tips').replaceChildren(...currentTips().map((tip) => el('li', {}, tip)));
+  }
+
+  // Keeps the pop-up current while open; otherwise marks changed advice with the dot.
+  function syncAdvice() {
+    if (lastSeen === null) return;
+    if (popup) {
+      fillPopup();
+      lastSeen = signature();
+    }
+    const isNew = signature() !== lastSeen;
+    fab.toggleAttribute('data-new', isNew);
+    fabNote.textContent = isNew ? ', nieuw advies' : '';
+  }
+
+  function closePopup(moveFocus = true) {
+    if (!popup) return;
+    popup.remove();
+    popup = null;
+    fab.setAttribute('aria-expanded', 'false');
+    if (moveFocus) fab.focus();
+  }
+
+  function openPopup() {
+    const titleId = 'advisor-popup-title';
+    const title = el('h2', { id: titleId, className: 'advisor-popup-title', tabIndex: -1 });
+    const close = button('Sluiten', () => closePopup(), 'advisor-close');
+    popup = el(
+      'div',
+      { className: 'advisor-popup' },
+      el('div', { className: 'advisor-popup-head' }, el('img', { alt: '' }), title),
+      el('p', { className: 'advisor-popup-text' }),
+      el('ul', { className: 'advisor-tips' }),
+      el('a', { href: 'winkel.html', className: 'btn-secondary' }, 'Laat je helpen in de winkel'),
+      close
+    );
+    popup.setAttribute('role', 'dialog');
+    popup.setAttribute('aria-labelledby', titleId);
+    fillPopup();
+    document.body.append(popup);
+    fab.setAttribute('aria-expanded', 'true');
+    lastSeen = signature();
+    syncAdvice();
+    title.focus();
+  }
+  fab.addEventListener('click', () => (popup ? closePopup() : openPopup()));
 
   // The demo scan fills in the size fields as if the visitor had typed them.
   function fillSizes(width, second) {
@@ -218,7 +293,10 @@ export function initPlanner({ document, data, search = '', container }) {
 
   const roomPanel = createRoomPanel(document, {
     color: state.color || undefined,
-    onColor: (id) => (state.color = id),
+    onColor: (id) => {
+      state.color = id;
+      syncAdvice();
+    },
     onScanned: fillSizes,
   });
   const app = !container && document.body.classList.contains('planner-app')
@@ -406,11 +484,13 @@ export function initPlanner({ document, data, search = '', container }) {
         el('p', { className: 'size-intro' }, `Meet de breedte en de ${second} op. Vul ze in meter (m) in, ${sizeLimitsText()}.`),
         sizeField('breedte', 'Breedte in m', 'Breedte schuifje', state.width, (v) => {
           state.width = v;
+          syncAdvice();
           showRoom();
           app?.update();
         }),
         sizeField(second, `${secondName} in m`, `${secondName} schuifje`, state.height, (v) => {
           state.height = v;
+          syncAdvice();
           showRoom();
           app?.update();
         }),
@@ -495,6 +575,7 @@ export function initPlanner({ document, data, search = '', container }) {
       ),
       el('div', { className: 'planner-side' }, ...(app ? [app.stage] : state.step === 2 ? [roomPanel.element] : []), advisorBox))
     );
+    syncAdvice();
     app?.update();
     if (moveFocus) heading.focus();
   }
@@ -504,10 +585,19 @@ export function initPlanner({ document, data, search = '', container }) {
     win.history.replaceState(null, '', `#stap-${state.step}`);
   }
   render();
+  document.body.append(fab);
+  lastSeen = signature();
   hashListeners.get(win)?.abort();
   const listener = new win.AbortController();
   hashListeners.set(win, listener);
   win.addEventListener('hashchange', onHashChange, { signal: listener.signal });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closePopup();
+  }, { signal: listener.signal });
+  // One pop-up at a time: the colour dialog wins.
+  document.addEventListener('click', (event) => {
+    if (event.target.closest?.('.paint-more')) closePopup(false);
+  }, { capture: true, signal: listener.signal });
   // Another profile brings its own job: back to where that profile left off, otherwise to the start.
   let profileId = storedProfileId();
   const isSwitch = (event) => {

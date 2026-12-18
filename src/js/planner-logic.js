@@ -180,3 +180,25 @@ export function buildMaterials(projectId, widthCm, heightCm, mockdata, level) {
   });
   return { lines, total: toCents(lines.reduce((sum, line) => sum + line.lineTotal, 0)), areaM2: size.area };
 }
+
+// Personal advice (US-02.11): 2 to 4 tips that follow the visitor's choices. Sizes in cm.
+const LEVEL_ORDER = ['Beginner', 'Gemiddeld', 'Gevorderd'];
+const BIG_ROOM_M2 = 15;
+// Paint colours of the palette (paint-colors.js) with a luminance under 0.35. This file has no imports.
+const DARK_PAINTS = ['antraciet', 'nachtblauw', 'petrol', 'flessengroen', 'wijnrood', 'espresso'];
+
+export function advisorTips(projectId, { level, color, width, height } = {}, mockdata) {
+  const project = mockdata?.projects?.find((p) => p.id === projectId);
+  if (!project) throw new Error(`Onbekend project: ${projectId}`);
+  const chosen = LEVEL_ORDER.includes(level) ? level : 'Gemiddeld';
+  const { time, note } = levelPlan(projectId, chosen);
+  const step = project.steps[Math.min(LEVEL_ORDER.indexOf(chosen), project.steps.length - 1)];
+  const tips = [step.tip, `Als ${chosen.toLowerCase()} reken je op ${time}. ${note}`];
+  if (projectId === 'muur-schilderen' && DARK_PAINTS.includes(color)) {
+    tips.push('Donkere kleur: reken op een extra laag en rol met een goede roller, dan blijft het mooi egaal.');
+  }
+  if ((Number(width) * Number(height)) / 10000 >= BIG_ROOM_M2) {
+    tips.push('Grote ruimte: vraag iemand om mee te helpen en werk muur na muur, dan houd je het overzicht.');
+  }
+  return tips;
+}

@@ -428,6 +428,32 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 [data-paint="terracotta"] { --color-product-paint: var(--color-product-paint-terracotta); }
 [data-paint="oker"] { --color-product-paint: var(--color-product-paint-oker); }
 [data-paint="poederroze"] { --color-product-paint: var(--color-product-paint-poederroze); }
+/* Personal help in the planner (US-02.11): round photo in the corner, tips in a pop-up. */
+.advisor-fab { position: fixed; z-index: 10; right: 16px; bottom: max(28px, env(safe-area-inset-bottom)); box-sizing: border-box; width: 64px; height: 64px; padding: 0; font: inherit; color: var(--color-white); background: var(--color-blue-10); border: 3px solid var(--color-white); border-radius: 50%; box-shadow: 0 4px 14px color-mix(in srgb, var(--color-blue) 35%, transparent); cursor: pointer; }
+.advisor-fab img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.advisor-fab-label { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); padding: 2px 10px; font-size: 0.875rem; font-weight: 700; line-height: 1.4; white-space: nowrap; color: var(--color-white); background: var(--color-blue); border: 2px solid var(--color-white); border-radius: 999px; }
+.advisor-fab[data-new]::after { content: ""; position: absolute; top: -4px; right: -4px; box-sizing: border-box; width: 14px; height: 14px; background: var(--color-red); border: 2px solid var(--color-white); border-radius: 50%; }
+.advisor-fab:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 3px; }
+.advisor-popup { position: fixed; z-index: 11; right: 16px; bottom: 120px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; width: min(22rem, calc(100vw - 32px)); max-height: calc(100dvh - 144px); padding: 16px; overflow-y: auto; overscroll-behavior: contain; color: var(--color-blue); background: var(--color-white); border-radius: 14px; box-shadow: 0 12px 32px color-mix(in srgb, var(--color-blue) 30%, transparent); }
+.advisor-popup-head { display: flex; align-items: center; gap: 12px; }
+.advisor-popup-head img { flex: none; width: 48px; height: 48px; object-fit: cover; border-radius: 50%; background: var(--color-blue-10); }
+.advisor-popup .advisor-popup-title { margin: 0; font-size: 1.125rem; line-height: 1.2; }
+.advisor-popup-title:focus { outline: none; }
+.advisor-popup-text { margin: 0; padding: 12px 16px; color: var(--color-text); background: var(--color-blue-10); border-radius: 12px; }
+.advisor-tips { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.advisor-tips li { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 8px; color: var(--color-text); }
+.advisor-tips li::before { content: ""; width: 24px; height: 24px; background-color: var(--color-red); mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center / 20px no-repeat; }
+.advisor-close { box-sizing: border-box; min-height: 48px; font: inherit; font-weight: 700; color: var(--color-blue); background: transparent; border: 0; border-radius: 8px; text-decoration: underline; cursor: pointer; }
+.advisor-close:hover { background: var(--color-blue-10); }
+.planner-app .planner-columns { padding-bottom: 120px; }
+@media (max-width: 47.99em) {
+  .advisor-popup { position: fixed; right: 0; bottom: 0; left: 0; width: 100%; max-height: 80dvh; padding-bottom: max(16px, env(safe-area-inset-bottom)); overflow-y: auto; border-radius: 16px 16px 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .advisor-fab { transition: transform 0.15s ease; }
+  .advisor-fab:hover { transform: scale(1.05); }
+}
+
 .paint-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
 .paint-more { box-sizing: border-box; min-height: 44px; padding: 0 12px; font: inherit; font-size: 0.875rem; font-weight: 700; color: var(--color-blue); background: transparent; border: 0; border-radius: 6px; text-decoration: underline; cursor: pointer; }
 .paint-more:hover { background: var(--color-blue-10); }

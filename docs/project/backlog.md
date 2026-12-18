@@ -334,6 +334,20 @@ Test cases:
 - TC-02.10.b: elke adviseur in de data heeft een foto, en het blok met Sofie op de home toont haar foto.
 - TC-02.10.c: de poster is 1600 px breed en de portretten 640 px, scherp genoeg voor schermen met veel pixels.
 
+### US-02.11: Persoonlijke hulp in de planner
+**Als** bezoeker **wil ik** in de planner een duidelijke knop om mijn adviseur te vragen, **zodat** ik tips krijg die passen bij mijn klus.
+**PRD:** §2 · **Status:** In review · **Ronde:** Ronde 6 (T5) (feedback Ilian 2026-12-18, punt 4)
+
+Acceptatiecriteria:
+- [x] In elke stap staat een ronde foto-knop "Vraag <voornaam>" van de adviseur van de gekozen klus, rechtsonder en zonder de knoppen Volgende en Terug te bedekken.
+- [x] De knop opent een pop-up (bottom sheet op gsm) met de spraakbalk en 2 tot 4 tips die live meeveranderen met klus, niveau, kleur en maten, een link "Laat je helpen in de winkel" en een knop "Sluiten".
+- [x] Een rode stip toont nieuw advies; Escape en Sluiten sluiten de pop-up en geven de focus terug; de kleurdialoog sluit de pop-up.
+
+Test cases:
+- TC-02.11.a: advisorTips geeft 2 tot 4 tips per klus, per niveau andere tekst, een donkere-kleurtip en een "Grote ruimte"-tip vanaf 15 m² (tests/advisor-help.test.js, "advisorTips").
+- TC-02.11.b: de knop en de pop-up (titel, tips live, winkellink, sluiten, focus, een pop-up tegelijk) en de nieuw-advies-stip (tests/advisor-help.test.js, "advisor button", "advisor pop-up", "new-advice dot").
+- TC-02.11.c: de stijlen: knop vast in de hoek van minstens 56 px, bottom sheet op gsm, geen vaste kleuren (tests/advisor-help.test.js, "advisor styles").
+
 ### US-02.6: Home in het nieuwe design
 _Aangepast 2026-12-18: kleurenrij vervangen door voorbeeldprojecten (feedback Ilian)_
 **Als** bezoeker **wil ik** een home die meteen laat zien wat ik met mijn kamer kan doen, **zodat ik** zin krijg om te starten.
