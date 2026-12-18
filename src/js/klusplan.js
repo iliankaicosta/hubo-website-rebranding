@@ -1,5 +1,5 @@
 // Page "Mijn klusplan" (US-03.5): summary of the answers and the material list.
-import { buildMaterials, levelPlan, formatMeters } from './planner-logic.js';
+import { buildMaterials, levelPlan, planSavings, formatMeters } from './planner-logic.js';
 import { loadPlan } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { createRoomPanel } from './panel.js';
@@ -176,6 +176,30 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
     );
   }
 
+  function savingsSection(level, total) {
+    const s = planSavings(level, total);
+    const h = Math.floor(s.savedMinutes / 60);
+    const m = s.savedMinutes % 60;
+    const time = h ? `${h} u${m ? ` ${m} min` : ''}` : `${m} min`;
+    const bar = el('div', { className: 'savings-bar' });
+    bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', `${s.percent} procent minder uitgeven (voorbeeld)`);
+    bar.style.setProperty('--percent', `${s.percent}%`);
+    return el('section', { className: 'plan-savings' },
+      el('h2', {}, 'Dit bespaar je met je klusplan'),
+      el('div', { className: 'savings-main' },
+        el('p', { className: 'savings-percent' }, `${s.percent}%`),
+        el('p', { className: 'savings-label' }, 'minder uitgeven')
+      ),
+      el('div', { className: 'savings-lines' },
+        el('p', { className: 'savings-money' }, `${euro(s.savedEuro)} minder materiaal dan zonder plan`),
+        el('p', { className: 'savings-time' }, `± ${time} minder tijd kwijt aan extra winkelritten`)
+      ),
+      bar,
+      el('p', { className: 'savings-note' }, `Voorbeeldberekening: we gaan uit van ${s.overbuyPercent}% overkoop en ${s.extraTrips} extra winkelritten zonder plan.`)
+    );
+  }
+
   function planContent(plan, editHref) {
     const project = data.projects.find((p) => p.id === plan.project);
     const advisor = data.advisors.find((a) => a.id === project.advisorId);
@@ -192,6 +216,7 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
       stepsSection(project.steps, level, advisor),
       helpSection(advisor),
       storeSection(store),
+      savingsSection(plan.level, total),
       plannerLink('Terug naar de klusplanner'),
     ];
   }

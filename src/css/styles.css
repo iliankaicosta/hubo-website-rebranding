@@ -1232,3 +1232,21 @@ body.has-appointment { overflow: hidden; }
 .level-compare li.is-current { background: var(--color-blue-10); border-color: var(--color-blue); }
 .level-compare strong, .project-summary .meta strong { color: var(--color-blue); font-weight: 700; }
 .level-compare .level-time { font-weight: 700; }
+
+/* Savings card at the end of Mijn klusplan (US-03.16): blue card, big percentage, bar, small disclaimer. */
+.plan-savings { box-sizing: border-box; display: grid; gap: 16px; margin: 24px 0; padding: 24px 16px; color: var(--color-white); background: var(--color-blue); border-radius: 14px; }
+.plan-savings h2, .plan-savings p { margin: 0; color: var(--color-white); }
+.savings-percent { font-size: 3.5rem; font-weight: 700; line-height: 1; color: var(--color-white); }
+.savings-label { font-size: 1.125rem; font-weight: 700; }
+.savings-lines { display: grid; gap: 12px; }
+.savings-money, .savings-time { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.savings-money::before, .savings-time::before { content: ""; width: 24px; height: 24px; background-color: var(--color-white); mask: center / 24px no-repeat; }
+.savings-money::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 7a7 7 0 1 0 0 10M4 10h10M4 14h10'/%3E%3C/svg%3E"); }
+.savings-time::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+.savings-bar { height: 12px; overflow: hidden; border: 2px solid var(--color-blue-20); border-radius: 8px; box-sizing: border-box; position: relative; }
+.savings-bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--percent, 0%); background: var(--color-blue-10); }
+.savings-note { font-size: 0.875rem; line-height: 1.4; }
+@media (min-width: 48rem) {
+  .plan-savings { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 32px; padding: 32px; }
+  .plan-savings h2, .savings-bar, .savings-note { grid-column: 1 / -1; }
+}

@@ -365,6 +365,20 @@ Test cases:
 - TC-02.6.c: Gegeven de home, dan zijn er vier klustegels en linkt elke tegel naar de planner met die klus.
 - TC-02.6.d: Gegeven de kleur Oker in de rij, wanneer ik die volg, dan opent de planner op muur schilderen met Oker gekozen.
 
+### US-03.16: Wat het plan je bespaart
+**Als** klusser **wil ik** aan het einde van mijn plan zien hoeveel geld en tijd ik bespaar, **zodat ik** extra reden heb om het plan te volgen.
+**PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5)
+
+Acceptatiecriteria:
+- [x] Onderaan Mijn klusplan staat een blauwe kaart met het percentage minder uitgeven, de besparing in geld en tijd en een balk.
+- [x] De berekening volgt het niveau (Beginner 30% overkoop en 3 extra ritten, Gemiddeld 20% en 2, Gevorderd 10% en 1) en is duidelijk als voorbeeldberekening gemarkeerd.
+
+Test cases:
+- TC-03.16.a: Gegeven een totaal en niveau, dan geeft `planSavings` besparing, percentage en minuten (onbekend niveau telt als Gemiddeld).
+- TC-03.16.b: Gegeven een plan, dan staat de sectie als laatste blok voor de terug-link, met percentage, geld, tijd en disclaimer van dat niveau.
+- TC-03.16.c: Gegeven de stijlen, dan is het percentage groot en staan er geen vaste kleuren buiten :root.
+(Tests: `tests/savings.test.js`.)
+
 ### US-03.15: Plan per niveau
 **Als** klusser **wil ik** zien wat mijn niveau verandert aan tijd en materiaal, **zodat ik** een plan krijg dat bij mij past.
 **PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5)

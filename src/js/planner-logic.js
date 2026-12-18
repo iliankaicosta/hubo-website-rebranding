@@ -202,3 +202,19 @@ export function advisorTips(projectId, { level, color, width, height } = {}, moc
   }
   return tips;
 }
+
+// Example calculation (US-03.16): what a visitor saves with a plan, assuming overbuying and extra shop trips without one.
+const SAVINGS_ASSUMPTIONS = {
+  Beginner: { overbuyPercent: 30, extraTrips: 3 },
+  Gemiddeld: { overbuyPercent: 20, extraTrips: 2 },
+  Gevorderd: { overbuyPercent: 10, extraTrips: 1 },
+};
+const MINUTES_PER_TRIP = 40;
+
+export function planSavings(level, total) {
+  const { overbuyPercent, extraTrips } = SAVINGS_ASSUMPTIONS[level] ?? SAVINGS_ASSUMPTIONS.Gemiddeld;
+  const withoutPlan = Math.round(total * (100 + overbuyPercent)) / 100;
+  const savedEuro = Math.round((withoutPlan - total) * 100) / 100;
+  const percent = withoutPlan ? Math.round((savedEuro / withoutPlan) * 100) : 0;
+  return { withoutPlan, withPlan: total, savedEuro, percent, savedMinutes: extraTrips * MINUTES_PER_TRIP, overbuyPercent, extraTrips };
+}
