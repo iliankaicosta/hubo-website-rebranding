@@ -78,14 +78,15 @@ describe('Mijn klusplan: the savings section at the end', () => {
     expect(flat(section.querySelector('h2').textContent)).toBe('Dit bespaar je met je klusplan');
   });
 
-  it('is the very last block, right before the back link', async () => {
+  // Changed: feedback 2026-12-18 punt 4, the savings moved to the top of the plan (before the overview).
+  it('is the first block after the chips and the edit link, before the overview', async () => {
     const w = await klusplan(emma);
     const kids = [...$(w, 'main#inhoud').children];
     const i = kids.findIndex((k) => k.matches('section.plan-savings'));
     expect(i).toBeGreaterThan(-1);
-    expect(kids[i - 1].classList.contains('plan-store')).toBe(true);
-    expect(kids[i + 1]?.querySelector('a[href="klusplanner.html"]')).not.toBeNull();
-    expect(i).toBe(kids.length - 2);
+    expect(kids[i - 1].matches('p.plan-edit')).toBe(true);
+    expect(kids[i + 1].matches('div.plan-overview')).toBe(true);
+    expect(kids.at(-1).querySelector('a[href="klusplanner.html"]')).not.toBeNull();
   });
 
   it.each([['Emma (Gemiddeld)', emma], ['Karim (Gevorderd)', karim], ['Jeroen (Beginner)', jeroen]])('%s: shows the percentage, money and time of her level', async (_n, plan) => {

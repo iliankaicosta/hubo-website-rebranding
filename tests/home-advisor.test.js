@@ -47,8 +47,9 @@ describe('US-02.3 Sofie in the hero', () => {
   it('the caption names Sofie and her department', () => {
     const caption = doc().querySelector('.home-advice');
     expect(caption).not.toBeNull();
+    // Changed: feedback 2026-12-18 punt 5, the block is general again: all three advisors with their role.
     expect(caption.textContent).toContain('Sofie');
-    expect(caption.textContent).toMatch(/verfafdeling/i);
+    expect(caption.textContent).toContain(sofie.role);
   });
 
   it('the placeholder image is gone from the home page', () => {
