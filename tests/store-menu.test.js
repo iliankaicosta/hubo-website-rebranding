@@ -86,6 +86,17 @@ describe('store menu behaviour', () => {
     expect(w.document.activeElement).toBe(toggle);
   });
 
+  it('closes after a tap on one of its links, so it does not cover a page that only changes its hash', async () => {
+    const w = await ready();
+    const panel = w.document.getElementById('store-panel');
+    const toggle = w.document.querySelector('.store-toggle');
+    toggle.click();
+    panel.querySelector('a').addEventListener('click', (e) => e.preventDefault());
+    panel.querySelector('a').click();
+    expect(panel.classList.contains('is-open')).toBe(false);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('closes when clicking outside, but not when clicking inside the panel', async () => {
     const w = await ready();
     const panel = w.document.getElementById('store-panel');
@@ -160,6 +171,10 @@ describe('store menu styling', () => {
 
   it('hides the menu until the script is ready', () => {
     expect(storeRules.some(([, s, b]) => s.includes('.store-menu:not(.is-ready)') && /display:\s*none/.test(b))).toBe(true);
+  });
+
+  it('sits left of the profile button in the floating header of the planner, like on the other pages', () => {
+    expect(/\.planner-app:has\(\.planner\)[^{}]*\.store-menu[^{}]*{[^}]*order:\s*0/.test(css)).toBe(true);
   });
 
   it('shows the panel only when open', () => {
