@@ -412,17 +412,13 @@ export function initPlanner({ document, data, search = '', container }) {
         const sized = state.sizesStarted && parseMeters(state.width) && parseMeters(state.height);
         const [w, h] = sized ? [parseMeters(state.width), parseMeters(state.height)] : [400, 250];
         const list = el('ul', { className: 'level-compare' });
-        // The bar shows the longest time of each level against the longest level (days count as 8 hours).
-        const minutes = (time) => {
-          const [, amount, unit] = time.match(/(\d+)\s*(uur|minuten|dag(?:en)?)$/);
-          return Number(amount) * (unit === 'uur' ? 60 : unit === 'minuten' ? 1 : 480);
-        };
-        const longest = Math.max(...LEVELS.map((level) => minutes(levelPlan(id, level).time)));
+        // The bar shows the time of each level against the longest level.
+        const longest = Math.max(...LEVELS.map((level) => levelPlan(id, level).minutes));
         LEVELS.forEach((level, i) => {
-          const { time, note } = levelPlan(id, level);
+          const { time, note, minutes } = levelPlan(id, level);
           const count = buildMaterials(id, w, h, data, level).lines.length;
           const bar = el('span', { className: 'level-bar' });
-          bar.style.setProperty('--bar', `${Math.round((minutes(time) / longest) * 100)}%`);
+          bar.style.setProperty('--bar', `${Math.round((minutes / longest) * 100)}%`);
           const text = el('span', { className: 'level-note-text', hidden: level !== state.level }, note);
           const li = el('li', { className: level === state.level ? 'is-current' : '' }, el('strong', {}, level), el('span', { className: 'level-time' }, time), bar, el('span', {}, `${count} producten`), text);
           li.dataset.level = level;

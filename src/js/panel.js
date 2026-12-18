@@ -88,10 +88,12 @@ function openPaintDialog(document, { current, onChoose, onClose }) {
   dialog.append(el('div', 'paint-head'), list);
   dialog.firstChild.append(heading, closeButton);
   document.body.append(backdrop, dialog);
+  document.body.classList.add('has-dialog');
 
   const close = () => {
     backdrop.remove();
     dialog.remove();
+    document.body.classList.remove('has-dialog');
     onClose();
   };
   closeButton.addEventListener('click', close);

@@ -947,11 +947,11 @@ body.has-appointment { overflow: hidden; }
   .planner-app .planner-stage .room-turns { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; gap: 0; padding: 0 8px; background: none; pointer-events: none; }
   .planner-app .planner-stage .room-turn { pointer-events: auto; border-radius: 50%; }
   .planner-app .planner-view button, .planner-app .planner-stage .room-turn { width: 44px; height: 44px; }
-  .planner-app .planner-stage .paint-colors button[data-paint] { width: 40px; height: 40px; }
+  .planner-app .planner-stage .paint-colors button[data-paint] { width: 44px; height: 44px; }
   .planner-app .planner-stage .paint-colors button[data-paint]::before { width: 28px; height: 28px; }
   .planner-app .planner-save { position: absolute; right: 8px; left: auto; bottom: 124px; top: auto; min-width: 44px; height: 44px; margin: 0; padding: 0; }
   .planner-app .planner-save span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .planner-app .planner-stage .paint-colors { display: grid; grid-template-columns: repeat(5, 40px); gap: 0; padding: 2px; }
+  .planner-app .planner-stage .paint-colors { display: grid; grid-template-columns: repeat(5, 44px); gap: 0; padding: 2px; }
   .planner-app .planner-stage .paint-more { grid-column: 1 / -1; }
   .planner-app .planner-stage .paint-pause { right: 8px; top: 62px; width: 44px; height: 44px; }
   .planner-app .planner-stage .room-scan.room-scan:not([hidden]) { display: grid; place-items: center; place-content: center; left: auto; right: 8px; bottom: auto; top: 162px; box-sizing: border-box; width: 44px; height: 44px; min-height: 44px; padding: 0; overflow: hidden; font-size: 0; }
@@ -1150,7 +1150,7 @@ body.has-appointment { overflow: hidden; }
 
 /* Producten */
 .site-app .producten-content { max-width: none; padding: 0 0 24px; }
-.site-app .product-filters button { border: 1px solid var(--color-blue-20); border-radius: 8px; transition: background-color .2s, border-color .2s; }
+.site-app .product-filters button { border: 1px solid var(--color-blue); border-radius: 8px; transition: background-color .2s, border-color .2s; }
 .site-app .product-filters button:hover { border-color: var(--color-blue); }
 .site-app .product-filters button[aria-pressed="true"] { border-color: var(--color-blue); }
 .site-app .product-card { padding: 20px 16px; background: var(--color-paper); border: 0; border-radius: 14px; }
@@ -1214,7 +1214,8 @@ body.has-appointment { overflow: hidden; }
 .route-next .product-photo { width: 100%; height: auto; max-height: 220px; }
 .route-list .product-photo { width: 56px; height: 42px; flex: none; align-self: center; }
 .route-list li .product-photo + span { flex: 1; }
-.photo-credit { font-size: 0.8125rem; }
+.photo-credit { font-size: 0.875rem; color: var(--color-text); }
+body.has-dialog { overflow: hidden; }
 
 /* US-02.9 mood photos: the job tiles get a photo with a dark blue fade, so white text stays readable. */
 .home-app .home-jobs-grid a { position: relative; isolation: isolate; overflow: hidden; color: var(--color-white); }

@@ -165,7 +165,14 @@ const LEVEL_PLANS = {
 export function levelPlan(projectId, level) {
   const plan = LEVEL_PLANS[projectId]?.[level];
   if (!plan) throw new Error(`Onbekend project of niveau: ${projectId} / ${level}`);
-  return { ...plan };
+  return { ...plan, minutes: minutesOf(plan.time) };
+}
+
+// Middle of the time range in minutes ("5 tot 7 uur" gives 360); a day counts as 8 hours.
+function minutesOf(time) {
+  const [, from, to, unit] = time.match(/^(\d+)(?: tot (\d+))?\s*(uur|minuten|dag(?:en)?)$/);
+  const middle = (Number(from) + Number(to ?? from)) / 2;
+  return middle * (unit === 'uur' ? 60 : unit === 'minuten' ? 1 : 480);
 }
 
 export function buildMaterials(projectId, widthCm, heightCm, mockdata, level) {

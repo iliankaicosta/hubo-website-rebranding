@@ -7,7 +7,7 @@ Afspraak: alle tekst is Nederlands, alle gegevens zijn mockdata, kleuren en lett
 ## Overzicht
 | UC | Titel | Stories | MVP | Status |
 | --- | --- | --- | --- | --- |
-| UC-01 | Basis van de site (huisstijl, menu, footer, online, toegankelijkheid) | 5 | ja | In review (US-01.1 tot US-01.4), Klaar om te bouwen (US-01.5) |
+| UC-01 | Basis van de site (huisstijl, menu, footer, online, toegankelijkheid) | 5 | ja | In review (US-01.1 tot US-01.5) |
 | UC-02 | Een bezoeker start vanaf de home | 2 | ja | In review (US-02.1), Bezig (US-02.3) |
 | UC-03 | Een beginnende klusser werkt een project uit en krijgt een klusplan | 6 | ja | In review (US-03.1, US-03.2, US-03.7, US-03.9), In review (US-03.3, US-03.10, US-03.11), In review (US-03.5), In review (US-03.8) |
 | UC-04 | Een bezoeker zoekt winkel, advies en vakmensen | 2 | ja | Idee |
@@ -87,15 +87,15 @@ Test cases:
 
 ### US-01.5: Toegankelijkheid en bijschaven
 **Als** bezoeker met een beperking of een gsm **wil ik** een site die goed leesbaar en bedienbaar is, **zodat ik** hem zonder hulp kan gebruiken.
-**PRD:** §3 (toegankelijkheid) · **Status:** Klaar om te bouwen · **Ronde:** T5 (ronde 5)
+**PRD:** §3 (toegankelijkheid) · **Status:** In review · **Ronde:** T5 (ronde 5)
 
 Acceptatiecriteria:
-- [ ] Elke pagina heeft `lang="nl"`, één `h1`, en de gebieden `nav`, `main` en `footer`.
-- [ ] Koppen slaan geen niveau over (`h1`, dan `h2`, enzovoort).
-- [ ] Elke afbeelding heeft een alt-tekst (leeg bij pure sier) en elk invoerveld een gekoppeld label.
-- [ ] Tekst en achtergrond halen minstens contrast 4,5 op 1 (de gebruikte paren uit de tokens).
-- [ ] Knoppen en links die je aantikt zijn minstens 44 px hoog.
-- [ ] Bij `prefers-reduced-motion` staan alle animaties en overgangen uit.
+- [x] Elke pagina heeft `lang="nl"`, één `h1`, en de gebieden `nav`, `main` en `footer`.
+- [x] Koppen slaan geen niveau over (`h1`, dan `h2`, enzovoort).
+- [x] Elke afbeelding heeft een alt-tekst (leeg bij pure sier) en elk invoerveld een gekoppeld label.
+- [x] Tekst en achtergrond halen minstens contrast 4,5 op 1 (de gebruikte paren uit de tokens).
+- [x] Knoppen en links die je aantikt zijn minstens 44 px hoog.
+- [x] Bij `prefers-reduced-motion` staan alle animaties en overgangen uit.
 - [ ] Geen horizontaal scrollen op 390 px.
 
 Test cases:

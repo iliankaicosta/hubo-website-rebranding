@@ -23,6 +23,8 @@ export function initStoreMenu(document, storage = defaultStorage(document)) {
   };
   showCart();
   document.addEventListener('hubo-cart-changed', showCart);
+  // Another tab changed the stored cart.
+  document.defaultView?.addEventListener('storage', showCart);
   // A profile switch changes whose cart this is.
   document.addEventListener('click', (e) => { if (e.target.closest?.('button[data-profile]')) showCart(); });
 

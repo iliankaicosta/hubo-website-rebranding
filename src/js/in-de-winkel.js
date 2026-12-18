@@ -119,6 +119,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
     saveCart(storage, { ids: [...new Set([...cart.ids, line.id])], total });
     announceCart();
     advance();
+    if (!finished) root.querySelector('[data-scan="open"]')?.focus();
   }
 
   function advance() {
@@ -153,7 +154,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
   function scanResult(line, lines, code) {
     const scanned = findProductByBarcode(code, data.products);
     const ok = scanned?.id === line.id && lines.some((item) => item.id === scanned.id);
-    const result = el('div', { className: 'scan-result', tabIndex: -1 });
+    const result = el('div', { className: 'scan-result', tabIndex: -1, role: 'status' });
     result.dataset.result = ok ? 'ok' : scanned ? 'wrong' : 'unknown';
     if (ok) {
       result.append(
@@ -194,8 +195,10 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
     const line = route[index];
     finished = !line;
     const count = route.filter((item) => inCart.has(item.id)).length;
+    const counter = el('p', { className: 'route-progress' }, `${count} van ${route.length} in je kar`);
+    counter.setAttribute('aria-live', 'polite');
     const progress = el('div', { className: 'route-progress-block' },
-      el('p', { className: 'route-progress' }, `${count} van ${route.length} in je kar`),
+      counter,
       el('div', { className: 'route-bar', 'aria-hidden': 'true' }, el('span', { style: `width: ${route.length ? Math.round((count / route.length) * 100) : 0}%` })));
     const back = (className) => link('#', className, 'Terug naar mijn plan');
     let top;
