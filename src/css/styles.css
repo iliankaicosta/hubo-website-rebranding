@@ -1158,3 +1158,14 @@ body.has-appointment { overflow: hidden; }
 .home-app .hero-poster { position: relative; min-width: 0; min-height: 300px; overflow: hidden; border-radius: 16px; background: var(--color-blue-10); }
 .home-app .hero-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 @media (min-width: 60em) { .home-app .hero-poster { min-height: 420px; } }
+
+/* US-05.5: cart badge, progress line and list-ready screen */
+.store-toggle { position: relative; }
+.store-count { position: absolute; top: 0; right: 0; box-sizing: border-box; min-width: 22px; min-height: 22px; padding: 0 5px; display: grid; place-items: center; font-size: 0.8125rem; font-weight: 900; line-height: 1; color: var(--color-white); background: var(--color-blue); border: 2px solid var(--color-white); border-radius: 999px; }
+.store-count[hidden], .store-progress[hidden] { display: none; }
+.store-progress { margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--color-blue); }
+.route-progress-block { display: flex; flex-direction: column; gap: 6px; }
+.instore .route-progress { margin: 0; font-size: 1rem; font-weight: 700; color: var(--color-blue); }
+.route-bar { height: 6px; background: var(--color-blue-20); border-radius: 999px; overflow: hidden; }
+.route-bar span { display: block; height: 100%; background: var(--color-blue); border-radius: 999px; }
+.instore h2.route-done { margin: 8px 0 0; font-size: 2rem; line-height: 1.15; color: var(--color-blue); }

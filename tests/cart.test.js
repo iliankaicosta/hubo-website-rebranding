@@ -221,7 +221,7 @@ describe('US-05.5: the list is ready', () => {
     const w = await route({ cart: { ids: ['p07', 'p06'], total: 3 } });
     expect(text(w, '.route-next')).toContain(product('p08').name);
     confirmRight(w);
-    expect(text(w, 'main')).toMatch(/lijst is klaar|je lijst klaar|alles in je kar/i);
+    expect(text(w, '.instore')).toMatch(/lijst is klaar|je lijst klaar|alles in je kar/i);
     expect(text(w, '[data-cart="checkout"]')).toBe('Reken mijn lijst af');
   });
 

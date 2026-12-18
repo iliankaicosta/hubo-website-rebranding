@@ -478,12 +478,14 @@ Test cases:
 
 ### US-05.5: Bevestiging en verder
 **Als** klant **wil ik** zien hoever ik ben, **zodat ik** vlot naar het volgende product ga.
-**PRD:** §3 (bevestiging) · **Status:** Idee · **Ronde:** nog niet gepland
+**PRD:** §3 (bevestiging) · **Status:** In review · **Ronde:** 6
 
 Acceptatiecriteria:
-- [ ] Voortgang toont "4 van 12 in je kar".
-- [ ] "Naar volgend product" gaat naar het volgende op de route.
-- [ ] "Reken mijn lijst af" toont een conceptmelding, geen betaling.
+- [x] Voortgang toont "4 van 12 in je kar".
+- [x] "Naar volgend product" gaat naar het volgende op de route.
+- [x] "Reken mijn lijst af" toont een conceptmelding, geen betaling.
+
+Opmerking: TC-05.5.a is getest met 4 van 5 in plaats van 12, omdat het mockplan maximaal 5 producten heeft.
 
 Test cases:
 - TC-05.5.a: Gegeven 4 bevestigde producten van 12, wanneer ik de voortgang lees, dan staat er "4 van 12".

@@ -30,7 +30,9 @@ async function fetchData() {
 async function initStore() {
   try {
     const { initStoreMenu } = await import('./store-menu.js');
-    initStoreMenu(document);
+    let storage = { getItem: () => null };
+    try { storage = window.localStorage; } catch { /* storage blocked: no cart counter */ }
+    initStoreMenu(document, storage);
   } catch {
     /* the header still works without the cart menu */
   }

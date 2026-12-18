@@ -4,6 +4,7 @@ import { loadPlan } from './plan-store.js';
 import { findProfile, getStoredProfileId, setStoredProfileId } from './profile.js';
 import { productPhoto } from './product-photo.js';
 import { findProductByBarcode } from './scan-logic.js';
+import { loadCart, saveCart, clearCart } from './cart-store.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 const natural = (a, b) => String(a).localeCompare(String(b), 'nl', { numeric: true });
@@ -29,6 +30,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
   const root = document.querySelector('#inhoud .instore');
   let position = 0;
   let finished = false;
+  let index = 0; // place in the route of the product that is shown
   let scan = null; // null, { step: 'aim' } or { step: 'result', code }
 
   function el(tag, props = {}, ...children) {
@@ -110,11 +112,20 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
     root.querySelector(focus)?.focus();
   }
 
+  const announceCart = () => document.dispatchEvent(new window.CustomEvent('hubo-cart-changed'));
+
+  function confirmProduct(line, total) {
+    const cart = loadCart(storage);
+    saveCart(storage, { ids: [...new Set([...cart.ids, line.id])], total });
+    announceCart();
+    advance();
+  }
+
   function advance() {
-    position += 1;
+    position = index + 1;
     scan = null;
     render();
-    root.querySelector(finished ? '.route-done' : '.route-next + button')?.focus();
+    root.querySelector(finished ? '.route-done' : '.route-next ~ .btn-secondary')?.focus();
   }
 
   const barcodeOf = (id) => data.products.find((p) => p.id === id)?.barcode ?? '';
@@ -159,7 +170,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
     }
     return [
       result,
-      ...(ok ? [scanButton('confirm', 'btn-primary', 'Ja, in mijn kar', advance)] : []),
+      ...(ok ? [scanButton('confirm', 'btn-primary', 'Ja, in mijn kar', () => confirmProduct(line, lines.length))] : []),
       scanButton('again', 'btn-secondary', 'Scan opnieuw', () => showScan({ step: 'aim' }, '.scan-panel h2')),
     ];
   }
@@ -177,27 +188,53 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
 
   function routeScreen(lines) {
     const route = sortRoute(lines);
-    const line = route[position];
+    const inCart = new Set(loadCart(storage).ids);
+    index = route.findIndex((item, i) => i >= position && !inCart.has(item.id));
+    if (index < 0) index = route.length;
+    const line = route[index];
     finished = !line;
+    const count = route.filter((item) => inCart.has(item.id)).length;
+    const progress = el('div', { className: 'route-progress-block' },
+      el('p', { className: 'route-progress' }, `${count} van ${route.length} in je kar`),
+      el('div', { className: 'route-bar', 'aria-hidden': 'true' }, el('span', { style: `width: ${route.length ? Math.round((count / route.length) * 100) : 0}%` })));
     const back = (className) => link('#', className, 'Terug naar mijn plan');
     let top;
     if (line && scan) {
       top = [scanPanel(line, lines)];
     } else if (line) {
-      const button = el('button', { type: 'button', className: 'btn-primary' }, 'Volgend product');
+      const button = el('button', { type: 'button', className: 'btn-secondary' }, 'Volgend product');
       button.addEventListener('click', advance);
-      top = [nextCard(line), button, scanButton('open', 'btn-secondary', 'Scan dit product', () => showScan({ step: 'aim' }, '.scan-panel h2'))];
+      top = [nextCard(line), scanButton('open', 'btn-primary', 'Scan dit product', () => showScan({ step: 'aim' }, '.scan-panel h2')), button];
     } else {
-      top = [el('p', { className: 'route-done', role: 'status', tabIndex: -1 }, 'Je hebt alles gehad. Veel succes met je klus!'), back('btn-primary')];
+      const status = el('p', { className: 'instore-notice', role: 'status' });
+      const checkout = el('button', { type: 'button', className: 'btn-primary' }, 'Reken mijn lijst af');
+      checkout.dataset.cart = 'checkout';
+      checkout.addEventListener('click', () => {
+        status.textContent = 'Dit is een concept: er wordt niets betaald en er wordt niets verstuurd.';
+      });
+      const reset = el('button', { type: 'button', className: 'btn-secondary' }, 'Begin opnieuw');
+      reset.dataset.cart = 'reset';
+      reset.addEventListener('click', () => {
+        clearCart(storage);
+        position = 0;
+        announceCart();
+        render();
+        root.querySelector('h1')?.focus();
+      });
+      top = [
+        el('h2', { className: 'route-done', tabIndex: -1 }, 'Je lijst is klaar'),
+        el('p', {}, 'Je hebt alles gehad. ', count === route.length ? 'Alles staat in je kar.' : `${count} van ${route.length} producten staan in je kar.`),
+        ...(count > 0 ? [checkout] : []), status, reset];
     }
     return [
       el('h1', { tabIndex: -1 }, 'Jouw route'),
+      progress,
       ...top,
       link('winkel.html', 'instore-link', 'Niet gevonden? Vraag hulp'),
-      el('ol', { className: 'route-list' }, ...route.map((item, i) => current(i === position, el('li',
-        { className: i < position ? 'is-done' : i === position ? 'is-now' : '' },
+      el('ol', { className: 'route-list' }, ...route.map((item, i) => current(i === index, el('li',
+        { className: i < index || inCart.has(item.id) ? 'is-done' : i === index ? 'is-now' : '' },
         productPhoto(document, item.id),
-        el('span', {}, item.name, ...(i < position ? [el('span', { className: 'visually-hidden' }, ' (gehad)')] : []), el('small', {}, `Gang ${item.aisle}, rek ${item.shelf}`)),
+        el('span', {}, item.name, ...(i < index || inCart.has(item.id) ? [el('span', { className: 'visually-hidden' }, ' (gehad)')] : []), el('small', {}, `Gang ${item.aisle}, rek ${item.shelf}`)),
         el('span', {}, `${item.quantity}×`))))),
       ...(line ? [back('instore-link')] : []),
     ];
