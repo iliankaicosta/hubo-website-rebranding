@@ -412,11 +412,21 @@ export function initPlanner({ document, data, search = '', container }) {
         const sized = state.sizesStarted && parseMeters(state.width) && parseMeters(state.height);
         const [w, h] = sized ? [parseMeters(state.width), parseMeters(state.height)] : [400, 250];
         const list = el('ul', { className: 'level-compare' });
-        LEVELS.forEach((level) => {
+        // The bar shows the longest time of each level against the longest level (days count as 8 hours).
+        const minutes = (time) => {
+          const [, amount, unit] = time.match(/(\d+)\s*(uur|minuten|dag(?:en)?)$/);
+          return Number(amount) * (unit === 'uur' ? 60 : unit === 'minuten' ? 1 : 480);
+        };
+        const longest = Math.max(...LEVELS.map((level) => minutes(levelPlan(id, level).time)));
+        LEVELS.forEach((level, i) => {
           const { time, note } = levelPlan(id, level);
           const count = buildMaterials(id, w, h, data, level).lines.length;
-          const li = el('li', { className: level === state.level ? 'is-current' : '' }, el('strong', {}, level), el('span', { className: 'level-time' }, time), el('span', {}, `${count} producten`), el('span', { className: 'level-note-text' }, note));
+          const bar = el('span', { className: 'level-bar' });
+          bar.style.setProperty('--bar', `${Math.round((minutes(time) / longest) * 100)}%`);
+          const text = el('span', { className: 'level-note-text', hidden: level !== state.level }, note);
+          const li = el('li', { className: level === state.level ? 'is-current' : '' }, el('strong', {}, level), el('span', { className: 'level-time' }, time), bar, el('span', {}, `${count} producten`), text);
           li.dataset.level = level;
+          li.dataset.step = String(i + 1);
           if (level === state.level) li.setAttribute('aria-current', 'true');
           list.append(li);
         });
@@ -429,7 +439,7 @@ export function initPlanner({ document, data, search = '', container }) {
         const meta = el('p', { className: 'meta' }, `Niveau van deze klus: ${p.level}. `);
         if (state.level) meta.append('Geschatte tijd voor jou: ', el('strong', {}, levelPlan(p.id, state.level).time), '.');
         else meta.append(`Geschatte tijd: ${p.estimatedTime}.`);
-        summary.append(el('p', {}, p.description), meta, levelCompare(p.id));
+        summary.append(levelCompare(p.id), el('p', {}, p.description), meta);
         if (state.level && LEVELS.indexOf(state.level) < LEVELS.indexOf(p.level)) {
           summary.append(el('p', { className: 'level-note' }, `Deze klus is ${p.level}. Een adviseur helpt je graag extra.`));
         }

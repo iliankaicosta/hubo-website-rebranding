@@ -856,6 +856,10 @@ body.has-appointment { overflow: hidden; }
 .planner-app .planner fieldset { display: grid; gap: 10px; }
 .planner-app .planner legend { float: left; width: 100%; }
 .planner-app .planner legend.visually-hidden { float: none; width: 1px; }
+.planner-app .planner fieldset:has(input[name="niveau"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.planner-app .planner fieldset:has(input[name="niveau"]) legend { grid-column: 1 / -1; }
+.planner-app .planner fieldset:has(input[name="niveau"]) .choice { flex-direction: column; justify-content: center; gap: 4px; min-height: 72px; padding: 8px 4px; text-align: center; }
+.planner-app .planner fieldset:has(input[name="niveau"]) .choice label { justify-content: center; padding: 0; font-size: 0.9375rem; }
 .planner-app .choice { position: relative; box-sizing: border-box; gap: 12px; min-height: 56px; padding: 0 14px; background: var(--color-white); border: 2px solid var(--color-blue-20); border-radius: 10px; transition: background-color .2s, border-color .2s; }
 .planner-app .choice:hover { border-color: var(--color-blue); }
 .planner-app .choice:has(input:checked) { background: var(--color-blue-10); border-color: var(--color-blue); }
@@ -919,16 +923,21 @@ body.has-appointment { overflow: hidden; }
 
 /* Phones and tablets: room on top, the rail as a row, the panel scrolls below. */
 @media (max-width: 899px) {
-  .planner-app .planner { grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(40svh + 116px + 76px) minmax(0, 1fr); }
-  .planner-app .planner-columns { grid-column: 1; grid-row: 2; flex-wrap: nowrap; padding: 20px 16px 120px; }
+  .planner-app:has(.planner) { overflow: visible; }
+  .planner-app main { display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: 120px; background: var(--color-white); }
+  .planner-app .planner, .planner-app .planner-columns, .planner-app .planner-side { display: contents; }
+  .planner-app .planner-main { padding: 20px 16px 0; }
+  .planner-app .planner-advisor { margin: 20px 16px 0; }
+  .planner-app .is-sizes .planner-main > * { margin-inline: 16px; }
+  .planner-app .is-sizes .planner-main > h2 { margin-top: 20px; }
   .planner-app .planner-main, .planner-app .planner-side { flex: none; }
   .planner-app .is-sizes .size-row { margin-bottom: 4px; }
-  .planner-app .planner-stage { right: 0; bottom: auto; height: calc(40svh + 116px); display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 8px; box-sizing: border-box; padding-bottom: 8px; background: var(--color-white); }
+  .planner-app .planner-stage { position: sticky; top: 0; z-index: 3; order: -2; right: auto; bottom: auto; height: calc(40svh + 116px); display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 8px; box-sizing: border-box; padding-bottom: 8px; background: var(--color-white); }
   .planner-app .planner-stage .room-panel { display: contents; }
   .planner-app .planner-stage .room-stage { position: relative; inset: auto; flex: 1 0 100%; height: 40svh; min-height: 40svh; }
-  .planner-app .planner-rail { top: calc(40svh + 116px); left: 0; right: 0; bottom: auto; width: auto; height: 76px; flex-direction: row; gap: 2px; padding: 6px; overflow: hidden; border-left: 0; border-bottom: 1px solid var(--color-blue-10); }
+  .planner-app .planner-rail { position: static; order: -1; flex: none; width: auto; height: 76px; flex-direction: row; gap: 2px; padding: 6px; overflow: hidden; border-left: 0; border-bottom: 1px solid var(--color-blue-10); }
   .planner-app .planner-rail button { flex: 1 1 0; justify-content: center; gap: 2px; min-height: 44px; padding: 4px 0; font-size: 0.75rem; }
-  .planner-app:has(.planner) .site-header.site-header { top: 8px; left: 8px; gap: 4px; padding: 0 0 0 10px; }
+  .planner-app:has(.planner) .site-header.site-header { position: relative; top: auto; left: auto; gap: 4px; padding: 0 0 0 10px; border-radius: 0; }
   .planner-app:has(.planner) .site-header.site-header img { height: 24px; }
   .planner-app .planner-price { top: 8px; right: 8px; min-height: 48px; padding: 4px 10px; }
   .planner-app .planner-price strong { font-size: 1.125rem; }
@@ -940,7 +949,7 @@ body.has-appointment { overflow: hidden; }
   .planner-app .planner-view button, .planner-app .planner-stage .room-turn { width: 44px; height: 44px; }
   .planner-app .planner-stage .paint-colors button[data-paint] { width: 40px; height: 40px; }
   .planner-app .planner-stage .paint-colors button[data-paint]::before { width: 28px; height: 28px; }
-  .planner-app .planner-save { position: absolute; right: 8px; left: auto; top: 112px; min-width: 44px; height: 44px; margin: 0; padding: 0; }
+  .planner-app .planner-save { position: absolute; right: 8px; left: auto; bottom: 124px; top: auto; min-width: 44px; height: 44px; margin: 0; padding: 0; }
   .planner-app .planner-save span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .planner-app .planner-stage .paint-colors { display: grid; grid-template-columns: repeat(5, 40px); gap: 0; padding: 2px; }
   .planner-app .planner-stage .paint-more { grid-column: 1 / -1; }
@@ -1019,10 +1028,17 @@ body.has-appointment { overflow: hidden; }
 .home-app .home-advice p { margin: 14px 0 26px; max-width: 34rem; font-size: 1.125rem; }
 .home-app .home-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 24px; color: var(--color-white); background: var(--color-blue); font-family: var(--font-heading); font-weight: 900; font-size: 1.0625rem; text-decoration: none; border-radius: 8px; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
 .home-app .home-btn:hover { transform: translateY(-2px); }
-.home-app .home-advice img { display: block; width: min(230px, 60%); height: auto; background: var(--color-white); border-radius: 14px; }
+.home-app .home-advice { align-items: start; }
+.home-app .home-experts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.home-app .home-experts li { display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 14px; align-items: center; padding: 12px; background: var(--color-white); border-radius: 14px; }
+.home-app .home-experts img { grid-row: 1 / 3; display: block; width: 72px; height: 72px; object-fit: cover; background: var(--color-blue-10); border-radius: 50%; }
+.home-app .home-experts strong { align-self: end; color: var(--color-blue); font-family: var(--font-heading); font-size: 1.125rem; }
+.home-app .home-experts span { align-self: start; font-size: 0.9375rem; }
 @media (min-width: 40em) {
-  .home-app .home-advice { grid-template-columns: minmax(0, 1fr) auto; }
-  .home-app .home-advice img { width: min(230px, 32vw); }
+  .home-app .home-experts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .home-app .home-experts li { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 20px 12px; }
+  .home-app .home-experts img { grid-row: auto; width: 96px; height: 96px; }
+  .home-app .home-experts strong, .home-app .home-experts span { align-self: auto; }
 }
 @media (min-width: 48em) {
   .home-app .home-projects-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1227,11 +1243,23 @@ body.has-appointment { overflow: hidden; }
 .instore h2.route-done { margin: 8px 0 0; font-size: 2rem; line-height: 1.15; color: var(--color-blue); }
 
 /* Plan per level (US-03.15): three compact cards side by side. */
-.level-compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0; padding: 0; list-style: none; font-size: 0.8125rem; }
+.level-compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 6px; margin: 12px 0; padding: 0; list-style: none; font-size: 0.875rem; }
 .level-compare li { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px; background: var(--color-white); border: 2px solid var(--color-blue-20); border-radius: 4px; overflow-wrap: anywhere; }
 .level-compare li.is-current { background: var(--color-blue-10); border-color: var(--color-blue); }
 .savings-badge { justify-self: start; padding: 2px 10px; font-size: 0.8125rem; font-weight: 700; color: var(--color-white); background: var(--color-blue); border: 2px solid var(--color-white); border-radius: 999px; }
 @media (max-width: 47.99em) { .level-compare { grid-template-columns: minmax(0, 1fr); } }
+.level-compare li { position: relative; padding-left: 52px; }
+.level-compare li::before { content: attr(data-step); position: absolute; top: 8px; left: 8px; display: grid; place-items: center; width: 32px; height: 32px; color: var(--color-white); background: var(--color-blue); border-radius: 50%; font-family: var(--font-heading); font-weight: 900; }
+.level-compare li[data-step="2"] { margin-top: 0; }
+.level-bar { display: block; height: 8px; background: var(--color-blue-10); border-radius: 999px; overflow: hidden; }
+.level-bar::before { content: ""; display: block; width: var(--bar, 0%); height: 100%; background: var(--color-blue); border-radius: 999px; }
+.level-note-text { margin-top: 4px; }
+@media (min-width: 48em) {
+  .level-compare li { padding: 44px 8px 8px; }
+  .level-compare li[data-step="1"] { min-height: 9rem; }
+  .level-compare li[data-step="2"] { min-height: 7.5rem; }
+  .level-compare li[data-step="3"] { min-height: 6rem; }
+}
 .level-compare strong, .project-summary .meta strong { color: var(--color-blue); font-weight: 700; }
 .level-compare .level-time { font-weight: 700; }
 

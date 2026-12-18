@@ -212,12 +212,12 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
       el('h1', {}, `Jouw klusplan: ${project.name.replace(/^Een /, '').toLowerCase()}`),
       el('ul', { className: 'plan-chips' }, ...chips.map((chip) => el('li', {}, chip))),
       el('p', { className: 'plan-edit' }, el('a', { href: editHref }, 'Wijzig mijn antwoorden')),
+      savingsSection(plan.level, total),
       el('div', { className: 'plan-overview' }, visual(plan), side(total, advisor)),
       materialsSection(lines, total),
       stepsSection(project.steps, level, advisor),
       helpSection(advisor),
       storeSection(store),
-      savingsSection(plan.level, total),
       plannerLink('Terug naar de klusplanner'),
     ];
   }

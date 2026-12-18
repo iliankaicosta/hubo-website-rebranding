@@ -339,7 +339,7 @@ Test cases:
 **PRD:** §2 · **Status:** In review · **Ronde:** Ronde 6 (T5) (feedback Ilian 2026-12-18, punt 4)
 
 Acceptatiecriteria:
-- [x] In elke stap staat een ronde foto-knop "Vraag <voornaam>" van de adviseur van de gekozen klus, rechtsonder en zonder de knoppen Volgende en Terug te bedekken.
+- [x] In elke stap staat een ronde foto-knop "Vraag <voornaam>" van de adviseur van de gekozen klus, rechtsonder en zonder de knoppen Volgende en Terug te bedekken. Op de gsm staat Opslaan rechtsonder in de kamer en scrolt de kop mee (feedback 2026-12-18 b).
 - [x] De knop opent een pop-up (bottom sheet op gsm) met de spraakbalk en 2 tot 4 tips die live meeveranderen met klus, niveau, kleur en maten, een link "Laat je helpen in de winkel" en een knop "Sluiten".
 - [x] Een rode stip toont nieuw advies; Escape en Sluiten sluiten de pop-up en geven de focus terug; de kleurdialoog sluit de pop-up.
 
@@ -370,12 +370,12 @@ Test cases:
 **PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5)
 
 Acceptatiecriteria:
-- [x] Onderaan Mijn klusplan staat een blauwe kaart met het percentage minder uitgeven, de besparing in geld en tijd en een balk.
+- [x] Bovenaan Mijn klusplan (direct onder de chips en 'Wijzig mijn antwoorden', feedback 2026-12-18 b) staat een blauwe kaart met het percentage minder uitgeven, de besparing in geld en tijd en een balk.
 - [x] De berekening volgt het niveau (Beginner 30% overkoop en 3 extra ritten, Gemiddeld 20% en 2, Gevorderd 10% en 1) en is duidelijk als voorbeeldberekening gemarkeerd.
 
 Test cases:
 - TC-03.16.a: Gegeven een totaal en niveau, dan geeft `planSavings` besparing, percentage en minuten (onbekend niveau telt als Gemiddeld).
-- TC-03.16.b: Gegeven een plan, dan staat de sectie als laatste blok voor de terug-link, met percentage, geld, tijd en disclaimer van dat niveau.
+- TC-03.16.b: Gegeven een plan, dan staat de sectie direct na de wijzig-link en vóór het overzicht, met percentage, geld, tijd en disclaimer van dat niveau.
 - TC-03.16.c: Gegeven de stijlen, dan is het percentage groot en staan er geen vaste kleuren buiten :root.
 (Tests: `tests/savings.test.js`.)
 
@@ -384,6 +384,7 @@ Test cases:
 **PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5)
 
 Acceptatiecriteria:
+- [x] In stap 1 staat het lijstje direct onder de niveaukeuze (drie naast elkaar), met stapnummer en tijdbalkje; alleen de uitleg van het gekozen niveau is open (feedback 2026-12-18 b).
 - [x] In stap 1 vergelijkt een lijstje drie niveaus (Beginner, Gemiddeld, Gevorderd) met tijd, aantal producten en een korte toelichting; het gekozen niveau is gemarkeerd en "Geschatte tijd voor jou" volgt live.
 - [x] Prijs bovenaan, Mijn klusplan (lijst, totaal, tijd-chip) en In de winkel gebruiken de lijst van het gekozen niveau; Gemiddeld is de basislijst.
 
