@@ -49,6 +49,21 @@ Zelfde werkwijze: eerst een rode test (een test die nog faalt) in een eigen comm
 5. Geen Kerstmis of andere feestdag kiesbaar bij "Maak een afspraak".
 6. Administratie: statussen van oude stories die nog "In review" staan nalopen. Goedgekeurd en af wordt "Klaar"; een story met een open vinkje benoemen we apart. Storymap bijwerken.
 
+## Wijziging van 2026-12-18 (akkoord Ilian)
+Na de eerste stories kwam er nieuwe feedback over de planner en de home (zie `feedback.md`, 18 december). Story 3 (extra iPhone-scan) en delen van story 5 (opruimen) vallen weg ten gunste van deze blokken, in deze volgorde:
+
+| Blok | Wat | Omvang |
+| --- | --- | --- |
+| A | Gsm: voordelen onder de hero kleiner en naast elkaar; planner-indeling zodat het paneel de 3D-kamer niet bedekt | klein tot middel |
+| B | Home: "Begin bij een kleur" vervangen door voorbeeldprojecten die je met het klusplan uitvoert | middel |
+| C | Kleurkiezer: pop-up met scrollbare lijst (naam en code), vijf snelkeuzes blijven | middel |
+| D | Plan per niveau (Beginner, Gemiddeld, Gevorderd): andere tijd en ander materiaal | middel tot groot |
+| E | Adviseur prominenter, met tips voor jouw klus in de pop-up | groot |
+| F | Besparing op het einde van Mijn klusplan (voorbeeldcijfers, duidelijk als voorbeeld) | middel |
+| G | Toegankelijkheid (US-01.5) en controle op gsm | middel |
+
+Vervalt eerst: F, dan E, dan D. G blijft.
+
 ## Feedback uit de vorige demo die hier is verwerkt
 - Alles wat naar T5 was doorgeschoven: scanner, "in je kar", iPhone-scan, toegankelijkheid.
 - De reviewpunten van de designronde (poster, foto's, tests, CSS): story 5.
