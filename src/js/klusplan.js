@@ -186,6 +186,7 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
     bar.setAttribute('aria-label', `${s.percent} procent minder uitgeven (voorbeeld)`);
     bar.style.setProperty('--percent', `${s.percent}%`);
     return el('section', { className: 'plan-savings' },
+      el('span', { className: 'savings-badge' }, 'Voorbeeld'),
       el('h2', {}, 'Dit bespaar je met je klusplan'),
       el('div', { className: 'savings-main' },
         el('p', { className: 'savings-percent' }, `${s.percent}%`),

@@ -7,6 +7,7 @@ const owner = (storage) => getStoredProfileId(storage) ?? 'gast';
 const keyFor = (storage) => `hubo-plan:${owner(storage)}`;
 const draftKeyFor = (storage) => `hubo-draft:${owner(storage)}`;
 const isSize = (value) => typeof value === 'number' && value >= MIN_CM && value <= MAX_CM;
+const LEVELS = ['Beginner', 'Gemiddeld', 'Gevorderd'];
 const text = (value) => (typeof value === 'string' ? value : '');
 
 function save(key, storage, value) {
@@ -21,7 +22,7 @@ function save(key, storage, value) {
 function parse({ project, width, height, answer3, answer4, level, color }) {
   getStepQuestions(project); // throws for an unknown project
   if (!isSize(width) || !isSize(height)) return null;
-  return { project, width, height, answer3: text(answer3), answer4: text(answer4), level: text(level), ...(isPaintColor(color) && { color }) };
+  return { project, width, height, answer3: text(answer3), answer4: text(answer4), level: LEVELS.includes(level) ? level : '', ...(isPaintColor(color) && { color }) };
 }
 
 export const savePlan = (storage, plan) => save(keyFor, storage, plan);
