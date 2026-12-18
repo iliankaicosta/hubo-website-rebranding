@@ -256,8 +256,17 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .store-toggle::before { content: ""; width: 28px; height: 28px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h3l2.5 12h11L21 7H6'/%3E%3Ccircle cx='9' cy='20' r='1.5'/%3E%3Ccircle cx='17' cy='20' r='1.5'/%3E%3C/svg%3E") center / contain no-repeat; }
 .store-panel { display: none; flex-direction: column; gap: 8px; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 10px; }
 .store-panel.is-open { position: absolute; top: 100%; left: 16px; z-index: 15; display: flex; box-sizing: border-box; width: min(20rem, calc(100% - 32px)); }
-.store-panel a { display: flex; align-items: center; min-height: 48px; color: var(--color-blue); font-weight: 700; }
-.store-title { margin: 0; font-weight: 700; color: var(--color-blue); }
+.store-link { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "icon name" "icon hint"; column-gap: 12px; align-items: center; box-sizing: border-box; min-height: 64px; padding: 10px 12px; color: var(--color-blue); font-weight: 700; text-decoration: none; background: var(--color-paper); border-radius: 10px; }
+.store-link::before { content: ""; grid-area: icon; width: 44px; height: 44px; background-color: var(--color-blue); mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9v6M12 9v6M16 9v6'/%3E%3C/svg%3E") center / 24px no-repeat; }
+.store-link-route::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z'/%3E%3Ccircle cx='12' cy='11' r='2'/%3E%3C/svg%3E"); }
+.store-link-expert::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E"); }
+.store-link::after { content: attr(data-hint); grid-area: hint; font-size: 0.875rem; font-weight: 400; line-height: 1.3; }
+.store-link:hover { background-color: var(--color-blue-10); }
+.store-link:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+.store-link-scan:hover { background-color: var(--color-blue); filter: brightness(1.15); }
+.store-link-scan { min-height: 80px; color: var(--color-white); background-color: var(--color-blue); }
+.store-link-scan::before { background-color: var(--color-white); }
+.store-title { margin: 0 0 2px; font-size: 1.125rem; font-weight: 700; color: var(--color-blue); }
 .store-note { margin: 0; font-size: 0.875rem; }
 
 /* Size rows in step 2: label with the typed value on top, slider below. No box around the row. */
