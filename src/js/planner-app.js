@@ -93,7 +93,7 @@ export function createAppScreen(document, { room, state, data, check, allowedSte
     const known = current.project && current.sizesStarted && !check(2);
     price.hidden = !known;
     amount.textContent = known
-      ? `€ ${buildMaterials(current.project, parseMeters(current.width), parseMeters(current.height), data).total.toFixed(2).replace('.', ',')}`
+      ? `€ ${buildMaterials(current.project, parseMeters(current.width), parseMeters(current.height), data, current.level).total.toFixed(2).replace('.', ',')}`
       : '';
     const scan = room.element.querySelector('.room-scan');
     if (scan) scan.hidden = current.step !== 2;

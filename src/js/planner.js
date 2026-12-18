@@ -5,7 +5,7 @@ import { createAppScreen } from './planner-app.js';
 import { savePlan, loadPlan, saveDraft, loadDraft, clearDraft } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { isPaintColor } from './paint-colors.js';
-import { validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
+import { levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
 const UNIT_TEXT = { liter: 'liter verf', pak: 'pakken laminaat', bevestiging: 'bevestigingen', m2: 'm² tegels' };
@@ -330,14 +330,28 @@ export function initPlanner({ document, data, search = '', container }) {
       (recognised ? match.projects : data.projects).forEach((p) => select.append(el('option', { value: p.id, selected: p.id === state.project }, p.name)));
       const summary = el('div', { className: 'project-summary' });
       summary.setAttribute('aria-live', 'polite');
+      const levelCompare = (id) => {
+        const sized = state.sizesStarted && parseMeters(state.width) && parseMeters(state.height);
+        const [w, h] = sized ? [parseMeters(state.width), parseMeters(state.height)] : [400, 250];
+        const list = el('ul', { className: 'level-compare' });
+        LEVELS.forEach((level) => {
+          const { time, note } = levelPlan(id, level);
+          const count = buildMaterials(id, w, h, data, level).lines.length;
+          const li = el('li', { className: level === state.level ? 'is-current' : '' }, el('strong', {}, level), el('span', { className: 'level-time' }, time), el('span', {}, `${count} producten`), el('span', { className: 'level-note-text' }, note));
+          li.dataset.level = level;
+          if (level === state.level) li.setAttribute('aria-current', 'true');
+          list.append(li);
+        });
+        return list;
+      };
       const showSummary = () => {
         summary.replaceChildren();
         const p = data.projects.find((x) => x.id === state.project);
         if (!p) return;
-        summary.append(
-          el('p', {}, p.description),
-          el('p', { className: 'meta' }, `Niveau van deze klus: ${p.level}. Geschatte tijd: ${p.estimatedTime}.`)
-        );
+        const meta = el('p', { className: 'meta' }, `Niveau van deze klus: ${p.level}. `);
+        if (state.level) meta.append('Geschatte tijd voor jou: ', el('strong', {}, levelPlan(p.id, state.level).time), '.');
+        else meta.append(`Geschatte tijd: ${p.estimatedTime}.`);
+        summary.append(el('p', {}, p.description), meta, levelCompare(p.id));
         if (state.level && LEVELS.indexOf(state.level) < LEVELS.indexOf(p.level)) {
           summary.append(el('p', { className: 'level-note' }, `Deze klus is ${p.level}. Een adviseur helpt je graag extra.`));
         }
@@ -363,6 +377,7 @@ export function initPlanner({ document, data, search = '', container }) {
           state.level = level;
           showSummary();
           showAdvisor();
+          app?.update();
         });
         levelSet.append(el('div', { className: 'choice' }, radio, el('label', { htmlFor: id }, level)));
       });

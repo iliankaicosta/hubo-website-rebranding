@@ -249,7 +249,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
         link('klusplanner.html', 'btn-primary', 'Maak je klusplan'));
       return;
     }
-    const { lines, total } = buildMaterials(plan.project, plan.width, plan.height, data);
+    const { lines, total } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level);
     root.replaceChildren(...(['#route', '#scan'].includes(window.location.hash) ? routeScreen(lines) : expertScreen(plan, lines, total)));
   }
 

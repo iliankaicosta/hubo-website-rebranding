@@ -1199,3 +1199,10 @@ body.has-appointment { overflow: hidden; }
 .route-bar { height: 6px; background: var(--color-blue-20); border-radius: 999px; overflow: hidden; }
 .route-bar span { display: block; height: 100%; background: var(--color-blue); border-radius: 999px; }
 .instore h2.route-done { margin: 8px 0 0; font-size: 2rem; line-height: 1.15; color: var(--color-blue); }
+
+/* Plan per level (US-03.15): three compact cards side by side. */
+.level-compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0; padding: 0; list-style: none; font-size: 0.8125rem; }
+.level-compare li { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px; background: var(--color-white); border: 2px solid var(--color-blue-20); border-radius: 4px; overflow-wrap: anywhere; }
+.level-compare li.is-current { background: var(--color-blue-10); border-color: var(--color-blue); }
+.level-compare strong, .project-summary .meta strong { color: var(--color-blue); font-weight: 700; }
+.level-compare .level-time { font-weight: 700; }

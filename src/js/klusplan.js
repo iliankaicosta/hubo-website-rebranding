@@ -1,5 +1,5 @@
 // Page "Mijn klusplan" (US-03.5): summary of the answers and the material list.
-import { buildMaterials, formatMeters } from './planner-logic.js';
+import { buildMaterials, levelPlan, formatMeters } from './planner-logic.js';
 import { loadPlan } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { createRoomPanel } from './panel.js';
@@ -180,9 +180,9 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
     const project = data.projects.find((p) => p.id === plan.project);
     const advisor = data.advisors.find((a) => a.id === project.advisorId);
     const store = data.stores.find((s) => s.id === advisor.storeId);
-    const { lines, total, areaM2 } = buildMaterials(plan.project, plan.width, plan.height, data);
+    const { lines, total, areaM2 } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level);
     const level = plan.level || 'Beginner';
-    const chips = [`${areaM2.toFixed(1).replace('.', ',')} m²`, plan.answer3, plan.answer4, level].filter(Boolean);
+    const chips = [`${areaM2.toFixed(1).replace('.', ',')} m²`, plan.answer3, plan.answer4, level, plan.level && levelPlan(plan.project, plan.level).time].filter(Boolean);
     return [
       el('h1', {}, `Jouw klusplan: ${project.name.replace(/^Een /, '').toLowerCase()}`),
       el('ul', { className: 'plan-chips' }, ...chips.map((chip) => el('li', {}, chip))),

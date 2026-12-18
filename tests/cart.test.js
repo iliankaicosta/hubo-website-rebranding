@@ -193,7 +193,7 @@ describe('US-05.5: progress on the route screen', () => {
     const w = await route({ cart: { ids: ['p07'], total: 3 } });
     expect(text(w, '.route-progress')).toBe('1 van 3 in je kar');
     w.document.querySelector('header button[data-profile="karim"]').click();
-    expect(text(w, '.route-progress')).toBe('0 van 4 in je kar');
+    expect(text(w, '.route-progress')).toBe('0 van 3 in je kar');
     w.document.querySelector('header button[data-profile="jeroen"]').click();
     expect(text(w, '.route-progress')).toBe('1 van 3 in je kar');
   });

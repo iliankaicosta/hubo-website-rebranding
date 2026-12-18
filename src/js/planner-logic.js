@@ -131,13 +131,51 @@ const MATERIAL_RULES = {
 
 const toCents = (amount) => Math.round(amount * 100) / 100;
 
-export function buildMaterials(projectId, widthCm, heightCm, mockdata) {
+// Per level: Beginner buys extra of some products, Gevorderd skips some. Gemiddeld is the basic list.
+const LEVEL_MATERIALS = {
+  'muur-schilderen': { Beginner: { extra: { p03: 1, p04: 1, p05: 1 } }, Gevorderd: { drop: ['p04', 'p05'] } },
+  'laminaat-leggen': { Beginner: { extra: { p06: 1, p07: 1, p08: 1 } }, Gevorderd: { drop: ['p08'] } },
+  'rek-ophangen': { Beginner: { extra: { p10: 1 } }, Gevorderd: { drop: ['p10'] } },
+  'badkamer-betegelen': { Beginner: { extra: { p12: 1, p13: 1, p14: 1 } }, Gevorderd: { drop: ['p14'] } },
+};
+
+const LEVEL_PLANS = {
+  'muur-schilderen': {
+    Beginner: { time: '5 tot 7 uur', note: 'Extra afplaktape, afdekfolie en een tweede roller, en meer tijd om rustig af te plakken.' },
+    Gemiddeld: { time: '3 tot 5 uur', note: 'De basislijst: verf, voorstrijk, roller, afplaktape en afdekfolie.' },
+    Gevorderd: { time: '2 tot 4 uur', note: 'Zonder afplaktape en afdekfolie: je werkt met een vaste hand.' },
+  },
+  'laminaat-leggen': {
+    Beginner: { time: '1 tot 2 dagen', note: 'Een extra pak, extra ondervloer en extra plinten voor zaagfouten en reserve.' },
+    Gemiddeld: { time: '1 dag', note: 'De basislijst: laminaat, ondervloer en plinten.' },
+    Gevorderd: { time: '5 tot 7 uur', note: 'Zonder nieuwe plinten: je hergebruikt de bestaande.' },
+  },
+  'rek-ophangen': {
+    Beginner: { time: '2 tot 3 uur', note: 'Een tweede set schroeven en pluggen voor als een gat mislukt.' },
+    Gemiddeld: { time: '1 tot 2 uur', note: 'De basislijst: wandrek en een set schroeven en pluggen.' },
+    Gevorderd: { time: '45 tot 60 minuten', note: 'Alleen het rek: je gebruikt je eigen schroeven en pluggen.' },
+  },
+  'badkamer-betegelen': {
+    Beginner: { time: '2 tot 3 dagen', note: 'Extra lijm, voegmortel en tegelkruisjes, en meer tijd om rustig te leggen.' },
+    Gemiddeld: { time: '1 tot 2 dagen', note: 'De basislijst: tegels, lijm, voegmortel en tegelkruisjes.' },
+    Gevorderd: { time: '1 dag', note: 'Zonder tegelkruisjes: je legt op het oog met je waterpas.' },
+  },
+};
+
+export function levelPlan(projectId, level) {
+  const plan = LEVEL_PLANS[projectId]?.[level];
+  if (!plan) throw new Error(`Onbekend project of niveau: ${projectId} / ${level}`);
+  return { ...plan };
+}
+
+export function buildMaterials(projectId, widthCm, heightCm, mockdata, level) {
   const rules = MATERIAL_RULES[projectId];
   if (!rules) throw new Error(`Onbekend project: ${projectId}`);
+  const { extra = {}, drop = [] } = LEVEL_MATERIALS[projectId][level] ?? {};
   const size = { widthCm, heightCm, area: (widthCm * heightCm) / 10000 };
-  const lines = Object.entries(rules).map(([id, rule]) => {
+  const lines = Object.entries(rules).filter(([id]) => !drop.includes(id)).map(([id, rule]) => {
     const { name, price, aisle, shelf, stock } = mockdata.products.find((p) => p.id === id);
-    const quantity = rule(size);
+    const quantity = rule(size) + (extra[id] ?? 0);
     return { id, name, quantity, unitPrice: price, lineTotal: toCents(quantity * price), aisle, shelf, stock };
   });
   return { lines, total: toCents(lines.reduce((sum, line) => sum + line.lineTotal, 0)), areaM2: size.area };

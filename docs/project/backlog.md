@@ -351,6 +351,20 @@ Test cases:
 - TC-02.6.c: Gegeven de home, dan zijn er vier klustegels en linkt elke tegel naar de planner met die klus.
 - TC-02.6.d: Gegeven de kleur Oker in de rij, wanneer ik die volg, dan opent de planner op muur schilderen met Oker gekozen.
 
+### US-03.15: Plan per niveau
+**Als** klusser **wil ik** zien wat mijn niveau verandert aan tijd en materiaal, **zodat ik** een plan krijg dat bij mij past.
+**PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5)
+
+Acceptatiecriteria:
+- [x] In stap 1 vergelijkt een lijstje drie niveaus (Beginner, Gemiddeld, Gevorderd) met tijd, aantal producten en een korte toelichting; het gekozen niveau is gemarkeerd en "Geschatte tijd voor jou" volgt live.
+- [x] Prijs bovenaan, Mijn klusplan (lijst, totaal, tijd-chip) en In de winkel gebruiken de lijst van het gekozen niveau; Gemiddeld is de basislijst.
+
+Test cases:
+- TC-03.15.a: Gegeven een project, dan geven `buildMaterials` en `levelPlan` per niveau een andere lijst en tijd (Beginner meer, Gevorderd minder).
+- TC-03.15.b: Gegeven stap 1, wanneer ik een niveau kies, dan verschuift de markering en verandert de tijd en de prijs.
+- TC-03.15.c: Gegeven een plan met niveau, dan tonen Mijn klusplan en In de winkel de lijst van dat niveau.
+(Tests: `tests/plan-per-level.test.js`.)
+
 ### US-03.14: Mijn klusplan in het nieuwe design
 **Als** klusser **wil ik** mijn plan zien als een overzicht van mijn kamer met de prijs ernaast, **zodat ik** in één blik weet wat het wordt.
 **PRD:** §2 · **Status:** Klaar · **Ronde:** designronde, fase 2 (voorstel, scherm overzicht)

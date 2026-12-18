@@ -79,24 +79,24 @@ describe('the page in-de-winkel.html', () => {
 });
 
 describe('which plan is shown', () => {
-  const total = (project, width, height) => buildMaterials(project, width, height, data).total.toFixed(2).replace('.', ',');
+  const total = (project, width, height, level) => buildMaterials(project, width, height, data, level).total.toFixed(2).replace('.', ',');
 
   it('shows the saved plan of the active profile when there is one', async () => {
     const w = await open({ profile: 'karim', plan: savedPlan });
-    expect(flat(main(w).textContent)).toContain(total('muur-schilderen', 500, 250));
+    expect(flat(main(w).textContent)).toContain(total('muur-schilderen', 500, 250, 'Beginner'));
   });
 
   it('TC-05.1.e: without a saved plan, ?profiel=karim shows the example plan of Karim', async () => {
     const w = await open({ search: '?profiel=karim' });
     expect(w.localStorage.getItem('hubo-profile')).toBe('karim');
     expect(flat(main(w).textContent)).toMatch(/betegelen/i);
-    expect(flat(main(w).textContent)).toContain(total('badkamer-betegelen', 300, 250));
+    expect(flat(main(w).textContent)).toContain(total('badkamer-betegelen', 300, 250, 'Gevorderd'));
   });
 
   it('uses the answers of a draft when the first project is not finished', async () => {
     const w = await open({ profile: 'emma' });
     expect(flat(main(w).textContent)).toMatch(/schilderen/i);
-    expect(flat(main(w).textContent)).toContain(total('muur-schilderen', 460, 260));
+    expect(flat(main(w).textContent)).toContain(total('muur-schilderen', 460, 260, 'Beginner'));
   });
 
   it('ignores an unknown profile id in the link', async () => {
@@ -126,7 +126,7 @@ describe('screen 1: show the plan to an expert', () => {
   it('TC-05.1.a: shows the heading and a summary with job, number of products and total price', async () => {
     const w = await open({ profile: 'karim' });
     expect(visible(w, 'h1').map((h) => flat(h.textContent))).toEqual(['Toon je plan aan een expert']);
-    const { lines, total } = buildMaterials('badkamer-betegelen', 300, 250, data);
+    const { lines, total } = buildMaterials('badkamer-betegelen', 300, 250, data, 'Gevorderd');
     const text = flat(main(w).textContent);
     expect(text).toMatch(/betegelen/i);
     expect(text).toContain(`${lines.length} producten`);
