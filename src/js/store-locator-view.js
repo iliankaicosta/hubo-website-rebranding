@@ -1,0 +1,149 @@
+// The store locator on "Winkels en advies" (US-04.3): a Leaflet map, a searchable list and a detail card.
+// Colors live in styles.css (marker classes); nothing here sets a color. Data never goes through innerHTML.
+import { searchStores, openStatus, routeUrl, weekHours } from './store-locator.js';
+
+const BELGIUM = { center: [50.65, 4.5], zoom: 8 };
+const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const ATTRIBUTION = '© OpenStreetMap-bijdragers';
+const STORE_ZOOM = 12;
+
+// Belgian numbers: 09 229 31 39, 015 55 78 55, 0479 12 34 56
+function formatPhone(phone) {
+  const digits = String(phone).replace(/\D/g, '');
+  if (digits.length === 10) return digits.replace(/(\d{4})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4');
+  if (/^0[2349]/.test(digits)) return digits.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/, '$1 $2 $3 $4');
+  return digits.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4');
+}
+
+export function createStoreLocator({ document, stores, partners, L, onSelect = () => {} }) {
+  const el = (tag, props = {}, ...children) => {
+    const node = document.createElement(tag);
+    Object.assign(node, props);
+    node.append(...children);
+    return node;
+  };
+  const byId = new Map(stores.map((store) => [store.id, store]));
+
+  const markers = new Map();
+  let map = null;
+  let partnerLayer = null;
+  let selectedId = null;
+
+  // List with search
+  const items = new Map(stores.map((store) => {
+    const button = el('button', { type: 'button', className: 'store-item' },
+      el('strong', {}, store.name),
+      el('span', {}, `${store.street}, ${store.postalCode} ${store.city}`));
+    button.dataset.store = store.id;
+    button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', () => select(store.id));
+    return [store.id, el('li', {}, button)];
+  }));
+  const list = el('ul', { className: 'store-list' });
+  const empty = el('p', { className: 'store-empty', hidden: true }, 'Geen winkel gevonden. Probeer een andere naam of postcode.');
+  const search = el('input', { id: 'store-search', type: 'search', autocomplete: 'off' });
+  search.addEventListener('input', () => showList(searchStores(stores, search.value)));
+  function showList(found) {
+    list.replaceChildren(...found.map((store) => items.get(store.id)));
+    empty.hidden = found.length > 0;
+  }
+  showList(stores);
+
+  // Partner filter
+  const partnerToggle = el('input', { id: 'partner-toggle', type: 'checkbox', checked: true });
+  partnerToggle.addEventListener('change', showPartners);
+  function showPartners() {
+    if (!partnerLayer) return;
+    if (partnerToggle.checked) partnerLayer.addTo(map);
+    else partnerLayer.remove();
+  }
+
+  // Detail card
+  const card = el('div', { className: 'store-card' });
+  card.setAttribute('aria-live', 'polite');
+  function showCard(store) {
+    const status = openStatus(store, new Date());
+    const today = new Date().getDay();
+    const rows = weekHours(store).map((row) => {
+      const cell = (text) => (row.index === today ? el('strong', {}, text) : text);
+      return el('tr', {}, el('th', { scope: 'row' }, cell(row.day)), el('td', {}, cell(row.text)));
+    });
+    const route = el('a', { className: 'btn-primary store-route', href: routeUrl(store), target: '_blank', rel: 'noopener' }, 'Route in Google Maps');
+    const site = el('a', { className: 'store-site', href: store.url, target: '_blank', rel: 'noopener' }, 'Bekijk op hubo.be');
+    card.replaceChildren(
+      el('h3', {}, `HUBO ${store.name}`),
+      el('p', { className: `store-status ${status.open ? 'is-open' : 'is-closed'}` }, status.label),
+      el('p', {}, `${store.street}, ${store.postalCode} ${store.city}`),
+      el('p', {}, 'Tel. ', el('a', { href: `tel:+32${store.phone.replace(/^0/, '')}` }, formatPhone(store.phone))),
+      el('table', { className: 'store-hours' }, el('caption', {}, 'Openingsuren'), el('tbody', {}, ...rows)),
+      el('p', { className: 'store-actions' }, route, site)
+    );
+  }
+
+  const icon = (kind, selected) => L.divIcon({
+    className: `${kind}-marker${selected ? ' is-selected' : ''}`,
+    iconSize: selected ? [34, 34] : [24, 24],
+    html: '',
+  });
+  const tooltip = (text) => el('span', {}, text);
+
+  function select(id) {
+    const store = byId.get(id);
+    if (!store) return;
+    if (selectedId && markers.has(selectedId)) markers.get(selectedId).setIcon(icon('store', false)).setZIndexOffset?.(0);
+    selectedId = id;
+    markers.get(id)?.setIcon(icon('store', true)).setZIndexOffset?.(1000);
+    for (const [storeId, li] of items) li.firstChild.setAttribute('aria-pressed', String(storeId === id));
+    showCard(store);
+    map?.setView([store.lat, store.lon], STORE_ZOOM);
+    onSelect(store);
+  }
+
+  const mapElement = el('div', { id: 'store-map-leaflet' });
+  mapElement.setAttribute('role', 'region');
+  mapElement.setAttribute('aria-label', 'Kaart van alle HUBO-winkels in België. Kies een winkel met de lijst naast of onder de kaart.');
+
+  // The map needs its element in the page, so it starts after the section is mounted.
+  function start() {
+    if (map || !L) return;
+    map = L.map(mapElement).setView(BELGIUM.center, BELGIUM.zoom);
+    L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(map);
+    const storeLayer = L.layerGroup();
+    for (const store of stores) {
+      const marker = L.marker([store.lat, store.lon], { icon: icon('store', false), keyboard: false })
+        .bindTooltip(tooltip(store.name))
+        .on('click', () => select(store.id));
+      markers.set(store.id, marker);
+      storeLayer.addLayer(marker);
+    }
+    storeLayer.addTo(map);
+    partnerLayer = L.layerGroup();
+    for (const partner of partners) {
+      partnerLayer.addLayer(L.marker([partner.lat, partner.lon], { icon: icon('partner', false), keyboard: false })
+        .bindTooltip(tooltip(`${partner.name}, ${partner.trade} in ${partner.city} (voorbeeld)`)));
+    }
+    showPartners();
+    if (selectedId) select(selectedId);
+  }
+
+  const section = el('section', { className: 'winkel-section winkel-locator' },
+    el('h2', {}, 'Vind jouw winkel'),
+    el('div', { className: 'locator-columns' },
+      el('div', { className: 'locator-map' }, mapElement),
+      el('div', { className: 'locator-side' },
+        el('label', { htmlFor: 'store-search' }, 'Zoek op naam of postcode'),
+        search,
+        el('label', { className: 'partner-toggle', htmlFor: 'partner-toggle' }, partnerToggle, el('span', {}, 'Toon kluspartners')),
+        empty,
+        list)),
+    card,
+    el('p', { className: 'store-source' },
+      'Kaart: © OpenStreetMap-bijdragers. Winkelgegevens: hubo.be (19 december 2026). Kluspartners: voorbeeldgegevens.'));
+
+  return {
+    section,
+    select,
+    start,
+    refresh: () => map?.invalidateSize(),
+  };
+}

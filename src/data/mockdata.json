@@ -419,16 +419,16 @@
   ],
   "stores": [
     {
-      "id": "s1",
-      "name": "HUBO Voorbeeldstad",
-      "address": "Kleistraat 12, 9000 Gent",
-      "openingHours": "Ma-za 9u-18u, zondag gesloten"
+      "id": "gent-dampoort",
+      "name": "HUBO Gent Dampoort",
+      "address": "Dendermondsesteenweg 136, 9000 Gent",
+      "openingHours": "Ma-vr 9u-18u30, za 9u-18u, zo 9u-13u"
     },
     {
-      "id": "s2",
-      "name": "HUBO Proefdorp",
-      "address": "Marktlaan 45, 2800 Mechelen",
-      "openingHours": "Ma-vr 8u30-18u30, za 9u-17u, zondag gesloten"
+      "id": "mechelen",
+      "name": "HUBO Mechelen",
+      "address": "Nekkerspoelstraat 447, 2800 Mechelen",
+      "openingHours": "Ma-vr 9u-18u30, za 9u-18u, zo 9u-13u"
     }
   ],
   "advisors": [
@@ -436,7 +436,7 @@
       "id": "a1",
       "name": "Sofie",
       "expertise": "Verf en wandafwerking",
-      "storeId": "s1",
+      "storeId": "gent-dampoort",
       "role": "Adviseur verf en wandafwerking",
       "image": {
         "src": "assets/images/photos/advisor-sofie.jpg",
@@ -447,7 +447,7 @@
       "id": "a2",
       "name": "Joren",
       "expertise": "Vloeren en plinten",
-      "storeId": "s1",
+      "storeId": "gent-dampoort",
       "role": "Adviseur vloeren en plinten",
       "image": {
         "src": "assets/images/photos/advisor-joren.jpg",
@@ -458,7 +458,7 @@
       "id": "a3",
       "name": "Amina",
       "expertise": "Tegelwerk en badkamers",
-      "storeId": "s2",
+      "storeId": "mechelen",
       "role": "Adviseur tegelwerk en badkamers",
       "image": {
         "src": "assets/images/photos/advisor-amina.jpg",

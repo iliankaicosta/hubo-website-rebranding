@@ -7,6 +7,7 @@ import { JSDOM } from 'jsdom';
 const src = resolve(process.cwd(), 'src');
 const read = (file) => readFileSync(resolve(src, file), 'utf8');
 const data = JSON.parse(read('data/mockdata.json'));
+const stores = JSON.parse(read('data/stores.json'));
 const load = (file) => import(/* @vite-ignore */ resolve(src, 'js', file));
 
 const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
@@ -19,11 +20,12 @@ async function open({ profile, storage } = {}) {
   if (profile) w.localStorage.setItem('hubo-profile', profile);
   (await load('profile-menu.js')).initProfileMenu(w.document, w.localStorage, data);
   const { initWinkelPage } = await load('winkel-page.js');
-  await initWinkelPage({ document: w.document, data, storage: storage ?? w.localStorage });
+  await initWinkelPage({ document: w.document, data, storage: storage ?? w.localStorage, stores, partners: [] });
   return w;
 }
 
-const chosenStore = (w) => $(w, 'main input[name="winkel"]:checked')?.value;
+const chooseStore = (w, id) => $(w, `main ul.store-list button[data-store="${id}"]`).click();
+const chosenStore = (w) => $(w, 'main ul.store-list button[aria-pressed="true"]')?.dataset.store;
 const storeCard = (w) => flat($(w, 'main .store-card')?.textContent);
 const advisorCards = (w) => $$(w, 'main .advisor-card');
 const advisorCard = (w, id) => $(w, `main .advisor-card[data-advisor="${id}"]`);
@@ -76,7 +78,8 @@ describe('the page winkel.html', () => {
 
   it('the script starts by itself with data/mockdata.json', async () => {
     const w = windowFor();
-    const fetchMock = vi.fn(async () => ({ ok: true, json: async () => data }));
+    const files = { 'data/mockdata.json': data, 'data/stores.json': stores, 'data/partners.json': [] };
+    const fetchMock = vi.fn(async (url) => ({ ok: true, json: async () => files[url] }));
     vi.stubGlobal('window', w);
     vi.stubGlobal('document', w.document);
     vi.stubGlobal('localStorage', w.localStorage);
@@ -95,35 +98,31 @@ describe('the page winkel.html', () => {
 });
 
 describe('the store choice', () => {
-  it('offers both stores as radio buttons in a fieldset', async () => {
+  it('lists every real store as a choice button', async () => {
     const w = await open();
-    expect($$(w, 'main fieldset input[type="radio"][name="winkel"]').map((r) => r.value)).toEqual(['s1', 's2']);
+    expect($$(w, 'main ul.store-list button')).toHaveLength(stores.length);
   });
 
   it.each(data.stores)('TC-04.1.a: choosing $name shows its address and opening hours', async (store) => {
     const w = await open();
+    const real = stores.find((s) => s.id === store.id);
     const other = data.stores.find((s) => s.id !== store.id);
-    $(w, `main input[name="winkel"][value="${other.id}"]`).click();
-    $(w, `main input[name="winkel"][value="${store.id}"]`).click();
-    for (const text of [store.name, store.address, store.openingHours]) expect(storeCard(w)).toContain(text);
-    expect(storeCard(w)).not.toContain(other.address);
-  });
-
-  it('shows a drawn map with a description', async () => {
-    const w = await open();
-    const map = $(w, 'main .store-map svg[role="img"]');
-    expect(flat(map?.getAttribute('aria-label'))).not.toBe('');
+    chooseStore(w, other.id);
+    chooseStore(w, store.id);
+    for (const text of [real.street, real.postalCode, real.city]) expect(storeCard(w)).toContain(text);
+    expect(storeCard(w)).toContain(real.hours.za[1].replace(':', 'u'));
+    expect(storeCard(w)).not.toContain(stores.find((s) => s.id === other.id).street);
   });
 
   it.each([
-    [undefined, 's1'],
-    ['emma', 's1'],
-    ['jeroen', 's1'],
-    ['karim', 's2'],
+    [undefined, 'gent-dampoort'],
+    ['emma', 'gent-dampoort'],
+    ['jeroen', 'gent-dampoort'],
+    ['karim', 'mechelen'],
   ])('with profile %s the store %s is chosen at the start', async (profile, id) => {
     const w = await open({ profile });
     expect(chosenStore(w)).toBe(id);
-    expect(storeCard(w)).toContain(data.stores.find((s) => s.id === id).address);
+    expect(storeCard(w)).toContain(stores.find((s) => s.id === id).street);
   });
 });
 
@@ -162,7 +161,7 @@ describe('the advisors', () => {
     $(w, 'header button[data-profile="karim"]').click();
     expect(advisorCards(w)[0].dataset.advisor).toBe('a3');
     expect(advisorCards(w)[0].textContent).toContain('Aanbevolen voor jouw klus');
-    expect(chosenStore(w)).toBe('s2');
+    expect(chosenStore(w)).toBe('mechelen');
   });
 });
 
@@ -186,11 +185,11 @@ describe('making an appointment', () => {
 
   it('step 1 shows the advisor and the store of that advisor, also when another store is chosen', async () => {
     const w = await open();
-    $(w, 'main input[name="winkel"][value="s1"]').click();
+    chooseStore(w, 'gent-dampoort');
     book(w, 'a3');
     expect(flat(dialog(w).textContent)).toContain('Amina');
-    expect(flat(dialog(w).textContent)).toContain('HUBO Proefdorp');
-    expect(flat(dialog(w).textContent)).not.toContain('HUBO Voorbeeldstad');
+    expect(flat(dialog(w).textContent)).toContain('HUBO Mechelen');
+    expect(flat(dialog(w).textContent)).not.toContain('HUBO Gent Dampoort');
   });
 
   it('step 1 offers days and hours, with the first of each already chosen', async () => {

@@ -38,6 +38,7 @@
   /* Store map colors (US-05.7) */
   --color-map-aisle: var(--color-blue-10);
   --color-map-edge: var(--color-blue-20);
+  --color-map-partner: var(--color-product-paint-terracotta);
 
   /* Illustration colors of the 3D room; not brand colors. */
   --color-room-floor: #dcc3a1;
@@ -754,19 +755,37 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .winkel-section h2 { margin: 8px 0 12px; color: var(--color-blue); }
 .winkel-section p { margin: 0 0 12px; }
 .winkel-advisors { background: var(--color-blue-10); border-radius: 4px; }
-.store-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.store-columns > * { min-width: 0; }
+.locator-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.locator-columns > * { min-width: 0; }
+#store-map-leaflet { height: 320px; border-radius: 14px; border: 1px solid var(--color-blue-20); z-index: 0; }
+.locator-side { display: flex; flex-direction: column; gap: 8px; }
+.locator-side label { font-weight: 700; }
+.locator-side input[type="search"] { box-sizing: border-box; width: 100%; padding: 10px 12px; font: inherit; border: 2px solid var(--color-blue); border-radius: 8px; }
+.locator-side .partner-toggle { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.store-list { margin: 0; padding: 0; max-height: 280px; overflow-y: auto; list-style: none; border-top: 1px solid var(--color-blue-20); }
+.store-list li { border-bottom: 1px solid var(--color-blue-20); }
+.store-item { display: flex; flex-direction: column; width: 100%; padding: 10px 8px; text-align: left; font: inherit; color: var(--color-text); background: transparent; border: 0; cursor: pointer; }
+.store-item strong { color: var(--color-blue); }
+.store-item[aria-pressed="true"] { background: var(--color-blue-10); box-shadow: inset 4px 0 0 var(--color-accent); }
+.store-card { margin-top: 16px; }
+.store-status { display: inline-block; padding: 4px 12px; font-weight: 700; border-radius: 999px; }
+.store-status.is-open { color: var(--color-white); background: var(--color-blue); }
+.store-status.is-closed { color: var(--color-blue); background: var(--color-blue-20); }
+.store-hours { margin: 8px 0; border-collapse: collapse; }
+.store-hours caption { text-align: left; font-weight: 700; }
+.store-hours th, .store-hours td { padding: 2px 16px 2px 0; text-align: left; font-weight: 400; }
+.store-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.store-route { display: inline-block; text-decoration: none; }
+.store-source { font-size: 0.875rem; }
+.store-marker, .partner-marker { box-sizing: border-box; border: 3px solid var(--color-white); box-shadow: 0 1px 4px color-mix(in srgb, var(--color-black) 45%, transparent); }
+.store-marker { background: var(--color-blue); border-radius: 50%; }
+.store-marker.is-selected { background: var(--color-accent); }
+.partner-marker { background: var(--color-map-partner); border-radius: 4px; transform: rotate(45deg); }
 .winkel-store fieldset, .appointment fieldset { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
 .winkel-store legend, .appointment legend { margin-bottom: 8px; padding: 0; font-weight: 700; }
 .store-card { padding: 16px; border: 2px solid var(--color-blue); border-radius: 4px; }
 .store-card h3 { margin: 0 0 8px; color: var(--color-blue); }
 .store-card p { margin: 4px 0 0; }
-.store-map svg { display: block; width: 100%; height: auto; background-color: var(--color-blue-10); border: 1px solid var(--color-blue-20); border-radius: 12px; }
-.map-land { fill: transparent; }
-.map-park { fill: color-mix(in srgb, var(--color-blue) 14%, transparent); }
-.map-road { fill: none; stroke: var(--color-white); stroke-width: 14; }
-.map-pin { fill: var(--color-accent); }
-.map-pin-dot { fill: var(--color-white); }
 .advisor-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .advisor-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; overflow-wrap: anywhere; }
 .advisor-card.is-recommended { border-width: 4px; }
@@ -789,7 +808,9 @@ body.has-appointment { overflow: hidden; }
 .appointment-actions { display: flex; flex-direction: column; gap: 12px; }
 .appointment-actions button { font-size: 1.25rem; cursor: pointer; }
 @media (min-width: 48em) {
-  .store-columns { grid-template-columns: 1.1fr 1fr; align-items: center; }
+  .locator-columns { grid-template-columns: 1.4fr 1fr; align-items: start; }
+  #store-map-leaflet { height: 480px; }
+  .store-list { max-height: 380px; }
   .advisor-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pro-list li { grid-template-columns: 1.2fr 1fr auto; align-items: baseline; }
   .pro-list strong { grid-column: auto; }
@@ -1220,7 +1241,6 @@ body.has-appointment { overflow: hidden; }
 /* Winkels en advies */
 .site-app .winkel-section { max-width: none; padding: 12px 0 28px; }
 .site-app .store-card { background: var(--color-paper); border: 0; border-radius: 14px; }
-.site-app .store-map svg { border: 0; border-radius: 14px; }
 .site-app .winkel-advisors { margin-bottom: 16px; padding: 20px 16px; background: var(--color-paper); border-radius: 16px; }
 .site-app .advisor-card { padding: 16px; border: 0; border-radius: 14px; }
 .site-app .advisor-card.is-recommended { background: var(--color-blue-10); }

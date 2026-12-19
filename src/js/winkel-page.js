@@ -1,7 +1,7 @@
-// Page "Winkels en advies" (US-04.1): store choice, advisors, a concept appointment and professionals nearby.
+// Page "Winkels en advies" (US-04.1, US-04.3): store map, advisors, a concept appointment and professionals nearby.
 import { findProfile, getStoredProfileId } from './profile.js';
+import { createStoreLocator } from './store-locator-view.js';
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
 const HOURS = ['10:00', '11:30', '14:00', '16:30'];
 const NO_SHARE = 'Nee, alleen de afspraak';
 const SHARE = 'Ja, deel mijn plan';
@@ -22,20 +22,13 @@ function nextDays() {
 // One profile listener per document, also when the page is started again.
 const listeners = new WeakMap();
 
-export async function initWinkelPage({ document, data, storage }) {
+export async function initWinkelPage({ document, data, storage, stores = [], partners = [], L }) {
   const main = document.getElementById('inhoud');
   const root = main.querySelector('.winkel-content');
 
   function el(tag, props = {}, ...children) {
     const node = document.createElement(tag);
     Object.assign(node, props);
-    node.append(...children);
-    return node;
-  }
-
-  function svg(tag, attrs, ...children) {
-    const node = document.createElementNS(SVG_NS, tag);
-    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
     node.append(...children);
     return node;
   }
@@ -51,41 +44,6 @@ export async function initWinkelPage({ document, data, storage }) {
     input.addEventListener('change', () => onChange(value));
     return el('label', { className: 'choice' }, input, el('span', {}, value));
   };
-
-  function map(store) {
-    return svg(
-      'svg',
-      { viewBox: '0 0 320 180', role: 'img', 'aria-label': `Getekende kaart van de buurt met ${store.name}, ${store.address}` },
-      svg('rect', { class: 'map-land', width: 320, height: 180 }),
-      svg('rect', { class: 'map-park', x: 200, y: 18, width: 96, height: 52, rx: 8 }),
-      svg('path', { class: 'map-road', d: 'M0 100H320M110 0V180M240 100V180M0 36H110' }),
-      svg('path', { class: 'map-pin', d: 'M160 98C142 74 136 64 136 54a24 24 0 0 1 48 0c0 10-6 20-24 44z' }),
-      svg('circle', { class: 'map-pin-dot', cx: 160, cy: 54, r: 9 })
-    );
-  }
-
-  function storeSection(selectedId) {
-    const card = el('div', { className: 'store-card' });
-    const figure = el('div', { className: 'store-map' });
-    const show = (store) => {
-      card.replaceChildren(el('h3', {}, store.name), el('p', {}, store.address), el('p', {}, store.openingHours));
-      figure.replaceChildren(map(store));
-    };
-    const options = data.stores.map((store) => {
-      const input = el('input', { type: 'radio', name: 'winkel', value: store.id, checked: store.id === selectedId });
-      input.addEventListener('change', () => show(store));
-      return el('label', { className: 'choice' }, input, el('span', {}, store.name));
-    });
-    show(data.stores.find((s) => s.id === selectedId));
-    return el(
-      'section',
-      { className: 'winkel-section winkel-store' },
-      el('h2', {}, 'Mijn winkel'),
-      el('div', { className: 'store-columns' },
-        el('div', {}, el('fieldset', {}, el('legend', {}, 'Kies jouw winkel'), ...options), card),
-        figure)
-    );
-  }
 
   function openAppointment(advisor, opener) {
     const store = data.stores.find((s) => s.id === advisor.storeId);
@@ -192,17 +150,25 @@ export async function initWinkelPage({ document, data, storage }) {
     );
   }
 
+  // The map is built once; choosing a profile only moves the chosen store.
+  const locator = stores.length ? createStoreLocator({ document, stores, partners, L }) : null;
+
   function render() {
     const id = findProfile(data, getStoredProfileId(storage))?.advisorId;
     const advisors = [...data.advisors].sort((a, b) => (b.id === id) - (a.id === id));
     const recommended = advisors.find((a) => a.id === id);
     root.replaceChildren(
-      storeSection(recommended?.storeId ?? data.stores[0].id),
+      ...(locator ? [locator.section] : []),
       el('section', { className: 'winkel-section winkel-advisors' },
         el('h2', {}, 'Jouw adviseurs'),
         el('div', { className: 'advisor-grid' }, ...advisors.map((a) => advisorCard(a, a.id === id)))),
       professionals()
     );
+    if (locator) {
+      locator.start();
+      locator.select(stores.some((s) => s.id === recommended?.storeId) ? recommended.storeId : data.stores[0].id);
+      locator.refresh();
+    }
   }
 
   render();
@@ -218,12 +184,12 @@ export async function initWinkelPage({ document, data, storage }) {
 if (typeof document !== 'undefined' && typeof fetch === 'function' && document.querySelector('main#inhoud[data-page="winkel"]')) {
   let storage = { getItem: () => null };
   try { storage = window.localStorage; } catch { /* storage blocked: no recommendation */ }
-  fetch('data/mockdata.json')
-    .then((response) => {
-      if (!response.ok) throw new Error(response.status);
-      return response.json();
-    })
-    .then((data) => initWinkelPage({ document, data, storage }))
+  const load = (url) => fetch(url).then((response) => {
+    if (!response.ok) throw new Error(response.status);
+    return response.json();
+  });
+  Promise.all([load('data/mockdata.json'), load('data/stores.json'), load('data/partners.json').catch(() => [])])
+    .then(([data, stores, partners]) => initWinkelPage({ document, data, storage, stores, partners, L: window.L }))
     .catch(() => {
       document.getElementById('inhoud').append(
         Object.assign(document.createElement('p'), { role: 'status', textContent: 'De winkels en adviseurs kunnen nu niet laden. Probeer het later opnieuw.' })

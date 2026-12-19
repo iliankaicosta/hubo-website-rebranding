@@ -1,0 +1,12 @@
+[
+  { "id": "p1", "name": "Klusbedrijf De Hamer", "trade": "Allround klusser", "city": "Gent", "lat": 51.0543, "lon": 3.7174, "tools": ["Betonmolen", "Stelling", "Schuurmachine"], "example": true },
+  { "id": "p2", "name": "Schildersatelier Verfijnd", "trade": "Schilder", "city": "Antwerpen", "lat": 51.2194, "lon": 4.4025, "tools": ["Verfspuit", "Schuurmachine", "Behangstomer"], "example": true },
+  { "id": "p3", "name": "Tegelwerk Janssens", "trade": "Tegelzetter", "city": "Hasselt", "lat": 50.9307, "lon": 5.3325, "tools": ["Tegelsnijder", "Mixer voor tegellijm"], "example": true },
+  { "id": "p4", "name": "Parket & Vloeren Peeters", "trade": "Vloerlegger", "city": "Leuven", "lat": 50.8798, "lon": 4.7005, "tools": ["Vloerschuurmachine", "Laminaatzaag", "Trekijzer"], "example": true },
+  { "id": "p5", "name": "Elektro Dubois", "trade": "Elektricien", "city": "Brussel", "lat": 50.8503, "lon": 4.3517, "tools": ["Sleuvenfrees", "Kabeldetector"], "example": true },
+  { "id": "p6", "name": "Sanitair Claes", "trade": "Loodgieter", "city": "Brugge", "lat": 51.2093, "lon": 3.2247, "tools": ["Buizensnijder", "Ontstoppingsveer"], "example": true },
+  { "id": "p7", "name": "Houtbouw Lambrecht", "trade": "Schrijnwerker", "city": "Kortrijk", "lat": 50.8277, "lon": 3.2649, "tools": ["Cirkelzaag", "Frees", "Boorstandaard"], "example": true },
+  { "id": "p8", "name": "Tuinwerken Maes", "trade": "Hovenier", "city": "Mechelen", "lat": 51.0259, "lon": 4.4776, "tools": ["Bladblazer", "Heggenschaar", "Tuinfrees"], "example": true },
+  { "id": "p9", "name": "Gevel & Pleister Collard", "trade": "Pleisteraar", "city": "Luik", "lat": 50.6326, "lon": 5.5797, "tools": ["Pleistermixer", "Stelling"], "example": true },
+  { "id": "p10", "name": "Klus aan Huis Renard", "trade": "Allround klusser", "city": "Namen", "lat": 50.4674, "lon": 4.8719, "tools": ["Boorhamer", "Stofzuiger voor bouwstof"], "example": true }
+]

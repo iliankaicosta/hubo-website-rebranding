@@ -367,15 +367,15 @@ Test cases:
 
 ### US-04.3: Winkelkaart met alle echte HUBO-winkels
 **Als** klant **wil ik** alle HUBO-winkels op een kaart zien en er een kiezen, **zodat ik** de dichtstbijzijnde vind.
-**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 3) punt 4
+**PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 3) punt 4
 
 Bron: de 160 winkelpagina's van hubo.be (naam, adres, telefoon, coördinaten, openingsuren), opgehaald op 2026-12-19 in `src/data/stores.json`. Bronvermelding op de pagina.
 
 Acceptatiecriteria:
-- [ ] `winkel.html` toont een OpenStreetMap-kaart (Leaflet, in `src/vendor/leaflet/`, geen build-stap) met alle winkels als klikbare markeringen; de gekozen winkel is anders gekleurd en de kaart schuift ernaartoe.
-- [ ] Een winkel kiezen (markering of lijst/zoekveld op naam of postcode) toont adres, telefoon, openingsuren (vandaag open/gesloten) en de knop "Route in Google Maps".
-- [ ] Lokale kluspartners (voorbeeldgegevens) staan met een andere markering op de kaart, met filter aan/uit.
-- [ ] De kaart is bruikbaar met het toetsenbord (lijst als alternatief), heeft een tekstalternatief en "© OpenStreetMap" staat erbij.
+- [x] `winkel.html` toont een OpenStreetMap-kaart (Leaflet, in `src/vendor/leaflet/`, geen build-stap) met alle winkels als klikbare markeringen; de gekozen winkel is anders gekleurd en de kaart schuift ernaartoe.
+- [x] Een winkel kiezen (markering of lijst/zoekveld op naam of postcode) toont adres, telefoon, openingsuren (vandaag open/gesloten) en de knop "Route in Google Maps".
+- [x] Lokale kluspartners (voorbeeldgegevens) staan met een andere markering op de kaart, met filter aan/uit.
+- [x] De kaart is bruikbaar met het toetsenbord (lijst als alternatief), heeft een tekstalternatief en "© OpenStreetMap" staat erbij.
 
 Test cases:
 - TC-04.3.a: Gegeven `stores.json`, dan bevat het 160 winkels met naam, adres, coördinaten in België en openingsuren.
