@@ -419,10 +419,10 @@ Test cases:
 
 ### US-02.12: Gezichten blijven in beeld op de poster
 **Als** bezoeker **wil ik** de experten altijd zien op de home, **zodat ik** meteen een mens zie, ook als het scherm van vorm verandert.
-**PRD:** §2 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 punt 2
+**PRD:** §2 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 punt 2
 
 Acceptatiecriteria:
-- [ ] De posterfoto wordt bijgesneden rond de gezichten (`object-position` op de gezichten) in plaats van het midden.
+- [x] De posterfoto wordt bijgesneden rond de gezichten (`object-position` op de gezichten) in plaats van het midden.
 
 Test cases:
 - TC-02.12.a: Gegeven de stijlen, dan heeft `.hero-poster img` `object-fit: cover` en een `object-position` met een verticaal deel kleiner dan 50%.

@@ -1254,7 +1254,7 @@ body.has-dialog { overflow: hidden; }
 
 /* US-02.10 team poster in the hero. */
 .home-app .hero-poster { position: relative; min-width: 0; min-height: 300px; overflow: hidden; border-radius: 16px; background: var(--color-blue-10); }
-.home-app .hero-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.home-app .hero-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; /* anchor on the faces, which sit in the top part of the photo */ }
 @media (min-width: 60em) { .home-app .hero-poster { min-height: 420px; } }
 
 /* US-05.5: cart badge, progress line and list-ready screen */
