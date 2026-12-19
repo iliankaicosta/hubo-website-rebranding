@@ -85,11 +85,11 @@ describe('TC-05.6.b: without a plan the panel shows an empty state', () => {
   });
 });
 
-describe('TC-05.6.c: the scan link only shows below 59em', () => {
+describe('TC-05.6.c: the scan link only shows below 64em', () => {
   const css = read('css/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  const at = css.search(/@media\s*\(min-width:\s*59em\)\s*{[^{}]*\.store-link-scan[^{}]*{[^}]*display:\s*none/);
+  const at = css.search(/@media\s*\(min-width:\s*64em\)\s*{[^{}]*\.store-link-scan[^{}]*{[^}]*display:\s*none/);
 
-  it('hides .store-link-scan from 59em up', () => {
+  it('hides .store-link-scan from 64em up', () => {
     expect(at).toBeGreaterThanOrEqual(0);
   });
 

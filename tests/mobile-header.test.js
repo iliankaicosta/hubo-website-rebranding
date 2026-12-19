@@ -29,8 +29,8 @@ function media(query) {
 // Changed: desktop feedback 2026-12-16: the compact search applies to every screen size.
 const everywhere = css.replace(/@media[^{]+{((?:[^{}]+{[^}]*})*)\s*}/g, '');
 const phone = media('@media (max-width: 47.99em)');
-// Feedback 2026-12-17: the menu collapses as soon as it no longer fits on one row (below 59em).
-const collapsed = media('@media (max-width: 58.99em)');
+// Feedback 2026-12-17: the menu collapses as soon as it no longer fits on one row (below 64em).
+const collapsed = media('@media (max-width: 63.99em)');
 const has = (block, selector, declaration) =>
   [...block.matchAll(/([^{}]+){([^}]*)}/g)].some(
     ([, sel, body]) => sel.split(',').some((s) => s.trim() === selector) && declaration.test(body)
@@ -44,7 +44,7 @@ describe('mobile header', () => {
   });
 
   it('shows that menu item only while the menu is collapsed', () => {
-    expect(has(media('@media (min-width: 59em)'), '.js .menu .menu-start', /display:\s*none/)).toBe(true);
+    expect(has(media('@media (min-width: 64em)'), '.js .menu .menu-start', /display:\s*none/)).toBe(true);
   });
 
   it('hides the large project button on phones, only when the menu works', () => {
@@ -116,7 +116,7 @@ describe('mobile menu (feedback Ilian, 2026-12-16)', () => {
 });
 
 describe('desktop header and hero (feedback Ilian, 2026-12-16)', () => {
-  const row = media('@media (min-width: 59em)');
+  const row = media('@media (min-width: 64em)');
   const desktop = media('@media (min-width: 48em)');
 
   it.each([
@@ -155,18 +155,18 @@ describe('desktop header and hero (feedback Ilian, 2026-12-16)', () => {
 });
 
 describe('collapsed menu between phone and desktop (feedback Ilian, 2026-12-17)', () => {
-  it('only lays the menu out in a row from 59em when the menu button works', () => {
-    expect(has(media('@media (min-width: 59em)'), '.js .menu', /display:\s*flex/)).toBe(true);
+  it('only lays the menu out in a row from 64em when the menu button works', () => {
+    expect(has(media('@media (min-width: 64em)'), '.js .menu', /display:\s*flex/)).toBe(true);
     expect(has(media('@media (min-width: 48em)'), '.js .menu', /display:\s*flex/)).toBe(false);
   });
 
-  it('keeps the menu button until 59em', () => {
-    expect(has(media('@media (min-width: 59em)'), '.js .menu-toggle', /display:\s*none/)).toBe(true);
+  it('keeps the menu button until 64em', () => {
+    expect(has(media('@media (min-width: 64em)'), '.js .menu-toggle', /display:\s*none/)).toBe(true);
     expect(has(media('@media (min-width: 48em)'), '.js .menu-toggle', /display:\s*none/)).toBe(false);
   });
 
   it('shows the row again when the window grows while the menu is open', () => {
-    expect(has(media('@media (min-width: 59em)'), '.js .menu.is-open', /display:\s*flex/)).toBe(true);
+    expect(has(media('@media (min-width: 64em)'), '.js .menu.is-open', /display:\s*flex/)).toBe(true);
   });
 
   it('centers the logo between the two icons', () => {

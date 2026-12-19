@@ -120,7 +120,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .menu { display: flex; gap: 24px; }
   .menu a { padding: 8px 0; }
 }
-@media (min-width: 59em) {
+@media (min-width: 64em) {
   .js .menu-toggle { display: none; }
   .js .menu, .js .menu.is-open { display: flex; gap: 24px; }
 }
@@ -276,7 +276,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .store-empty p { margin: 0 0 4px; }
 .store-empty-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-blue); font-weight: 700; }
 .store-link-route, .store-link-expert { min-height: 44px; padding-block: 4px; }
-@media (min-width: 59em) { .store-link-scan { display: none; } }
+@media (min-width: 64em) { .store-link-scan { display: none; } }
 .store-title { margin: 0 0 2px; font-size: 1.125rem; font-weight: 700; color: var(--color-blue); }
 .store-note { margin: 0; font-size: 0.875rem; }
 
@@ -607,10 +607,10 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .scan-photo input { max-width: 100%; min-height: 48px; font: inherit; }
 
 /* Until the full menu fits on one row: header with icons and a menu that opens over the page. */
-@media (min-width: 59em) {
+@media (min-width: 64em) {
   .js .menu .menu-start { display: none; }
 }
-@media (max-width: 58.99em) {
+@media (max-width: 63.99em) {
   .js .site-header .logo-link { margin: 0; }
   .js .menu a { padding: 12px 0; }
   .js .site-header { display: grid; grid-template-columns: 48px 1fr 48px 48px; grid-template-areas: "toggle logo store profile" "nav nav nav nav"; gap: 0 8px; padding: 8px; }
@@ -679,7 +679,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .hero-actions { justify-content: flex-start; margin-bottom: 0; }
   .hero-actions .btn-secondary { min-height: 44px; padding: 9px 16px; font-size: 1rem; border-width: 2px; }
 }
-@media (min-width: 59em) {
+@media (min-width: 64em) {
   .site-header { flex-wrap: nowrap; }
   .site-header img { height: 32px; }
   .site-header .logo-link { margin-right: 0; }
@@ -687,7 +687,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .menu, .js .menu { gap: 16px; font-size: 0.9375rem; }
   .btn-start { flex: none; }
 }
-@media (min-width: 59em) and (max-width: 74.99em) {
+@media (min-width: 64em) and (max-width: 74.99em) {
   .js .profile-toggle { display: grid; place-items: center; place-content: center; width: 48px; padding: 0; overflow: hidden; font-size: 0; border-radius: 50%; }
   .js .profile-toggle::before { content: ""; width: 26px; height: 26px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E") center / contain no-repeat; }
   .js .profile-menu:not(.is-ready) .profile-toggle { display: none; }
@@ -696,7 +696,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .site-header img { height: 40px; }
   .menu, .js .menu { gap: 24px; font-size: 1rem; }
 }
-@media (min-width: 48em) and (max-width: 58.99em) {
+@media (min-width: 48em) and (max-width: 63.99em) {
   .site-header nav { order: 4; }
 }
 

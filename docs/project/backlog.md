@@ -642,6 +642,18 @@ Test cases:
 - TC-01.7.a: Gegeven verminderde beweging, wanneer de pagina laadt, dan heeft de U geen animatie.
 - TC-01.7.b: Gegeven het logo, wanneer ik de SVG lees, dan heeft het een toegankelijke naam en is de animatie alleen decoratie.
 
+### US-01.8: Menu klapt op tijd naar het hamburgermenu
+**Als** bezoeker **wil ik** dat het menu naar het hamburgermenu klapt voordat het over twee rijen kan splitsen, **zodat de** header nooit half kapot oogt. **Status:** In review
+
+Acceptatiecriteria:
+- [x] Het hamburgermenu geldt tot 64em (1024px); het volledige menu staat vanaf 64em op één rij.
+- [x] Tussen 59em en 64em blijft geen menuregel voor het volledige menu over.
+- [x] De scantegel in de winkel verdwijnt vanaf hetzelfde breekpunt.
+
+Test cases:
+- TC-01.8.a: Gegeven de stylesheet, dan collapst het menu onder 63.99em en verdwijnt de hamburgerknop vanaf 64em.
+- TC-01.8.b: Gegeven de stylesheet, dan heeft geen menu- of headerregel een min-width tussen 59em en 64em.
+
 ### US-02.4: Herkenning met trefwoorden
 **Als** bezoeker **wil ik** dat de site uit mijn tekst herkent welke klus ik bedoel, **zodat ik** meteen passende opties zie. **Ronde:** T2 (18 dec)
 **Status:** Klaar (logica gereviewd en goedgekeurd; weergave in stap 1 volgt in US-03.9)
