@@ -378,12 +378,12 @@ Test cases:
 
 ### US-03.19: "Iets anders" bij keuzevragen
 **Als** klusser **wil ik** zelf iets kunnen schrijven als mijn situatie er niet bij staat, **zodat ik** toch verder kan.
-**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 punt 3
+**PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 punt 3
 
 Acceptatiecriteria:
-- [ ] Elke keuzevraag heeft als laatste optie "Iets anders"; kies je die, dan verschijnt een tekstvak met label.
-- [ ] Het antwoord telt als beantwoord zodra er tekst staat; leeg geeft de bestaande foutmelding.
-- [ ] Het eigen antwoord wordt per profiel bewaard en hersteld, en komt in Mijn klusplan.
+- [x] Elke keuzevraag heeft als laatste optie "Iets anders"; kies je die, dan verschijnt een tekstvak met label.
+- [x] Het antwoord telt als beantwoord zodra er tekst staat; leeg geeft de bestaande foutmelding.
+- [x] Het eigen antwoord wordt per profiel bewaard en hersteld, en komt in Mijn klusplan.
 
 Test cases:
 - TC-03.19.a: Gegeven een keuzevraag, dan staat "Iets anders" erbij en is het tekstvak verborgen.

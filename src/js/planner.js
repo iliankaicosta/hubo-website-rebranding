@@ -8,6 +8,7 @@ import { isPaintColor } from './paint-colors.js';
 import { advisorTips, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
+const OTHER_OPTION = 'Iets anders';
 const UNIT_TEXT = { liter: 'liter verf', pak: 'pakken laminaat', bevestiging: 'bevestigingen', m2: 'm² tegels' };
 
 const PHASES = ['Beschrijf', 'Plan', 'Haal op'];
@@ -136,15 +137,33 @@ export function initPlanner({ document, data, search = '', container }) {
   function radios(name, step, selected, onPick) {
     const legend = el('legend', { className: 'visually-hidden' }, step.title);
     const set = el('fieldset', {}, legend);
+    // "Iets anders": an own answer in a text field; a saved text that is no fixed option comes back here.
+    const ownText = selected && !step.options.includes(selected) ? selected : '';
+    const otherId = `${name}-${step.options.length}`;
+    const otherRadio = el('input', { type: 'radio', id: otherId, name, value: OTHER_OPTION, checked: Boolean(ownText) });
+    const field = el('input', { type: 'text', id: `${name}-anders`, className: 'choice-other-input', value: ownText, autocomplete: 'off' });
+    const fieldRow = el('div', { className: 'choice-other-field', hidden: !ownText }, el('label', { htmlFor: field.id }, 'Jouw antwoord'), field);
     step.options.forEach((option, i) => {
       const id = `${name}-${i}`;
       const radio = el('input', { type: 'radio', id, name, value: option, checked: option === selected });
       radio.addEventListener('change', () => {
+        fieldRow.hidden = true;
         onPick(option);
         app?.update();
       });
       set.append(el('div', { className: 'choice' }, radio, el('label', { htmlFor: id }, option)));
     });
+    otherRadio.addEventListener('change', () => {
+      fieldRow.hidden = false;
+      onPick(field.value.trim());
+      app?.update();
+      field.focus();
+    });
+    field.addEventListener('input', () => {
+      onPick(field.value.trim());
+      app?.update();
+    });
+    set.append(el('div', { className: 'choice' }, otherRadio, el('label', { htmlFor: otherId }, OTHER_OPTION)), fieldRow);
     return set;
   }
 

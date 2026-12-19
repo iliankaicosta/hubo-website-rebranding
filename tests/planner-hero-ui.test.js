@@ -379,9 +379,10 @@ describe('US-03.9 reviewpunten (E)', () => {
       for (const [step, key] of [[3, 'step3'], [4, 'step4']]) {
         const w = await toStep(project, step);
         const radios = $$(w, 'main input[type="radio"]');
-        expect(radios.map((r) => r.value)).toEqual(q[key].options);
+        expect(radios.map((r) => r.value)).toEqual([...q[key].options, 'Iets anders']); // US-03.19: own answer as last option
         expect(radios.length).toBeGreaterThanOrEqual(2);
-        expect($$(w, 'main input:not([type="radio"]), main select, main textarea').length).toBe(0);
+        // Only the hidden own-answer field of US-03.19 is a text field.
+        expect($$(w, `main input:not([type="radio"]):not(#antwoord${step}-anders), main select, main textarea`).length).toBe(0);
         const legend = radios[0].closest('fieldset').querySelector('legend');
         expect(flat(legend.textContent)).toBe(q[key].title);
         expect(flat(legend.textContent)).not.toMatch(/Kies wat past/);

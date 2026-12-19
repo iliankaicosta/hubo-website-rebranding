@@ -1281,3 +1281,9 @@ body.has-dialog { overflow: hidden; }
   .plan-savings { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 32px; padding: 32px; }
   .plan-savings h2, .savings-badge, .savings-bar, .savings-note { grid-column: 1 / -1; }
 }
+
+/* US-03.19: own answer under "Iets anders" */
+.choice-other-field { display: grid; gap: 0.25rem; margin: 0.5rem 0 0 2rem; }
+.choice-other-field[hidden] { display: none; }
+.choice-other-input { font: inherit; padding: 0.5rem 0.75rem; border: 1px solid currentColor; border-radius: 0.25rem; }
+.choice-other-input:focus-visible { outline: 3px solid var(--color-focus, currentColor); outline-offset: 2px; }
