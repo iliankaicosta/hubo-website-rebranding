@@ -583,7 +583,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .projects-done { background: var(--color-blue-10); border-radius: 4px; }
 .projects-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .project-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; overflow-wrap: anywhere; }
-.project-card img { display: block; width: 100%; height: 96px; object-fit: cover; border-radius: 4px; }
+.project-photo-wrap { position: relative; width: 100%; }
+.project-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
+.project-badge { position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; font-size: 0.75rem; font-weight: 700; color: var(--color-white); background: var(--color-blue); border-radius: 999px; }
 .project-card h3 { margin: 0; color: var(--color-blue); }
 .project-card p { margin: 0; }
 .project-meta { font-size: 0.875rem; }
@@ -591,7 +593,23 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .project-progress { display: flex; gap: 4px; width: 100%; }
 .project-progress span { flex: 1; height: 8px; border-radius: 4px; background: var(--color-blue-20); }
 .project-progress span.is-done { background: var(--color-blue); }
-.project-card .btn-primary { margin-top: auto; }
+.project-step { font-size: 0.875rem; }
+.project-progress-line { display: flex; justify-content: space-between; width: 100%; font-size: 0.875rem; }
+.project-bar { width: 100%; height: 8px; overflow: hidden; background: var(--color-blue-20); border-radius: 4px; }
+.project-bar span { display: block; height: 100%; background: var(--color-blue); border-radius: 4px; }
+.project-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; margin: 0; }
+.project-facts div { min-width: 0; }
+.project-facts dt { font-size: 0.75rem; font-weight: 700; color: var(--color-blue); text-transform: uppercase; }
+.project-facts dd { margin: 0; font-size: 0.9375rem; }
+.project-card[data-status="afgerond"] .project-status { color: var(--color-white); background: var(--color-blue); border-color: var(--color-blue); }
+.project-card[data-status="vastgelopen"] .project-status { font-weight: 700; background: var(--color-white); border: 2px solid var(--color-red); }
+.project-card[data-status="vastgelopen"] .project-bar span { background: var(--color-red); }
+.project-stuck-reason { padding: 8px 12px; border-left: 4px solid var(--color-red); background: var(--color-paper); }
+.project-help { color: var(--color-red); font-weight: 700; }
+.project-stuck-form { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.project-stuck-form input { min-height: 44px; padding: 0 12px; font: inherit; border: 2px solid var(--color-blue); border-radius: 4px; }
+.project-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: auto; padding-top: 4px; }
+.project-actions button, .project-actions .btn-primary { cursor: pointer; }
 .project-new { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-height: 120px; padding: 16px; color: var(--color-blue); text-align: center; text-decoration: none; border: 2px dashed var(--color-blue); border-radius: 4px; }
 .project-new strong { font-family: var(--font-heading); font-weight: 900; font-size: 1.125rem; }
 .projects-profiles { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -1180,6 +1198,7 @@ body.has-appointment { overflow: hidden; }
 .site-app .projects-done .project-card { border: 0; }
 .site-app .project-card img { border-radius: 10px; }
 .site-app .project-status { border: 0; border-radius: 8px; }
+.site-app .project-badge, .site-app .project-bar, .site-app .project-bar span { border-radius: 999px; }
 .site-app .project-new { background: var(--color-paper); border: 0; border-radius: 14px; transition: background-color .2s; }
 .site-app .project-new:hover { background: var(--color-blue-10); }
 

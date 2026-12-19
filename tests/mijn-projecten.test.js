@@ -50,10 +50,10 @@ const ids = (w, section) => $$(w, `main#inhoud section.${section} article.projec
 const card = (w, id) => {
   const el = $(w, `main#inhoud article.project-card[data-project="${id}"]`);
   expect(el, `card ${id}`).not.toBeNull();
-  const links = [...el.querySelectorAll('a')];
+  const links = [...el.querySelectorAll('a:not(.project-help)')];
   return {
     text: flat(el.textContent),
-    status: flat(el.querySelector('.project-status')?.textContent),
+    status: flat(el.querySelector('.project-step')?.textContent),
     links: links.map((a) => [flat(a.textContent), a.getAttribute('href')]),
   };
 };

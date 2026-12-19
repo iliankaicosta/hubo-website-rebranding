@@ -48,7 +48,7 @@ describe('US-03.7 dataset', () => {
       expect(data.advisors.some((a) => a.id === p.advisorId), `${p.id} advisor`).toBe(true);
       for (const pr of p.projects) {
         expect(data.projects.some((x) => x.id === pr.projectId), `${p.id} ${pr.projectId}`).toBe(true);
-        expect(['lopend', 'afgerond']).toContain(pr.status);
+        expect(['lopend', 'vastgelopen', 'afgerond']).toContain(pr.status);
       }
     }
   });
@@ -81,21 +81,22 @@ describe('US-03.7 profile logic', () => {
   it('Jeroen has 2 running and 0 finished, Karim 1 and 1', async () => {
     const { findProfile, countByStatus } = await mod('profile.js');
     expect([countByStatus(findProfile(data, 'jeroen'), 'lopend'), countByStatus(findProfile(data, 'jeroen'), 'afgerond')]).toEqual([2, 0]);
-    expect([countByStatus(findProfile(data, 'karim'), 'lopend'), countByStatus(findProfile(data, 'karim'), 'afgerond')]).toEqual([1, 1]);
+    // Karim's bathroom job is stuck (US-03.22): 0 running, 1 stuck, 1 finished.
+    expect([countByStatus(findProfile(data, 'karim'), 'lopend'), countByStatus(findProfile(data, 'karim'), 'vastgelopen'), countByStatus(findProfile(data, 'karim'), 'afgerond')]).toEqual([0, 1, 1]);
   });
 
   it('keeps the exact projects per persona', () => {
     const list = (id) => byId(id)?.projects.map((p) => `${p.projectId}:${p.status}`);
     expect(list('emma')).toEqual(expect.arrayContaining(['muur-schilderen:lopend', 'rek-ophangen:afgerond']));
     expect(list('jeroen')).toEqual(expect.arrayContaining(['laminaat-leggen:lopend', 'muur-schilderen:lopend']));
-    expect(list('karim')).toEqual(expect.arrayContaining(['badkamer-betegelen:lopend', 'muur-schilderen:afgerond']));
+    expect(list('karim')).toEqual(expect.arrayContaining(['badkamer-betegelen:vastgelopen', 'muur-schilderen:afgerond']));
   });
 
   it('TC-03.7.c: the advisor of the main (first running) project fits the job', async () => {
     const { findProfile } = await mod('profile.js');
     const expected = { emma: 'Sofie', jeroen: 'Joren', karim: 'Amina' };
     for (const id of Object.keys(expected)) {
-      const main = findProfile(data, id).projects.find((p) => p.status === 'lopend');
+      const main = findProfile(data, id).projects.find((p) => p.status !== 'afgerond');
       const project = data.projects.find((p) => p.id === main.projectId);
       const advisor = data.advisors.find((a) => a.id === project.advisorId);
       expect(advisor?.name, id).toBe(expected[id]);

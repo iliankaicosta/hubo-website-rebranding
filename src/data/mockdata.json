@@ -477,6 +477,13 @@
           "projectId": "muur-schilderen",
           "status": "lopend",
           "title": "Slaapkamermuur schilderen",
+          "progress": 60,
+          "photo": "assets/images/projects/slaapkamer-muur.jpg",
+          "cost": 121.7,
+          "leftover": [
+            "Halve bus verf, 0,5 l",
+            "2 rollen afplaktape"
+          ],
           "draft": {
             "width": 460,
             "height": 260,
@@ -490,6 +497,9 @@
           "status": "afgerond",
           "title": "Wandrek in de hal",
           "statusLabel": "Afgerond op 14 oktober",
+          "progress": 100,
+          "photo": "assets/images/projects/hal-rek.jpg",
+          "leftover": [],
           "plan": {
             "width": 120,
             "height": 200,
@@ -510,6 +520,12 @@
           "projectId": "laminaat-leggen",
           "status": "lopend",
           "title": "Living: laminaat",
+          "progress": 65,
+          "photo": "assets/images/projects/living-laminaat.jpg",
+          "leftover": [
+            "1 pak laminaat (2,2 m²)",
+            "2 plinten"
+          ],
           "plan": {
             "width": 500,
             "height": 400,
@@ -522,6 +538,9 @@
           "projectId": "muur-schilderen",
           "status": "lopend",
           "title": "Gang schilderen",
+          "progress": 30,
+          "photo": "assets/images/projects/gang-schilderen.jpg",
+          "cost": 108.27,
           "draft": {
             "width": 360,
             "height": 250,
@@ -539,8 +558,14 @@
       "projects": [
         {
           "projectId": "badkamer-betegelen",
-          "status": "lopend",
+          "status": "vastgelopen",
           "title": "Badkamerwand betegelen",
+          "stuckReason": "Tegels rond de hoek snijden lukt niet",
+          "progress": 45,
+          "photo": "assets/images/projects/badkamer-tegels.jpg",
+          "leftover": [
+            "6 tegels"
+          ],
           "plan": {
             "width": 300,
             "height": 250,
@@ -554,6 +579,9 @@
           "status": "afgerond",
           "title": "Muur in de hal",
           "statusLabel": "Afgerond op 2 november",
+          "progress": 100,
+          "photo": "assets/images/projects/hal-muur.jpg",
+          "leftover": [],
           "plan": {
             "width": 400,
             "height": 260,
@@ -566,8 +594,23 @@
     }
   ],
   "professionals": [
-    { "id": "v1", "name": "Schildersbedrijf Voorbeeld", "specialty": "Schilderwerk binnen", "distanceKm": 3 },
-    { "id": "v2", "name": "Vloeren Demo & Zoon", "specialty": "Laminaat en parket", "distanceKm": 5.5 },
-    { "id": "v3", "name": "Tegelzetter Proefmans", "specialty": "Tegelwerk en badkamers", "distanceKm": 8 }
+    {
+      "id": "v1",
+      "name": "Schildersbedrijf Voorbeeld",
+      "specialty": "Schilderwerk binnen",
+      "distanceKm": 3
+    },
+    {
+      "id": "v2",
+      "name": "Vloeren Demo & Zoon",
+      "specialty": "Laminaat en parket",
+      "distanceKm": 5.5
+    },
+    {
+      "id": "v3",
+      "name": "Tegelzetter Proefmans",
+      "specialty": "Tegelwerk en badkamers",
+      "distanceKm": 8
+    }
   ]
 }

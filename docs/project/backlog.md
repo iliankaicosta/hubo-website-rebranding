@@ -398,13 +398,13 @@ Test cases:
 
 ### US-03.22: Mijn projecten uitgewerkt
 **Als** klusser **wil ik** per project zien hoe ver ik ben en wat het kost, **zodat ik** mijn klussen kan volgen.
-**PRD:** §2 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 2) punt 3
+**PRD:** §2 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 2) punt 3
 
 Acceptatiecriteria:
-- [ ] Elke projectkaart toont een foto van de ruimte (voorbeeldfoto in de stijl van een gsm-foto, duidelijk als voorbeeld gemarkeerd), een status (Bezig, Vastgelopen of Afgerond), voortgang in procent met balk, de totale kost en het overgebleven materiaal.
-- [ ] Een lopend project kan met een knop als "Afgerond" gemarkeerd worden (per profiel bewaard) en een afgerond project kan weer heropend worden.
-- [ ] Een project kan als "Vastgelopen" gemarkeerd worden met een korte reden en een knop "Vraag hulp van een expert" (link naar de winkelpagina).
-- [ ] De voorbeeldprofielen hebben projecten in alle drie de statussen.
+- [x] Elke projectkaart toont een foto van de ruimte (voorbeeldfoto in de stijl van een gsm-foto, duidelijk als voorbeeld gemarkeerd), een status (Bezig, Vastgelopen of Afgerond), voortgang in procent met balk, de totale kost en het overgebleven materiaal.
+- [x] Een lopend project kan met een knop als "Afgerond" gemarkeerd worden (per profiel bewaard) en een afgerond project kan weer heropend worden.
+- [x] Een project kan als "Vastgelopen" gemarkeerd worden met een korte reden en een knop "Vraag hulp van een expert" (link naar de winkelpagina).
+- [x] De voorbeeldprofielen hebben projecten in alle drie de statussen.
 
 Test cases:
 - TC-03.22.a: Gegeven een project, dan toont de kaart foto, status, voortgang %, totale kost en overschot.
