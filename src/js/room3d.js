@@ -1,4 +1,6 @@
 // The illustrated 3D room (US-03.12): CSS 3D faces, fitted in the stage, turned with --room-yaw.
+import { WALL_JOB, FLOOR_JOB, hiddenWalls } from './room-scene.js';
+
 export const START_YAW = -24;
 const TURN_STEP = 15;
 const DRAG_DEG_PER_PX = 0.35;
@@ -6,8 +8,6 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 // All in meters. Rooms up to the reference size share one scale, so dragging a slider does not zoom;
 // only a larger room zooms out, as a whole.
-const WALL_JOB = { width: 6, depth: 3.4, height: 4 };
-const FLOOR_JOB = { width: 6, depth: 5, height: 2.6 };
 const DOOR = { width: 0.9, height: 2.05 };
 const WINDOW = { width: 1.3, height: 1.2, sill: 0.9 };
 
@@ -47,8 +47,9 @@ export function createRoom3d(document, stage) {
   });
 
   // Walls whose inner side points at the viewer get data-facing="front" and are hidden by the stylesheet.
-  // The vector is each wall's position relative to the room centre, turned by the yaw.
-  const WALL_SIDES = { front: [0, 1], back: [0, -1], left: [-1, 0], right: [1, 0] };
+  // Listeners (such as the WebGL view) hear every turn and every new size.
+  const listeners = [];
+  const notify = () => listeners.forEach((listener) => listener({ yaw, size }));
   let yaw = 0;
   let spin = 0; // unwrapped angle, so the transition never swings the long way round at +-180
   function turnTo(degrees) {
@@ -58,12 +59,12 @@ export function createRoom3d(document, stage) {
     yaw = next;
     world.style.setProperty('--room-yaw', `${yaw}deg`);
     world.style.setProperty('--room-spin', `${spin}deg`);
-    const radians = (yaw * Math.PI) / 180;
-    for (const [name, [x, z]] of Object.entries(WALL_SIDES)) {
-      const depth = z * Math.cos(radians) - x * Math.sin(radians);
-      faces[name].setAttribute('data-facing', depth > 1e-9 ? 'front' : 'back');
-    }
+    const hidden = hiddenWalls(yaw);
+    for (const name of ['front', 'back', 'left', 'right']) faces[name].setAttribute('data-facing', hidden.includes(name) ? 'front' : 'back');
+    notify();
   }
+  // Sizes in cm: width and height of the back wall, or width and length of the floor.
+  let size = null;
   turnTo(START_YAW);
 
   function place(node, width, height, x, y, z, rotate = '') {
@@ -72,8 +73,6 @@ export function createRoom3d(document, stage) {
     node.style.transform = `translate3d(${x}px, ${y}px, ${z}px) ${rotate}`;
   }
 
-  // Sizes in cm: width and height of the back wall, or width and length of the floor.
-  let size = null;
   function fit() {
     const stageWidth = stage.clientWidth;
     const stageHeight = stage.clientHeight;
@@ -120,6 +119,7 @@ export function createRoom3d(document, stage) {
     for (const [name, face] of Object.entries(faces)) face.toggleAttribute('data-measured', name === (isFloor ? 'floor' : 'back'));
     size = { width, second, isFloor };
     fit();
+    notify();
   }
 
   function turnButton(label, direction, path) {
@@ -173,5 +173,6 @@ export function createRoom3d(document, stage) {
     stage.append(controls);
   }
 
-  return { world, backWall: faces.back, floor: faces.floor, show, turnTo, makeTurnable };
+  const onChange = (listener) => listeners.push(listener);
+  return { world, backWall: faces.back, floor: faces.floor, show, turnTo, makeTurnable, onChange };
 }

@@ -7,9 +7,21 @@ import { findProfile, getStoredProfileId } from './profile.js';
 import { isPaintColor } from './paint-colors.js';
 import { tipIcon } from './tip-icons.js';
 import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
+import { wantsWebglRoom } from './room-scene.js';
 import { advisorTips, advisorTipCards, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
+
+// Spike for the realistic room: with ?kamer=3d the room is drawn with three.js, loaded only then.
+// Without WebGL, with reduced motion or when loading fails, the CSS room simply stays.
+function attachWebglRoom(win, search, roomPanel) {
+  const hasWebgl = () => Boolean(win.WebGLRenderingContext && win.document.createElement('canvas').getContext?.('webgl2'));
+  const reducedMotion = Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  if (!wantsWebglRoom({ search, hasWebgl, reducedMotion })) return;
+  import('./room-webgl.js')
+    .then(({ createWebglRoom }) => roomPanel.attachView(createWebglRoom(roomPanel.stage)))
+    .catch(() => roomPanel.stage.querySelector('.room-webgl')?.remove());
+}
 const OTHER_OPTION = 'Iets anders';
 const HERRINGBONE_OPTION = 'Schuin, in een visgraatpatroon'; // fixed option of the laying pattern question
 const ALERT_ID = 'step-alert';
@@ -342,6 +354,7 @@ export function initPlanner({ document, data, search = '', container }) {
     },
     onScanned: fillSizes,
   });
+  attachWebglRoom(win, search, roomPanel);
   const app = !container && document.body.classList.contains('planner-app')
     ? createAppScreen(document, { room: roomPanel, state: () => state, data, check, allowedStep, go, save: saveNow })
     : null;

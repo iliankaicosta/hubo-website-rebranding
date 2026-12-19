@@ -172,7 +172,14 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   element.className = 'room-panel';
   element.toggleAttribute('data-final', final);
   // A quick choice takes its colour from the tokens in styles.css; any other colour is set inline.
+  // An optional extra view (the WebGL room) gets the full state after every change.
+  const view = { target: null, state: { yaw: 0, size: null, projectId: '', paintHex: null, pattern: 'recht' } };
+  const render = (change) => {
+    Object.assign(view.state, change);
+    view.target?.render({ ...view.state });
+  };
   const applyColor = (id) => {
+    render({ paintHex: paintHex(id) });
     element.setAttribute('data-paint', id);
     if (isQuick(id)) element.style.removeProperty('--color-product-paint');
     else element.style.setProperty('--color-product-paint', paintHex(id));
@@ -197,6 +204,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
 
   const stage = part('div', 'room-stage');
   const room = createRoom3d(document, stage);
+  room.onChange(({ yaw, size: measured }) => render({ yaw, size: measured }));
   stage.append(svg, room.world);
   element.append(stage, caption, description);
 
@@ -227,6 +235,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   const setPattern = (pattern) => {
     const layer = animations['laminaat-leggen'].layer;
     const wanted = pattern === 'visgraat' ? 'visgraat' : 'recht';
+    render({ pattern: wanted });
     if (layer.getAttribute('data-pattern') === wanted && Boolean(layer.querySelector('.plank-herring')) === (wanted === 'visgraat')) return;
     layer.setAttribute('data-pattern', pattern === 'visgraat' ? 'visgraat' : 'recht');
     layer.querySelector('.plank-herring')?.remove();
@@ -265,6 +274,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   // Invalid input leaves the last valid drawing of this surface in place.
   function update(widthText, secondText, projectId) {
     showAnimation(projectId);
+    render({ projectId });
     second = secondSizeName(projectId);
     const isWall = second === 'hoogte';
     const surface = isWall ? 'muur' : 'vloer';
@@ -291,7 +301,14 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     description.textContent = `Je ${surface} is ${formatMeters(width)} m breed en ${formatMeters(height)} m ${isWall ? 'hoog' : 'lang'}. Dat is ${areaText}.${projectId === 'rek-ophangen' ? ' Op de muur hangt een houten rek op twee consoles.' : ''}`;
   }
 
-  return { element, update, setPattern, turnTo: room.turnTo, cancelScan: () => scan?.cancel() };
+  // The CSS room stays as the fallback; with a view attached the stylesheet hides it.
+  function attachView(target) {
+    view.target = target;
+    stage.setAttribute('data-view', 'webgl');
+    render({});
+  }
+
+  return { element, update, setPattern, turnTo: room.turnTo, cancelScan: () => scan?.cancel(), attachView, stage };
 }
 
 // Real herringbone: planks of 1 x PLANK_LENGTH cells, alternately horizontal and vertical in a staircase,
