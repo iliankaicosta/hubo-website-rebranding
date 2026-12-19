@@ -267,6 +267,17 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .store-link-scan:hover { background-color: var(--color-blue); filter: brightness(1.15); }
 .store-link-scan { min-height: 80px; color: var(--color-white); background-color: var(--color-blue); }
 .store-link-scan::before { background-color: var(--color-white); }
+.store-list-title { margin: 0 0 4px; font-weight: 700; color: var(--color-blue); }
+.store-list-items { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
+.store-list-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+.store-item-price, .store-list-total { font-weight: 700; }
+.store-item-price { min-width: 4.5rem; text-align: right; }
+.store-list-total { margin: 8px 0 0; padding-top: 6px; text-align: right; border-top: 1px solid var(--color-blue-20); }
+.store-empty { font-size: 0.875rem; }
+.store-empty p { margin: 0 0 4px; }
+.store-empty-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-blue); font-weight: 700; }
+.store-link-route, .store-link-expert { min-height: 44px; padding-block: 4px; }
+@media (min-width: 59em) { .store-link-scan { display: none; } }
 .store-title { margin: 0 0 2px; font-size: 1.125rem; font-weight: 700; color: var(--color-blue); }
 .store-note { margin: 0; font-size: 0.875rem; }
 

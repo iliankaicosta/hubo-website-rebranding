@@ -430,12 +430,12 @@ Test cases:
 
 ### US-05.6: Kar-paneel als lijst, scannen alleen op gsm
 **Als** klant **wil ik** in het kar-paneel mijn lijst zien, **zodat ik** in de winkel weet wat ik moet halen.
-**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 punt 1
+**PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 punt 1
 
 Acceptatiecriteria:
-- [ ] Het paneel toont bovenaan "Jouw lijst" met per product naam, aantal en prijs, plus het totaal; zonder plan een lege staat met "Start een project".
-- [ ] "Scan een product" staat alleen in het paneel onder 59em (zelfde breekpunt als het hamburgermenu); de pagina `in-de-winkel.html#scan` blijft bereikbaar.
-- [ ] "Mijn looproute" en "Toon je plan aan een expert" blijven als kleine links onder de lijst.
+- [x] Het paneel toont bovenaan "Jouw lijst" met per product naam, aantal en prijs, plus het totaal; zonder plan een lege staat met "Start een project".
+- [x] "Scan een product" staat alleen in het paneel onder 59em (zelfde breekpunt als het hamburgermenu); de pagina `in-de-winkel.html#scan` blijft bereikbaar.
+- [x] "Mijn looproute" en "Toon je plan aan een expert" blijven als kleine links onder de lijst.
 
 Test cases:
 - TC-05.6.a: Gegeven een plan, dan staat de lijst met producten en totaal in het paneel.

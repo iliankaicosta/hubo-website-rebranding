@@ -1,7 +1,11 @@
 // Cart button in the header: opens a small panel with links to the in-store screens.
 import { loadCart } from './cart-store.js';
+import { loadPlan } from './plan-store.js';
+import { buildMaterials } from './planner-logic.js';
 
-export function initStoreMenu(document, storage = defaultStorage(document)) {
+const euro = (n) => n.toFixed(2).replace('.', ',');
+
+export function initStoreMenu(document, storage = defaultStorage(document), data = null) {
   const toggle = document.querySelector('.store-toggle');
   const panel = toggle && document.getElementById(toggle.getAttribute('aria-controls'));
   if (!panel) return;
@@ -28,6 +32,33 @@ export function initStoreMenu(document, storage = defaultStorage(document)) {
   // A profile switch changes whose cart this is.
   document.addEventListener('click', (e) => { if (e.target.closest?.('button[data-profile]')) showCart(); });
 
+  // The visitor's saved list, shown above the links (rebuilt on every open).
+  const listBox = Object.assign(document.createElement('div'), { className: 'store-list-box' });
+  panel.querySelector('a.store-link')?.before(listBox);
+  const showList = () => {
+    if (!data) return;
+    const plan = loadPlan(storage);
+    const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
+    if (!plan) {
+      const empty = el('div', 'store-empty');
+      const link = el('a', 'store-empty-link', 'Start een project');
+      link.setAttribute('href', 'klusplanner.html');
+      empty.append(el('p', '', 'Je hebt nog geen lijst. Maak eerst een klusplan, dan staat je materiaallijst hier.'), link);
+      listBox.replaceChildren(empty);
+      return;
+    }
+    const { lines, total } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level);
+    const list = el('div', 'store-list');
+    const items = el('ul', 'store-list-items');
+    for (const line of lines) {
+      const item = el('li', 'store-list-item');
+      item.append(el('span', 'store-item-name', line.name), el('span', 'store-item-qty', `${line.quantity}×`), el('span', 'store-item-price', `€ ${euro(line.lineTotal)}`));
+      items.append(item);
+    }
+    list.append(el('p', 'store-list-title', 'Jouw lijst'), items, el('p', 'store-list-total', `Totaal € ${euro(total)}`));
+    listBox.replaceChildren(list);
+  };
+
   const setOpen = (open) => {
     panel.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
@@ -36,6 +67,7 @@ export function initStoreMenu(document, storage = defaultStorage(document)) {
   toggle.addEventListener('click', () => {
     const open = !panel.classList.contains('is-open');
     showCart();
+    showList();
     // Only one header panel at a time.
     if (open && profileToggle?.getAttribute('aria-expanded') === 'true') profileToggle.click();
     setOpen(open);
