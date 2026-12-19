@@ -129,13 +129,13 @@ describe('TC-03.23.b: the klusplan page shows the tools section', () => {
     expect($$(w, 'a.tool-rent').length).toBeGreaterThan(0);
   });
 
-  it('every tool has a "Heb ik al" checkbox with a label', async () => {
+  it('every tool has a "Heb ik al" icon button with an accessible name', async () => {
     const w = await open(plans['muur-schilderen']);
     for (const li of $$(w, 'li.tool-item')) {
-      const box = li.querySelector('input[type="checkbox"]');
-      expect(box, flat(li.textContent)).not.toBeNull();
-      expect(box.id).toBeTruthy();
-      expect(flat(w.document.querySelector(`label[for="${box.id}"]`)?.textContent)).toBe('Heb ik al');
+      const have = li.querySelector('button.tool-have');
+      expect(have, flat(li.textContent)).not.toBeNull();
+      expect(have.getAttribute('aria-pressed')).toBe('false');
+      expect(have.getAttribute('aria-label')).toContain('Heb ik al');
     }
   });
 });
@@ -144,25 +144,25 @@ describe('TC-03.23.c: "Heb ik al" is kept per profile', () => {
   it('saves the tick under hubo-tools:<profile>:<job> and shows it again after a reload', async () => {
     const plan = plans['badkamer-betegelen'];
     const w = await open(plan, { profile: 'karim' });
-    const box = $(w, 'li.tool-item input[type="checkbox"]');
+    const box = $(w, 'li.tool-item button.tool-have');
     const name = flat(box.closest('li').querySelector('.tool-name, h4, strong')?.textContent ?? '');
     box.click();
     expect(w.localStorage.getItem('hubo-tools:karim:badkamer-betegelen')).toBeTruthy();
     await (await load('klusplan.js')).initKlusplan({ document: w.document, data, storage: w.localStorage });
-    const again = $$(w, 'li.tool-item input[type="checkbox"]');
-    expect(again[0].checked).toBe(true);
-    expect(again.slice(1).some((b) => b.checked)).toBe(false);
+    const again = $$(w, 'li.tool-item button.tool-have');
+    expect(again[0].getAttribute('aria-pressed')).toBe('true');
+    expect(again.slice(1).some((b) => b.getAttribute('aria-pressed') === 'true')).toBe(false);
     expect(name.length).toBeGreaterThan(0);
   });
 
   it('does not show the tick for another profile', async () => {
     const plan = plans['badkamer-betegelen'];
     const w = await open(plan, { profile: 'karim' });
-    $(w, 'li.tool-item input[type="checkbox"]').click();
+    $(w, 'li.tool-item button.tool-have').click();
     w.localStorage.setItem('hubo-profile', 'emma');
     (await load('plan-store.js')).savePlan(w.localStorage, plan);
     await (await load('klusplan.js')).initKlusplan({ document: w.document, data, storage: w.localStorage });
-    expect($$(w, 'li.tool-item input[type="checkbox"]').some((b) => b.checked)).toBe(false);
+    expect($$(w, 'li.tool-item button.tool-have').some((b) => b.getAttribute('aria-pressed') === 'true')).toBe(false);
     expect(w.localStorage.getItem('hubo-tools:emma:badkamer-betegelen')).toBeFalsy();
   });
 });

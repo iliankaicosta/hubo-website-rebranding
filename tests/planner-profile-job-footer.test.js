@@ -84,8 +84,18 @@ describe('the footer is finished', () => {
     expect(f.textContent).toContain('Doe-het-zelf, maar niet alleen.');
     const hrefs = [...f.querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
     expect(hrefs).toEqual(['klusplanner.html', 'mijn-projecten.html', 'inspiratie.html', 'producten.html', 'winkel.html']);
-    expect(f.querySelector('.footer-store address').textContent).toContain('Kleistraat 12');
+    expect(f.querySelector('p.footer-store a').getAttribute('href')).toBe('winkel.html');
     expect(f.textContent).toContain('Alle rechten voorbehouden.');
+  });
+
+  it('shows the address of the chosen store instead of a fixed one', async () => {
+    const { initFooterStore } = await import(/* @vite-ignore */ resolve(process.cwd(), 'src/js/footer-store.js'));
+    const stores = JSON.parse(read('data/stores.json'));
+    const data = JSON.parse(read('data/mockdata.json'));
+    const w = new JSDOM(read('index.html'), { url: 'http://localhost/index.html' }).window;
+    w.localStorage.setItem('hubo-winkel:gast', 'aalst');
+    initFooterStore(w.document, w.localStorage, data, stores);
+    expect(w.document.querySelector('footer p.footer-store').textContent).toContain('Albrechtlaan 50');
   });
 
   it('is identical on every page', () => {

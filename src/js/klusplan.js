@@ -6,9 +6,12 @@ import { createRoomPanel } from './panel.js';
 import { START_YAW } from './room3d.js';
 import { productPhoto } from './product-photo.js';
 import { toolsFor } from './tools-list.js';
+import { actionIcon } from './action-icons.js';
+import { loadCart, saveCart } from './cart-store.js';
 import { STATUS, loadProjects, totalCost, leftoverText, progressOf, progressBar } from './project-state.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
+const ADD_LABEL = 'Voeg toe aan winkelmandje';
 const COLUMNS = ['Product', 'Aantal', 'Waar in de winkel', 'Prijs'];
 // Viewing angles of the finished room; without a yaw the room is seen from above.
 const ANGLES = [
@@ -86,12 +89,43 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
   }
 
   function toolItem(job, t, owned) {
-    const box = el('input', { type: 'checkbox', id: `tool-${t.id}`, checked: owned.has(t.id) });
-    box.addEventListener('change', () => {
-      if (box.checked) owned.add(t.id);
-      else owned.delete(t.id);
+    const iconButton = (className, icon, title) => {
+      const b = el('button', { type: 'button', className: `tool-action ${className}`, title });
+      b.setAttribute('aria-label', title);
+      b.append(actionIcon(document, icon));
+      return b;
+    };
+    const have = iconButton('tool-have', 'check', 'Heb ik al');
+    const cartButton = iconButton('tool-cart', 'cart', ADD_LABEL);
+    const showHave = () => {
+      const on = owned.has(t.id);
+      have.setAttribute('aria-pressed', String(on));
+      have.title = on ? 'Heb ik al (aangevinkt)' : 'Heb ik al';
+      have.setAttribute('aria-label', have.title);
+      cartButton.disabled = on;
+    };
+    const showCartState = () => {
+      const on = loadCart(storage).ids.includes(`tool:${t.id}`);
+      cartButton.setAttribute('aria-pressed', String(on));
+      cartButton.title = on ? 'In mandje (tik om te verwijderen)' : ADD_LABEL;
+      cartButton.setAttribute('aria-label', cartButton.title);
+    };
+    have.addEventListener('click', () => {
+      if (owned.has(t.id)) owned.delete(t.id);
+      else owned.add(t.id);
       saveOwnedTools(job, owned);
+      showHave();
     });
+    cartButton.addEventListener('click', () => {
+      const cart = loadCart(storage);
+      const id = `tool:${t.id}`;
+      const ids = cart.ids.includes(id) ? cart.ids.filter((x) => x !== id) : [...cart.ids, id];
+      saveCart(storage, { ids, total: cart.total });
+      showCartState();
+      document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
+    });
+    showHave();
+    showCartState();
     const link = (className, href, text, label) => {
       const a = el('a', { className: `${className} btn-secondary`, href }, text);
       if (label) {
@@ -108,7 +142,7 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
         el('strong', { className: 'tool-name' }, t.name),
         ...(t.big ? [el('span', { className: 'tool-badge' }, 'Groot gereedschap: huren of lenen')] : []),
         el('p', { className: 'tool-why' }, t.why)),
-      el('div', { className: 'tool-have' }, box, el('label', { htmlFor: box.id }, 'Heb ik al')),
+      el('div', { className: 'tool-actions' }, have, cartButton),
       ...(t.big
         ? [el('div', { className: 'tool-buttons' },
             link('tool-rent', 'https://www.hubo.be/nl/diensten/diensten-in-de-winkel/verhuurservice/', 'Huur bij HUBO', `Huur ${t.name} bij HUBO (opent in nieuw tabblad)`),

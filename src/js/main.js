@@ -38,9 +38,28 @@ async function initStore() {
   }
 }
 
+async function initFooter() {
+  try {
+    const { initFooterStore } = await import('./footer-store.js');
+    if (typeof initFooterStore !== 'function') return;
+    let storage = { getItem: () => null };
+    try { storage = window.localStorage; } catch { /* storage blocked: no chosen store */ }
+    const response = await fetch('data/stores.json');
+    if (!response.ok) throw new Error(response.status);
+    const data = await loadData();
+    const stores = await response.json();
+    initFooterStore(document, storage, data, stores);
+    // A profile switch changes whose store this is (the profile button saves the profile first).
+    document.addEventListener('click', (e) => { if (e.target.closest?.('button[data-profile]')) initFooterStore(document, storage, data, stores); });
+  } catch {
+    /* the footer keeps its link to the store page */
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initProfile();
   initStore();
+  initFooter();
   const search = document.querySelector('form.search');
   if (search) {
     search.addEventListener('submit', (event) => {

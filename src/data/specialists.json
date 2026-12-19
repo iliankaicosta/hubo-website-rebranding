@@ -15,7 +15,28 @@
     "trade": "verf",
     "storeIds": [
       "mechelen",
-      "lier"
+      "lier",
+      "willebroek"
+    ],
+    "example": true
+  },
+  {
+    "id": "verf-sanne",
+    "name": "Sanne Michiels",
+    "trade": "verf",
+    "storeIds": [
+      "brugge-sint-pieters",
+      "brugge-sint-michiels",
+      "oostende"
+    ],
+    "example": true
+  },
+  {
+    "id": "verf-mehdi",
+    "name": "Mehdi Benali",
+    "trade": "verf",
+    "storeIds": [
+      "hasselt"
     ],
     "example": true
   },
@@ -24,8 +45,8 @@
     "name": "Tom Peeters",
     "trade": "vloeren",
     "storeIds": [
-      "gent-dampoort",
-      "aalst"
+      "aalst",
+      "ninove"
     ],
     "example": true
   },
@@ -40,12 +61,34 @@
     "example": true
   },
   {
+    "id": "vloeren-jorn",
+    "name": "Jorn Verbeke",
+    "trade": "vloeren",
+    "storeIds": [
+      "mechelen",
+      "zaventem"
+    ],
+    "example": true
+  },
+  {
+    "id": "vloeren-noor",
+    "name": "Noor Dewulf",
+    "trade": "vloeren",
+    "storeIds": [
+      "roeselare",
+      "izegem",
+      "waregem"
+    ],
+    "example": true
+  },
+  {
     "id": "tegels-yasmina",
     "name": "Yasmina El Amrani",
     "trade": "tegels",
     "storeIds": [
       "mechelen",
-      "brugge-sint-pieters"
+      "willebroek",
+      "sint-katelijne-waver"
     ],
     "example": true
   },
@@ -55,7 +98,17 @@
     "trade": "tegels",
     "storeIds": [
       "aalst",
-      "sint-niklaas"
+      "wetteren",
+      "lokeren"
+    ],
+    "example": true
+  },
+  {
+    "id": "tegels-fien",
+    "name": "Fien Claeys",
+    "trade": "tegels",
+    "storeIds": [
+      "gent-dampoort"
     ],
     "example": true
   },
@@ -64,8 +117,8 @@
     "name": "Pieter Goossens",
     "trade": "hout",
     "storeIds": [
-      "gent-dampoort",
-      "oostende"
+      "oostende",
+      "bredene"
     ],
     "example": true
   },
@@ -80,52 +133,64 @@
     "example": true
   },
   {
+    "id": "hout-arne",
+    "name": "Arne De Smet",
+    "trade": "hout",
+    "storeIds": [
+      "sint-niklaas",
+      "lokeren"
+    ],
+    "example": true
+  },
+  {
     "id": "elek-kobe",
     "name": "Kobe Dhondt",
     "trade": "elektriciteit",
     "storeIds": [
-      "mechelen",
-      "wilrijk"
+      "wilrijk",
+      "brasschaat",
+      "edegem"
     ],
     "example": true
   },
   {
-    "id": "elek-sara",
-    "name": "Sara Jacobs",
+    "id": "elek-saar",
+    "name": "Saar Lambrecht",
     "trade": "elektriciteit",
     "storeIds": [
+      "gent-uz",
+      "merelbeke",
+      "gavere"
+    ],
+    "example": true
+  },
+  {
+    "id": "sanitair-dirk",
+    "name": "Dirk Mertens",
+    "trade": "sanitair",
+    "storeIds": [
+      "mechelen",
+      "lier"
+    ],
+    "example": true
+  },
+  {
+    "id": "sanitair-amira",
+    "name": "Amira Haddad",
+    "trade": "sanitair",
+    "storeIds": [
       "aalst",
-      "ninove"
+      "asse"
     ],
     "example": true
   },
   {
-    "id": "sanitair-jan",
-    "name": "Jan Mertens",
+    "id": "sanitair-joris",
+    "name": "Joris Van Acker",
     "trade": "sanitair",
     "storeIds": [
-      "gent-dampoort",
-      "roeselare"
-    ],
-    "example": true
-  },
-  {
-    "id": "sanitair-nore",
-    "name": "Nore De Smet",
-    "trade": "sanitair",
-    "storeIds": [
-      "tienen",
-      "mechelen"
-    ],
-    "example": true
-  },
-  {
-    "id": "tuin-stijn",
-    "name": "Stijn Willems",
-    "trade": "tuin",
-    "storeIds": [
-      "waregem",
-      "izegem"
+      "brugge-sint-michiels",
+      "oostkamp"
     ],
     "example": true
   },
@@ -134,8 +199,29 @@
     "name": "Femke Hendrickx",
     "trade": "tuin",
     "storeIds": [
-      "aalst",
-      "lokeren"
+      "sint-niklaas",
+      "beveren-waas"
+    ],
+    "example": true
+  },
+  {
+    "id": "tuin-jelle",
+    "name": "Jelle Stevens",
+    "trade": "tuin",
+    "storeIds": [
+      "geel",
+      "mol"
+    ],
+    "example": true
+  },
+  {
+    "id": "tuin-eline",
+    "name": "Eline Wauters",
+    "trade": "tuin",
+    "storeIds": [
+      "hasselt",
+      "zonhoven",
+      "genk"
     ],
     "example": true
   },
@@ -144,8 +230,8 @@
     "name": "Yannick Lemmens",
     "trade": "gereedschap",
     "storeIds": [
-      "gent-dampoort",
-      "zaventem"
+      "zaventem",
+      "grimbergen"
     ],
     "example": true
   },
@@ -155,7 +241,18 @@
     "trade": "gereedschap",
     "storeIds": [
       "mechelen",
-      "brasschaat"
+      "sint-katelijne-waver"
+    ],
+    "example": true
+  },
+  {
+    "id": "gereedschap-tibo",
+    "name": "Tibo Willems",
+    "trade": "gereedschap",
+    "storeIds": [
+      "gent-dampoort",
+      "gent-uz",
+      "lede"
     ],
     "example": true
   }

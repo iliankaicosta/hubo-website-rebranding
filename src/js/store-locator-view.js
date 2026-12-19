@@ -1,6 +1,7 @@
 // The store locator on "Winkels en advies" (US-04.3): a Leaflet map, a searchable list and a detail card.
 // Colors live in styles.css (marker classes); nothing here sets a color. Data never goes through innerHTML.
 import { searchStores, openStatus, routeUrl, weekHours } from './store-locator.js';
+import { actionIcon } from './action-icons.js';
 
 const BELGIUM = { center: [50.65, 4.5], zoom: 8 };
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -15,11 +16,28 @@ function formatPhone(phone) {
   return digits.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4');
 }
 
-export function createStoreLocator({ document, stores, partners, L, onSelect = () => {} }) {
+// The route button (pill with a route icon), used on the store card, in the popup and in the specialist panel.
+export function routeButton(document, store, className = '') {
+  const link = document.createElement('a');
+  link.className = `btn-route ${className}`.trim();
+  link.setAttribute('href', routeUrl(store));
+  link.setAttribute('target', '_blank');
+  link.setAttribute('rel', 'noopener');
+  link.setAttribute('aria-label', `Route naar HUBO ${store.name} in Google Maps (opent in nieuw tabblad)`);
+  link.append(actionIcon(document, 'route'), document.createTextNode('Route'));
+  return link;
+}
+
+export function createStoreLocator({ document, stores, partners, L, mineId: startMineId = null, onSelect = () => {} }) {
   const el = (tag, props = {}, ...children) => {
     const node = document.createElement(tag);
     Object.assign(node, props);
     node.append(...children);
+    return node;
+  };
+  const button = (className, text, onClick) => {
+    const node = el('button', { type: 'button', className }, text);
+    node.addEventListener('click', onClick);
     return node;
   };
   // Smooth scrolling, unless the visitor asked for less motion (prefers-reduced-motion).
@@ -30,6 +48,7 @@ export function createStoreLocator({ document, stores, partners, L, onSelect = (
   let map = null;
   let partnerLayer = null;
   let selectedId = null;
+  let mineId = startMineId;
 
   // List with search
   const items = new Map(stores.map((store) => {
@@ -70,15 +89,17 @@ export function createStoreLocator({ document, stores, partners, L, onSelect = (
       const cell = (text) => (row.index === today ? el('strong', {}, text) : text);
       return el('tr', {}, el('th', { scope: 'row' }, cell(row.day)), el('td', {}, cell(row.text)));
     });
-    const route = el('a', { className: 'btn-primary store-route', href: routeUrl(store), target: '_blank', rel: 'noopener' }, 'Route in Google Maps');
-    const site = el('a', { className: 'store-site', href: store.url, target: '_blank', rel: 'noopener' }, 'Bekijk op hubo.be');
+    const route = routeButton(document, store, 'store-route');
+    const mine = store.id === mineId
+      ? el('span', { className: 'store-mine' }, 'Dit is jouw winkel')
+      : button('store-pick btn-primary', 'Kies deze winkel', () => select(store.id, { choose: true }));
     card.replaceChildren(
       el('h3', {}, `HUBO ${store.name}`),
       el('p', { className: `store-status ${status.open ? 'is-open' : 'is-closed'}` }, status.label),
       el('p', {}, `${store.street}, ${store.postalCode} ${store.city}`),
       el('p', {}, 'Tel. ', el('a', { href: `tel:+32${store.phone.replace(/^0/, '')}` }, formatPhone(store.phone))),
       el('table', { className: 'store-hours' }, el('caption', {}, 'Openingsuren'), el('tbody', {}, ...rows)),
-      el('p', { className: 'store-actions' }, route, site)
+      el('p', { className: 'store-actions' }, mine, route)
     );
   }
 
@@ -92,10 +113,9 @@ export function createStoreLocator({ document, stores, partners, L, onSelect = (
   // The info card on a marker: the essentials and the two actions. Built when the popup opens.
   function popupFor(store) {
     const status = openStatus(store, new Date());
-    const pick = el('button', { type: 'button', className: 'store-pick btn-primary' }, 'Kies deze winkel');
-    pick.addEventListener('click', () => {
+    const pick = button('store-pick btn-primary', 'Kies deze winkel', () => {
       markers.get(store.id)?.closePopup?.();
-      select(store.id, { scroll: true });
+      select(store.id, { scroll: true, choose: true });
     });
     return el('div', { className: 'store-popup' },
       el('strong', { className: 'store-popup-name' }, `HUBO ${store.name}`),
@@ -104,12 +124,13 @@ export function createStoreLocator({ document, stores, partners, L, onSelect = (
       el('a', { className: 'store-popup-phone', href: `tel:+32${store.phone.replace(/^0/, '')}` }, formatPhone(store.phone)),
       el('span', { className: 'store-popup-actions' },
         pick,
-        el('a', { className: 'store-popup-route', href: routeUrl(store), target: '_blank', rel: 'noopener' }, 'Route')));
+        routeButton(document, store, 'store-popup-route')));
   }
 
-  function select(id, { scroll = false } = {}) {
+  function select(id, { scroll = false, choose = false } = {}) {
     const store = byId.get(id);
     if (!store) return;
+    if (choose) mineId = id;
     if (selectedId && markers.has(selectedId)) markers.get(selectedId).setIcon(icon('store', false)).setZIndexOffset?.(0);
     selectedId = id;
     markers.get(id)?.setIcon(icon('store', true)).setZIndexOffset?.(1000);
@@ -117,7 +138,7 @@ export function createStoreLocator({ document, stores, partners, L, onSelect = (
     showCard(store);
     map?.setView([store.lat, store.lon], STORE_ZOOM);
     if (scroll) card.scrollIntoView?.({ behavior: scrollBehavior(), block: 'nearest' });
-    onSelect(store);
+    onSelect(store, { chosen: choose });
   }
 
   const mapElement = el('div', { id: 'store-map-leaflet' });
@@ -159,13 +180,15 @@ export function createStoreLocator({ document, stores, partners, L, onSelect = (
         list)),
     card,
     el('p', { className: 'store-source' },
-      'Kaart: © OpenStreetMap-bijdragers. Winkelgegevens: hubo.be (19 december 2026). Kluspartners: voorbeeldgegevens.'));
+      'Kaart: © OpenStreetMap-bijdragers. Kluspartners: voorbeeldgegevens.'));
 
   return {
     section,
     select,
     start,
     refresh: () => map?.invalidateSize(),
+    // The chosen store changed elsewhere (another profile): update the card.
+    setMine(id) { mineId = id; if (selectedId) showCard(byId.get(selectedId)); },
     // "Andere winkel kiezen": back to the map, ready to type a name or postcode.
     chooseAnother() {
       section.scrollIntoView?.({ behavior: scrollBehavior(), block: 'start' });

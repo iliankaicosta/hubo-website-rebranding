@@ -69,3 +69,12 @@ export function toolsFor(projectId, level) {
     .map(({ levels, ...rest }) => rest)
     .sort((a, b) => order[a.priority] - order[b.priority]);
 }
+
+// A tool by its id, from any job; null when unknown (for example an old cart).
+export function findTool(id) {
+  for (const list of Object.values(TOOLS)) {
+    const found = list.find((t) => t.id === id);
+    if (found) return found;
+  }
+  return null;
+}

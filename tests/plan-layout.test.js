@@ -111,7 +111,7 @@ describe('TC-03.25.c: rentable tools have their own group', () => {
         expect(others.some((text) => text.includes(t.name)), `${t.name} not again elsewhere`).toBe(false);
       }
       for (const li of group.querySelectorAll('li.tool-item')) {
-        expect(li.querySelector('input[type="checkbox"]'), 'Heb ik al').not.toBeNull();
+        expect(li.querySelector('button.tool-have'), 'Heb ik al').not.toBeNull();
         expect(li.querySelector('a.tool-rent')).not.toBeNull();
       }
     });
