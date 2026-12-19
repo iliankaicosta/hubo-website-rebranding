@@ -491,6 +491,54 @@ Test cases:
 - TC-04.5.c: Gegeven de specialistenbalk, dan staat daar de gekozen winkel met de knop "Andere winkel kiezen" die de zoek focust.
 (Tests: `tests/store-locator-select.test.js`.)
 
+### US-04.6: Mijn winkel overal gelijk, klikbare specialisten en nettere winkelkaart
+**Als** klant **wil ik** dat mijn gekozen winkel overal terugkomt en dat ik via een specialist de juiste winkel vind, **zodat ik** zonder zoeken bij de juiste winkel kom.
+**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 5)
+
+Acceptatiecriteria:
+- [ ] "Mijn winkel" wordt per profiel bewaard (`hubo-winkel:<profielid>`); zonder keuze geldt de winkel van de aanbevolen adviseur. De kaart op `winkel.html` start op die winkel, en wie een andere winkel kiest, bewaart die keuze.
+- [ ] De footer van alle pagina's toont "Mijn winkel: <naam>, <adres>, <uren>" van die winkel (echte gegevens uit `stores.json`) met een link naar `winkel.html`; geen "HUBO Voorbeeldstad" meer.
+- [ ] De knop "Route" in het kaartje en op de winkelkaart is een nette knop met icoon (pijl/route), geen onderlijnde link; "Bekijk op hubo.be" verdwijnt, evenals de bronregel "Winkelgegevens: hubo.be".
+- [ ] De filterbalk van de specialisten staat op één lijn (gelijke hoogte en onderlijn van select, vinkje, gekozen winkel en knop) en de select heeft een eigen pijltje met ademruimte aan de rechterrand.
+- [ ] Een specialistenkaartje is klikbaar (knop, toetsenbord): hierboven (tussen filterbalk en raster) verschijnt een paneel "<naam> is te vinden in" met per winkel naam, adres, openingsuren van vandaag en knoppen "Kies deze winkel" en "Route", onder elkaar bij meerdere winkels; kiezen selecteert de winkel (kaart, winkelkaart, bewaard).
+- [ ] De winkels per specialist zijn realistisch: 1 tot 3 naburige winkels (binnen ± 40 km van elkaar), geen verre combinaties zoals Mechelen met Brugge.
+
+Test cases:
+- TC-04.6.a: Gegeven een bewaarde winkel, dan start de kaart daarop (setView/flyTo naar die winkel) en toont `.store-card` hem; zonder bewaarde keuze de winkel van de aanbevolen adviseur.
+- TC-04.6.b: Gegeven een pagina, dan toont `footer .footer-store` de gekozen echte winkel en komt "Voorbeeldstad" nergens in de HTML of JS meer voor.
+- TC-04.6.c: Gegeven de winkelkaart, dan is `a.store-route` een knop met icoon (class `btn-route` en een svg) en bestaat `a.store-site` niet.
+- TC-04.6.d: Gegeven een klik op een specialist, dan staat `.specialist-stores-panel` met één blok per winkel met knoppen; kiezen selecteert die winkel.
+- TC-04.6.e: Gegeven `specialists.json`, dan liggen alle winkels van één specialist binnen 40 km van elkaar.
+(Tests: `tests/my-store.test.js`, `tests/specialist-panel.test.js`.)
+
+### US-03.26: Tools met icoontjes en toevoegen aan het winkelmandje
+**Als** klusser **wil ik** een tool in één tik in mijn winkelmandje leggen of afvinken, **zodat ik** niets vergeet.
+**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 5) punt 1
+
+Acceptatiecriteria:
+- [ ] Per tool staan rechts twee icoonknoppen met toegankelijke naam en tooltip: "Heb ik al" (vinkje, aan/uit, `aria-pressed`) en "Voeg toe aan winkelmandje" (mandje, verandert in "In mandje" met vinkje; nogmaals tikken haalt hem eruit).
+- [ ] Een toegevoegde tool komt in de winkelmand/het winkelpaneel van die gebruiker (zelfde opslag als de materialen) en wordt per profiel bewaard; "Heb ik al" en "in mandje" sluiten elkaar niet uit maar "Heb ik al" zet de mand-knop uit.
+- [ ] Huren/lenen-knoppen blijven zichtbaar bij grote tools, de rij blijft rustig (geen lange teksten naast de iconen).
+
+Test cases:
+- TC-03.26.a: Gegeven een tool, dan heeft hij `button.tool-have` (aria-pressed) en `button.tool-cart` met een svg-icoon en aria-label.
+- TC-03.26.b: Gegeven een klik op `button.tool-cart`, dan staat de tool in de winkelmand en blijft dat na herladen.
+- TC-03.26.c: Gegeven "Heb ik al" aangezet, dan is de mand-knop uitgeschakeld.
+(Tests: `tests/tool-actions.test.js`.)
+
+### US-01.10: Links in de huisstijl
+**Als** bezoeker **wil ik** links die bij de huisstijl passen, **zodat ik** geen standaardblauw zie dat botst.
+**PRD:** §2 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 5) punt 6
+
+Acceptatiecriteria:
+- [ ] Gewone tekstlinks (zoals telefoonnummers) gebruiken het HUBO-donkerblauw uit `:root` met een dunne rode of blauwe onderstreping met afstand, bij hover/focus in het rood uit het brandbook; contrast minstens 4,5:1, focusrand zichtbaar.
+- [ ] Geen link op de site valt nog terug op het browserstandaardblauw (`#0000ee`) of paars bij bezocht.
+
+Test cases:
+- TC-01.10.a: Gegeven de stylesheet, dan heeft `a` een kleur met `var(--color-…)`, en `a:visited` blijft in dezelfde huisstijlkleur.
+- TC-01.10.b: Gegeven de gerenderde winkelpagina, dan heeft de telefoonlink die kleur (computed style niet `rgb(0, 0, 238)`).
+(Tests: `tests/link-style.test.js`.)
+
 ### US-05.7: Plattegrond van de winkel met je locatie
 **Als** klant **wil ik** op een plattegrond zien waar ik naartoe moet, **zodat ik** mijn producten sneller vind.
 **PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 2) punt 2
