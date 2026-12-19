@@ -1,5 +1,6 @@
 // Page "Winkels en advies" (US-04.1, US-04.3, US-04.4): store map, advisors, specialists, a concept appointment and professionals nearby.
 import { findProfile, getStoredProfileId } from './profile.js';
+import { closeOnOutsideClick } from './dismiss-outside.js';
 import { createStoreLocator } from './store-locator-view.js';
 import { TRADES, filterSpecialists, orderSpecialists, initials } from './specialists.js';
 
@@ -55,10 +56,11 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-labelledby', 'appointment-title');
-    const overlay = el('div', { className: 'appointment-overlay' }, dialog);
+    const overlay = el('div', { className: 'appointment-overlay popup-scrim' }, dialog);
     const background = [...document.body.children].filter((node) => !node.inert);
 
     function close() {
+      stopOutside();
       overlay.remove();
       document.removeEventListener('keydown', onKeydown);
       background.forEach((node) => { node.inert = false; });
@@ -118,6 +120,7 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
     background.forEach((node) => { node.inert = true; });
     document.body.classList.add('has-appointment');
     document.body.append(overlay);
+    const stopOutside = closeOnOutsideClick({ panel: dialog, opener, onClose: close });
     moment();
   }
 
@@ -177,6 +180,8 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
       ...Object.entries(TRADES).map(([value, label]) => el('option', { value, selected: value === view.trade }, label)));
     const onlyMine = el('input', { type: 'checkbox', id: 'specialist-mine', checked: view.onlyMine });
     const storeHint = el('span', { className: 'specialist-store' });
+    const change = el('button', { type: 'button', className: 'specialist-change btn-secondary' }, 'Andere winkel kiezen');
+    change.addEventListener('click', () => locator?.chooseAnother());
     const grid = el('div', { className: 'specialist-grid' });
     const status = el('p', { className: 'specialist-status', role: 'status' });
 
@@ -203,7 +208,8 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
       el('p', { className: 'specialist-note' }, 'Dit zijn voorbeeldgegevens voor de demo: de namen en de winkels waar je hen vindt zijn verzonnen.'),
       el('div', { className: 'specialist-filters' },
         el('div', { className: 'specialist-field' }, el('label', { htmlFor: 'specialist-trade' }, 'Vakgebied'), tradeSelect),
-        el('div', { className: 'specialist-field' }, el('label', { className: 'choice', htmlFor: 'specialist-mine' }, onlyMine, el('span', {}, 'Alleen in mijn winkel')), storeHint)),
+        el('div', { className: 'specialist-field specialist-check' }, el('label', { className: 'choice', htmlFor: 'specialist-mine' }, onlyMine, el('span', {}, 'Alleen in mijn winkel'))),
+        el('div', { className: 'specialist-field specialist-chosen' }, storeHint, change)),
       status,
       grid
     );

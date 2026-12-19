@@ -155,8 +155,10 @@ describe('Mijn klusplan: the savings come first (punt 4)', () => {
     const kids = [...$(w, 'main#inhoud').children];
     const i = kids.findIndex((k) => k.matches('section.plan-savings'));
     expect(i).toBeGreaterThan(-1);
-    expect(kids[i - 1].matches('p.plan-edit')).toBe(true);
-    expect(kids[i - 2].matches('ul.plan-chips')).toBe(true);
+    // Changed: US-03.25, the status block now sits between the edit link and the savings.
+    expect(kids[i - 1].matches('section.plan-status')).toBe(true);
+    expect(kids[i - 2].matches('p.plan-edit')).toBe(true);
+    expect(kids[i - 3].matches('ul.plan-chips')).toBe(true);
     expect(kids[i + 1].matches('div.plan-overview')).toBe(true);
   });
 });

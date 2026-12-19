@@ -120,17 +120,21 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
   function toolsSection(plan, level) {
     const tools = toolsFor(plan.project, level);
     const owned = ownedTools(plan.project);
-    const group = (priority, title) => {
-      const items = tools.filter((t) => t.priority === priority);
-      return items.length ? [el('h3', {}, title), el('ul', { className: 'tool-list' }, ...items.map((t) => toolItem(plan.project, t, owned)))] : [];
+    const list = (items, group) => {
+      const ul = el('ul', { className: 'tool-list' }, ...items.map((t) => toolItem(plan.project, t, owned)));
+      if (group) ul.dataset.group = group;
+      return ul;
     };
+    const group = (items, title, key) => (items.length ? [el('h3', {}, title), list(items, key)] : []);
+    const buy = tools.filter((t) => !t.rentable);
     return el(
       'section',
       { className: 'plan-section plan-tools' },
       el('h2', {}, 'Gereedschap en werkmateriaal'),
       el('p', {}, `Dit heb je nodig om de klus goed uit te voeren, voor niveau ${level.toLowerCase()}. Vink aan wat je al hebt; grote machines huur of leen je voor een dag.`),
-      ...group('essentieel', 'Essentieel'),
-      ...group('nice', 'Nice to have')
+      ...group(tools.filter((t) => t.rentable), 'Huren of lenen', 'huren'),
+      ...group(buy.filter((t) => t.priority === 'essentieel'), 'Essentieel'),
+      ...group(buy.filter((t) => t.priority === 'nice'), 'Nice to have')
     );
   }
 
@@ -140,15 +144,19 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
     if (!item) return null;
     const [key, label] = STATUS[item.status] ?? STATUS.lopend;
     const progress = progressOf(item);
-    const fact = (className, name, value) => el('div', { className }, el('dt', {}, name), el('dd', {}, value));
+    const cell = (className, name, ...value) => el('div', { className: `plan-status-cell ${className}` }, el('span', { className: 'plan-status-name' }, name), ...value);
     const node = el(
       'section',
       { className: 'plan-section plan-status' },
       el('h2', {}, 'Waar sta je met deze klus?'),
-      el('p', { className: 'plan-status-line' }, el('span', {}, 'Status: '), el('strong', { className: 'plan-status-value' }, label)),
-      el('div', { className: 'project-progress-line' }, el('span', {}, 'Voortgang'), el('strong', {}, `${progress}%`)),
-      progressBar(document, 'project-bar', 'Voortgang van deze klus', progress),
-      el('dl', { className: 'project-facts' }, fact('project-cost', 'Totale kost', totalCost(item, data)), fact('project-leftover', 'Overschot', leftoverText(item))),
+      el(
+        'div',
+        { className: 'plan-status-grid' },
+        cell('plan-status-state', 'Status', el('strong', { className: 'plan-status-value' }, label)),
+        cell('plan-status-progress', 'Voortgang', el('strong', {}, `${progress}%`), progressBar(document, 'project-bar', 'Voortgang van deze klus', progress)),
+        cell('project-cost', 'Totale kost', el('strong', {}, totalCost(item, data))),
+        cell('project-leftover', 'Overschot', el('strong', {}, leftoverText(item)))
+      ),
       ...(item.status === 'vastgelopen'
         ? [el('p', { className: 'plan-stuck-reason' }, item.stuckReason), el('a', { href: 'winkel.html', className: 'project-help' }, 'Vraag hulp van een expert')]
         : [])
@@ -273,12 +281,13 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
     bar.setAttribute('role', 'img');
     bar.setAttribute('aria-label', `${s.percent} procent minder uitgeven (voorbeeld)`);
     bar.style.setProperty('--percent', `${s.percent}%`);
-    return el('section', { className: 'plan-savings' },
+    return el('section', { className: 'plan-savings is-compact' },
       el('span', { className: 'savings-badge' }, 'Voorbeeld'),
       el('h2', {}, 'Dit bespaar je met je klusplan'),
-      el('div', { className: 'savings-main' },
-        el('p', { className: 'savings-percent' }, `${s.percent}%`),
-        el('p', { className: 'savings-label' }, 'minder uitgeven')
+      el('span', { className: 'savings-main' },
+        el('span', { className: 'savings-percent' }, `${s.percent}%`),
+        ' ',
+        el('span', { className: 'savings-label' }, 'minder uitgeven')
       ),
       el('div', { className: 'savings-lines' },
         el('p', { className: 'savings-money' }, `${euro(s.savedEuro)} minder materiaal dan zonder plan`),
@@ -300,9 +309,9 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
       el('h1', {}, `Jouw klusplan: ${project.name.replace(/^Een /, '').toLowerCase()}`),
       el('ul', { className: 'plan-chips' }, ...chips.map((chip) => el('li', {}, chip))),
       el('p', { className: 'plan-edit' }, el('a', { href: editHref }, 'Wijzig mijn antwoorden')),
+      ...[statusSection(plan)].filter(Boolean),
       savingsSection(plan.level, total),
       el('div', { className: 'plan-overview' }, visual(plan), side(total, advisor)),
-      ...[statusSection(plan)].filter(Boolean),
       materialsSection(lines, total),
       toolsSection(plan, level),
       stepsSection(project.steps, level, advisor),

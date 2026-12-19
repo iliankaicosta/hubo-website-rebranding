@@ -2,6 +2,7 @@
 import { loadCart } from './cart-store.js';
 import { loadPlan } from './plan-store.js';
 import { buildMaterials } from './planner-logic.js';
+import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
 
 const euro = (n) => n.toFixed(2).replace('.', ',');
 
@@ -63,9 +64,22 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
     listBox.replaceChildren(list);
   };
 
+  let stopDismiss = () => {};
   const setOpen = (open) => {
+    const wasOpen = panel.classList.contains('is-open');
     panel.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
+    if (open === wasOpen) return;
+    if (open) {
+      const removeScrim = showScrim(document);
+      // Also after a tap on a link: on the in-store page only the hash changes, so the page would stay covered.
+      const stopOutside = closeOnOutsideClick({ panel, opener: toggle, onClose: () => setOpen(false) });
+      const stopLinks = (e) => { if (e.target.closest?.('a') && panel.contains(e.target)) setOpen(false); };
+      document.addEventListener('click', stopLinks);
+      stopDismiss = () => { stopOutside(); removeScrim(); document.removeEventListener('click', stopLinks); };
+    } else {
+      stopDismiss();
+    }
   };
   const profileToggle = document.querySelector('.profile-toggle');
   toggle.addEventListener('click', () => {
@@ -84,10 +98,6 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
     if (e.key !== 'Escape' || !panel.classList.contains('is-open')) return;
     setOpen(false);
     toggle.focus();
-  });
-  document.addEventListener('click', (e) => {
-    // Also after a tap on a link: on the in-store page only the hash changes, so the page would stay covered.
-    if (!menu.contains(e.target) || e.target.closest?.('a')) setOpen(false);
   });
 }
 

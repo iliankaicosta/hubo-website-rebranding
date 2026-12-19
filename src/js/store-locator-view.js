@@ -22,6 +22,8 @@ export function createStoreLocator({ document, stores, partners, L, onSelect = (
     node.append(...children);
     return node;
   };
+  // Smooth scrolling, unless the visitor asked for less motion (prefers-reduced-motion).
+  const scrollBehavior = () => (document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
   const byId = new Map(stores.map((store) => [store.id, store]));
 
   const markers = new Map();
@@ -87,7 +89,25 @@ export function createStoreLocator({ document, stores, partners, L, onSelect = (
   });
   const tooltip = (text) => el('span', {}, text);
 
-  function select(id) {
+  // The info card on a marker: the essentials and the two actions. Built when the popup opens.
+  function popupFor(store) {
+    const status = openStatus(store, new Date());
+    const pick = el('button', { type: 'button', className: 'store-pick btn-primary' }, 'Kies deze winkel');
+    pick.addEventListener('click', () => {
+      markers.get(store.id)?.closePopup?.();
+      select(store.id, { scroll: true });
+    });
+    return el('div', { className: 'store-popup' },
+      el('strong', { className: 'store-popup-name' }, `HUBO ${store.name}`),
+      el('span', { className: `store-status ${status.open ? 'is-open' : 'is-closed'}` }, status.label),
+      el('span', {}, `${store.street}, ${store.postalCode} ${store.city}`),
+      el('a', { className: 'store-popup-phone', href: `tel:+32${store.phone.replace(/^0/, '')}` }, formatPhone(store.phone)),
+      el('span', { className: 'store-popup-actions' },
+        pick,
+        el('a', { className: 'store-popup-route', href: routeUrl(store), target: '_blank', rel: 'noopener' }, 'Route')));
+  }
+
+  function select(id, { scroll = false } = {}) {
     const store = byId.get(id);
     if (!store) return;
     if (selectedId && markers.has(selectedId)) markers.get(selectedId).setIcon(icon('store', false)).setZIndexOffset?.(0);
@@ -96,6 +116,7 @@ export function createStoreLocator({ document, stores, partners, L, onSelect = (
     for (const [storeId, li] of items) li.firstChild.setAttribute('aria-pressed', String(storeId === id));
     showCard(store);
     map?.setView([store.lat, store.lon], STORE_ZOOM);
+    if (scroll) card.scrollIntoView?.({ behavior: scrollBehavior(), block: 'nearest' });
     onSelect(store);
   }
 
@@ -112,7 +133,7 @@ export function createStoreLocator({ document, stores, partners, L, onSelect = (
     for (const store of stores) {
       const marker = L.marker([store.lat, store.lon], { icon: icon('store', false), keyboard: false })
         .bindTooltip(tooltip(store.name))
-        .on('click', () => select(store.id));
+        .bindPopup(() => popupFor(store));
       markers.set(store.id, marker);
       storeLayer.addLayer(marker);
     }
@@ -145,5 +166,10 @@ export function createStoreLocator({ document, stores, partners, L, onSelect = (
     select,
     start,
     refresh: () => map?.invalidateSize(),
+    // "Andere winkel kiezen": back to the map, ready to type a name or postcode.
+    chooseAnother() {
+      section.scrollIntoView?.({ behavior: scrollBehavior(), block: 'start' });
+      search.focus({ preventScroll: true });
+    },
   };
 }

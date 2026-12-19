@@ -55,7 +55,7 @@ function fakeLeaflet() {
         remove: () => { mk.parent?.removeLayer(mk); return mk; },
         setIcon: (i) => { mk.icon = i; return mk; },
         on: (ev, fn) => { handlers[ev] = fn; return mk; },
-        bindTooltip: () => mk, bindPopup: () => mk,
+        bindTooltip: () => mk, bindPopup: (content) => { mk.popupContent = content; return mk; },
         getElement: () => null,
         fire: (ev) => handlers[ev]?.({ target: mk }),
       };
@@ -208,10 +208,13 @@ describe('the winkel page', () => {
     expect(fake.calls.some((c) => ['setView', 'flyTo', 'panTo'].includes(c.name))).toBe(true);
   });
 
-  it('TC-04.3.b: clicking a marker chooses that store and colours it differently', async () => {
+  // Changed: US-04.5, a marker click opens an info card; "Kies deze winkel" in it chooses the store.
+  it('TC-04.3.b: choosing a store from its marker card chooses that store and colours it differently', async () => {
     const { w, fake } = await open();
     const mk = fake.storeMarkers()[5];
     mk.fire('click');
+    const card = typeof mk.popupContent === 'function' ? mk.popupContent(mk) : mk.popupContent;
+    card.querySelector('button.store-pick').click();
     expect(fake.selectedMarkers()).toHaveLength(1);
     expect(listItems(w).filter((b) => b.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
     expect($(w, 'main a.store-route').getAttribute('href')).toContain(`destination=${mk.latlng[0] ?? mk.latlng.lat},`);

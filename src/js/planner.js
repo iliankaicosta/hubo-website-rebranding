@@ -6,6 +6,7 @@ import { savePlan, loadPlan, saveDraft, loadDraft, clearDraft } from './plan-sto
 import { findProfile, getStoredProfileId } from './profile.js';
 import { isPaintColor } from './paint-colors.js';
 import { tipIcon } from './tip-icons.js';
+import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
 import { advisorTips, advisorTipCards, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
@@ -286,8 +287,10 @@ export function initPlanner({ document, data, search = '', container }) {
     fabNote.textContent = isNew ? ', nieuw advies' : '';
   }
 
+  let stopDismiss = () => {};
   function closePopup(moveFocus = true) {
     if (!popup) return;
+    stopDismiss();
     popup.remove();
     popup = null;
     fab.setAttribute('aria-expanded', 'false');
@@ -310,7 +313,10 @@ export function initPlanner({ document, data, search = '', container }) {
     popup.setAttribute('role', 'dialog');
     popup.setAttribute('aria-labelledby', titleId);
     fillPopup();
+    const removeScrim = showScrim(document);
     document.body.append(popup);
+    const stopOutside = closeOnOutsideClick({ panel: popup, opener: fab, onClose: () => closePopup(false) });
+    stopDismiss = () => { stopOutside(); removeScrim(); };
     fab.setAttribute('aria-expanded', 'true');
     lastSeen = signature();
     syncAdvice();

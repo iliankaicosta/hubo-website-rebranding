@@ -278,10 +278,10 @@ describe('making an appointment', () => {
     expect(w.document.activeElement).toBe(button);
   });
 
-  it('Escape also closes the window when a click on the background left the focus on the page', async () => {
+  // Changed: US-01.9, a click on the background now closes the window, so here the focus is lost without a click.
+  it('Escape also closes the window when the focus is on the page', async () => {
     const w = await open();
     const button = book(w, 'a2');
-    $(w, '.appointment-overlay').click();
     w.document.activeElement.blur();
     expect(w.document.activeElement).toBe(w.document.body);
     w.document.body.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
