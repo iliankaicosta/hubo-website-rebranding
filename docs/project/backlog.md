@@ -370,7 +370,7 @@ Test cases:
 **PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 punt 5
 
 Acceptatiecriteria:
-- [x] De regel "Niveau van deze klus: ... Geschatte tijd: ..." staat niet meer in de planner; de niveaukeuze en het lijstje met drie niveaus blijven.
+- [x] De zin "Niveau van deze klus: ..." staat niet meer in de planner; de regel "Geschatte tijd voor jou" blijft (volgt live het gekozen niveau), net als de niveaukeuze en het lijstje met drie niveaus.
 
 Test cases:
 - TC-03.20.a: Gegeven stap 1 van de planner, dan bevat de pagina de tekst "Niveau van deze klus" niet meer, en de drie niveaus staan er nog.
