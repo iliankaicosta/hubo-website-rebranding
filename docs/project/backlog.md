@@ -383,12 +383,12 @@ Test cases:
 
 ### US-03.21: Kamer volledig 360 graden draaien
 **Als** klusser **wil ik** de kamer volledig rond kunnen draaien, **zodat ik** het resultaat van alle kanten zie.
-**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 2) punt 4
+**PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 2) punt 4
 
 Acceptatiecriteria:
-- [ ] De kamer is een gesloten ruimte: vier muren en een plafond (of open boven) zodat je er van elke kant naar kunt kijken zonder lege plekken; muren die naar je toe wijzen zijn doorzichtig of weggelaten zodat je erin blijft kijken.
-- [ ] Je kunt 360 graden draaien door te slepen (muis/vinger) en met de pijltoetsen; de bestaande draaiknoppen blijven werken.
-- [ ] Bij verminderde beweging draait de kamer niet vanzelf.
+- [x] De kamer is een gesloten ruimte: vier muren en een plafond (of open boven) zodat je er van elke kant naar kunt kijken zonder lege plekken; muren die naar je toe wijzen zijn doorzichtig of weggelaten zodat je erin blijft kijken.
+- [x] Je kunt 360 graden draaien door te slepen (muis/vinger) en met de pijltoetsen; de bestaande draaiknoppen blijven werken.
+- [x] Bij verminderde beweging draait de kamer niet vanzelf.
 
 Test cases:
 - TC-03.21.a: Gegeven de kamer, dan bestaan de vier muren (achter, links, rechts, voor) als vlakken.

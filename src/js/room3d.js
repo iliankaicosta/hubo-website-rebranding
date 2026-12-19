@@ -1,6 +1,5 @@
 // The illustrated 3D room (US-03.12): CSS 3D faces, fitted in the stage, turned with --room-yaw.
 export const START_YAW = -24;
-const MAX_YAW = 65;
 const TURN_STEP = 15;
 const DRAG_DEG_PER_PX = 0.35;
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -31,7 +30,7 @@ export function createRoom3d(document, stage) {
   const world = el(document, 'room-world');
   world.setAttribute('aria-hidden', 'true');
   const faces = {};
-  for (const name of ['floor', 'back', 'left', 'right']) {
+  for (const name of ['floor', 'back', 'left', 'right', 'front', 'ceiling']) {
     faces[name] = el(document, 'room-face');
     faces[name].setAttribute('data-face', name);
     world.append(faces[name]);
@@ -47,10 +46,23 @@ export function createRoom3d(document, stage) {
     return box;
   });
 
+  // Walls whose inner side points at the viewer get data-facing="front" and are hidden by the stylesheet.
+  // The vector is each wall's position relative to the room centre, turned by the yaw.
+  const WALL_SIDES = { front: [0, 1], back: [0, -1], left: [-1, 0], right: [1, 0] };
   let yaw = 0;
+  let spin = 0; // unwrapped angle, so the transition never swings the long way round at +-180
   function turnTo(degrees) {
-    yaw = Math.min(MAX_YAW, Math.max(-MAX_YAW, degrees));
+    const wrapped = ((degrees % 360) + 360) % 360;
+    const next = wrapped > 180 ? wrapped - 360 : wrapped;
+    spin += ((next - yaw + 540) % 360) - 180;
+    yaw = next;
     world.style.setProperty('--room-yaw', `${yaw}deg`);
+    world.style.setProperty('--room-spin', `${spin}deg`);
+    const radians = (yaw * Math.PI) / 180;
+    for (const [name, [x, z]] of Object.entries(WALL_SIDES)) {
+      const depth = z * Math.cos(radians) - x * Math.sin(radians);
+      faces[name].setAttribute('data-facing', depth > 1e-9 ? 'front' : 'back');
+    }
   }
   turnTo(START_YAW);
 
@@ -79,6 +91,8 @@ export function createRoom3d(document, stage) {
     place(faces.back, W, H, -W / 2, -H / 2, -D / 2);
     place(faces.left, D, H, -W / 2, -H / 2, D / 2, 'rotateY(90deg)');
     place(faces.right, D, H, W / 2, -H / 2, -D / 2, 'rotateY(-90deg)');
+    place(faces.front, W, H, W / 2, -H / 2, D / 2, 'rotateY(180deg)');
+    place(faces.ceiling, W, D, -W / 2, -H / 2, D / 2, 'rotateX(-90deg)');
     const doorHeight = Math.min(DOOR.height, height * 0.95);
     door.style.width = `${Math.min(DOOR.width, depth * 0.4) * scale}px`;
     door.style.height = `${doorHeight * scale}px`;
@@ -138,9 +152,17 @@ export function createRoom3d(document, stage) {
       drag = null;
       stage.removeAttribute('data-dragging');
     };
+    stage.addEventListener('keydown', (event) => {
+      const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!direction) return;
+      event.preventDefault();
+      turnTo(yaw + direction * TURN_STEP);
+    });
     stage.addEventListener('pointerup', release);
     stage.addEventListener('pointercancel', release);
     stage.classList.add('is-turnable');
+    stage.setAttribute('tabindex', '0');
+    stage.setAttribute('aria-label', 'Draai de kamer met de pijltoetsen of sleep');
     const controls = el(
       document,
       'room-turns',
