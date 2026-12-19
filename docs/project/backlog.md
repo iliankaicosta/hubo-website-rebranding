@@ -393,11 +393,11 @@ Test cases:
 
 ### US-03.17: Visgraat in de 3D-kamer
 **Als** klusser **wil ik** het gekozen legpatroon in de kamer zien, **zodat ik** weet hoe mijn vloer eruit komt te zien.
-**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 punt 4
+**PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 punt 4
 
 Acceptatiecriteria:
-- [ ] Kies je "Schuin, in een visgraatpatroon", dan toont de kamer een visgraatpatroon; "Recht" toont het rechte patroon.
-- [ ] Wisselen tussen de opties past de kamer meteen aan, zonder herladen.
+- [x] Kies je "Schuin, in een visgraatpatroon", dan toont de kamer een visgraatpatroon; "Recht" toont het rechte patroon.
+- [x] Wisselen tussen de opties past de kamer meteen aan, zonder herladen.
 
 Test cases:
 - TC-03.17.a: Gegeven legpatroon visgraat, dan heeft de vloer in de kamer het kenmerk `data-pattern="visgraat"`; bij recht `data-pattern="recht"`.

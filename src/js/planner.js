@@ -324,7 +324,9 @@ export function initPlanner({ document, data, search = '', container }) {
   if (app) {
     main.append(app.rail);
   }
+  const syncPattern = () => roomPanel.setPattern(/visgraat/i.test(state.answer4) ? 'visgraat' : 'recht');
   function showRoom() {
+    syncPattern();
     const example = app && !state.sizesStarted;
     roomPanel.update(example ? EXAMPLE_ROOM.width : state.width, example ? EXAMPLE_ROOM.height : state.height, state.project || (app ? EXAMPLE_ROOM.project : ''));
   }
@@ -529,7 +531,10 @@ export function initPlanner({ document, data, search = '', container }) {
       title = q.title;
       const plan = buildPlan(state.project, parseMeters(state.width), parseMeters(state.height), data);
       body = [
-        radios('antwoord4', q, state.answer4, (v) => (state.answer4 = v)),
+        radios('antwoord4', q, state.answer4, (v) => {
+          state.answer4 = v;
+          syncPattern();
+        }),
         el(
           'div',
           { id: 'plan-result', className: 'plan-result' },

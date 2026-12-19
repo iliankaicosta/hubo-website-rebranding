@@ -213,6 +213,9 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     'laminaat-leggen': { layer: createRowLayer(document, 'plank', 10, 3), face: room.floor },
     'badkamer-betegelen': { layer: createRowLayer(document, 'tile', 7, 8), face: room.backWall },
   };
+  // Laying pattern of the floor: "recht" (default) or "visgraat".
+  const setPattern = (pattern) => animations['laminaat-leggen'].layer.setAttribute('data-pattern', pattern === 'visgraat' ? 'visgraat' : 'recht');
+  setPattern('recht');
   const selectColor = (id) => {
     applyColor(id);
     controls?.colors.sync(id);
@@ -271,5 +274,5 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     description.textContent = `Je ${surface} is ${formatMeters(width)} m breed en ${formatMeters(height)} m ${isWall ? 'hoog' : 'lang'}. Dat is ${areaText}.`;
   }
 
-  return { element, update, turnTo: room.turnTo, cancelScan: () => scan?.cancel() };
+  return { element, update, setPattern, turnTo: room.turnTo, cancelScan: () => scan?.cancel() };
 }
