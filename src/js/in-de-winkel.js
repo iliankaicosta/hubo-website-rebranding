@@ -4,6 +4,7 @@ import { loadPlan } from './plan-store.js';
 import { findProfile, getStoredProfileId, setStoredProfileId } from './profile.js';
 import { productPhoto } from './product-photo.js';
 import { findProductByBarcode } from './scan-logic.js';
+import { renderStoreMap } from './store-map.js';
 import { loadCart, saveCart, clearCart } from './cart-store.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
@@ -229,11 +230,15 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
         el('p', {}, 'Je hebt alles gehad. ', count === route.length ? 'Alles staat in je kar.' : `${count} van ${route.length} producten staan in je kar.`),
         ...(count > 0 ? [checkout] : []), status, reset];
     }
+    const storeMap = el('figure', { className: 'store-map-figure' },
+      renderStoreMap(document, { stops: route, done: Math.min(index, route.length), current: line ? index : -1 }),
+      el('p', { className: 'store-map-note' }, 'Demo: je plek op de plattegrond is gesimuleerd, er is geen echte plaatsbepaling.'));
     return [
       el('h1', { tabIndex: -1 }, 'Jouw route'),
       progress,
       ...top,
       link('winkel.html', 'instore-link', 'Niet gevonden? Vraag hulp'),
+      storeMap,
       el('ol', { className: 'route-list' }, ...route.map((item, i) => current(i === index, el('li',
         { className: i < index || inCart.has(item.id) ? 'is-done' : i === index ? 'is-now' : '' },
         productPhoto(document, item.id),

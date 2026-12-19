@@ -36,6 +36,9 @@
   --color-product-adhesive: #cfd2d4;
 
   /* Illustration colors of the 3D room; not brand colors. */
+  /* Store map (US-05.7) */
+  --color-map-aisle: var(--color-blue-10);
+  --color-map-edge: var(--color-blue-20);
   --color-room-floor: #dcc3a1;
   --color-room-floor-seam: #cfb18b;
   --color-room-glass: #cfe4f5;
@@ -1322,3 +1325,29 @@ body.has-dialog { overflow: hidden; }
 .choice-other-field[hidden] { display: none; }
 .choice-other-input { font: inherit; padding: 0.5rem 0.75rem; border: 1px solid currentColor; border-radius: 0.25rem; }
 .choice-other-input:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+
+/* Store map on "Jouw route" (US-05.7) */
+.store-map-figure { margin: 0; }
+.store-map { display: block; width: 100%; height: auto; font-family: inherit; }
+.store-map .map-floor { fill: var(--color-paper); stroke: var(--color-map-edge); stroke-width: 2; }
+.store-map .map-aisle { fill: var(--color-map-aisle); stroke: var(--color-map-edge); stroke-width: 1.5; }
+.store-map text { font-size: 13px; font-weight: 700; fill: var(--color-blue); }
+.store-map .map-aisle-label, .store-map .map-row-label { font-size: 12px; opacity: 0.7; }
+.store-map .map-shelf-label { font-size: 12px; paint-order: stroke; stroke: var(--color-white); stroke-width: 3px; }
+.store-map .map-path { fill: none; stroke: var(--color-blue); stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; }
+.store-map .map-path-done { stroke-dasharray: none; opacity: 1; }
+.store-map .map-entrance rect { fill: var(--color-blue); }
+.store-map .map-entrance text { fill: var(--color-white); font-size: 12px; }
+.store-map .map-stop circle { fill: var(--color-blue); stroke: var(--color-white); stroke-width: 2.5; }
+.store-map .map-stop text { fill: var(--color-white); }
+.store-map .map-stop.is-done circle { opacity: 0.55; }
+.store-map .map-stop.is-current circle { fill: var(--color-red); }
+.store-map .map-stop .map-pulse { fill: var(--color-red); stroke: none; opacity: 0.25; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .store-map .map-pulse { animation: map-pulse 1.8s ease-out infinite; }
+}
+@keyframes map-pulse { from { transform: scale(0.8); opacity: 0.45; } to { transform: scale(1.6); opacity: 0; } }
+.store-map .map-you-halo { fill: var(--color-blue); opacity: 0.25; }
+.store-map .map-you-dot { fill: var(--color-blue); stroke: var(--color-white); stroke-width: 3; }
+.store-map .map-you-label { font-size: 12px; paint-order: stroke; stroke: var(--color-white); stroke-width: 3px; }
+.store-map-note { margin-top: 8px; font-size: 0.875rem; }

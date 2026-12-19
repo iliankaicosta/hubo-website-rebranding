@@ -367,13 +367,13 @@ Test cases:
 
 ### US-05.7: Plattegrond van de winkel met je locatie
 **Als** klant **wil ik** op een plattegrond zien waar ik naartoe moet, **zodat ik** mijn producten sneller vind.
-**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 2) punt 2
+**PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 2) punt 2
 
 Acceptatiecriteria:
-- [ ] Op "Jouw route" staat een plattegrond (SVG) met gangen en rekken van de voorbeeldwinkel; de producten van het plan staan er als genummerde punten op de juiste gang en rek, in routevolgorde, met een lijn ertussen.
-- [ ] Een stip "Jij" toont je locatie (gesimuleerd): bij de start bij de ingang, daarna bij het laatst afgevinkte product; het huidige product is gemarkeerd.
-- [ ] De plattegrond heeft een tekstalternatief ("Plattegrond: ga naar gang 5, rek A1") en de lijst eronder blijft de volledige toegankelijke route.
-- [ ] Duidelijk als demo gemarkeerd (geen echte plaatsbepaling).
+- [x] Op "Jouw route" staat een plattegrond (SVG) met gangen en rekken van de voorbeeldwinkel; de producten van het plan staan er als genummerde punten op de juiste gang en rek, in routevolgorde, met een lijn ertussen.
+- [x] Een stip "Jij" toont je locatie (gesimuleerd): bij de start bij de ingang, daarna bij het laatst afgevinkte product; het huidige product is gemarkeerd.
+- [x] De plattegrond heeft een tekstalternatief ("Plattegrond: ga naar gang 5, rek A1") en de lijst eronder blijft de volledige toegankelijke route.
+- [x] Duidelijk als demo gemarkeerd (geen echte plaatsbepaling).
 
 Test cases:
 - TC-05.7.a: Gegeven een plan, dan staat per routeproduct een genummerd punt op de plek van zijn gang en rek.
