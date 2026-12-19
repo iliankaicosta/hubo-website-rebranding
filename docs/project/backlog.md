@@ -365,6 +365,85 @@ Test cases:
 - TC-02.6.c: Gegeven de home, dan zijn er vier klustegels en linkt elke tegel naar de planner met die klus.
 - TC-02.6.d: Gegeven de kleur Oker in de rij, wanneer ik die volg, dan opent de planner op muur schilderen met Oker gekozen.
 
+### US-04.3: Winkelkaart met alle echte HUBO-winkels
+**Als** klant **wil ik** alle HUBO-winkels op een kaart zien en er een kiezen, **zodat ik** de dichtstbijzijnde vind.
+**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 3) punt 4
+
+Bron: de 160 winkelpagina's van hubo.be (naam, adres, telefoon, coördinaten, openingsuren), opgehaald op 2026-12-19 in `src/data/stores.json`. Bronvermelding op de pagina.
+
+Acceptatiecriteria:
+- [ ] `winkel.html` toont een OpenStreetMap-kaart (Leaflet, in `src/vendor/leaflet/`, geen build-stap) met alle winkels als klikbare markeringen; de gekozen winkel is anders gekleurd en de kaart schuift ernaartoe.
+- [ ] Een winkel kiezen (markering of lijst/zoekveld op naam of postcode) toont adres, telefoon, openingsuren (vandaag open/gesloten) en de knop "Route in Google Maps".
+- [ ] Lokale kluspartners (voorbeeldgegevens) staan met een andere markering op de kaart, met filter aan/uit.
+- [ ] De kaart is bruikbaar met het toetsenbord (lijst als alternatief), heeft een tekstalternatief en "© OpenStreetMap" staat erbij.
+
+Test cases:
+- TC-04.3.a: Gegeven `stores.json`, dan bevat het 160 winkels met naam, adres, coördinaten in België en openingsuren.
+- TC-04.3.b: Gegeven de winkelpagina, dan zijn er evenveel markeringen (of lijstitems) als winkels, en een winkel kiezen toont adres, uren en de Google Maps-route.
+- TC-04.3.c: Gegeven zoeken op "Mechelen" of "2800", dan blijven alleen passende winkels over.
+- TC-04.3.d: Gegeven partners aan/uit, dan verschijnen of verdwijnen de partnermarkeringen.
+(Tests: `tests/store-locator.test.js`.)
+
+### US-04.4: Specialisten per winkel
+**Als** klant **wil ik** weten welke specialist in welke winkel werkt, **zodat ik** gericht langs kom.
+**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 3) punt 5
+
+Acceptatiecriteria:
+- [ ] "Jouw adviseurs" toont een grotere lijst specialisten (verf, vloeren, tegels, hout, elektriciteit, sanitair, tuin, gereedschap) met foto of initialen, vakgebied en de winkel(s) waar je hen vindt (voorbeeldgegevens, duidelijk als voorbeeld).
+- [ ] Filter op vakgebied en op de gekozen winkel; de aanbevolen specialist voor jouw klus staat bovenaan.
+- [ ] "Maak een afspraak" blijft werken.
+
+Test cases:
+- TC-04.4.a: Gegeven de gegevens, dan zijn er minstens 12 specialisten met een winkel uit `stores.json`.
+- TC-04.4.b: Gegeven een vakgebied-filter, dan blijven alleen die specialisten over.
+- TC-04.4.c: Gegeven een gekozen winkel, dan staan de specialisten van die winkel bovenaan of zijn de enige.
+(Tests: `tests/specialists.test.js`.)
+
+### US-03.23: Gereedschap en werkmateriaal bij je klusplan
+**Als** klusser **wil ik** weten welke tools ik nodig heb, **zodat ik** niets vergeet en grote tools kan huren of lenen.
+**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 3) punt 3
+
+Acceptatiecriteria:
+- [ ] Mijn klusplan heeft naast "Dit heb je nodig" een sectie "Gereedschap en werkmateriaal", gegroepeerd in Essentieel en Nice to have, per niveau (Beginner heeft er meer nodig of handigere varianten, Gevorderd minder).
+- [ ] Per tool: naam, waarom je het nodig hebt, en waar het kan: "Heb ik al", "Koop bij HUBO", "Huur bij HUBO" (verhuurservice) of "Leen bij een klussenpartner" (voorbeeldpartners).
+- [ ] Grote tools (bv. tegelsnijder, schuurmachine, vloerzaag) hebben rechtstreeks de knoppen "Huur bij HUBO" en "Leen bij een partner" (link naar winkelpagina of hubo.be verhuurservice); "Heb ik al" wordt per profiel bewaard.
+
+Test cases:
+- TC-03.23.a: Gegeven een klus en een niveau, dan geeft de logica essentiële en nice-to-have tools, met een andere lijst per niveau.
+- TC-03.23.b: Gegeven Mijn klusplan, dan staat de sectie met beide groepen en per tool de knoppen.
+- TC-03.23.c: Gegeven "Heb ik al" aangevinkt, dan blijft dat bewaard per profiel.
+(Tests: `tests/tools-list.test.js`.)
+
+### US-03.24: Mijn projecten en klusplan zeggen hetzelfde
+**Als** klusser **wil ik** op mijn klusplan dezelfde status zien als in Mijn projecten, **zodat ik** niet verward raak.
+**PRD:** §2 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 3) punt 2
+
+Acceptatiecriteria:
+- [ ] De foto op de projectkaart is een link naar de klusplanpagina van dat project.
+- [ ] Op Mijn klusplan staan status, voortgang (balk en procent), totale kost, overschot en bij Vastgelopen de reden en de hulpknop, uit dezelfde gegevens en opslag als Mijn projecten.
+- [ ] Status wijzigen op de ene pagina geldt ook op de andere.
+
+Test cases:
+- TC-03.24.a: Gegeven een projectkaart, dan is de foto een link naar `klusplan.html` (met voorbeeld-parameter indien nodig).
+- TC-03.24.b: Gegeven een vastgelopen project, dan toont Mijn klusplan de reden, voortgang en hulpknop.
+- TC-03.24.c: Gegeven een statuswijziging op Mijn projecten, dan toont Mijn klusplan dezelfde status.
+(Tests: `tests/project-status-sync.test.js`.)
+
+### US-02.13: Adviseur met warme, visuele tips
+**Als** klusser **wil ik** tips die menselijk en duidelijk zijn, **zodat ik** me begeleid voel en geen muur van tekst lees.
+**PRD:** §2 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 3) punt 1
+
+Acceptatiecriteria:
+- [ ] De adviseurspop-up toont tips als kaartjes met een icoon of kleine illustratie en een korte kop (bv. Voorbereiding, Tijdens het werk, Wachttijd, Veiligheid, Opruimen), in warme taal ("Jij kan dit").
+- [ ] Er staat per klus minstens één "Wachttijd"-tip met een leuk alternatief (bv. bij verf die droogt: bereid de volgende muur voor, zet koffie, kijk een aflevering van je favoriete serie); ook voor vloer, tegels en rek.
+- [ ] De tips blijven per klus en niveau verschillen en zijn kort (maximaal twee zinnen per kaartje).
+
+Test cases:
+- TC-02.13.a: Gegeven een klus, dan geeft de adviseurslogica tips met type, icoon en tekst, waaronder minstens één Wachttijd-tip per klus.
+- TC-02.13.b: Gegeven de pop-up, dan staan de tips als kaartjes met icoon en kop in plaats van een gewone lijst.
+- TC-02.13.c: Gegeven een tip, dan is hij niet langer dan 160 tekens.
+(Tests: `tests/advisor-tips.test.js`.)
+
 ### US-05.7: Plattegrond van de winkel met je locatie
 **Als** klant **wil ik** op een plattegrond zien waar ik naartoe moet, **zodat ik** mijn producten sneller vind.
 **PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 2) punt 2

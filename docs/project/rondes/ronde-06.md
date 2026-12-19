@@ -70,6 +70,9 @@ Zes kleine stories, gebouwd in deze volgorde: US-03.20 (niveauregel weg), US-03.
 ## Wijziging van 2026-12-19, deel 2 (akkoord Ilian)
 Na punt 1 tot 7 (zie hierboven) kwamen er drie grotere stories bij, in deze volgorde: US-05.7 (plattegrond met je locatie), US-03.21 (kamer 360 graden) en US-03.22 (Mijn projecten uitgewerkt). Het menu-breekpunt is al gebouwd (US-01.8). De realistische kamer met meubels blijft buiten deze ronde.
 
+## Wijziging van 2026-12-19, deel 3 (akkoord Ilian)
+Vijf stories bij de feedback van die dag, in deze volgorde: US-04.3 (winkelkaart met alle 160 echte winkels van hubo.be, OpenStreetMap met Leaflet), US-04.4 (specialisten per winkel), US-03.23 (gereedschap en werkmateriaal met huren en lenen), US-03.24 (Mijn projecten en klusplan gelijk, foto klikbaar), US-02.13 (adviseur met warme, visuele tips en wachttijdtips).
+
 ## Feedback uit de vorige demo die hier is verwerkt
 - Alles wat naar T5 was doorgeschoven: scanner, "in je kar", iPhone-scan, toegankelijkheid.
 - De reviewpunten van de designronde (poster, foto's, tests, CSS): story 5.
