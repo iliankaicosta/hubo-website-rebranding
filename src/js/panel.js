@@ -27,6 +27,15 @@ function createPaintLayer(document, final) {
   return layer;
 }
 
+// Static wall shelf: one wooden plank on two dark brackets.
+function createShelf(document) {
+  const div = (className) => Object.assign(document.createElement('div'), { className });
+  const shelf = div('room-shelf');
+  shelf.append(div('shelf-bracket'), div('shelf-bracket'), div('shelf-plank'));
+  shelf.setAttribute('aria-hidden', 'true');
+  return shelf;
+}
+
 // Decorative layer of rows of equal pieces (planks or tiles). All movement is CSS, per row.
 function createRowLayer(document, name, rows, perRow) {
   const div = (className, count = 0, child = () => null) => {
@@ -212,6 +221,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     'muur-schilderen': { layer: createPaintLayer(document, final), face: room.backWall },
     'laminaat-leggen': { layer: createRowLayer(document, 'plank', 10, 3), face: room.floor },
     'badkamer-betegelen': { layer: createRowLayer(document, 'tile', 7, 8), face: room.backWall },
+    'rek-ophangen': { layer: createShelf(document), face: room.backWall, still: true },
   };
   // Laying pattern of the floor: "recht" (default) or "visgraat".
   const setPattern = (pattern) => {
@@ -240,10 +250,10 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
       controls.colors.dismiss();
       controls.colors.remove();
     }
-    if (!active) controls?.pauseButton.remove();
-    else if (active.layer.parentNode !== active.face) {
+    if (!active || active.still) controls?.pauseButton.remove();
+    if (active && active.layer.parentNode !== active.face) {
       active.face.append(active.layer);
-      if (controls) {
+      if (controls && !active.still) {
         stage.append(controls.pauseButton);
         if (projectId === 'muur-schilderen') caption.after(controls.colors);
       }
@@ -276,7 +286,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     const areaText = `${((width * height) / 10000).toFixed(1).replace('.', ',')} m²`;
     size.textContent = `${formatMeters(width)} × ${formatMeters(height)} m`;
     area.textContent = areaText;
-    description.textContent = `Je ${surface} is ${formatMeters(width)} m breed en ${formatMeters(height)} m ${isWall ? 'hoog' : 'lang'}. Dat is ${areaText}.`;
+    description.textContent = `Je ${surface} is ${formatMeters(width)} m breed en ${formatMeters(height)} m ${isWall ? 'hoog' : 'lang'}. Dat is ${areaText}.${projectId === 'rek-ophangen' ? ' Op de muur hangt een houten rek op twee consoles.' : ''}`;
   }
 
   return { element, update, setPattern, turnTo: room.turnTo, cancelScan: () => scan?.cancel() };

@@ -406,11 +406,11 @@ Test cases:
 
 ### US-03.18: Wandrek zichtbaar in de kamer
 **Als** klusser **wil ik** het rek in de kamer zien hangen, **zodat ik** het resultaat van mijn klus begrijp.
-**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 punt 7
+**PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 punt 7
 
 Acceptatiecriteria:
-- [ ] Bij de klus "Een wandrek ophangen" toont de 3D-kamer een rek met plank(en) op de muur; de plek volgt de gekozen hoogte of breedte als die er is.
-- [ ] Het rek heeft een alt-beschrijving voor schermlezers (via de bestaande kamerbeschrijving).
+- [x] Bij de klus "Een wandrek ophangen" toont de 3D-kamer een rek met plank(en) op de muur; de plek volgt de gekozen hoogte of breedte als die er is.
+- [x] Het rek heeft een alt-beschrijving voor schermlezers (via de bestaande kamerbeschrijving).
 
 Test cases:
 - TC-03.18.a: Gegeven de klus wandrek, dan bevat de kamer een element `.room-shelf` op de achterwand.

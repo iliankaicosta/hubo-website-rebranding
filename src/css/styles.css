@@ -44,6 +44,7 @@
   --color-room-wood: #b98d5e;
   --color-room-pot: #f7f3ec;
   --color-room-plant: #6f8f6a;
+  --color-room-bracket: #2b2b2e;
 
   /* Marks content that is still to be delivered; not a brand color. */
   --color-placeholder: #fff3b0;
@@ -430,6 +431,12 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .room-door { left: 58%; bottom: 0; width: 28%; height: 78%; background: var(--color-room-door); border: 2px solid var(--color-blue); border-bottom: 0; border-radius: 4px 4px 0 0; }
 .room-door::after { content: ""; position: absolute; right: 12%; top: 52%; width: 6px; height: 6px; border-radius: 50%; background: var(--color-blue); }
 .room-box { position: absolute; transform-style: preserve-3d; }
+/* Wall shelf: plank at about 40% of the wall height, 45% of the wall wide, with a shadow below. */
+.room-shelf { position: absolute; left: 27.5%; top: 40%; width: 45%; height: 6%; }
+.shelf-plank { position: absolute; inset: 0 0 auto; height: 55%; background: linear-gradient(var(--color-product-plank-light), var(--color-product-plank) 55%, var(--color-product-plank-dark)); border-bottom: 2px solid var(--color-product-plank-seam); box-shadow: 0 .6em .8em -.2em color-mix(in srgb, var(--color-black) 35%, transparent); }
+.shelf-bracket { position: absolute; top: 55%; width: 4%; height: 100%; background: var(--color-room-bracket); clip-path: polygon(0 0, 100% 0, 100% 15%, 0 100%); }
+.shelf-bracket:first-child { left: 10%; }
+.shelf-bracket:nth-child(2) { right: 10%; }
 .room-box[hidden], .room-panel:not(:has(.room-paint)) .room-box { display: none; }
 .room-box[data-kind="wood"] { --room-box: var(--color-room-wood); }
 .room-box[data-kind="pot"] { --room-box: var(--color-room-pot); }
