@@ -367,10 +367,10 @@ Test cases:
 
 ### US-03.20: Niveauregel weg uit de planner
 **Als** klusser **wil ik** geen dubbele informatie zien, **zodat ik** niet twijfel welk niveau geldt.
-**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 punt 5
+**PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 punt 5
 
 Acceptatiecriteria:
-- [ ] De regel "Niveau van deze klus: ... Geschatte tijd: ..." staat niet meer in de planner; de niveaukeuze en het lijstje met drie niveaus blijven.
+- [x] De regel "Niveau van deze klus: ... Geschatte tijd: ..." staat niet meer in de planner; de niveaukeuze en het lijstje met drie niveaus blijven.
 
 Test cases:
 - TC-03.20.a: Gegeven stap 1 van de planner, dan bevat de pagina de tekst "Niveau van deze klus" niet meer, en de drie niveaus staan er nog.

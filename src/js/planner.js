@@ -432,7 +432,7 @@ export function initPlanner({ document, data, search = '', container }) {
         summary.replaceChildren();
         const p = data.projects.find((x) => x.id === state.project);
         if (!p) return;
-        const meta = el('p', { className: 'meta' }, `Niveau van deze klus: ${p.level}. `);
+        const meta = el('p', { className: 'meta' });
         if (state.level) meta.append('Geschatte tijd voor jou: ', el('strong', {}, levelPlan(p.id, state.level).time), '.');
         else meta.append(`Geschatte tijd: ${p.estimatedTime}.`);
         summary.append(levelCompare(p.id), el('p', {}, p.description), meta);
