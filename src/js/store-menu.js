@@ -30,7 +30,10 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
   // Another tab changed the stored cart.
   document.defaultView?.addEventListener('storage', showCart);
   // A profile switch changes whose cart this is.
-  document.addEventListener('click', (e) => { if (e.target.closest?.('button[data-profile]')) showCart(); });
+  document.addEventListener('click', (e) => { if (!e.target.closest?.('button[data-profile]')) return;
+    showCart();
+    if (panel.classList.contains('is-open')) showList();
+  });
 
   // The visitor's saved list, shown above the links (rebuilt on every open).
   const listBox = Object.assign(document.createElement('div'), { className: 'store-list-box' });
@@ -47,6 +50,7 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
       listBox.replaceChildren(empty);
       return;
     }
+    if (!data.products) { listBox.replaceChildren(); return; } // no product data: no list
     const { lines, total } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level);
     const list = el('div', 'store-list');
     const items = el('ul', 'store-list-items');

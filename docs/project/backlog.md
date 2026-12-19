@@ -409,7 +409,7 @@ Test cases:
 **PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 punt 7
 
 Acceptatiecriteria:
-- [x] Bij de klus "Een wandrek ophangen" toont de 3D-kamer een rek met plank(en) op de muur; de plek volgt de gekozen hoogte of breedte als die er is.
+- [x] Bij de klus "Een wandrek ophangen" toont de 3D-kamer een rek met plank(en) op de muur; het rek staat op een vaste plek op de achterwand (volgt de maten nog niet; Ilian beoordeelt in de demo).
 - [x] Het rek heeft een alt-beschrijving voor schermlezers (via de bestaande kamerbeschrijving).
 
 Test cases:

@@ -226,6 +226,8 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   // Laying pattern of the floor: "recht" (default) or "visgraat".
   const setPattern = (pattern) => {
     const layer = animations['laminaat-leggen'].layer;
+    const wanted = pattern === 'visgraat' ? 'visgraat' : 'recht';
+    if (layer.getAttribute('data-pattern') === wanted && Boolean(layer.querySelector('.plank-herring')) === (wanted === 'visgraat')) return;
     layer.setAttribute('data-pattern', pattern === 'visgraat' ? 'visgraat' : 'recht');
     layer.querySelector('.plank-herring')?.remove();
     if (pattern === 'visgraat') layer.append(createHerringbone(document));

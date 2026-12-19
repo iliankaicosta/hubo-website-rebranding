@@ -9,6 +9,8 @@ import { advisorTips, levelPlan, buildMaterials, validateDimensions, sizeLimitsT
 
 const TOTAL_STEPS = 4;
 const OTHER_OPTION = 'Iets anders';
+const HERRINGBONE_OPTION = 'Schuin, in een visgraatpatroon'; // fixed option of the laying pattern question
+const ALERT_ID = 'step-alert';
 const UNIT_TEXT = { liter: 'liter verf', pak: 'pakken laminaat', bevestiging: 'bevestigingen', m2: 'm² tegels' };
 
 const PHASES = ['Beschrijf', 'Plan', 'Haal op'];
@@ -157,9 +159,12 @@ export function initPlanner({ document, data, search = '', container }) {
       fieldRow.hidden = false;
       onPick(field.value.trim());
       app?.update();
-      field.focus();
     });
     field.addEventListener('input', () => {
+      if (field.value.trim()) {
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+      }
       onPick(field.value.trim());
       app?.update();
     });
@@ -324,7 +329,7 @@ export function initPlanner({ document, data, search = '', container }) {
   if (app) {
     main.append(app.rail);
   }
-  const syncPattern = () => roomPanel.setPattern(/visgraat/i.test(state.answer4) ? 'visgraat' : 'recht');
+  const syncPattern = () => roomPanel.setPattern(state.answer4 === HERRINGBONE_OPTION ? 'visgraat' : 'recht');
   function showRoom() {
     syncPattern();
     const example = app && !state.sizesStarted;
@@ -413,7 +418,7 @@ export function initPlanner({ document, data, search = '', container }) {
   }
 
   function stepContent() {
-    const alert = el('div', { className: 'form-alert', role: 'alert' });
+    const alert = el('div', { className: 'form-alert', role: 'alert', id: ALERT_ID });
     const nav = el('div', { className: 'planner-nav' });
     let title;
     let body;
@@ -553,6 +558,9 @@ export function initPlanner({ document, data, search = '', container }) {
           const message = validate();
           if (message) {
             alert.textContent = message;
+            const empty = [...alert.ownerDocument.querySelectorAll('.choice-other-input')].find((f) => !f.closest('[hidden]') && !f.value.trim());
+            empty?.setAttribute('aria-invalid', 'true');
+            empty?.setAttribute('aria-describedby', ALERT_ID);
           } else {
             state.preselected = false;
             go(state.step + 1);
