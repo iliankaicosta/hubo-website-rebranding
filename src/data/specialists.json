@@ -1,0 +1,162 @@
+[
+  {
+    "id": "verf-lotte",
+    "name": "Lotte Janssens",
+    "trade": "verf",
+    "storeIds": [
+      "gent-dampoort",
+      "gent-uz"
+    ],
+    "example": true
+  },
+  {
+    "id": "verf-wim",
+    "name": "Wim Claes",
+    "trade": "verf",
+    "storeIds": [
+      "mechelen",
+      "lier"
+    ],
+    "example": true
+  },
+  {
+    "id": "vloeren-tom",
+    "name": "Tom Peeters",
+    "trade": "vloeren",
+    "storeIds": [
+      "gent-dampoort",
+      "aalst"
+    ],
+    "example": true
+  },
+  {
+    "id": "vloeren-ineke",
+    "name": "Ineke Maes",
+    "trade": "vloeren",
+    "storeIds": [
+      "hasselt",
+      "genk"
+    ],
+    "example": true
+  },
+  {
+    "id": "tegels-yasmina",
+    "name": "Yasmina El Amrani",
+    "trade": "tegels",
+    "storeIds": [
+      "mechelen",
+      "brugge-sint-pieters"
+    ],
+    "example": true
+  },
+  {
+    "id": "tegels-bram",
+    "name": "Bram Wouters",
+    "trade": "tegels",
+    "storeIds": [
+      "aalst",
+      "sint-niklaas"
+    ],
+    "example": true
+  },
+  {
+    "id": "hout-pieter",
+    "name": "Pieter Goossens",
+    "trade": "hout",
+    "storeIds": [
+      "gent-dampoort",
+      "oostende"
+    ],
+    "example": true
+  },
+  {
+    "id": "hout-hanne",
+    "name": "Hanne Vermeulen",
+    "trade": "hout",
+    "storeIds": [
+      "turnhout",
+      "herentals"
+    ],
+    "example": true
+  },
+  {
+    "id": "elek-kobe",
+    "name": "Kobe Dhondt",
+    "trade": "elektriciteit",
+    "storeIds": [
+      "mechelen",
+      "wilrijk"
+    ],
+    "example": true
+  },
+  {
+    "id": "elek-sara",
+    "name": "Sara Jacobs",
+    "trade": "elektriciteit",
+    "storeIds": [
+      "aalst",
+      "ninove"
+    ],
+    "example": true
+  },
+  {
+    "id": "sanitair-jan",
+    "name": "Jan Mertens",
+    "trade": "sanitair",
+    "storeIds": [
+      "gent-dampoort",
+      "roeselare"
+    ],
+    "example": true
+  },
+  {
+    "id": "sanitair-nore",
+    "name": "Nore De Smet",
+    "trade": "sanitair",
+    "storeIds": [
+      "tienen",
+      "mechelen"
+    ],
+    "example": true
+  },
+  {
+    "id": "tuin-stijn",
+    "name": "Stijn Willems",
+    "trade": "tuin",
+    "storeIds": [
+      "waregem",
+      "izegem"
+    ],
+    "example": true
+  },
+  {
+    "id": "tuin-femke",
+    "name": "Femke Hendrickx",
+    "trade": "tuin",
+    "storeIds": [
+      "aalst",
+      "lokeren"
+    ],
+    "example": true
+  },
+  {
+    "id": "gereedschap-yannick",
+    "name": "Yannick Lemmens",
+    "trade": "gereedschap",
+    "storeIds": [
+      "gent-dampoort",
+      "zaventem"
+    ],
+    "example": true
+  },
+  {
+    "id": "gereedschap-els",
+    "name": "Els Van den Berghe",
+    "trade": "gereedschap",
+    "storeIds": [
+      "mechelen",
+      "brasschaat"
+    ],
+    "example": true
+  }
+]

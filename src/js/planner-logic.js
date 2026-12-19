@@ -210,6 +210,121 @@ export function advisorTips(projectId, { level, color, width, height } = {}, moc
   return tips;
 }
 
+// Warm tip cards (US-02.13): short, in the "jij" form. Per job: preparation, during and waiting time depend on the
+// level; safety and tidying up are the same for every level. Every text stays at 160 characters or fewer.
+export const TIP_TITLES = {
+  voorbereiding: 'Zo begin je goed',
+  tijdens: 'Tijdens het werk',
+  wachttijd: 'Wachttijd: benut hem',
+  veiligheid: 'Veilig blijven',
+  opruimen: 'Opruimen',
+};
+const TIP_ICONS = { voorbereiding: 'clipboard', tijdens: 'hand', wachttijd: 'coffee', veiligheid: 'shield', opruimen: 'broom' };
+
+// Four cards fit the pop-up; every level skips another type, and the waiting tip is always there.
+const TIP_TYPES = {
+  Beginner: ['voorbereiding', 'tijdens', 'wachttijd', 'veiligheid'],
+  Gemiddeld: ['voorbereiding', 'tijdens', 'wachttijd', 'opruimen'],
+  Gevorderd: ['tijdens', 'wachttijd', 'veiligheid', 'opruimen'],
+};
+const MAX_TIP_CARDS = 4;
+
+const TIP_CARDS = {
+  'muur-schilderen': {
+    voorbereiding: {
+      Beginner: 'Jij kan dit! Leg alles klaar voor je start: verf, roller, tape en folie. Dan hoef je later niet te zoeken met natte handen.',
+      Gemiddeld: 'Leg je spullen klaar en plak eerst af. Een scherpe tapelijn is het halve werk.',
+      Gevorderd: 'Check de muur met een lamp schuin langs de muur. Plekken die je nu ziet, zie je straks in de verf.',
+    },
+    tijdens: {
+      Beginner: 'Werk in vlakken van ongeveer een meter en rol steeds in dezelfde richting. Rustig tempo, geen stress.',
+      Gemiddeld: 'Rol van nat naar nat en werk een hele muur in een keer af. Zo zie je straks geen aanzetten.',
+      Gevorderd: 'Trek eerst de randen en hoeken met een kwast, rol daarna meteen de vlakken. Zo blijft alles nat in nat.',
+    },
+    wachttijd: {
+      Beginner: 'Verf aan het drogen? Zet koffie, kijk een aflevering van je favoriete serie of bereid alvast de volgende muur voor.',
+      Gemiddeld: 'Droogt de eerste laag? Bereid de volgende muur voor, was je roller of neem gewoon een koffiepauze.',
+      Gevorderd: 'Wacht je op de laag? Plak de volgende muur af, of kijk een aflevering van je serie. Verdiend.',
+    },
+    veiligheid: 'Zet een raam open voor frisse lucht en leg een doek onder de ladder. Zo blijft je klus veilig en proper.',
+    opruimen: 'Trek de tape af als de verf nog licht vochtig is, dan scheurt er niets mee. Sluit het blik goed af.',
+  },
+  'laminaat-leggen': {
+    voorbereiding: {
+      Beginner: 'Jij kan dit! Leg de pakken een dag in de kamer, zodat het laminaat went aan de temperatuur. Daarna leg je veel mooier.',
+      Gemiddeld: 'Laat de pakken in de kamer acclimatiseren en controleer of de ondervloer vlak is voor je begint.',
+      Gevorderd: 'Meet de laatste rij vooraf en verdeel het verschil over de eerste en laatste rij. Dat ziet er het mooist uit.',
+    },
+    tijdens: {
+      Beginner: 'Leg de eerste rij heel recht, de rest volgt vanzelf. Laat 8 mm ruimte langs de muur voor uitzetten.',
+      Gemiddeld: 'Mix planken uit verschillende pakken en schuif de naden minstens 30 cm. Zo oogt de vloer natuurlijk.',
+      Gevorderd: 'Werk met een trekijzer en tikblok. Zo sluiten de naden strak zonder dat je de randen beschadigt.',
+    },
+    wachttijd: {
+      Beginner: 'Even moe van het bukken? Neem een koffiepauze en bekijk je werk vanuit de deuropening. Zie je al wat je bereikt hebt?',
+      Gemiddeld: 'Pauze? Zaag alvast de planken van de volgende rij op maat, of kijk een aflevering van je serie.',
+      Gevorderd: 'Pak ondertussen de plinten aan: schilder ze of zaag ze alvast op maat, dan ben je daarna sneller klaar.',
+    },
+    veiligheid: 'Draag knie\u00ebnbeschermers en een stofmasker bij het zagen. Zaag liefst buiten of bij een open raam.',
+    opruimen: 'Stofzuig de vloer en veeg zaagsel weg voor je plinten plaatst. Overschot laminaat bewaar je voor later herstel.',
+  },
+  'rek-ophangen': {
+    voorbereiding: {
+      Beginner: 'Jij kan dit! Houd het rek tegen de muur en teken met potlood de gaten aan. Gebruik je waterpas voor je boort.',
+      Gemiddeld: 'Zoek met een detector naar leidingen en teken je boorgaten af op een strook tape.',
+      Gevorderd: 'Check het draagvermogen van muur, pluggen en rek samen. Het zwakste punt bepaalt hoeveel het houdt.',
+    },
+    tijdens: {
+      Beginner: 'Boor op een rustig tempo en zet tape op de boor als diepte-merkteken. Schroef daarna eerst alles los vast.',
+      Gemiddeld: 'Boor rechtdoor, blaas het gat leeg en klop de plug erin. Span het rek pas aan als alles waterpas hangt.',
+      Gevorderd: 'Boor een pilootgat en zet het rek in een keer. Controleer met je waterpas voor je alles vastdraait.',
+    },
+    wachttijd: {
+      Beginner: 'Rek hangt? Laat het even rusten, zet koffie en kom daarna terug om te testen met een eerste paar spullen.',
+      Gemiddeld: 'Pauze nodig? Sorteer ondertussen wat er op het rek komt, dan staat alles meteen op zijn plek.',
+      Gevorderd: 'Even stilstaan? Bekijk al wat je met het volgende rek of de volgende muur gaat doen.',
+    },
+    veiligheid: 'Draag een stofmasker en een veiligheidsbril bij het boren. Boor nooit boven of onder een stopcontact.',
+    opruimen: 'Zuig het boorstof meteen op en sla je materiaal op in dezelfde doos. Dan vind je alles bij de volgende klus.',
+  },
+  'badkamer-betegelen': {
+    voorbereiding: {
+      Beginner: 'Jij kan dit! Leg de tegels eerst droog uit op de vloer, zonder lijm. Dan zie je al hoe het wordt en kan je nog wijzigen.',
+      Gemiddeld: 'Kies je startlijn met je waterpas en leg een droge rij uit. Zo zie je meteen of je een tegel moet snijden.',
+      Gevorderd: 'Zet een lat als hulplijn en bereken waar je laatste rij uitkomt, dan vermijd je een smalle strook.',
+    },
+    tijdens: {
+      Beginner: 'Werk in kleine stukken van ongeveer een halve vierkante meter. Druk elke tegel stevig aan en check met je waterpas.',
+      Gemiddeld: 'Kam de lijm in een richting en leg tegelkruisjes op elke hoek. Haal na een paar tegels er een terug los om te controleren.',
+      Gevorderd: 'Werk in vlakken en check regelmatig je waterpas. Verwijder lijm uit de voegen voor ze hard wordt.',
+    },
+    wachttijd: {
+      Beginner: 'Lijm moet drogen? Dat duurt een dag. Ruim op, maak foto\u2019s van het resultaat en stuur ze naar iemand die je trots wil maken.',
+      Gemiddeld: 'Laat de lijm een nachtje drogen. Ruim ondertussen op, maak een foto en kijk een aflevering van je serie.',
+      Gevorderd: 'Lijm droogt? Bereid de voegmortel voor, plan de kit en geniet even van je werk.',
+    },
+    veiligheid: 'Draag een veiligheidsbril en handschoenen bij het snijden. Tegelsplinters zijn scherp en gaan overal heen.',
+    opruimen: 'Spoel de spons vaak uit en veeg lijmresten direct weg. Gedroogde lijm krijg je er later haast niet meer af.',
+  },
+};
+
+export function advisorTipCards(projectId, { level, color, width, height } = {}, mockdata) {
+  if (!mockdata?.projects?.some((p) => p.id === projectId) || !TIP_CARDS[projectId]) throw new Error(`Onbekend project: ${projectId}`);
+  const chosen = LEVEL_ORDER.includes(level) ? level : 'Gemiddeld';
+  const texts = TIP_CARDS[projectId];
+  const text = (type) => (typeof texts[type] === 'string' ? texts[type] : texts[type][chosen]);
+  const cards = TIP_TYPES[chosen].map((type) => ({ type, icon: TIP_ICONS[type], title: TIP_TITLES[type], text: text(type) }));
+  if (projectId === 'muur-schilderen' && DARK_PAINTS.includes(color)) {
+    cards.splice(2, 0, { type: 'tijdens', icon: 'hand', title: 'Donkere kleur', text: 'Reken op een extra laag en rol met een goede roller, dan blijft het mooi egaal.' });
+  }
+  if ((Number(width) * Number(height)) / 10000 >= BIG_ROOM_M2) {
+    cards.splice(2, 0, { type: 'tijdens', icon: 'hand', title: 'Grote ruimte', text: 'Vraag iemand om mee te helpen en werk muur na muur, dan houd je het overzicht.' });
+  }
+  // Extra cards for a dark colour or a big room push out the last card, but never the waiting tip.
+  while (cards.length > MAX_TIP_CARDS) cards.splice(cards.findLastIndex((card) => card.type !== 'wachttijd'), 1);
+  return cards;
+}
+
 // Example calculation (US-03.16): what a visitor saves with a plan, assuming overbuying and extra shop trips without one.
 const SAVINGS_ASSUMPTIONS = {
   Beginner: { overbuyPercent: 30, extraTrips: 3 },

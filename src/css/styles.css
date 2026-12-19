@@ -484,7 +484,13 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .advisor-popup-text { margin: 0; padding: 12px 16px; color: var(--color-text); background: var(--color-blue-10); border-radius: 12px; }
 .advisor-tips { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .advisor-tips li { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 8px; color: var(--color-text); }
-.advisor-tips li::before { content: ""; width: 24px; height: 24px; background-color: var(--color-red); mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center / 20px no-repeat; }
+.advisor-tips li:not(.advisor-tip)::before { content: ""; width: 24px; height: 24px; background-color: var(--color-red); mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center / 20px no-repeat; }
+.advisor-tips li.advisor-tip { grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; align-items: start; padding: 12px; background: var(--color-paper); border-radius: 12px; }
+.advisor-tip-icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; color: var(--color-white); background: var(--color-blue); border-radius: 50%; }
+.advisor-tip[data-type="wachttijd"] .advisor-tip-icon { background: var(--color-red); }
+.advisor-tip[data-type="veiligheid"] .advisor-tip-icon { background: var(--color-red); }
+.advisor-tip-title { display: block; color: var(--color-blue); font-weight: 700; }
+.advisor-tip p { margin: 2px 0 0; }
 .advisor-close { box-sizing: border-box; min-height: 48px; font: inherit; font-weight: 700; color: var(--color-blue); background: transparent; border: 0; border-radius: 8px; text-decoration: underline; cursor: pointer; }
 .advisor-close:hover { background: var(--color-blue-10); }
 .planner-app .planner-columns { padding-bottom: 120px; }
@@ -794,6 +800,20 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .winkel-section .advisor-card p { margin: 0; }
 .winkel-section .advisor-card .advisor-badge { padding: 6px 12px; color: var(--color-blue); font-weight: 700; background: var(--color-blue-10); border: 1px solid var(--color-blue-20); border-radius: 999px; }
 .advisor-card .btn-primary { margin-top: auto; font-size: 1.25rem; cursor: pointer; }
+.winkel-section .specialists { margin-top: 32px; }
+.specialists h3 { margin: 0 0 8px; color: var(--color-blue); }
+.specialist-filters { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+.specialist-field { display: flex; flex-direction: column; gap: 4px; }
+.specialist-field label { font-weight: 700; }
+.specialist-field .choice { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.specialist-field select { box-sizing: border-box; width: 100%; min-height: 48px; padding: 8px 12px; font: inherit; color: var(--color-text); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 8px; }
+.specialist-store { font-size: 0.875rem; }
+.specialist-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.specialist-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; overflow-wrap: anywhere; }
+.specialist-card h3 { margin: 4px 0 0; font-size: 1.125rem; }
+.winkel-section .specialist-card p { margin: 0; }
+.winkel-section .specialist-card .specialist-trade { padding: 2px 12px; color: var(--color-blue); font-weight: 700; background: var(--color-blue-10); border-radius: 999px; }
+.specialist-initials, .specialist-photo { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; object-fit: cover; color: var(--color-white); font-weight: 700; font-size: 1.25rem; background: var(--color-blue); border-radius: 50%; }
 .pro-list { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--color-blue); }
 .pro-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--color-blue-20); }
 .pro-list strong { grid-column: 1 / -1; color: var(--color-blue); }
@@ -812,6 +832,9 @@ body.has-appointment { overflow: hidden; }
   #store-map-leaflet { height: 480px; }
   .store-list { max-height: 380px; }
   .advisor-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .specialist-filters { flex-direction: row; align-items: flex-end; gap: 24px; }
+  .specialist-field select { width: auto; min-width: 14rem; }
+  .specialist-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pro-list li { grid-template-columns: 1.2fr 1fr auto; align-items: baseline; }
   .pro-list strong { grid-column: auto; }
   .appointment { padding: 28px; }

@@ -436,6 +436,7 @@
       "id": "a1",
       "name": "Sofie",
       "expertise": "Verf en wandafwerking",
+      "trade": "verf",
       "storeId": "gent-dampoort",
       "role": "Adviseur verf en wandafwerking",
       "image": {
@@ -447,6 +448,7 @@
       "id": "a2",
       "name": "Joren",
       "expertise": "Vloeren en plinten",
+      "trade": "vloeren",
       "storeId": "gent-dampoort",
       "role": "Adviseur vloeren en plinten",
       "image": {
@@ -458,6 +460,7 @@
       "id": "a3",
       "name": "Amina",
       "expertise": "Tegelwerk en badkamers",
+      "trade": "tegels",
       "storeId": "mechelen",
       "role": "Adviseur tegelwerk en badkamers",
       "image": {

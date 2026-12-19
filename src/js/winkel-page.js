@@ -1,6 +1,7 @@
-// Page "Winkels en advies" (US-04.1, US-04.3): store map, advisors, a concept appointment and professionals nearby.
+// Page "Winkels en advies" (US-04.1, US-04.3, US-04.4): store map, advisors, specialists, a concept appointment and professionals nearby.
 import { findProfile, getStoredProfileId } from './profile.js';
 import { createStoreLocator } from './store-locator-view.js';
+import { TRADES, filterSpecialists, orderSpecialists, initials } from './specialists.js';
 
 const HOURS = ['10:00', '11:30', '14:00', '16:30'];
 const NO_SHARE = 'Nee, alleen de afspraak';
@@ -22,7 +23,7 @@ function nextDays() {
 // One profile listener per document, also when the page is started again.
 const listeners = new WeakMap();
 
-export async function initWinkelPage({ document, data, storage, stores = [], partners = [], L }) {
+export async function initWinkelPage({ document, data, storage, stores = [], partners = [], specialists = [], L }) {
   const main = document.getElementById('inhoud');
   const root = main.querySelector('.winkel-content');
 
@@ -150,24 +151,93 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
     );
   }
 
+  const storeName = (id) => (stores.find((s) => s.id === id) ?? data.stores.find((s) => s.id === id))?.name ?? id;
+
+  // The specialists follow the store chosen on the map; the filters survive choosing another profile.
+  const view = { trade: '', onlyMine: false, storeId: data.stores[0].id, recommendedTrade: undefined, update: null };
+
+  function specialistCard(specialist) {
+    const picture = specialist.photo
+      ? el('img', { src: specialist.photo, alt: '', className: 'specialist-photo' })
+      : el('span', { className: 'specialist-initials', textContent: initials(specialist.name) });
+    picture.setAttribute('aria-hidden', 'true');
+    return el(
+      'article',
+      { className: 'specialist-card' },
+      picture,
+      el('h3', {}, specialist.name),
+      el('p', { className: 'specialist-trade' }, TRADES[specialist.trade]),
+      el('p', { className: 'specialist-stores' }, `Te vinden in: ${specialist.storeIds.map(storeName).join(', ')}`)
+    );
+  }
+
+  function specialistsBlock() {
+    const tradeSelect = el('select', { id: 'specialist-trade' },
+      el('option', { value: '' }, 'Alle vakgebieden'),
+      ...Object.entries(TRADES).map(([value, label]) => el('option', { value, selected: value === view.trade }, label)));
+    const onlyMine = el('input', { type: 'checkbox', id: 'specialist-mine', checked: view.onlyMine });
+    const storeHint = el('span', { className: 'specialist-store' });
+    const grid = el('div', { className: 'specialist-grid' });
+    const status = el('p', { className: 'specialist-status', role: 'status' });
+
+    function update() {
+      view.trade = tradeSelect.value;
+      view.onlyMine = onlyMine.checked;
+      storeHint.textContent = `Gekozen winkel: ${storeName(view.storeId)}`;
+      const shown = orderSpecialists(
+        filterSpecialists(specialists, { trade: view.trade, storeId: view.onlyMine ? view.storeId : undefined }),
+        { recommendedTrade: view.recommendedTrade, storeId: view.storeId }
+      );
+      grid.replaceChildren(...shown.map(specialistCard));
+      status.textContent = shown.length ? `${shown.length} ${shown.length === 1 ? 'specialist' : 'specialisten'}` : 'Geen specialisten gevonden. Probeer een ander vakgebied of een andere winkel.';
+    }
+    tradeSelect.addEventListener('change', update);
+    onlyMine.addEventListener('change', update);
+    view.update = update;
+    update();
+
+    return el(
+      'div',
+      { className: 'specialists' },
+      el('h3', {}, 'Specialisten per vakgebied'),
+      el('p', { className: 'specialist-note' }, 'Dit zijn voorbeeldgegevens voor de demo: de namen en de winkels waar je hen vindt zijn verzonnen.'),
+      el('div', { className: 'specialist-filters' },
+        el('div', { className: 'specialist-field' }, el('label', { htmlFor: 'specialist-trade' }, 'Vakgebied'), tradeSelect),
+        el('div', { className: 'specialist-field' }, el('label', { className: 'choice', htmlFor: 'specialist-mine' }, onlyMine, el('span', {}, 'Alleen in mijn winkel')), storeHint)),
+      status,
+      grid
+    );
+  }
+
   // The map is built once; choosing a profile only moves the chosen store.
-  const locator = stores.length ? createStoreLocator({ document, stores, partners, L }) : null;
+  const locator = stores.length
+    ? createStoreLocator({ document, stores, partners, L, onSelect: (store) => { view.storeId = store.id; view.update?.(); } })
+    : null;
 
   function render() {
     const id = findProfile(data, getStoredProfileId(storage))?.advisorId;
     const advisors = [...data.advisors].sort((a, b) => (b.id === id) - (a.id === id));
     const recommended = advisors.find((a) => a.id === id);
+    view.recommendedTrade = recommended?.trade;
+    view.update = null;
     root.replaceChildren(
       ...(locator ? [locator.section] : []),
       el('section', { className: 'winkel-section winkel-advisors' },
         el('h2', {}, 'Jouw adviseurs'),
-        el('div', { className: 'advisor-grid' }, ...advisors.map((a) => advisorCard(a, a.id === id)))),
+        el('div', { className: 'advisor-grid' }, ...advisors.map((a) => advisorCard(a, a.id === id))),
+        ...(specialists.length ? [specialistsBlock()] : [])),
       professionals()
     );
     if (locator) {
-      locator.start();
-      locator.select(stores.some((s) => s.id === recommended?.storeId) ? recommended.storeId : data.stores[0].id);
-      locator.refresh();
+      const first = stores.some((s) => s.id === recommended?.storeId) ? recommended.storeId : data.stores[0].id;
+      view.storeId = first;
+      view.update?.();
+      // A map that cannot start must not take the rest of the page with it.
+      try {
+        locator.start();
+        locator.select(first);
+        locator.refresh();
+      } catch { /* the list of stores still works */ }
     }
   }
 
@@ -188,8 +258,8 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
     if (!response.ok) throw new Error(response.status);
     return response.json();
   });
-  Promise.all([load('data/mockdata.json'), load('data/stores.json'), load('data/partners.json').catch(() => [])])
-    .then(([data, stores, partners]) => initWinkelPage({ document, data, storage, stores, partners, L: window.L }))
+  Promise.all([load('data/mockdata.json'), load('data/stores.json'), load('data/partners.json').catch(() => []), load('data/specialists.json').catch(() => [])])
+    .then(([data, stores, partners, specialists]) => initWinkelPage({ document, data, storage, stores, partners, specialists, L: window.L }))
     .catch(() => {
       document.getElementById('inhoud').append(
         Object.assign(document.createElement('p'), { role: 'status', textContent: 'De winkels en adviseurs kunnen nu niet laden. Probeer het later opnieuw.' })

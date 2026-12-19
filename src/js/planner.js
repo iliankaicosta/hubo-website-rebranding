@@ -5,7 +5,8 @@ import { createAppScreen } from './planner-app.js';
 import { savePlan, loadPlan, saveDraft, loadDraft, clearDraft } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { isPaintColor } from './paint-colors.js';
-import { advisorTips, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
+import { tipIcon } from './tip-icons.js';
+import { advisorTips, advisorTipCards, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
 const OTHER_OPTION = 'Iets anders';
@@ -244,12 +245,24 @@ export function initPlanner({ document, data, search = '', container }) {
   let popup = null;
   let lastSeen = null; // advice as it was when the pop-up was last open
 
+  // The visitor's choices as the advice logic wants them (sizes in cm; until the sizes are filled in, an example room).
+  function adviceInput() {
+    const sized = state.sizesStarted;
+    return { level: state.level, color: state.color, width: (sized && parseMeters(state.width)) || 400, height: (sized && parseMeters(state.height)) || 300 };
+  }
+
   function currentTips() {
     if (!state.project) return ['Kies eerst je klus, dan geef ik tips voor precies die klus.', 'Vertel me ook je niveau, dan pas ik mijn advies aan.'];
-    const sized = state.sizesStarted;
-    const width = (sized && parseMeters(state.width)) || 400;
-    const height = (sized && parseMeters(state.height)) || 300;
-    return advisorTips(state.project, { level: state.level, color: state.color, width, height }, data);
+    return advisorTips(state.project, adviceInput(), data);
+  }
+  // With a job: warm cards with an icon and a title; before that: two plain hints.
+  function currentTipItems() {
+    if (!state.project) return currentTips().map((tip) => el('li', {}, tip));
+    return advisorTipCards(state.project, adviceInput(), data).map((card) => {
+      const item = el('li', { className: 'advisor-tip' }, tipIcon(document, card.icon), el('div', {}, el('strong', { className: 'advisor-tip-title' }, card.title), el('p', {}, card.text)));
+      item.dataset.type = card.type;
+      return item;
+    });
   }
   const signature = () => `${advisorBubble.textContent}|${currentTips().join('|')}`;
 
@@ -258,7 +271,7 @@ export function initPlanner({ document, data, search = '', container }) {
     popup.querySelector('.advisor-popup-title').textContent = `${advisor.name} over jouw klus`;
     Object.assign(popup.querySelector('img'), { src: advisor.image.src });
     popup.querySelector('.advisor-popup-text').textContent = advisorBubble.textContent;
-    popup.querySelector('.advisor-tips').replaceChildren(...currentTips().map((tip) => el('li', {}, tip)));
+    popup.querySelector('.advisor-tips').replaceChildren(...currentTipItems());
   }
 
   // Keeps the pop-up current while open; otherwise marks changed advice with the dot.

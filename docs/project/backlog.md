@@ -386,12 +386,12 @@ Test cases:
 
 ### US-04.4: Specialisten per winkel
 **Als** klant **wil ik** weten welke specialist in welke winkel werkt, **zodat ik** gericht langs kom.
-**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 3) punt 5
+**PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 3) punt 5
 
 Acceptatiecriteria:
-- [ ] "Jouw adviseurs" toont een grotere lijst specialisten (verf, vloeren, tegels, hout, elektriciteit, sanitair, tuin, gereedschap) met foto of initialen, vakgebied en de winkel(s) waar je hen vindt (voorbeeldgegevens, duidelijk als voorbeeld).
-- [ ] Filter op vakgebied en op de gekozen winkel; de aanbevolen specialist voor jouw klus staat bovenaan.
-- [ ] "Maak een afspraak" blijft werken.
+- [x] "Jouw adviseurs" toont een grotere lijst specialisten (verf, vloeren, tegels, hout, elektriciteit, sanitair, tuin, gereedschap) met foto of initialen, vakgebied en de winkel(s) waar je hen vindt (voorbeeldgegevens, duidelijk als voorbeeld).
+- [x] Filter op vakgebied en op de gekozen winkel; de aanbevolen specialist voor jouw klus staat bovenaan.
+- [x] "Maak een afspraak" blijft werken.
 
 Test cases:
 - TC-04.4.a: Gegeven de gegevens, dan zijn er minstens 12 specialisten met een winkel uit `stores.json`.
@@ -431,12 +431,12 @@ Test cases:
 
 ### US-02.13: Adviseur met warme, visuele tips
 **Als** klusser **wil ik** tips die menselijk en duidelijk zijn, **zodat ik** me begeleid voel en geen muur van tekst lees.
-**PRD:** §2 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 3) punt 1
+**PRD:** §2 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 3) punt 1
 
 Acceptatiecriteria:
-- [ ] De adviseurspop-up toont tips als kaartjes met een icoon of kleine illustratie en een korte kop (bv. Voorbereiding, Tijdens het werk, Wachttijd, Veiligheid, Opruimen), in warme taal ("Jij kan dit").
-- [ ] Er staat per klus minstens één "Wachttijd"-tip met een leuk alternatief (bv. bij verf die droogt: bereid de volgende muur voor, zet koffie, kijk een aflevering van je favoriete serie); ook voor vloer, tegels en rek.
-- [ ] De tips blijven per klus en niveau verschillen en zijn kort (maximaal twee zinnen per kaartje).
+- [x] De adviseurspop-up toont tips als kaartjes met een icoon of kleine illustratie en een korte kop (bv. Voorbereiding, Tijdens het werk, Wachttijd, Veiligheid, Opruimen), in warme taal ("Jij kan dit").
+- [x] Er staat per klus minstens één "Wachttijd"-tip met een leuk alternatief (bv. bij verf die droogt: bereid de volgende muur voor, zet koffie, kijk een aflevering van je favoriete serie); ook voor vloer, tegels en rek.
+- [x] De tips blijven per klus en niveau verschillen en zijn kort (maximaal twee zinnen per kaartje).
 
 Test cases:
 - TC-02.13.a: Gegeven een klus, dan geeft de adviseurslogica tips met type, icoon en tekst, waaronder minstens één Wachttijd-tip per klus.
