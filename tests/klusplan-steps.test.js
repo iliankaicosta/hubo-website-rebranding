@@ -211,7 +211,7 @@ describe('price and actions', () => {
     expect(notice()).not.toMatch(/voorbeeld|concept/i);
     button.click();
     expect(notice()).toMatch(/voorbeeld|concept/i);
-    expect($$(w, 'main#inhoud form, main#inhoud input:not(.tool-item input), main#inhoud select, main#inhoud textarea, main#inhoud iframe')).toEqual([]);
+    expect($$(w, 'main#inhoud form, main#inhoud input:not(.tool-item input[type=checkbox]), main#inhoud select, main#inhoud textarea, main#inhoud iframe')).toEqual([]);
   });
 
   it('"Vraag advies of vakman" links to the store page', async () => {

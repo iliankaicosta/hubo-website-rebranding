@@ -103,7 +103,7 @@ export async function initProjectsPage({ document, data, storage }) {
     const node = el(
       'article',
       { className: 'project-card' },
-      el('div', { className: 'project-photo-wrap' }, el('a', { className: 'project-photo-link', href }, photo), badge),
+      el('div', { className: 'project-photo-wrap' }, el('a', { className: 'project-photo-link', href, tabIndex: -1 }, photo), badge),
       el('h3', {}, title),
       el('p', { className: 'project-meta' }, `${shortName(job.name)}, ${area} m²`),
       el('p', { className: 'project-status' }, statusText),

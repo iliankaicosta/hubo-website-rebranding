@@ -302,7 +302,7 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
       el('p', { className: 'plan-edit' }, el('a', { href: editHref }, 'Wijzig mijn antwoorden')),
       savingsSection(plan.level, total),
       el('div', { className: 'plan-overview' }, visual(plan), side(total, advisor)),
-      statusSection(plan),
+      ...[statusSection(plan)].filter(Boolean),
       materialsSection(lines, total),
       toolsSection(plan, level),
       stepsSection(project.steps, level, advisor),

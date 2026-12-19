@@ -405,7 +405,7 @@ Test cases:
 
 Acceptatiecriteria:
 - [x] Mijn klusplan heeft naast "Dit heb je nodig" een sectie "Gereedschap en werkmateriaal", gegroepeerd in Essentieel en Nice to have, per niveau (Beginner heeft er meer nodig of handigere varianten, Gevorderd minder).
-- [x] Per tool: naam, waarom je het nodig hebt, en waar het kan: "Heb ik al", "Koop bij HUBO", "Huur bij HUBO" (verhuurservice) of "Leen bij een klussenpartner" (voorbeeldpartners).
+- [x] Per tool: naam, waarom je het nodig hebt, en waar het kan: "Heb ik al", "Huur bij HUBO" (verhuurservice) of "Leen bij een klussenpartner" (voorbeeldpartners).
 - [x] Grote tools (bv. tegelsnijder, schuurmachine, vloerzaag) hebben rechtstreeks de knoppen "Huur bij HUBO" en "Leen bij een partner" (link naar winkelpagina of hubo.be verhuurservice); "Heb ik al" wordt per profiel bewaard.
 
 Test cases:
