@@ -365,6 +365,54 @@ Test cases:
 - TC-02.6.c: Gegeven de home, dan zijn er vier klustegels en linkt elke tegel naar de planner met die klus.
 - TC-02.6.d: Gegeven de kleur Oker in de rij, wanneer ik die volg, dan opent de planner op muur schilderen met Oker gekozen.
 
+### US-05.7: Plattegrond van de winkel met je locatie
+**Als** klant **wil ik** op een plattegrond zien waar ik naartoe moet, **zodat ik** mijn producten sneller vind.
+**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 2) punt 2
+
+Acceptatiecriteria:
+- [ ] Op "Jouw route" staat een plattegrond (SVG) met gangen en rekken van de voorbeeldwinkel; de producten van het plan staan er als genummerde punten op de juiste gang en rek, in routevolgorde, met een lijn ertussen.
+- [ ] Een stip "Jij" toont je locatie (gesimuleerd): bij de start bij de ingang, daarna bij het laatst afgevinkte product; het huidige product is gemarkeerd.
+- [ ] De plattegrond heeft een tekstalternatief ("Plattegrond: ga naar gang 5, rek A1") en de lijst eronder blijft de volledige toegankelijke route.
+- [ ] Duidelijk als demo gemarkeerd (geen echte plaatsbepaling).
+
+Test cases:
+- TC-05.7.a: Gegeven een plan, dan staat per routeproduct een genummerd punt op de plek van zijn gang en rek.
+- TC-05.7.b: Gegeven 0 producten bevestigd, dan staat "Jij" bij de ingang; na 1 bevestigd, dan bij product 1; het huidige product heeft `aria-current`.
+- TC-05.7.c: Gegeven de plattegrond, dan heeft hij een titel/beschrijving met het huidige product en de plek, en staat de melding "demo" erbij.
+(Tests: `tests/store-map.test.js`.)
+
+### US-03.21: Kamer volledig 360 graden draaien
+**Als** klusser **wil ik** de kamer volledig rond kunnen draaien, **zodat ik** het resultaat van alle kanten zie.
+**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 2) punt 4
+
+Acceptatiecriteria:
+- [ ] De kamer is een gesloten ruimte: vier muren en een plafond (of open boven) zodat je er van elke kant naar kunt kijken zonder lege plekken; muren die naar je toe wijzen zijn doorzichtig of weggelaten zodat je erin blijft kijken.
+- [ ] Je kunt 360 graden draaien door te slepen (muis/vinger) en met de pijltoetsen; de bestaande draaiknoppen blijven werken.
+- [ ] Bij verminderde beweging draait de kamer niet vanzelf.
+
+Test cases:
+- TC-03.21.a: Gegeven de kamer, dan bestaan de vier muren (achter, links, rechts, voor) als vlakken.
+- TC-03.21.b: Gegeven een sleepbeweging van -720 tot 720 px of pijltoetsen, dan loopt de draaihoek zonder grens (geen klem op ±45 graden) en wordt hij genormaliseerd.
+- TC-03.21.c: Gegeven een hoek waarbij een muur naar de kijker wijst, dan krijgt die muur een kenmerk (bv. `data-facing="front"`) en is hij doorzichtig.
+(Tests: `tests/room-360.test.js`.)
+
+### US-03.22: Mijn projecten uitgewerkt
+**Als** klusser **wil ik** per project zien hoe ver ik ben en wat het kost, **zodat ik** mijn klussen kan volgen.
+**PRD:** §2 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 2) punt 3
+
+Acceptatiecriteria:
+- [ ] Elke projectkaart toont een foto van de ruimte (voorbeeldfoto in de stijl van een gsm-foto, duidelijk als voorbeeld gemarkeerd), een status (Bezig, Vastgelopen of Afgerond), voortgang in procent met balk, de totale kost en het overgebleven materiaal.
+- [ ] Een lopend project kan met een knop als "Afgerond" gemarkeerd worden (per profiel bewaard) en een afgerond project kan weer heropend worden.
+- [ ] Een project kan als "Vastgelopen" gemarkeerd worden met een korte reden en een knop "Vraag hulp van een expert" (link naar de winkelpagina).
+- [ ] De voorbeeldprofielen hebben projecten in alle drie de statussen.
+
+Test cases:
+- TC-03.22.a: Gegeven een project, dan toont de kaart foto, status, voortgang %, totale kost en overschot.
+- TC-03.22.b: Gegeven "Markeer als afgerond", dan verhuist het project naar Afgeronde projecten en blijft dat na herladen.
+- TC-03.22.c: Gegeven "Vastgelopen", dan staat er een reden en een knop naar een expert.
+- TC-03.22.d: Gegeven de voorbeeldprofielen, dan komen alle drie de statussen voor.
+(Tests: `tests/projects-detail.test.js`.)
+
 ### US-03.20: Niveauregel weg uit de planner
 **Als** klusser **wil ik** geen dubbele informatie zien, **zodat ik** niet twijfel welk niveau geldt.
 **PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 punt 5
