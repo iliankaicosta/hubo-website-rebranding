@@ -444,6 +444,53 @@ Test cases:
 - TC-02.13.c: Gegeven een tip, dan is hij niet langer dan 160 tekens.
 (Tests: `tests/advisor-tips.test.js`.)
 
+### US-03.25: Rustiger klusplan met status bovenaan
+**Als** klusser **wil ik** direct zien waar ik stond en het echte plan niet verdrinken zien, **zodat ik** snel verder kan.
+**PRD:** §2 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 4) punten 1, 3, 4, 5
+
+Acceptatiecriteria:
+- [ ] Het statusblok ("Waar sta je met deze klus?") staat bovenaan het klusplan, direct onder de titel en chips, vóór het besparingsblok.
+- [ ] Het statusblok gebruikt de volle breedte: op brede schermen staan status, voortgang, kost en overschot netjes naast elkaar in één rij met de reden en de hulpknop eronder; op smalle schermen onder elkaar.
+- [ ] Het besparingsblok "Dit bespaar je met je klusplan" is compact: één lage balk met percentage, bedrag en tijd naast elkaar, kleiner lettertype, geen groot blok meer.
+- [ ] Bij gereedschap staan de huur- of leen-items in een eigen groep "Huren of lenen" bovenaan of apart van de groepen Essentieel en Nice to have, met "Heb ik al" per item; de andere groepen tonen alleen wat je zelf koopt of al hebt.
+
+Test cases:
+- TC-03.25.a: Gegeven het klusplan, dan staat `section.plan-status` vóór `section.plan-savings`.
+- TC-03.25.b: Gegeven het besparingsblok, dan heeft het de klasse voor compacte weergave en geen groot percentage-element van een apart blok (`.savings-main` is inline).
+- TC-03.25.c: Gegeven de gereedschapslijst, dan staan alle `rentable` tools in `ul.tool-list[data-group="huren"]` onder het kopje "Huren of lenen", en komen ze niet nog eens voor bij Essentieel of Nice to have.
+(Tests: `tests/plan-layout.test.js`.)
+
+### US-01.9: Pop-up sluit bij een klik erbuiten
+**Als** bezoeker **wil ik** een pop-up sluiten door ernaast te klikken of te tikken, **zodat ik** niet naar een knop moet zoeken.
+**PRD:** §2 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 4) punt 2
+
+Acceptatiecriteria:
+- [ ] De adviseurspop-up, het winkelpaneel/de winkelmand en de afspraakdialoog sluiten bij een klik of tik buiten het paneel (bij een onderblad op gsm: op het scherm erboven).
+- [ ] Een klik binnen het paneel of op de knop die hem opent sluit hem niet; Escape sluit hem nog steeds en de focus gaat terug naar de knop.
+- [ ] Er komt een lichte donkere achtergrond (scrim) achter het paneel die dat duidelijk maakt.
+
+Test cases:
+- TC-01.9.a: Gegeven een open pop-up, dan sluit een klik op het scrim of ergens buiten het paneel hem.
+- TC-01.9.b: Gegeven een klik binnen het paneel, dan blijft hij open.
+- TC-01.9.c: Gegeven Escape, dan sluit hij en staat de focus weer op de openknop.
+(Tests: `tests/popup-outside-click.test.js`.)
+
+### US-04.5: Winkelkaart toont meteen de gegevens, nette filters en andere winkel kiezen
+**Als** klant **wil ik** na een klik op een winkel direct de gegevens zien, **zodat ik** zeker weet dat de winkel gekozen is.
+**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 4) punten 6 en 7
+
+Acceptatiecriteria:
+- [ ] Een klik op een markering opent een infokaartje op de kaart zelf (Leaflet-popup) met naam, adres, vandaag open/gesloten, telefoon en de knoppen "Kies deze winkel" en "Route".
+- [ ] "Kies deze winkel" maakt hem de gekozen winkel, kleurt de markering rood, werkt de detailkaart bij en scrolt die zacht in beeld (zonder dat de focus verspringt).
+- [ ] Bij de specialisten staat bovenaan "Gekozen winkel: <naam>" met een knop "Andere winkel kiezen" die naar de kaart scrolt en de zoek focust.
+- [ ] De filterbalk van de specialisten is netjes uitgelijnd: Vakgebied, het vinkje "Alleen in mijn winkel" en de gekozen winkel staan op één rij (smal scherm onder elkaar), met gelijke hoogtes en lijnen.
+
+Test cases:
+- TC-04.5.a: Gegeven een klik op een winkelmarkering, dan opent een popup met adres, open/gesloten en een knop "Kies deze winkel".
+- TC-04.5.b: Gegeven "Kies deze winkel", dan is die winkel gekozen en toont `.store-card` zijn gegevens.
+- TC-04.5.c: Gegeven de specialistenbalk, dan staat daar de gekozen winkel met de knop "Andere winkel kiezen" die de zoek focust.
+(Tests: `tests/store-locator-select.test.js`.)
+
 ### US-05.7: Plattegrond van de winkel met je locatie
 **Als** klant **wil ik** op een plattegrond zien waar ik naartoe moet, **zodat ik** mijn producten sneller vind.
 **PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 2) punt 2
