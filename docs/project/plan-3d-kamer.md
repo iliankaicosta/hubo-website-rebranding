@@ -1,6 +1,6 @@
 # Plan: realistische 3D-kamer (zoals IKEA Kreativ)
 
-Status: voorstel, wacht op keuzes van Ilian (zie onderaan). Opgesteld 2026-12-19.
+Status: three.js akkoord (Ilian, 2026-12-19). Spike start na de reset van de 5-uurslimiet (ca. 22:10 UTC), in een nieuwe sessie met Opus. Keuze 2 (beeldbronnen) en 3 (reikwijdte) zijn nog open; voor de spike zijn ze niet nodig. Opgesteld 2026-12-19.
 
 ## Doel
 De kamer in de klusplanner ziet er fotorealistisch uit en voelt echt: echte vloer-, muur- en tegeltexturen, licht en schaduw, en meubels, kasten en spoelbakken die je in de kamer zet. Je draait vrij rond (zoals nu) en ziet wat je klus verandert.
@@ -47,6 +47,6 @@ Aanbeveling: meubels uit blokken met echte (CC0) texturen, aangevuld met een paa
 - **Huisstijl:** realistisch betekent niet dat de merkkleuren verdwijnen: de UI eromheen blijft in de huisstijl; het brandbook bepaalt de kleuren van de interface, niet de foto-achtige kamer.
 
 ## Te kiezen door Ilian
-1. Akkoord met three.js (WebGL) als aanpak?
+1. ~~Akkoord met three.js (WebGL) als aanpak?~~ Besloten: ja.
 2. Beeldbronnen: blokken met CC0-texturen (aanbevolen), of ook CC0-modellen, of AI-generatie?
 3. Reikwijdte voor 27 december: alleen realistische kamer (stap 1-2), of ook meubels plaatsen (stap 3, klein)?
