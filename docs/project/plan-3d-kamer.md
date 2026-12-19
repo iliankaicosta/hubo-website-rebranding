@@ -1,6 +1,6 @@
 # Plan: realistische 3D-kamer (zoals IKEA Kreativ)
 
-Status: three.js akkoord (Ilian, 2026-12-19). Spike start na de reset van de 5-uurslimiet (ca. 22:10 UTC), in een nieuwe sessie met Opus. Keuze 2 (beeldbronnen) en 3 (reikwijdte) zijn nog open; voor de spike zijn ze niet nodig. Opgesteld 2026-12-19.
+Status: three.js akkoord (Ilian, 2026-12-19). Spike gebouwd op 2026-12-20, achter `?kamer=3d` op de klusplanner; wacht op het beslismoment "gaan we door?". Keuze 2 (beeldbronnen) en 3 (reikwijdte) zijn nog open; voor de spike zijn ze niet nodig. Opgesteld 2026-12-19.
 
 ## Doel
 De kamer in de klusplanner ziet er fotorealistisch uit en voelt echt: echte vloer-, muur- en tegeltexturen, licht en schaduw, en meubels, kasten en spoelbakken die je in de kamer zet. Je draait vrij rond (zoals nu) en ziet wat je klus verandert.
