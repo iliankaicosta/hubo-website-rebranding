@@ -161,6 +161,7 @@ export function createRoom3d(document, stage) {
     stage.addEventListener('pointerup', release);
     stage.addEventListener('pointercancel', release);
     stage.classList.add('is-turnable');
+    stage.setAttribute('role', 'group');
     stage.setAttribute('tabindex', '0');
     stage.setAttribute('aria-label', 'Draai de kamer met de pijltoetsen of sleep');
     const controls = el(

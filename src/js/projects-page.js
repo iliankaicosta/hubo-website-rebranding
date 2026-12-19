@@ -35,6 +35,12 @@ export async function initProjectsPage({ document, data, storage }) {
     changes[id] = { ...changes[id], ...values };
     try { storage.setItem(changesKey(), JSON.stringify(changes)); } catch { /* storage blocked: the change lasts until the page reloads */ }
     render();
+    focusCard(id);
+  }
+  // After a re-render the button that was pressed is gone: keep keyboard focus on the card.
+  function focusCard(id) {
+    const node = main.querySelector(`article.project-card[data-project="${id}"]`);
+    (node?.querySelector('.project-actions button') ?? node)?.focus();
   }
   let asking = null; // id of the card that asks for a reason
 
@@ -66,12 +72,19 @@ export async function initProjectsPage({ document, data, storage }) {
     const confirm = el('button', { type: 'button', className: 'btn-primary' }, 'Bevestig');
     confirm.addEventListener('click', () => {
       const reason = input.value.trim();
-      if (!reason) return input.focus();
+      if (!reason) {
+        if (!form.querySelector('[role="alert"]')) {
+          const alert = el('p', { id: `reden-fout-${id}`, className: 'project-reason-error', role: 'alert' }, 'Vul in waar je op vastloopt.');
+          form.append(alert);
+          input.setAttribute('aria-describedby', alert.id);
+        }
+        return input.focus();
+      }
       asking = null;
       change(id, { status: 'vastgelopen', stuckReason: reason });
     });
     const cancel = el('button', { type: 'button', className: 'btn-secondary' }, 'Annuleer');
-    cancel.addEventListener('click', () => { asking = null; render(); });
+    cancel.addEventListener('click', () => { asking = null; render(); focusCard(id); });
     return [form, confirm, cancel];
   }
 
@@ -82,7 +95,7 @@ export async function initProjectsPage({ document, data, storage }) {
       button.addEventListener('click', onClick);
       return button;
     };
-    if (item.status === 'afgerond') return [act('Heropen', 'btn-secondary project-reopen', () => change(id, { status: 'lopend' }))];
+    if (item.status === 'afgerond') return [act('Heropen', 'btn-secondary project-reopen', () => change(id, { status: 'lopend', progress: 90 }))];
     if (item.status === 'vastgelopen') return [act('Toch weer verder', 'btn-secondary', () => change(id, { status: 'lopend', stuckReason: null }))];
     if (asking === id) return stuckForm(id);
     return [
@@ -114,18 +127,22 @@ export async function initProjectsPage({ document, data, storage }) {
     const area = ((answers.width * answers.height) / 10000).toFixed(1).replace('.', ',');
     const [key, statusText] = STATUS[item.status] ?? STATUS.lopend;
     const title = item.title ?? shortName(job.name);
-    const progress = item.status === 'afgerond' ? 100 : (item.progress ?? 0);
+    const progress = item.status === 'afgerond' ? 100 : Math.min(100, Math.max(0, Number(item.progress) || 0));
     const bar = el('div', { className: 'project-bar' }, el('span', { style: `width: ${progress}%` }));
     bar.setAttribute('role', 'progressbar');
     bar.setAttribute('aria-label', `Voortgang ${title}`);
     bar.setAttribute('aria-valuemin', '0');
     bar.setAttribute('aria-valuemax', '100');
     bar.setAttribute('aria-valuenow', String(progress));
+    const photo = el('img', { className: 'project-photo', src: item.photo ?? job.image.src, alt: `Voorbeeldfoto: ${title}, ${shortName(job.name).toLowerCase()}` });
+    for (const [name, value] of [['loading', 'lazy'], ['width', '640'], ['height', '480']]) photo.setAttribute(name, value);
+    const badge = el('span', { className: 'project-badge' }, 'Voorbeeldfoto');
+    badge.setAttribute('aria-hidden', 'true');
     const fact = (className, name, value) => el('div', { className }, el('dt', {}, name), el('dd', {}, value));
     const node = el(
       'article',
       { className: 'project-card' },
-      el('div', { className: 'project-photo-wrap' }, el('img', { className: 'project-photo', src: item.photo ?? job.image.src, alt: `Voorbeeldfoto: ${title}, ${shortName(job.name).toLowerCase()}` }), el('span', { className: 'project-badge' }, 'Voorbeeldfoto')),
+      el('div', { className: 'project-photo-wrap' }, photo, badge),
       el('h3', {}, title),
       el('p', { className: 'project-meta' }, `${shortName(job.name)}, ${area} m²`),
       el('p', { className: 'project-status' }, statusText),
