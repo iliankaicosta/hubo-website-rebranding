@@ -64,6 +64,9 @@ Na de eerste stories kwam er nieuwe feedback over de planner en de home (zie `fe
 
 Vervalt eerst: F, dan E, dan D. G blijft.
 
+## Wijziging van 2026-12-19 (akkoord Ilian, feedback op de demo)
+Zes kleine stories, gebouwd in deze volgorde: US-03.20 (niveauregel weg), US-03.19 ("Iets anders"), US-03.17 (visgraat), US-03.18 (wandrek in de kamer), US-02.12 (poster op de gezichten), US-05.6 (kar-paneel als lijst, scannen alleen op gsm). De realistische kamer met meubels (punt 6) is buiten deze ronde tot Ilian de omvang kiest.
+
 ## Feedback uit de vorige demo die hier is verwerkt
 - Alles wat naar T5 was doorgeschoven: scanner, "in je kar", iPhone-scan, toegankelijkheid.
 - De reviewpunten van de designronde (poster, foto's, tests, CSS): story 5.

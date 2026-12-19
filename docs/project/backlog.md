@@ -365,6 +365,84 @@ Test cases:
 - TC-02.6.c: Gegeven de home, dan zijn er vier klustegels en linkt elke tegel naar de planner met die klus.
 - TC-02.6.d: Gegeven de kleur Oker in de rij, wanneer ik die volg, dan opent de planner op muur schilderen met Oker gekozen.
 
+### US-03.20: Niveauregel weg uit de planner
+**Als** klusser **wil ik** geen dubbele informatie zien, **zodat ik** niet twijfel welk niveau geldt.
+**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 punt 5
+
+Acceptatiecriteria:
+- [ ] De regel "Niveau van deze klus: ... Geschatte tijd: ..." staat niet meer in de planner; de niveaukeuze en het lijstje met drie niveaus blijven.
+
+Test cases:
+- TC-03.20.a: Gegeven stap 1 van de planner, dan bevat de pagina de tekst "Niveau van deze klus" niet meer, en de drie niveaus staan er nog.
+(Tests: `tests/planner-level-line.test.js`.)
+
+### US-03.19: "Iets anders" bij keuzevragen
+**Als** klusser **wil ik** zelf iets kunnen schrijven als mijn situatie er niet bij staat, **zodat ik** toch verder kan.
+**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 punt 3
+
+Acceptatiecriteria:
+- [ ] Elke keuzevraag heeft als laatste optie "Iets anders"; kies je die, dan verschijnt een tekstvak met label.
+- [ ] Het antwoord telt als beantwoord zodra er tekst staat; leeg geeft de bestaande foutmelding.
+- [ ] Het eigen antwoord wordt per profiel bewaard en hersteld, en komt in Mijn klusplan.
+
+Test cases:
+- TC-03.19.a: Gegeven een keuzevraag, dan staat "Iets anders" erbij en is het tekstvak verborgen.
+- TC-03.19.b: Gegeven "Iets anders" gekozen en leeg tekstvak, wanneer ik op Volgende klik, dan zie ik de foutmelding.
+- TC-03.19.c: Gegeven "Iets anders" met tekst, wanneer ik Volgende klik en later terugkom, dan staat de tekst er nog.
+(Tests: `tests/planner-other-answer.test.js`.)
+
+### US-03.17: Visgraat in de 3D-kamer
+**Als** klusser **wil ik** het gekozen legpatroon in de kamer zien, **zodat ik** weet hoe mijn vloer eruit komt te zien.
+**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 punt 4
+
+Acceptatiecriteria:
+- [ ] Kies je "Schuin, in een visgraatpatroon", dan toont de kamer een visgraatpatroon; "Recht" toont het rechte patroon.
+- [ ] Wisselen tussen de opties past de kamer meteen aan, zonder herladen.
+
+Test cases:
+- TC-03.17.a: Gegeven legpatroon visgraat, dan heeft de vloer in de kamer het kenmerk `data-pattern="visgraat"`; bij recht `data-pattern="recht"`.
+- TC-03.17.b: Gegeven de stijlen, dan heeft visgraat een eigen planken-opmaak met schuine planken.
+(Tests: `tests/room-herringbone.test.js`.)
+
+### US-03.18: Wandrek zichtbaar in de kamer
+**Als** klusser **wil ik** het rek in de kamer zien hangen, **zodat ik** het resultaat van mijn klus begrijp.
+**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 punt 7
+
+Acceptatiecriteria:
+- [ ] Bij de klus "Een wandrek ophangen" toont de 3D-kamer een rek met plank(en) op de muur; de plek volgt de gekozen hoogte of breedte als die er is.
+- [ ] Het rek heeft een alt-beschrijving voor schermlezers (via de bestaande kamerbeschrijving).
+
+Test cases:
+- TC-03.18.a: Gegeven de klus wandrek, dan bevat de kamer een element `.room-shelf` op de achterwand.
+- TC-03.18.b: Gegeven een andere klus, dan staat er geen `.room-shelf`.
+(Tests: `tests/room-shelf.test.js`.)
+
+### US-02.12: Gezichten blijven in beeld op de poster
+**Als** bezoeker **wil ik** de experten altijd zien op de home, **zodat ik** meteen een mens zie, ook als het scherm van vorm verandert.
+**PRD:** §2 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 punt 2
+
+Acceptatiecriteria:
+- [ ] De posterfoto wordt bijgesneden rond de gezichten (`object-position` op de gezichten) in plaats van het midden.
+
+Test cases:
+- TC-02.12.a: Gegeven de stijlen, dan heeft `.hero-poster img` `object-fit: cover` en een `object-position` met een verticaal deel kleiner dan 50%.
+(Tests: `tests/poster-focus.test.js`.)
+
+### US-05.6: Kar-paneel als lijst, scannen alleen op gsm
+**Als** klant **wil ik** in het kar-paneel mijn lijst zien, **zodat ik** in de winkel weet wat ik moet halen.
+**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 punt 1
+
+Acceptatiecriteria:
+- [ ] Het paneel toont bovenaan "Jouw lijst" met per product naam, aantal en prijs, plus het totaal; zonder plan een lege staat met "Start een project".
+- [ ] "Scan een product" staat alleen in het paneel onder 59em (zelfde breekpunt als het hamburgermenu); de pagina `in-de-winkel.html#scan` blijft bereikbaar.
+- [ ] "Mijn looproute" en "Toon je plan aan een expert" blijven als kleine links onder de lijst.
+
+Test cases:
+- TC-05.6.a: Gegeven een plan, dan staat de lijst met producten en totaal in het paneel.
+- TC-05.6.b: Gegeven geen plan, dan staat er een lege staat met link naar de planner.
+- TC-05.6.c: Gegeven de stijlen, dan is de scan-tegel verborgen vanaf 59em en zichtbaar eronder.
+(Tests: `tests/store-panel-list.test.js`.)
+
 ### US-03.16: Wat het plan je bespaart
 **Als** klusser **wil ik** aan het einde van mijn plan zien hoeveel geld en tijd ik bespaar, **zodat ik** extra reden heb om het plan te volgen.
 **PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5)
