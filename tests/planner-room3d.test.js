@@ -225,12 +225,13 @@ describe('turning the room (TC-03.12.b)', () => {
     expect(yaw(w) - start).toBeCloseTo(start - left, 5);
   });
 
-  it('the buttons stop at 65 degrees on both sides', async () => {
+  it('the buttons keep turning past 65 degrees and wrap around (US-03.21)', async () => {
     const w = await step2();
-    for (let i = 0; i < 200; i += 1) btn(w, 'Draai naar links').click();
-    const left = yaw(w);
-    for (let i = 0; i < 400; i += 1) btn(w, 'Draai naar rechts').click();
-    expect([left, yaw(w)].sort((a, b) => a - b)).toEqual([-65, 65]);
+    for (let i = 0; i < 12; i += 1) btn(w, 'Draai naar rechts').click();
+    const value = yaw(w);
+    expect(value).toBeGreaterThan(-180);
+    expect(value).toBeLessThanOrEqual(180);
+    expect(Math.abs(value)).toBeGreaterThan(65);
   });
 
   it('dragging left or right turns the room in opposite directions', async () => {
@@ -242,12 +243,12 @@ describe('turning the room (TC-03.12.b)', () => {
     expect((yaw(one) - start) * (yaw(other) - start)).toBeLessThan(0);
   });
 
-  it('dragging far stops at 65 degrees on both sides', async () => {
+  it('dragging far wraps around instead of stopping at 65 degrees (US-03.21)', async () => {
     const w = await step2();
     drag(w, 100000);
-    const one = yaw(w);
-    drag(w, -200000);
-    expect([one, yaw(w)].sort((a, b) => a - b)).toEqual([-65, 65]);
+    const value = yaw(w);
+    expect(value).toBeGreaterThan(-180);
+    expect(value).toBeLessThanOrEqual(180);
   });
 
   it('moving the pointer without pressing, or after letting go, does not turn the room', async () => {
