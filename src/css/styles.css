@@ -360,21 +360,23 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .plank-row:nth-child(9) { animation-name: plank-row-9; } .plank-row:nth-child(9) .plank:nth-child(1) { flex-grow: 50; } .plank-row:nth-child(9) .plank:nth-child(2) { flex-grow: 46; } .plank-row:nth-child(9) .plank:nth-child(3) { flex-grow: 4; }
 .plank-row:nth-child(10) { animation-name: plank-row-10; } .plank-row:nth-child(10) .plank:nth-child(1) { flex-grow: 14; } .plank-row:nth-child(10) .plank:nth-child(2) { flex-grow: 54; } .plank-row:nth-child(10) .plank:nth-child(3) { flex-grow: 32; }
 
-/* Herringbone: short planks slanting +45deg and -45deg in alternating blocks, in the same wood colours. */
+/* Herringbone: real planks (1 x 4 cells) in a staircase on a grid rotated by 45deg, in the same wood colours. */
 .room-planks[data-pattern="visgraat"] { background-color: var(--color-product-plank-seam); }
 .room-planks[data-pattern="visgraat"] .plank-row { visibility: hidden; }
-.room-planks[data-pattern="visgraat"]::before, .room-planks[data-pattern="visgraat"]::after {
-  content: ""; position: absolute; inset: 0;
-  -webkit-mask: conic-gradient(var(--color-black) 25%, transparent 0 50%, var(--color-black) 0 75%, transparent 0) 0 0 / 48px 48px;
-  mask: conic-gradient(var(--color-black) 25%, transparent 0 50%, var(--color-black) 0 75%, transparent 0) 0 0 / 48px 48px;
+.room-planks[data-pattern="visgraat"] .plank-herring {
+  --cell: 9px;
+  position: absolute; left: 50%; top: 50%; width: calc(var(--cell) * 60); height: calc(var(--cell) * 60);
+  transform: translate(-50%, -50%) rotate(45deg);
 }
-.room-planks[data-pattern="visgraat"]::before {
-  background: repeating-linear-gradient(45deg, var(--color-product-plank) 0 9px, var(--color-product-plank-seam) 9px 10px, var(--color-product-plank-light) 10px 19px, var(--color-product-plank-seam) 19px 20px);
+.plank-herring i {
+  position: absolute; left: calc(var(--x) * var(--cell)); top: calc(var(--y) * var(--cell));
+  box-sizing: border-box; border: 0.5px solid var(--color-product-plank-seam); border-radius: 1px;
+  background-color: var(--color-product-plank);
 }
-.room-planks[data-pattern="visgraat"]::after {
-  background: repeating-linear-gradient(-45deg, var(--color-product-plank-dark) 0 9px, var(--color-product-plank-seam) 9px 10px, var(--color-product-plank) 10px 19px, var(--color-product-plank-seam) 19px 20px);
-  -webkit-mask-position: 24px 24px; mask-position: 24px 24px; 
-}
+.plank-herring .plank-h { width: calc(var(--cell) * 4); height: var(--cell); }
+.plank-herring .plank-v { width: var(--cell); height: calc(var(--cell) * 4); }
+.plank-herring i[data-tone="1"] { background-color: var(--color-product-plank-light); }
+.plank-herring i[data-tone="2"] { background-color: var(--color-product-plank-dark); }
 
 .tile {
   flex: 1 1 0; min-width: 0; border-radius: 2px; background-color: var(--color-product-tile);

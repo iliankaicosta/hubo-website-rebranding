@@ -214,7 +214,12 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     'badkamer-betegelen': { layer: createRowLayer(document, 'tile', 7, 8), face: room.backWall },
   };
   // Laying pattern of the floor: "recht" (default) or "visgraat".
-  const setPattern = (pattern) => animations['laminaat-leggen'].layer.setAttribute('data-pattern', pattern === 'visgraat' ? 'visgraat' : 'recht');
+  const setPattern = (pattern) => {
+    const layer = animations['laminaat-leggen'].layer;
+    layer.setAttribute('data-pattern', pattern === 'visgraat' ? 'visgraat' : 'recht');
+    layer.querySelector('.plank-herring')?.remove();
+    if (pattern === 'visgraat') layer.append(createHerringbone(document));
+  };
   setPattern('recht');
   const selectColor = (id) => {
     applyColor(id);
@@ -275,4 +280,32 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   }
 
   return { element, update, setPattern, turnTo: room.turnTo, cancelScan: () => scan?.cancel() };
+}
+
+// Real herringbone: planks of 1 x PLANK_LENGTH cells, alternately horizontal and vertical in a staircase,
+// on a grid that CSS rotates by 45 degrees. Cells are placed with custom properties (--x, --y).
+const HERRING_CELLS = 60;
+const PLANK_LENGTH = 4;
+function createHerringbone(doc) {
+  const wrap = doc.createElement('div');
+  wrap.className = 'plank-herring';
+  wrap.setAttribute('aria-hidden', 'true');
+  const add = (x, y, horizontal, tone) => {
+    if (x < 0 || y < 0 || x + (horizontal ? PLANK_LENGTH : 1) > HERRING_CELLS || y + (horizontal ? 1 : PLANK_LENGTH) > HERRING_CELLS) return;
+    const plank = doc.createElement('i');
+    plank.className = horizontal ? 'plank-h' : 'plank-v';
+    plank.dataset.tone = String(tone);
+    plank.style.setProperty('--x', String(x));
+    plank.style.setProperty('--y', String(y));
+    wrap.append(plank);
+  };
+  const period = 2 * PLANK_LENGTH;
+  for (let k = -HERRING_CELLS; k < HERRING_CELLS; k += 1) {
+    for (let shift = -HERRING_CELLS; shift < HERRING_CELLS; shift += period) {
+      const tone = Math.abs(k * 7 + shift) % 3;
+      add(k + shift, k, true, tone);
+      add(k + shift + PLANK_LENGTH, k - PLANK_LENGTH + 1, false, (tone + 1) % 3);
+    }
+  }
+  return wrap;
 }
