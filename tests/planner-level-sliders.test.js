@@ -93,12 +93,7 @@ describe('niveau kiezen in stap 1 (A)', () => {
     expect(flat($(w, 'section.your-steps .step-count').textContent)).toBe('Stap 2 van 4');
   });
 
-  it('the project line now says "Niveau van deze klus: <niveau>. Geschatte tijd: <tijd>."', async () => {
-    const w = await open('?project=laminaat-leggen');
-    const p = data.projects.find((x) => x.id === 'laminaat-leggen');
-    expect(flat($(w, '.project-summary').textContent)).toContain(`Niveau van deze klus: ${p.level}. Geschatte tijd: ${p.estimatedTime}.`);
-    expect(flat($(w, '.project-summary').textContent)).not.toMatch(/(^|\s)Niveau: /);
-  });
+  // Changed: US-03.20 - the 'Niveau van deze klus' line test was removed (see planner-level-line.test.js).
 
   it('keeps the chosen level when going to step 2 and back', async () => {
     const w = await open('?project=muur-schilderen');
