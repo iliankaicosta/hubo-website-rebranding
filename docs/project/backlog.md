@@ -401,12 +401,12 @@ Test cases:
 
 ### US-03.23: Gereedschap en werkmateriaal bij je klusplan
 **Als** klusser **wil ik** weten welke tools ik nodig heb, **zodat ik** niets vergeet en grote tools kan huren of lenen.
-**PRD:** §3 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 3) punt 3
+**PRD:** §3 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 3) punt 3
 
 Acceptatiecriteria:
-- [ ] Mijn klusplan heeft naast "Dit heb je nodig" een sectie "Gereedschap en werkmateriaal", gegroepeerd in Essentieel en Nice to have, per niveau (Beginner heeft er meer nodig of handigere varianten, Gevorderd minder).
-- [ ] Per tool: naam, waarom je het nodig hebt, en waar het kan: "Heb ik al", "Koop bij HUBO", "Huur bij HUBO" (verhuurservice) of "Leen bij een klussenpartner" (voorbeeldpartners).
-- [ ] Grote tools (bv. tegelsnijder, schuurmachine, vloerzaag) hebben rechtstreeks de knoppen "Huur bij HUBO" en "Leen bij een partner" (link naar winkelpagina of hubo.be verhuurservice); "Heb ik al" wordt per profiel bewaard.
+- [x] Mijn klusplan heeft naast "Dit heb je nodig" een sectie "Gereedschap en werkmateriaal", gegroepeerd in Essentieel en Nice to have, per niveau (Beginner heeft er meer nodig of handigere varianten, Gevorderd minder).
+- [x] Per tool: naam, waarom je het nodig hebt, en waar het kan: "Heb ik al", "Koop bij HUBO", "Huur bij HUBO" (verhuurservice) of "Leen bij een klussenpartner" (voorbeeldpartners).
+- [x] Grote tools (bv. tegelsnijder, schuurmachine, vloerzaag) hebben rechtstreeks de knoppen "Huur bij HUBO" en "Leen bij een partner" (link naar winkelpagina of hubo.be verhuurservice); "Heb ik al" wordt per profiel bewaard.
 
 Test cases:
 - TC-03.23.a: Gegeven een klus en een niveau, dan geeft de logica essentiële en nice-to-have tools, met een andere lijst per niveau.
@@ -416,12 +416,12 @@ Test cases:
 
 ### US-03.24: Mijn projecten en klusplan zeggen hetzelfde
 **Als** klusser **wil ik** op mijn klusplan dezelfde status zien als in Mijn projecten, **zodat ik** niet verward raak.
-**PRD:** §2 · **Status:** Klaar om te bouwen · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 3) punt 2
+**PRD:** §2 · **Status:** In review · **Ronde:** 6 (T5), feedback 2026-12-19 (deel 3) punt 2
 
 Acceptatiecriteria:
-- [ ] De foto op de projectkaart is een link naar de klusplanpagina van dat project.
-- [ ] Op Mijn klusplan staan status, voortgang (balk en procent), totale kost, overschot en bij Vastgelopen de reden en de hulpknop, uit dezelfde gegevens en opslag als Mijn projecten.
-- [ ] Status wijzigen op de ene pagina geldt ook op de andere.
+- [x] De foto op de projectkaart is een link naar de klusplanpagina van dat project.
+- [x] Op Mijn klusplan staan status, voortgang (balk en procent), totale kost, overschot en bij Vastgelopen de reden en de hulpknop, uit dezelfde gegevens en opslag als Mijn projecten.
+- [x] Status wijzigen op de ene pagina geldt ook op de andere.
 
 Test cases:
 - TC-03.24.a: Gegeven een projectkaart, dan is de foto een link naar `klusplan.html` (met voorbeeld-parameter indien nodig).

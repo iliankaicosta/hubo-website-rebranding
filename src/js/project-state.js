@@ -1,0 +1,64 @@
+// Shared state of a job (US-03.8, US-03.24): "Mijn projecten" and "Mijn klusplan" read and change the same data.
+import { findProfile, getStoredProfileId } from './profile.js';
+import { loadDraft, loadPlan } from './plan-store.js';
+import { buildMaterials } from './planner-logic.js';
+
+export const STATUS = { lopend: ['bezig', 'Bezig'], vastgelopen: ['vastgelopen', 'Vastgelopen'], afgerond: ['afgerond', 'Afgerond'] };
+export const euro = (n) => `€ ${n.toFixed(2).replace('.', ',')}`;
+
+// Changes the visitor made (finished, stuck), kept per profile on top of the example data.
+const changesKey = (storage) => `hubo-projecten:${getStoredProfileId(storage) ?? 'gast'}`;
+
+function loadChanges(storage) {
+  try {
+    return JSON.parse(storage.getItem(changesKey(storage))) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveChange(storage, id, values) {
+  const changes = loadChanges(storage);
+  changes[id] = { ...changes[id], ...values };
+  try { storage.setItem(changesKey(storage), JSON.stringify(changes)); } catch { /* storage blocked: the change lasts until the page reloads */ }
+}
+
+// Own work replaces the example of the same job; a draft is newer than a plan.
+export function loadProjects(data, storage) {
+  const byId = new Map((findProfile(data, getStoredProfileId(storage))?.projects ?? []).map((p) => [p.projectId, p]));
+  const plan = loadPlan(storage);
+  if (plan) byId.set(plan.project, { projectId: plan.project, status: 'lopend', plan, own: true });
+  const draft = loadDraft(storage);
+  if (draft) byId.set(draft.project, { projectId: draft.project, status: 'lopend', draft, own: true });
+  const changes = loadChanges(storage);
+  return [...byId.values()].map((p) => ({ ...p, ...changes[p.projectId] }));
+}
+
+export function totalCost(item, data) {
+  if (typeof item.cost === 'number') return euro(item.cost);
+  const answers = item.draft ?? item.plan;
+  if (!item.plan || !answers.level) return 'Nog niet berekend';
+  return euro(buildMaterials(item.projectId, answers.width, answers.height, data, answers.level).total);
+}
+
+export function leftoverText(item) {
+  if (item.leftover?.length) return item.leftover.join(', ');
+  return item.status === 'afgerond' ? 'Niets over' : 'Nog niet bekend';
+}
+
+export const progressOf = (item) => (item.status === 'afgerond' ? 100 : Math.min(100, Math.max(0, Number(item.progress) || 0)));
+
+// One progress bar, the same markup on both pages.
+export function progressBar(document, className, label, progress) {
+  const bar = document.createElement('div');
+  bar.className = className;
+  const fill = document.createElement('span');
+  fill.style.width = `${progress}%`;
+  bar.append(fill);
+  bar.setAttribute('role', 'progressbar');
+  bar.setAttribute('aria-label', label);
+  bar.setAttribute('aria-valuemin', '0');
+  bar.setAttribute('aria-valuemax', '100');
+  bar.setAttribute('aria-valuenow', String(progress));
+  return bar;
+}

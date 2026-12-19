@@ -5,6 +5,8 @@ import { findProfile, getStoredProfileId } from './profile.js';
 import { createRoomPanel } from './panel.js';
 import { START_YAW } from './room3d.js';
 import { productPhoto } from './product-photo.js';
+import { toolsFor } from './tools-list.js';
+import { STATUS, loadProjects, totalCost, leftoverText, progressOf, progressBar } from './project-state.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 const COLUMNS = ['Product', 'Aantal', 'Waar in de winkel', 'Prijs'];
@@ -67,6 +69,92 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
         el('tfoot', {}, el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 3 }, 'Totaal'), el('td', {}, euro(total))))
       )
     );
+  }
+
+  // "Heb ik al" ticks, kept per profile and job.
+  const toolsKey = (job) => `hubo-tools:${getStoredProfileId(storage) ?? 'gast'}:${job}`;
+  function ownedTools(job) {
+    try {
+      const ids = JSON.parse(storage.getItem(toolsKey(job)));
+      return new Set(Array.isArray(ids) ? ids : []);
+    } catch {
+      return new Set();
+    }
+  }
+  function saveOwnedTools(job, owned) {
+    try { storage.setItem(toolsKey(job), JSON.stringify([...owned])); } catch { /* storage blocked: the tick lasts until the page reloads */ }
+  }
+
+  function toolItem(job, t, owned) {
+    const box = el('input', { type: 'checkbox', id: `tool-${t.id}`, checked: owned.has(t.id) });
+    box.addEventListener('change', () => {
+      if (box.checked) owned.add(t.id);
+      else owned.delete(t.id);
+      saveOwnedTools(job, owned);
+    });
+    const link = (className, href, text, label) => {
+      const a = el('a', { className: `${className} btn-secondary`, href }, text);
+      if (label) {
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.setAttribute('aria-label', label);
+      }
+      return a;
+    };
+    return el(
+      'li',
+      { className: `tool-item${t.big ? ' is-big' : ''}` },
+      el('div', { className: 'tool-text' },
+        el('strong', { className: 'tool-name' }, t.name),
+        ...(t.big ? [el('span', { className: 'tool-badge' }, 'Groot gereedschap: huren of lenen')] : []),
+        el('p', { className: 'tool-why' }, t.why)),
+      el('div', { className: 'tool-have' }, box, el('label', { htmlFor: box.id }, 'Heb ik al')),
+      ...(t.big
+        ? [el('div', { className: 'tool-buttons' },
+            link('tool-rent', 'https://www.hubo.be/nl/diensten/diensten-in-de-winkel/verhuurservice/', 'Huur bij HUBO', `Huur ${t.name} bij HUBO (opent in nieuw tabblad)`),
+            link('tool-borrow', 'winkel.html#kluspartners', 'Leen bij een partner'))]
+        : [])
+    );
+  }
+
+  function toolsSection(plan, level) {
+    const tools = toolsFor(plan.project, level);
+    const owned = ownedTools(plan.project);
+    const group = (priority, title) => {
+      const items = tools.filter((t) => t.priority === priority);
+      return items.length ? [el('h3', {}, title), el('ul', { className: 'tool-list' }, ...items.map((t) => toolItem(plan.project, t, owned)))] : [];
+    };
+    return el(
+      'section',
+      { className: 'plan-section plan-tools' },
+      el('h2', {}, 'Gereedschap en werkmateriaal'),
+      el('p', {}, `Dit heb je nodig om de klus goed uit te voeren, voor niveau ${level.toLowerCase()}. Vink aan wat je al hebt; grote machines huur of leen je voor een dag.`),
+      ...group('essentieel', 'Essentieel'),
+      ...group('nice', 'Nice to have')
+    );
+  }
+
+  // Status of the job, from the same data and storage as "Mijn projecten".
+  function statusSection(plan) {
+    const item = loadProjects(data, storage).find((p) => p.projectId === plan.project);
+    if (!item) return null;
+    const [key, label] = STATUS[item.status] ?? STATUS.lopend;
+    const progress = progressOf(item);
+    const fact = (className, name, value) => el('div', { className }, el('dt', {}, name), el('dd', {}, value));
+    const node = el(
+      'section',
+      { className: 'plan-section plan-status' },
+      el('h2', {}, 'Waar sta je met deze klus?'),
+      el('p', { className: 'plan-status-line' }, el('span', {}, 'Status: '), el('strong', { className: 'plan-status-value' }, label)),
+      el('div', { className: 'project-progress-line' }, el('span', {}, 'Voortgang'), el('strong', {}, `${progress}%`)),
+      progressBar(document, 'project-bar', 'Voortgang van deze klus', progress),
+      el('dl', { className: 'project-facts' }, fact('project-cost', 'Totale kost', totalCost(item, data)), fact('project-leftover', 'Overschot', leftoverText(item))),
+      ...(item.status === 'vastgelopen'
+        ? [el('p', { className: 'plan-stuck-reason' }, item.stuckReason), el('a', { href: 'winkel.html', className: 'project-help' }, 'Vraag hulp van een expert')]
+        : [])
+    );
+    node.dataset.status = key;
+    return node;
   }
 
   // The finished room with buttons to look at it from four angles.
@@ -214,7 +302,9 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
       el('p', { className: 'plan-edit' }, el('a', { href: editHref }, 'Wijzig mijn antwoorden')),
       savingsSection(plan.level, total),
       el('div', { className: 'plan-overview' }, visual(plan), side(total, advisor)),
+      statusSection(plan),
       materialsSection(lines, total),
+      toolsSection(plan, level),
       stepsSection(project.steps, level, advisor),
       helpSection(advisor),
       storeSection(store),

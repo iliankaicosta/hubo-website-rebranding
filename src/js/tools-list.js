@@ -1,0 +1,71 @@
+// Tools and work material per job and level (US-03.23).
+// `levels` lists who needs the tool: B = Beginner, G = Gemiddeld, V = Gevorderd.
+// A big tool is worth renting instead of buying.
+const tool = (id, name, why, priority, levels, big = false) => ({ id, name, why, priority, levels, big, rentable: big });
+
+const TOOLS = {
+  'muur-schilderen': [
+    tool('verfroller', 'Verfroller met rolsteel', 'Brengt de verf snel en gelijkmatig aan op grote vlakken.', 'essentieel', 'BGV'),
+    tool('hoekkwast', 'Hoekkwast', 'Voor de randen, hoeken en alles wat de roller niet haalt.', 'essentieel', 'BGV'),
+    tool('verfbak', 'Verfbak met rooster', 'Zo neemt je roller precies genoeg verf op en druipt er niets.', 'essentieel', 'BGV'),
+    tool('afdekfolie', 'Afdekfolie', 'Houdt vloer en meubels vrij van spatten.', 'essentieel', 'BGV'),
+    tool('schuurblok', 'Schuurblok met schuurpapier', 'Een licht opgeruwde muur laat de verf beter hechten.', 'essentieel', 'BGV'),
+    tool('afplaktape', 'Schilderstape', 'Voor scherpe randen bij plinten, stopcontacten en het plafond.', 'essentieel', 'BG'),
+    tool('vulmes', 'Vulmes en plamuur', 'Maak gaatjes en barsten dicht voor je schildert.', 'essentieel', 'BG'),
+    tool('trapladder', 'Trapladder', 'Zo kom je veilig en zonder te rekken bij de bovenkant.', 'nice', 'BG'),
+    tool('verflat', 'Verfroerder en roerhoutjes', 'Goed roeren zorgt voor dezelfde kleur over de hele muur.', 'nice', 'B'),
+    tool('verlengsteel', 'Verlengsteel voor de roller', 'Je schildert plafondrand en bovenkant zonder ladder.', 'nice', 'BGV'),
+    tool('handschoenen', 'Werkhandschoenen en oude kleren', 'Verf gaat overal heen, dus zo blijf je netjes.', 'nice', 'B'),
+    tool('schuurmachine', 'Excentrische schuurmachine', 'Schuurt een oude of ruwe muur in een fractie van de tijd. Huren is goedkoper dan kopen.', 'nice', 'BGV', true),
+  ],
+  'laminaat-leggen': [
+    tool('vloerzaag', 'Vloerzaag', 'Zaagt laminaatplanken in een keer netjes op maat, zonder splinters.', 'essentieel', 'BGV', true),
+    tool('meetlint', 'Meetlint en potlood', 'Meet dubbel en zaag één keer.', 'essentieel', 'BGV'),
+    tool('afstandhouders', 'Afstandshouders', 'Laten 8 tot 10 mm ruimte langs de muur, zodat de vloer kan werken.', 'essentieel', 'BGV'),
+    tool('aantrekijzer', 'Aantrekijzer en slagblok', 'Duwt de laatste planken van een rij strak tegen elkaar.', 'essentieel', 'BG'),
+    tool('hobbymes', 'Hobbymes', 'Snijdt de ondervloer af en kerft planken in.', 'essentieel', 'BGV'),
+    tool('rubberhamer', 'Rubberen hamer', 'Tikt planken vast zonder ze te beschadigen.', 'essentieel', 'B'),
+    tool('kniebeschermers', 'Kniebeschermers', 'Je zit uren op je knieën: dit scheelt een pijnlijke dag.', 'nice', 'BGV'),
+    tool('waterpas', 'Waterpas', 'Controleert of de ondergrond vlak is voor je begint.', 'nice', 'BG'),
+    tool('decoupeerzaag', 'Decoupeerzaag', 'Voor uitsparingen rond leidingen en hoeken.', 'nice', 'GV'),
+    tool('multitool', 'Multitool', 'Zaagt deurkozijnen een stukje af, zodat de planken er netjes onder schuiven.', 'nice', 'BGV'),
+    tool('stofzuiger', 'Stofzuiger', 'Een schone ondergrond voorkomt kraken en oneffenheden.', 'nice', 'B'),
+  ],
+  'badkamer-betegelen': [
+    tool('tegelsnijder', 'Tegelsnijder', 'Breekt tegels recht en schoon op maat. Je huurt hem voor een dag.', 'essentieel', 'BGV', true),
+    tool('lijmkam', 'Lijmkam', 'Trekt de lijm in gelijke ribbels, voor een stevige hechting.', 'essentieel', 'BGV'),
+    tool('tegelkruisjes', 'Tegelkruisjes', 'Houden de voegen overal even breed.', 'essentieel', 'BGV'),
+    tool('tegelwaterpas', 'Waterpas', 'Zonder rechte eerste rij loopt de hele wand scheef.', 'essentieel', 'BGV'),
+    tool('voegrubber', 'Voegrubber', 'Perst de voegspecie diep in de voegen.', 'essentieel', 'BGV'),
+    tool('spons', 'Spons en emmer', 'Maakt de tegels schoon voordat de lijm of voeg opdroogt.', 'essentieel', 'BGV'),
+    tool('veiligheidsbril', 'Veiligheidsbril', 'Beschermt je ogen tegen scherven bij het snijden.', 'essentieel', 'BG'),
+    tool('tegeltang', 'Tegeltang', 'Knabbelt kleine stukjes weg, handig voor bochten en hoeken.', 'nice', 'BGV'),
+    tool('hoekslijper', 'Hoekslijper met diamantschijf', 'Voor schuine sneden en gaten rond leidingen die de snijder niet haalt.', 'nice', 'GV', true),
+    tool('menger', 'Mengstaaf voor de boormachine', 'Lijm zonder klonten, en je arm blijft heel.', 'nice', 'BG'),
+    tool('kruislaser', 'Kruislijnlaser', 'Projecteert een rechte lijn op de wand voor een perfecte eerste rij.', 'nice', 'GV'),
+    tool('kniebeschermers-tegels', 'Kniebeschermers', 'Handig voor de onderste rij.', 'nice', 'B'),
+  ],
+  'rek-ophangen': [
+    tool('boormachine', 'Accuboormachine', 'Boort de gaten en draait de schroeven vast.', 'essentieel', 'BGV'),
+    tool('boorset', 'Steenboren en houtboren', 'Het juiste boortje voor jouw muur voorkomt barsten.', 'essentieel', 'BGV'),
+    tool('rekwaterpas', 'Waterpas', 'Een rek dat recht hangt, blijft ook je spullen recht houden.', 'essentieel', 'BGV'),
+    tool('rekmeetlint', 'Meetlint en potlood', 'Markeer de plaats van de gaten voor je boort.', 'essentieel', 'BGV'),
+    tool('leidingzoeker', 'Leidingzoeker', 'Waarschuwt voor stroomkabels en waterleidingen in de muur.', 'essentieel', 'BG'),
+    tool('schroevendraaier', 'Schroevendraaier', 'Voor het afwerken en het bijstellen van de bevestiging.', 'essentieel', 'B'),
+    tool('boorhamer', 'Boorhamer', 'Boort moeiteloos door beton en steen. Voor een enkel rek huur je hem beter.', 'nice', 'BGV', true),
+    tool('hamer', 'Hamer', 'Tikt pluggen op hun plaats.', 'nice', 'BG'),
+    tool('stofvanger', 'Boorstofvanger', 'Vangt het stof op terwijl je boort.', 'nice', 'B'),
+  ],
+};
+
+const LEVEL_CODE = { Beginner: 'B', Gemiddeld: 'G', Gevorderd: 'V' };
+
+// Tools for a job and level, essential ones first; an unknown level counts as Beginner.
+export function toolsFor(projectId, level) {
+  const code = LEVEL_CODE[level] ?? 'B';
+  const order = { essentieel: 0, nice: 1 };
+  return (TOOLS[projectId] ?? [])
+    .filter((t) => t.levels.includes(code))
+    .map(({ levels, ...rest }) => rest)
+    .sort((a, b) => order[a.priority] - order[b.priority]);
+}

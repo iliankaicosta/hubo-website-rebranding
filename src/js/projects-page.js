@@ -1,11 +1,8 @@
 // Page "Mijn projecten" (US-03.8): running and finished jobs of the active profile, plus the visitor's own work.
-import { findProfile, getStoredProfileId, setStoredProfileId } from './profile.js';
-import { loadDraft, loadPlan } from './plan-store.js';
-import { buildMaterials } from './planner-logic.js';
+import { getStoredProfileId, setStoredProfileId } from './profile.js';
+import { STATUS, loadProjects, saveChange, totalCost, leftoverText, progressOf, progressBar } from './project-state.js';
 
 const TOTAL_STEPS = 4;
-const STATUS = { lopend: ['bezig', 'Bezig'], vastgelopen: ['vastgelopen', 'Vastgelopen'], afgerond: ['afgerond', 'Afgerond'] };
-const euro = (n) => `€ ${n.toFixed(2).replace('.', ',')}`;
 const shortName = (name) => name.replace(/^Een /, '').replace(/^./, (c) => c.toUpperCase());
 
 // One profile listener per document, also when the page is started again.
@@ -21,19 +18,8 @@ export async function initProjectsPage({ document, data, storage }) {
     return node;
   }
 
-  // Changes the visitor made (finished, stuck), kept per profile on top of the example data.
-  const changesKey = () => `hubo-projecten:${getStoredProfileId(storage) ?? 'gast'}`;
-  function loadChanges() {
-    try {
-      return JSON.parse(storage.getItem(changesKey())) ?? {};
-    } catch {
-      return {};
-    }
-  }
   function change(id, values) {
-    const changes = loadChanges();
-    changes[id] = { ...changes[id], ...values };
-    try { storage.setItem(changesKey(), JSON.stringify(changes)); } catch { /* storage blocked: the change lasts until the page reloads */ }
+    saveChange(storage, id, values);
     render();
     focusCard(id);
   }
@@ -44,27 +30,7 @@ export async function initProjectsPage({ document, data, storage }) {
   }
   let asking = null; // id of the card that asks for a reason
 
-  // Own work replaces the example of the same job; a draft is newer than a plan.
-  function projects() {
-    const byId = new Map((findProfile(data, getStoredProfileId(storage))?.projects ?? []).map((p) => [p.projectId, p]));
-    const plan = loadPlan(storage);
-    if (plan) byId.set(plan.project, { projectId: plan.project, status: 'lopend', plan, own: true });
-    const draft = loadDraft(storage);
-    if (draft) byId.set(draft.project, { projectId: draft.project, status: 'lopend', draft, own: true });
-    const changes = loadChanges();
-    return [...byId.values()].map((p) => ({ ...p, ...changes[p.projectId] }));
-  }
-
-  function totalCost(item, answers) {
-    if (typeof item.cost === 'number') return euro(item.cost);
-    if (!item.plan || !answers.level) return 'Nog niet berekend';
-    return euro(buildMaterials(item.projectId, answers.width, answers.height, data, answers.level).total);
-  }
-
-  function leftoverText(item) {
-    if (item.leftover?.length) return item.leftover.join(', ');
-    return item.status === 'afgerond' ? 'Niets over' : 'Nog niet bekend';
-  }
+  const projects = () => loadProjects(data, storage);
 
   function stuckForm(id) {
     const input = el('input', { type: 'text', id: `reden-${id}`, className: 'project-reason-input' });
@@ -127,13 +93,8 @@ export async function initProjectsPage({ document, data, storage }) {
     const area = ((answers.width * answers.height) / 10000).toFixed(1).replace('.', ',');
     const [key, statusText] = STATUS[item.status] ?? STATUS.lopend;
     const title = item.title ?? shortName(job.name);
-    const progress = item.status === 'afgerond' ? 100 : Math.min(100, Math.max(0, Number(item.progress) || 0));
-    const bar = el('div', { className: 'project-bar' }, el('span', { style: `width: ${progress}%` }));
-    bar.setAttribute('role', 'progressbar');
-    bar.setAttribute('aria-label', `Voortgang ${title}`);
-    bar.setAttribute('aria-valuemin', '0');
-    bar.setAttribute('aria-valuemax', '100');
-    bar.setAttribute('aria-valuenow', String(progress));
+    const progress = progressOf(item);
+    const bar = progressBar(document, 'project-bar', `Voortgang ${title}`, progress);
     const photo = el('img', { className: 'project-photo', src: item.photo ?? job.image.src, alt: `Voorbeeldfoto: ${title}, ${shortName(job.name).toLowerCase()}` });
     for (const [name, value] of [['loading', 'lazy'], ['width', '640'], ['height', '480']]) photo.setAttribute(name, value);
     const badge = el('span', { className: 'project-badge' }, 'Voorbeeldfoto');
@@ -142,7 +103,7 @@ export async function initProjectsPage({ document, data, storage }) {
     const node = el(
       'article',
       { className: 'project-card' },
-      el('div', { className: 'project-photo-wrap' }, photo, badge),
+      el('div', { className: 'project-photo-wrap' }, el('a', { className: 'project-photo-link', href }, photo), badge),
       el('h3', {}, title),
       el('p', { className: 'project-meta' }, `${shortName(job.name)}, ${area} m²`),
       el('p', { className: 'project-status' }, statusText),
@@ -150,7 +111,7 @@ export async function initProjectsPage({ document, data, storage }) {
       ...extra,
       el('div', { className: 'project-progress-line' }, el('span', {}, 'Voortgang'), el('strong', { className: 'project-progress-value' }, `${progress}%`)),
       bar,
-      el('dl', { className: 'project-facts' }, fact('project-cost', 'Totale kost', totalCost(item, answers)), fact('project-leftover', 'Overschot', leftoverText(item))),
+      el('dl', { className: 'project-facts' }, fact('project-cost', 'Totale kost', totalCost(item, data)), fact('project-leftover', 'Overschot', leftoverText(item))),
       ...(item.status === 'vastgelopen' ? [el('p', { className: 'project-stuck-reason' }, item.stuckReason), el('a', { href: 'winkel.html', className: 'project-help' }, 'Vraag hulp van een expert')] : []),
       el('div', { className: 'project-actions' }, el('a', { href, className: 'btn-primary' }, label), ...actions(item))
     );

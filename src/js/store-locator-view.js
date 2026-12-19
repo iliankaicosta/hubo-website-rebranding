@@ -126,7 +126,7 @@ export function createStoreLocator({ document, stores, partners, L, onSelect = (
     if (selectedId) select(selectedId);
   }
 
-  const section = el('section', { className: 'winkel-section winkel-locator' },
+  const section = el('section', { id: 'kluspartners', className: 'winkel-section winkel-locator' },
     el('h2', {}, 'Vind jouw winkel'),
     el('div', { className: 'locator-columns' },
       el('div', { className: 'locator-map' }, mapElement),
