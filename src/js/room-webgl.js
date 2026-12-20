@@ -3,6 +3,8 @@
 // Not tested in jsdom (no WebGL): checked in the browser on desktop and at 375 px.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { pieceOf, openings, addPiece, moveTo, nudge, nextWall, removePiece, fitLayout } from './room-furniture.js';
+import { createFurniturePanel } from './room-furniture-ui.js';
 import { roomDimensions, surfacesFor, plankRects, hiddenFaces, dragAngles, keyAngles, orientation, clampTilt, clampZoom, START_ZOOM, ZOOM_STEP, swipeZoomFactor, wheelZoomFactor, keyZoomFactor } from './room-scene.js';
 
 const DEFAULT_SIZE = { width: 420, second: 260, isFloor: false };
@@ -337,9 +339,11 @@ export function createWebglRoom(stage) {
     }
 
     // Window in the left wall, door in the right wall, as in the CSS room.
-    const winW = Math.min(1.3, D * 0.5);
-    const winH = Math.min(1.2, H * 0.5);
-    const sill = Math.min(0.9, H * 0.35);
+    // Door and window sizes come from room-furniture.js, so furniture keeps clear of exactly these.
+    const holes = openings(dims);
+    const winW = holes.window.width;
+    const winH = holes.window.top - holes.window.bottom;
+    const sill = holes.window.bottom;
     const pane = plane(winW, winH, materials.glass);
     pane.rotation.y = Math.PI / 2;
     pane.position.set(-W / 2 + 0.004, sill + winH / 2, 0);
@@ -349,14 +353,14 @@ export function createWebglRoom(stage) {
       bar.position.set(-W / 2 + deep / 2, y, z);
       on('left', bar);
     }
-    const doorW = Math.min(0.9, D * 0.4);
-    const doorH = Math.min(2.05, H * 0.95);
+    const doorW = holes.door.width;
+    const doorH = holes.door.top;
     const door = box(0.03, doorH, doorW, materials.white);
-    door.position.set(W / 2 - 0.016, doorH / 2, -D / 4);
+    door.position.set(W / 2 - 0.016, doorH / 2, holes.door.center);
     const frameTop = box(0.04, 0.05, doorW + 0.1, materials.white);
-    frameTop.position.set(W / 2 - 0.02, doorH + 0.025, -D / 4);
+    frameTop.position.set(W / 2 - 0.02, doorH + 0.025, holes.door.center);
     const handle = box(0.06, 0.02, 0.12, materials.metal);
-    handle.position.set(W / 2 - 0.05, Math.min(1.0, doorH * 0.5), -D / 4 + doorW / 2 - 0.12);
+    handle.position.set(W / 2 - 0.05, Math.min(1.0, doorH * 0.5), holes.door.center + doorW / 2 - 0.12);
     on('right', door, frameTop, handle);
 
     // A bench and a plant along the side walls, so the room has depth and shadows.
@@ -368,6 +372,7 @@ export function createWebglRoom(stage) {
       const plant = new THREE.Mesh(new THREE.IcosahedronGeometry(0.26, 2), materials.leaf);
       plant.position.set(W / 2 - 0.3, 0.6, D / 2 - 0.35);
       for (const mesh of [pot, plant]) mesh.castShadow = mesh.receiveShadow = true;
+      for (const mesh of [bench, pot, plant]) mesh.userData.decor = true;
       on('floor', bench, pot, plant);
     }
 
@@ -446,9 +451,155 @@ export function createWebglRoom(stage) {
   function hideNearFaces() {
     const hidden = hiddenFaces(orientation(totalYaw(), shown.tilt), dims, camera.position.z);
     parts.traverse((mesh) => {
-      if (mesh.userData.face) mesh.visible = !hidden.includes(mesh.userData.face) && (mesh.name !== 'shelf' || shelfOn);
+      // The bench and plant are only decoration: they make way as soon as you place your own furniture.
+      if (mesh.userData.face) mesh.visible = !hidden.includes(mesh.userData.face) && (mesh.name !== 'shelf' || shelfOn) && !(mesh.userData.decor && layout.length);
     });
+    // Furniture against a hidden wall turns see-through, so it does not block your view but you still see it.
+    for (const group of furniture.children) {
+      const ghost = hidden.includes(group.userData.wall);
+      if (group.userData.ghost === ghost) continue;
+      group.userData.ghost = ghost;
+      group.traverse((mesh) => {
+        if (!mesh.isMesh) return;
+        mesh.userData.solid ??= mesh.material;
+        mesh.material = ghost ? furnitureMaterials.ghost : mesh.userData.solid;
+        mesh.castShadow = !ghost;
+      });
+    }
   }
+
+  // Furniture (step 3): the layout logic is in room-furniture.js; here it is drawn and dragged.
+  const blue = token(document, '--color-blue', '#1f2a6b');
+  const furnitureMaterials = {
+    ceramic: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.08 }),
+    chrome: new THREE.MeshStandardMaterial({ color: 0xdddddd, roughness: 0.12, metalness: 1 }),
+    groove: new THREE.MeshStandardMaterial({ color: 0x8c877f, roughness: 0.8 }),
+    outline: new THREE.LineBasicMaterial({ color: blue }),
+    ghost: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, transparent: true, opacity: 0.22, depthWrite: false }),
+  };
+  const furniture = new THREE.Group();
+  room.add(furniture);
+  let layout = [];
+  let selected = null;
+  const WALL_TURN = { back: 0, left: Math.PI / 2, front: Math.PI, right: -Math.PI / 2 };
+
+  // One piece, built from boxes around its own centre: x across, y up from its bottom, back at -d/2.
+  function pieceMesh(piece) {
+    const group = new THREE.Group();
+    const { w, d, h } = piece;
+    const add = (mesh, x, y, z) => {
+      mesh.position.set(x, y, z);
+      group.add(mesh);
+      return mesh;
+    };
+    const handleBar = (x, y, vertical) => add(box(vertical ? 0.012 : 0.12, vertical ? 0.12 : 0.012, 0.02, materials.metal), x, y, d / 2 + 0.012);
+    if (piece.id === 'onderkast') {
+      add(box(w - 0.004, h - 0.04, d - 0.03, materials.white), 0, (h - 0.04) / 2, -0.015);
+      add(box(w, 0.04, d, materials.wood), 0, h - 0.02, 0);
+      add(box(0.004, h - 0.12, 0.004, furnitureMaterials.groove), 0, (h - 0.04) / 2, d / 2 - 0.028);
+      handleBar(-0.05, h - 0.16, true);
+      handleBar(0.05, h - 0.16, true);
+    } else if (piece.id === 'hangkast') {
+      add(box(w, h, d, materials.white), 0, h / 2, 0);
+      add(box(0.004, h - 0.04, 0.004, furnitureMaterials.groove), 0, h / 2, d / 2 + 0.001);
+      handleBar(-0.05, 0.1, true);
+      handleBar(0.05, 0.1, true);
+    } else if (piece.id === 'wastafelkast') {
+      add(box(w, h - 0.06, d - 0.02, materials.wood), 0, (h - 0.06) / 2, -0.01);
+      add(box(0.004, w - 0.08, 0.004, furnitureMaterials.groove), 0, (h - 0.06) / 2, d / 2 - 0.018).rotation.z = Math.PI / 2;
+      handleBar(0, h - 0.2, false);
+      handleBar(0, (h - 0.06) / 2 - 0.12, false);
+      // The washbasin: a ceramic top with a sunken bowl, and a chrome tap at the back.
+      add(box(w + 0.02, 0.06, d + 0.01, furnitureMaterials.ceramic), 0, h - 0.03, 0);
+      const bowl = add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.05, 40), furnitureMaterials.groove), 0, h - 0.004, 0.02);
+      bowl.scale.set(1, 1, 0.7);
+      add(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.16, 16), furnitureMaterials.chrome), 0, h + 0.08, -d / 2 + 0.07);
+      add(box(0.025, 0.025, 0.12, furnitureMaterials.chrome), 0, h + 0.15, -d / 2 + 0.12);
+    } else {
+      add(box(w, h, d - 0.02, materials.white), 0, h / 2, -0.01);
+      for (const x of [-w / 4, w / 4]) add(box(w / 2 - 0.006, h - 0.02, 0.02, materials.wood), x, h / 2, d / 2 - 0.01);
+      handleBar(-0.04, h / 2, true);
+      handleBar(0.04, h / 2, true);
+    }
+    group.traverse((mesh) => {
+      if (mesh.isMesh) mesh.castShadow = mesh.receiveShadow = true;
+    });
+    return group;
+  }
+
+  function drawFurniture() {
+    for (const group of [...furniture.children]) {
+      furniture.remove(group);
+      group.traverse((mesh) => mesh.geometry?.dispose());
+    }
+    for (const item of layout) {
+      const piece = pieceOf(item.id);
+      const group = pieceMesh(piece);
+      group.position.set(item.x, piece.lift, item.z);
+      group.rotation.y = WALL_TURN[item.wall];
+      Object.assign(group.userData, { uid: item.uid, wall: item.wall });
+      if (item.uid === selected) {
+        // A blue outline around the chosen piece.
+        const outlineBox = new THREE.BoxGeometry(piece.w + 0.03, piece.h + 0.03, piece.d + 0.03);
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(outlineBox), furnitureMaterials.outline);
+        outlineBox.dispose();
+        edges.position.y = piece.h / 2;
+        group.add(edges);
+      }
+      furniture.add(group);
+    }
+  }
+
+  const panel = createFurniturePanel(document, {
+    onAdd(id) {
+      const next = addPiece(layout, id, dims);
+      if (!next) return setLayout(layout, selected, `Er is geen plaats meer voor de ${pieceOf(id).name.toLowerCase()}.`);
+      setLayout(next, next.at(-1).uid, `${pieceOf(id).name} staat in je kamer.`);
+    },
+    onSelect: (uid) => setLayout(layout, uid === selected ? null : uid),
+    onNudge(uid, direction) {
+      const next = nudge(layout, uid, direction, dims);
+      setLayout(next, uid, next === layout ? 'Daar is geen plaats: de muur, de deur, het raam of een ander meubel zit in de weg.' : '');
+    },
+    onNextWall(uid) {
+      const next = nextWall(layout, uid, dims);
+      setLayout(next, uid, next === layout ? 'Op de andere muren is geen plaats.' : '');
+    },
+    onRemove: (uid) => setLayout(removePiece(layout, uid), null, 'Het meubel is weg.'),
+  });
+  function setLayout(next, uid, message = '') {
+    layout = next;
+    selected = layout.some((item) => item.uid === uid) ? uid : null;
+    drawFurniture();
+    panel.update(layout, selected, message);
+    request();
+  }
+
+  // Pointer on the canvas to a point in the room, on a level plane at the given height.
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const aim = (event) => {
+    const rect = canvas.getBoundingClientRect();
+    pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(pointer, camera);
+  };
+  const pieceAt = (event) => {
+    aim(event);
+    // Only solid parts count (not the blue outline lines), and not see-through pieces against the near wall:
+    // they cover much of the view, and grabbing there should turn the room.
+    const solid = furniture.children.filter((group) => !group.userData.ghost);
+    const hit = raycaster.intersectObjects(solid, true).find((h) => h.object.isMesh);
+    let node = hit?.object;
+    while (node && !node.userData.uid) node = node.parent;
+    return node?.userData.uid ?? null;
+  };
+  const roomPoint = (event, height) => {
+    aim(event);
+    room.updateMatrixWorld();
+    const local = raycaster.ray.clone().applyMatrix4(room.matrixWorld.clone().invert());
+    const hit = local.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -height), new THREE.Vector3());
+    return hit ? { x: hit.x, z: hit.z } : null;
+  };
 
   let state = { yaw: 0, size: DEFAULT_SIZE, projectId: '', paintHex: null, pattern: 'recht' };
   let dims = roomDimensions(DEFAULT_SIZE);
@@ -504,6 +655,8 @@ export function createWebglRoom(stage) {
   const pointers = new Map();
   let drag = null;
   let pinch = null;
+  let carry = null; // a piece of furniture you are dragging along the walls
+  let tap = null; // where a press started, to tell a tap from a drag
   const twoFingers = () => {
     const [a, b] = [...pointers.values()];
     return { y: (a.y + b.y) / 2, gap: Math.hypot(a.x - b.x, a.y - b.y) || 1 };
@@ -515,9 +668,19 @@ export function createWebglRoom(stage) {
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.size === 2) {
       drag = null;
+      carry = null;
+      tap = null;
       pinch = twoFingers();
     } else if (pointers.size === 1) {
-      drag = { x: event.clientX, y: event.clientY };
+      tap = { x: event.clientX, y: event.clientY };
+      const uid = pieceAt(event);
+      if (uid) {
+        const piece = pieceOf(layout.find((item) => item.uid === uid).id);
+        carry = { uid, height: piece.lift + piece.h / 2 };
+        if (uid !== selected) setLayout(layout, uid);
+      } else {
+        drag = { x: event.clientX, y: event.clientY };
+      }
       stage.setAttribute('data-dragging', '');
     }
   });
@@ -528,12 +691,20 @@ export function createWebglRoom(stage) {
       const now = twoFingers();
       zoomBy(swipeZoomFactor(now.y - pinch.y) * (now.gap / pinch.gap), { now: true });
       pinch = now;
+    } else if (carry) {
+      const point = roomPoint(event, carry.height);
+      const next = point ? moveTo(layout, carry.uid, point, dims) : layout;
+      if (next !== layout) setLayout(next, carry.uid);
     } else if (drag) {
       turnBy(dragAngles(event.clientX - drag.x, event.clientY - drag.y), { now: true });
       drag = { x: event.clientX, y: event.clientY };
     }
   });
   const release = (event) => {
+    // A tap on an empty spot lets go of the chosen piece.
+    if (event.type === 'pointerup' && drag && tap && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 5 && selected) setLayout(layout, null);
+    carry = null;
+    tap = null;
     pointers.delete(event.pointerId);
     if (pointers.size < 2) pinch = null;
     // Lifting one of two fingers does not start a turn: that would make the room jump.
@@ -585,7 +756,9 @@ export function createWebglRoom(stage) {
       request();
     })
   );
-  stage.append(axes);
+  // A press on the open card (its text or edge) must not turn the room through the panel's own drag.
+  panel.element.addEventListener('pointerdown', (event) => event.stopPropagation());
+  stage.append(axes, panel.element);
   stage.setAttribute('aria-label', 'Draai de kamer: sleep, of gebruik de pijltoetsen (omhoog en omlaag kantelt). Zoom met + en -.');
 
   // The panel calls render with the full state after every change.
@@ -603,6 +776,11 @@ export function createWebglRoom(stage) {
       build(dims);
       builtFor = key;
       frame(dims);
+      // Smaller room: keep the furniture that still fits.
+      const kept = fitLayout(layout, dims);
+      if (kept.length !== layout.length || kept.some((item, i) => item.x !== layout[i].x || item.z !== layout[i].z)) {
+        setLayout(kept, selected, kept.length < layout.length ? 'Niet alle meubels passen nog in je kamer.' : '');
+      }
     }
     const look = surfacesFor(state);
     const tiled = look.back.kind === 'tiles';

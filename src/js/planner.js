@@ -23,7 +23,7 @@ function attachWebglRoom(win, search, roomPanel) {
     .catch(() => {
       // Back to the CSS room: remove what the WebGL room added and give the stage its own label again.
       const { stage } = roomPanel;
-      stage.querySelectorAll('.room-webgl, .room-axes').forEach((node) => node.remove());
+      stage.querySelectorAll('.room-webgl, .room-axes, .room-furniture').forEach((node) => node.remove());
       stage.removeAttribute('data-view');
       stage.setAttribute('aria-label', 'Draai de kamer met de pijltoetsen of sleep');
     });
