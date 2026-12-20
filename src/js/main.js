@@ -30,9 +30,12 @@ async function fetchData() {
 async function initStore() {
   try {
     const { initStoreMenu } = await import('./store-menu.js');
+    if (typeof initStoreMenu !== 'function') return;
     let storage = { getItem: () => null };
     try { storage = window.localStorage; } catch { /* storage blocked: no cart counter */ }
-    initStoreMenu(document, storage, await loadData());
+    // The list of stores is extra: without it the panel does not name a store.
+    const stores = await fetch('data/stores.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    initStoreMenu(document, storage, await loadData(), stores);
   } catch {
     /* the header still works without the cart menu */
   }

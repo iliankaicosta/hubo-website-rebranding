@@ -58,6 +58,31 @@ const TOOLS = {
   ],
 };
 
+// Example prices in euro (demo data, not real HUBO prices): buying, and for big tools renting per period.
+const PRICES = {
+  verfroller: 6.95, hoekkwast: 4.95, verfbak: 3.95, afdekfolie: 2.99, schuurblok: 3.49, afplaktape: 3.49, vulmes: 5.95,
+  trapladder: 49.95, verflat: 2.49, verlengsteel: 9.95, handschoenen: 7.95, schuurmachine: 89.95,
+  vloerzaag: 129, meetlint: 4.95, afstandhouders: 3.95, aantrekijzer: 12.95, hobbymes: 3.95, rubberhamer: 8.95,
+  kniebeschermers: 14.95, waterpas: 11.95, decoupeerzaag: 59.95, multitool: 79.95, stofzuiger: 69.95,
+  tegelsnijder: 119, lijmkam: 4.95, tegelkruisjes: 2.49, tegelwaterpas: 11.95, voegrubber: 5.95, spons: 4.49,
+  veiligheidsbril: 6.95, tegeltang: 14.95, hoekslijper: 99.95, menger: 12.95, kruislaser: 49.95,
+  'kniebeschermers-tegels': 14.95, boormachine: 79.95, boorset: 19.95, rekwaterpas: 11.95, rekmeetlint: 4.95,
+  leidingzoeker: 24.95, schroevendraaier: 6.95, boorhamer: 149, hamer: 9.95, stofvanger: 3.95,
+};
+const RENT = {
+  schuurmachine: { price: 24.95, per: 'dag' },
+  vloerzaag: { price: 29.95, per: 'dag' },
+  tegelsnijder: { price: 22.5, per: 'dag' },
+  hoekslijper: { price: 19.95, per: 'dag' },
+  boorhamer: { price: 27.5, per: 'dag' },
+};
+for (const list of Object.values(TOOLS)) {
+  for (const t of list) {
+    t.price = PRICES[t.id];
+    if (t.big) t.rent = RENT[t.id];
+  }
+}
+
 const LEVEL_CODE = { Beginner: 'B', Gemiddeld: 'G', Gevorderd: 'V' };
 
 // Tools for a job and level, essential ones first; an unknown level counts as Beginner.
@@ -77,4 +102,14 @@ export function findTool(id) {
     if (found) return found;
   }
   return null;
+}
+
+// Cart ids of tools: "tool:<id>" to buy, "tool:<id>:rent" to rent.
+export const toolCartId = (id, rent = false) => `tool:${id}${rent ? ':rent' : ''}`;
+
+// The tool and the way (buy or rent) behind a cart id; null when it is no tool or the tool is unknown.
+export function parseToolCartId(cartId) {
+  const match = /^tool:(.+?)(:rent)?$/.exec(cartId);
+  const tool = match ? findTool(match[1]) : null;
+  return tool ? { tool, rent: Boolean(match[2]) && Boolean(tool.rent) } : null;
 }

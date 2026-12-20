@@ -115,11 +115,11 @@ describe('the store choice', () => {
   });
 
   it.each([
-    [undefined, 'gent-dampoort'],
-    ['emma', 'gent-dampoort'],
-    ['jeroen', 'gent-dampoort'],
-    ['karim', 'mechelen'],
-  ])('with profile %s the store %s is chosen at the start', async (profile, id) => {
+    [undefined, 'wilrijk'],
+    ['emma', 'wilrijk'],
+    ['jeroen', 'wilrijk'],
+    ['karim', 'wilrijk'],
+  ])('with profile %s the default store %s is chosen at the start (decision Ilian 20 dec)', async (profile, id) => {
     const w = await open({ profile });
     expect(chosenStore(w)).toBe(id);
     expect(storeCard(w)).toContain(stores.find((s) => s.id === id).street);
@@ -156,12 +156,12 @@ describe('the advisors', () => {
     expect($(w, 'main').textContent).not.toContain('Aanbevolen voor jouw klus');
   });
 
-  it('switching profile in the header moves the recommendation and the store along', async () => {
+  it('switching profile in the header moves the recommendation along; the store stays the default', async () => {
     const w = await open({ profile: 'emma' });
     $(w, 'header button[data-profile="karim"]').click();
     expect(advisorCards(w)[0].dataset.advisor).toBe('a3');
     expect(advisorCards(w)[0].textContent).toContain('Aanbevolen voor jouw klus');
-    expect(chosenStore(w)).toBe('mechelen');
+    expect(chosenStore(w)).toBe('wilrijk');
   });
 });
 

@@ -282,7 +282,7 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
       onSelect: (store, { chosen } = {}) => {
         view.storeId = store.id;
         if (chosen) {
-          setMyStore(storage, store.id);
+          setMyStore(storage, store.id, document);
           initFooterStore(document, storage, data, stores);
         }
         view.update?.();

@@ -5,14 +5,18 @@ import { findProfile, getStoredProfileId } from './profile.js';
 import { createRoomPanel } from './panel.js';
 import { START_YAW } from './room3d.js';
 import { productPhoto } from './product-photo.js';
-import { toolsFor } from './tools-list.js';
+import { toolsFor, toolCartId, parseToolCartId } from './tools-list.js';
+import { resolveMyStore, setMyStore, STORE_CHANGED } from './my-store.js';
+import { stockAt } from './store-stock.js';
+import { openStatus } from './store-locator.js';
 import { actionIcon } from './action-icons.js';
 import { loadCart, saveCart } from './cart-store.js';
 import { STATUS, loadProjects, totalCost, leftoverText, progressOf, progressBar } from './project-state.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 const ADD_LABEL = 'Voeg toe aan winkelmandje';
-const COLUMNS = ['Product', 'Aantal', 'Waar in de winkel', 'Prijs'];
+const COLUMNS = ['Product', 'Voorraad', 'Aantal', 'Waar in de winkel', 'Prijs'];
+const TOOL_STOCK = 12; // example stock of a tool in the default store
 // Viewing angles of the finished room; without a yaw the room is seen from above.
 const ANGLES = [
   { id: 'voor', label: 'Voor', yaw: START_YAW },
@@ -24,7 +28,7 @@ const ANGLES = [
 // One profile listener per document, also when the page is started again.
 const listeners = new WeakMap();
 
-export async function initKlusplan({ document, data, storage, search = '' }) {
+export async function initKlusplan({ document, data, storage, search = '', stores = [] }) {
   const main = document.getElementById('inhoud');
   const exampleId = new URLSearchParams(search).get('voorbeeld');
   // "?voorbeeld=<project>" shows the plan of an example job of the active profile, without saving it.
@@ -41,22 +45,57 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
   }
   const plannerLink = (label) => el('p', {}, el('a', { href: 'klusplanner.html' }, label));
 
-  function materialRow(line) {
-    const stock = line.stock > 0 ? `${line.stock} op voorraad` : 'Niet op voorraad';
+  // The chosen store (Wilrijk until the visitor picks another); null when the list of stores is not loaded.
+  const myStore = () => (stores.length ? resolveMyStore(storage, data, stores) : null);
+  const euroPer = (rent) => `${euro(rent.price)} per ${rent.per}`;
+
+  function materialRow(line, storeId) {
+    const stock = stockAt(line.stock, line.id, storeId);
     return el(
       'tr',
       {},
-      el('td', {}, productPhoto(document, line.id), line.name, ' ', el('span', { className: 'plan-stock' }, stock)),
+      el('td', {}, productPhoto(document, line.id), el('span', { className: 'plan-product-name' }, line.name)),
+      el('td', { className: 'plan-stock' }, stock > 0 ? `${stock} op voorraad` : 'Niet op voorraad'),
       el('td', {}, `${line.quantity}×`),
       el('td', {}, `Gang ${line.aisle}, ${line.shelf}`),
       el('td', {}, euro(line.lineTotal))
     );
   }
 
+  // Tools the visitor put in the cart, with the way they chose: buy or rent.
+  function cartTools() {
+    return loadCart(storage).ids.map(parseToolCartId).filter(Boolean);
+  }
+
+  function toolRow({ tool, rent }, storeId) {
+    const stock = stockAt(TOOL_STOCK, tool.id, storeId);
+    return el(
+      'tr',
+      { className: 'plan-tool-row' },
+      el('td', {}, el('span', { className: 'plan-product-name' }, tool.name), el('span', { className: 'plan-tool-kind' }, rent ? 'Gereedschap: huren' : 'Gereedschap: kopen')),
+      el('td', { className: 'plan-stock' }, stock > 0 ? `${stock} op voorraad` : 'Niet op voorraad'),
+      el('td', {}, '1×'),
+      el('td', {}, rent ? 'Balie' : 'Gang 7'),
+      el('td', {}, rent ? euroPer(tool.rent) : euro(tool.price))
+    );
+  }
+
+  function storeChoice() {
+    if (!stores.length) return [];
+    const select = el('select', { className: 'plan-store-select', id: 'plan-store-select' },
+      ...[...stores].sort((x, y) => x.name.localeCompare(y.name, 'nl')).map((st) => el('option', { value: st.id }, `HUBO ${st.name}`)));
+    select.value = myStore()?.id ?? '';
+    select.addEventListener('change', () => setMyStore(storage, select.value, document));
+    return [el('p', { className: 'plan-store-pick' }, el('label', { htmlFor: 'plan-store-select' }, 'Winkel: '), el('span', { className: 'select-wrap' }, select), el('span', { className: 'plan-store-note' }, ' De voorraad hieronder is die van deze winkel (voorbeeldgegevens).'))];
+  }
+
   function materialsSection(lines, total) {
+    const storeId = myStore()?.id;
+    const tools = cartTools();
+    const toolsTotal = tools.reduce((sum, { tool, rent }) => sum + (rent ? tool.rent.price : tool.price), 0);
     return el(
       'section',
-      { className: 'plan-section' },
+      { className: 'plan-section plan-materials-section' },
       el('h2', {}, '1. Dit heb je nodig'),
       el(
         'div',
@@ -64,12 +103,14 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
         el('img', { className: 'plan-qr', src: `assets/images/qr-${getStoredProfileId(storage) ?? 'gast'}.svg`, alt: 'QR-code van je klusplan' }),
         el('p', {}, 'Scan met je gsm en neem je klusplan mee naar de winkel.')
       ),
+      ...storeChoice(),
+      ...(tools.some((x) => x.rent) ? [el('p', { className: 'plan-rent-note' }, 'Een huurprijs telt één keer (voor één periode) mee in het totaal.')] : []),
       el(
         'table',
         { className: 'plan-materials' },
         el('thead', {}, el('tr', {}, ...COLUMNS.map((name) => el('th', { scope: 'col' }, name)))),
-        el('tbody', {}, ...lines.map(materialRow)),
-        el('tfoot', {}, el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 3 }, 'Totaal'), el('td', {}, euro(total))))
+        el('tbody', {}, ...lines.map((line) => materialRow(line, storeId)), ...tools.map((entry) => toolRow(entry, storeId))),
+        el('tfoot', {}, el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 4 }, 'Totaal'), el('td', {}, euro(total + toolsTotal))))
       )
     );
   }
@@ -96,36 +137,49 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
       return b;
     };
     const have = iconButton('tool-have', 'check', 'Heb ik al');
+    // A small tool is bought; a big one can be bought or rented, each with its own cart button.
     const cartButton = iconButton('tool-cart', 'cart', ADD_LABEL);
+    const rentButton = t.big ? iconButton('tool-cart-rent', 'cart', 'Voeg huur toe aan winkelmandje') : null;
+    rentButton?.append(el('span', { className: 'tool-rent-word' }, 'Huur'));
     const showHave = () => {
       const on = owned.has(t.id);
       have.setAttribute('aria-pressed', String(on));
       have.title = on ? 'Heb ik al (aangevinkt)' : 'Heb ik al';
       have.setAttribute('aria-label', have.title);
       cartButton.disabled = on;
+      if (rentButton) rentButton.disabled = on;
     };
-    const showCartState = () => {
-      const on = loadCart(storage).ids.includes(`tool:${t.id}`);
-      cartButton.setAttribute('aria-pressed', String(on));
-      cartButton.title = on ? 'In mandje (tik om te verwijderen)' : ADD_LABEL;
-      cartButton.setAttribute('aria-label', cartButton.title);
+    const shows = [];
+    const showAll = () => shows.forEach((f) => f());
+    const cartToggle = (button, rent, addLabel, removeLabel) => {
+      const show = () => {
+        const on = loadCart(storage).ids.includes(toolCartId(t.id, rent));
+        button.setAttribute('aria-pressed', String(on));
+        button.title = on ? removeLabel : addLabel;
+        button.setAttribute('aria-label', button.title);
+      };
+      button.addEventListener('click', () => {
+        const cart = loadCart(storage);
+        const id = toolCartId(t.id, rent);
+        // Buying and renting the same tool exclude each other.
+        const other = toolCartId(t.id, !rent);
+        const ids = cart.ids.includes(id) ? cart.ids.filter((x) => x !== id) : [...cart.ids.filter((x) => x !== other), id];
+        saveCart(storage, { ids, total: cart.total });
+        showAll();
+        document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
+      });
+      shows.push(show);
+      show();
     };
+    cartToggle(cartButton, false, ADD_LABEL, 'In mandje (tik om te verwijderen)');
+    if (rentButton) cartToggle(rentButton, true, 'Voeg huur toe aan winkelmandje', 'Huur in mandje (tik om te verwijderen)');
     have.addEventListener('click', () => {
       if (owned.has(t.id)) owned.delete(t.id);
       else owned.add(t.id);
       saveOwnedTools(job, owned);
       showHave();
     });
-    cartButton.addEventListener('click', () => {
-      const cart = loadCart(storage);
-      const id = `tool:${t.id}`;
-      const ids = cart.ids.includes(id) ? cart.ids.filter((x) => x !== id) : [...cart.ids, id];
-      saveCart(storage, { ids, total: cart.total });
-      showCartState();
-      document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
-    });
     showHave();
-    showCartState();
     const link = (className, href, text, label) => {
       const a = el('a', { className: `${className} btn-secondary`, href }, text);
       if (label) {
@@ -141,8 +195,9 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
       el('div', { className: 'tool-text' },
         el('strong', { className: 'tool-name' }, t.name),
         ...(t.big ? [el('span', { className: 'tool-badge' }, 'Groot gereedschap: huren of lenen')] : []),
-        el('p', { className: 'tool-why' }, t.why)),
-      el('div', { className: 'tool-actions' }, have, cartButton),
+        el('p', { className: 'tool-why' }, t.why),
+        el('p', { className: 'tool-price' }, t.big ? `Kopen ${euro(t.price)} · Huren ${euroPer(t.rent)}` : euro(t.price))),
+      el('div', { className: 'tool-actions' }, have, cartButton, ...(rentButton ? [rentButton] : [])),
       ...(t.big
         ? [el('div', { className: 'tool-buttons' },
             link('tool-rent', 'https://www.hubo.be/nl/diensten/diensten-in-de-winkel/verhuurservice/', 'Huur bij HUBO', `Huur ${t.name} bij HUBO (opent in nieuw tabblad)`),
@@ -295,15 +350,23 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
     );
   }
 
-  function storeSection(store) {
-    return el(
-      'section',
-      { className: 'plan-section plan-store' },
-      el('h2', {}, '4. Haal het op'),
-      el('h3', {}, store.name),
-      el('p', {}, store.address),
-      el('p', {}, store.openingHours)
-    );
+  // The chosen store from the list of stores; without that list the store of the advisor (example data).
+  function storeSection(fallback) {
+    const mine = myStore();
+    const lines = mine
+      ? [el('h3', {}, `HUBO ${mine.name}`), el('p', {}, `${mine.street}, ${mine.postalCode} ${mine.city}`), el('p', {}, openStatus(mine, new Date()).label)]
+      : [el('h3', {}, fallback.name), el('p', {}, fallback.address), el('p', {}, fallback.openingHours)];
+    return el('section', { className: 'plan-section plan-store' }, el('h2', {}, '4. Haal het op'), ...lines);
+  }
+
+  // The parts that depend on the store and the cart are rebuilt alone, so the rest of the page keeps its place.
+  let view = null;
+  function refreshParts() {
+    if (!view) return;
+    const hadFocus = document.activeElement?.classList?.contains('plan-store-select');
+    main.querySelector('.plan-materials-section')?.replaceWith(materialsSection(view.lines, view.total));
+    main.querySelector('.plan-store')?.replaceWith(storeSection(view.store));
+    if (hadFocus) main.querySelector('.plan-store-select')?.focus();
   }
 
   function savingsSection(level, total) {
@@ -337,6 +400,7 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
     const advisor = data.advisors.find((a) => a.id === project.advisorId);
     const store = data.stores.find((s) => s.id === advisor.storeId);
     const { lines, total, areaM2 } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level);
+    view = { lines, total, store };
     const level = plan.level || 'Beginner';
     const chips = [`${areaM2.toFixed(1).replace('.', ',')} m²`, plan.answer3, plan.answer4, level, plan.level && levelPlan(plan.project, plan.level).time].filter(Boolean);
     return [
@@ -358,6 +422,7 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
   function render() {
     const example = examplePlan();
     const plan = example ?? loadPlan(storage);
+    view = null;
     main.replaceChildren(
       ...(plan
         ? planContent(plan, example ? `klusplanner.html?hervat=${exampleId}` : 'klusplanner.html?wijzig=1')
@@ -373,6 +438,8 @@ export async function initKlusplan({ document, data, storage, search = '' }) {
   document.addEventListener('click', (event) => {
     if (event.target.closest?.('button[data-profile]')) render();
   }, { signal: listener.signal });
+  document.addEventListener('hubo-cart-changed', refreshParts, { signal: listener.signal });
+  document.addEventListener(STORE_CHANGED, refreshParts, { signal: listener.signal });
 }
 
 if (typeof document !== 'undefined' && typeof fetch === 'function' && document.querySelector('main#inhoud[data-page="klusplan"]')) {
@@ -383,7 +450,11 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
       if (!response.ok) throw new Error(response.status);
       return response.json();
     })
-    .then((data) => initKlusplan({ document, data, storage, search: window.location.search }))
+    .then(async (data) => {
+      // The list of stores is extra: without it the page works with the example store of the advisor.
+      const stores = await fetch('data/stores.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+      return initKlusplan({ document, data, storage, search: window.location.search, stores });
+    })
     .catch(() => {
       document.getElementById('inhoud').append(
         Object.assign(document.createElement('p'), { role: 'status', textContent: 'Je klusplan kan nu niet laden. Probeer het later opnieuw of vraag een adviseur.' })

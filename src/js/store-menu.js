@@ -2,13 +2,14 @@
 import { loadCart } from './cart-store.js';
 import { loadPlan } from './plan-store.js';
 import { buildMaterials } from './planner-logic.js';
-import { findTool } from './tools-list.js';
+import { parseToolCartId } from './tools-list.js';
+import { resolveMyStore, STORE_CHANGED } from './my-store.js';
 import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
 
 const TOOL_PREFIX = 'tool:';
 const euro = (n) => n.toFixed(2).replace('.', ',');
 
-export function initStoreMenu(document, storage = defaultStorage(document), data = null) {
+export function initStoreMenu(document, storage = defaultStorage(document), data = null, stores = []) {
   const toggle = document.querySelector('.store-toggle');
   const panel = toggle && document.getElementById(toggle.getAttribute('aria-controls'));
   if (!panel) return;
@@ -40,41 +41,50 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
     if (panel.classList.contains('is-open')) showList();
   });
 
+  // The chosen store (Wilrijk until the visitor picks another), above the list.
+  const storeLine = Object.assign(document.createElement('p'), { className: 'store-chosen', hidden: true });
+  const showStore = () => {
+    const store = stores.length ? resolveMyStore(storage, data, stores) : null;
+    storeLine.hidden = !store;
+    storeLine.textContent = store ? `Jouw winkel: HUBO ${store.name}` : '';
+  };
+  showStore();
+  document.addEventListener(STORE_CHANGED, showStore);
+  document.addEventListener('click', (e) => { if (e.target.closest?.('button[data-profile]')) showStore(); });
+
   // The visitor's saved list, shown above the links (rebuilt on every open).
   const listBox = Object.assign(document.createElement('div'), { className: 'store-list-box' });
-  panel.querySelector('a.store-link')?.before(listBox);
+  panel.querySelector('a.store-link')?.before(storeLine, listBox);
   const showList = () => {
     if (!data) return;
+    showStore();
     const plan = loadPlan(storage);
     const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
-    const toolNames = loadCart(storage).ids.filter((id) => id.startsWith(TOOL_PREFIX)).map((id) => findTool(id.slice(TOOL_PREFIX.length))?.name).filter(Boolean);
-    const toolsBox = () => {
-      if (!toolNames.length) return [];
-      const items = el('ul', 'store-list-items');
-      for (const name of toolNames) items.append(Object.assign(el('li', 'store-list-item'), { textContent: name }));
-      return [el('p', 'store-list-title store-tools-title', 'Gereedschap'), items];
+    const item = (name, qty, price, className = '') => {
+      const li = el('li', `store-list-item ${className}`.trim());
+      li.append(el('span', 'store-item-name', name), el('span', 'store-item-qty', qty), el('span', 'store-item-price', price));
+      return li;
     };
-    if (!plan) {
+    // Tools in the cart ("tool:<id>" to buy, "tool:<id>:rent" to rent) join the list with their price.
+    const tools = loadCart(storage).ids.map(parseToolCartId).filter(Boolean);
+    const toolItems = tools.map(({ tool, rent }) => item(rent ? `${tool.name} (huren)` : tool.name, '1×', rent ? `€ ${euro(tool.rent.price)} per ${tool.rent.per}` : `€ ${euro(tool.price)}`, 'store-tool-item'));
+    const toolsTotal = tools.reduce((sum, { tool, rent }) => sum + (rent ? tool.rent.price : tool.price), 0);
+    const showEmpty = () => {
       const empty = el('div', 'store-empty');
       const link = el('a', 'store-empty-link', 'Start een project');
       link.setAttribute('href', 'klusplanner.html');
       empty.append(el('p', '', 'Je hebt nog geen lijst. Maak eerst een klusplan, dan staat je materiaallijst hier.'), link);
-      listBox.replaceChildren(empty);
-      if (toolNames.length) listBox.append(Object.assign(el('div', 'store-list'), {}));
-      listBox.lastChild.append(...toolsBox());
-      return;
-    }
-    if (!data.products) { listBox.replaceChildren(); return; } // no product data: no list
-    const { lines, total } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level);
+      return empty;
+    };
+    const lines = plan && data.products ? buildMaterials(plan.project, plan.width, plan.height, data, plan.level) : null;
+    if (plan && !data.products) { listBox.replaceChildren(); return; } // no product data: no list
+    if (!lines && !toolItems.length) { listBox.replaceChildren(showEmpty()); return; }
     const list = el('div', 'store-list');
     const items = el('ul', 'store-list-items');
-    for (const line of lines) {
-      const item = el('li', 'store-list-item');
-      item.append(el('span', 'store-item-name', line.name), el('span', 'store-item-qty', `${line.quantity}×`), el('span', 'store-item-price', `€ ${euro(line.lineTotal)}`));
-      items.append(item);
-    }
-    list.append(el('p', 'store-list-title', 'Jouw lijst'), items, el('p', 'store-list-total', `Totaal € ${euro(total)}`), ...toolsBox());
-    listBox.replaceChildren(list);
+    for (const line of lines?.lines ?? []) items.append(item(line.name, `${line.quantity}×`, `€ ${euro(line.lineTotal)}`));
+    items.append(...toolItems);
+    list.append(el('p', 'store-list-title', 'Jouw lijst'), items, ...(tools.some((x) => x.rent) ? [el('p', 'store-rent-note', 'Een huurprijs telt één keer mee in het totaal.')] : []), el('p', 'store-list-total', `Totaal € ${euro((lines?.total ?? 0) + toolsTotal)}`));
+    listBox.replaceChildren(...(lines ? [] : [showEmpty()]), list);
   };
 
   let stopDismiss = () => {};

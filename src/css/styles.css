@@ -553,7 +553,15 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .plan-materials th:last-child, .plan-materials td:last-child { padding-right: 0; text-align: right; white-space: nowrap; }
 .plan-materials thead th { color: var(--color-blue); font-size: 0.75rem; vertical-align: bottom; }
 .plan-materials tbody td:first-child { font-weight: 700; }
-.plan-stock { display: block; margin-top: 2px; font-size: 0.75rem; font-weight: 400; }
+.plan-materials td.plan-stock { font-size: 0.75rem; font-weight: 400; }
+.plan-materials tbody td { vertical-align: middle; }
+.plan-product-name, .plan-tool-kind { display: block; }
+.plan-tool-kind { margin-top: 2px; font-size: 0.75rem; font-weight: 400; color: var(--color-blue); }
+.plan-store-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.plan-store-pick label { font-weight: 700; color: var(--color-blue); }
+.plan-store-note { font-size: 0.875rem; }
+.tool-price { margin: 4px 0 0; font-weight: 700; color: var(--color-blue); }
+.store-chosen { margin: 0 0 8px; font-size: 0.875rem; font-weight: 700; color: var(--color-blue); }
 .plan-total > * { border-top: 2px solid var(--color-blue); border-bottom: 0; color: var(--color-blue); font-family: var(--font-heading); font-weight: 900; font-size: 1.125rem; }
 @media (min-width: 48em) {
   .plan-materials { font-size: 1rem; }
@@ -1354,7 +1362,8 @@ body.has-appointment { overflow: hidden; }
 /* US-02.8 product photos: the photos have a white background, so each sits on a white tile. */
 .product-photo { display: block; object-fit: contain; background: var(--color-white); border-radius: 10px; }
 .product-card .product-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; }
-.plan-materials .product-photo { width: 64px; height: 48px; margin-bottom: 4px; }
+.plan-materials .product-photo { width: 88px; height: 66px; margin-bottom: 6px; }
+@media (min-width: 48em) { .plan-materials .product-photo { width: 128px; height: 96px; } }
 .route-next .product-photo { width: 100%; height: auto; max-height: 220px; }
 .route-list .product-photo { width: 56px; height: 42px; flex: none; align-self: center; }
 .route-list li .product-photo + span { flex: 1; }
@@ -1591,3 +1600,7 @@ body.has-dialog { overflow: hidden; }
 /* Plain links inside the store page (phone number): brand blue, never browser blue */
 .winkel-content a:not([class]) { color: var(--color-blue); }
 .winkel-content a:not([class]):hover { color: var(--color-red); }
+
+.plan-rent-note, .store-rent-note { margin: 0 0 8px; font-size: 0.875rem; }
+.tool-rent-word { margin-left: 6px; font-size: 0.875rem; font-weight: 700; }
+.tool-action:has(.tool-rent-word) { width: auto; padding: 0 14px; border-radius: 999px; }

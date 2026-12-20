@@ -99,11 +99,11 @@ describe('TC-04.6.a: my store is kept per profile and the map starts there', () 
     expect(flat($(w, 'main .store-card').textContent)).toContain(aalst.street);
   });
 
-  it('without a saved store it starts on the store of the recommended advisor (Karim -> Mechelen)', async () => {
+  it('without a saved store it starts on the default store Wilrijk (decision Ilian 20 dec)', async () => {
     const { w, fake } = await open({ profile: 'karim' });
-    const mechelen = storeOf('mechelen');
-    expect(fake.lastView()).toMatchObject({ lat: mechelen.lat, lon: mechelen.lon });
-    expect(flat($(w, 'main .store-card').textContent)).toContain(mechelen.street);
+    const wilrijk = storeOf('wilrijk');
+    expect(fake.lastView()).toMatchObject({ lat: wilrijk.lat, lon: wilrijk.lon });
+    expect(flat($(w, 'main .store-card').textContent)).toContain(wilrijk.street);
   });
 
   it('choosing a store in the popup saves it for this profile', async () => {
@@ -147,12 +147,12 @@ describe('TC-04.6.b: the footer shows my store on every page', () => {
     expect(text).not.toContain('Voorbeeldstad');
   });
 
-  it('without a choice the footer shows the store of the recommended advisor', async () => {
+  it('without a choice the footer shows the default store Wilrijk', async () => {
     const { initFooterStore } = await load('footer-store.js');
     const w = new JSDOM(read('index.html'), { url: 'http://localhost/index.html' }).window;
     w.localStorage.setItem('hubo-profile', 'karim');
     initFooterStore(w.document, w.localStorage, data, stores);
-    expect(flat($(w, 'footer p.footer-store').textContent)).toContain(storeOf('mechelen').name);
+    expect(flat($(w, 'footer p.footer-store').textContent)).toContain(storeOf('wilrijk').name);
   });
 
   it('main.js loads the footer-store module', () => {
