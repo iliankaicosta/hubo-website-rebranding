@@ -58,3 +58,63 @@ describe('no flash of the old room', () => {
     await vi.waitFor(() => expect(stage(w).hasAttribute('aria-busy')).toBe(false), { timeout: 3000 });
   });
 });
+
+// Ilian, 20 dec: when the 3D room keeps loading for more than 10 seconds, show the old room after all.
+describe('falling back after 10 seconds', () => {
+  async function setupAttach() {
+    const { window: w } = new JSDOM('<!doctype html><body></body>', { url: 'http://localhost/' });
+    w.WebGLRenderingContext = function WebGLRenderingContext() {};
+    w.HTMLCanvasElement.prototype.getContext = () => ({});
+    const stageEl = w.document.createElement('div');
+    w.document.body.append(stageEl); // a stage in the page, as in the planner
+    const roomPanel = { stage: stageEl, attachView: vi.fn(() => stageEl.setAttribute('data-view', 'webgl')) };
+    const host = w.document.createElement('div');
+    const mod = await import(/* @vite-ignore */ resolve(process.cwd(), 'src/js/planner.js'));
+    return { w, stageEl, roomPanel, host, ...mod };
+  }
+  const later = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  it('waits 10 seconds by default', async () => {
+    const { LOAD_TIMEOUT_MS } = await setupAttach();
+    expect(LOAD_TIMEOUT_MS).toBe(10000);
+  });
+  it('shows the old room when loading takes longer than the limit', async () => {
+    const { w, stageEl, roomPanel, host, attachWebglRoom } = await setupAttach();
+    attachWebglRoom(w, '', roomPanel, host, { load: () => new Promise(() => {}), timeout: 20 });
+    expect(stageEl.getAttribute('data-view')).toBe('loading');
+    await later(60);
+    expect(stageEl.hasAttribute('data-view')).toBe(false);
+    expect(stageEl.hasAttribute('aria-busy')).toBe(false);
+  });
+  it('still switches to the 3D room when it arrives after the limit', async () => {
+    const { w, stageEl, roomPanel, host, attachWebglRoom } = await setupAttach();
+    const load = () => later(80).then(() => ({ createWebglRoom: () => ({ render() {}, dispose() {} }) }));
+    attachWebglRoom(w, '', roomPanel, host, { load, timeout: 20 });
+    await later(140);
+    expect(roomPanel.attachView).toHaveBeenCalled();
+    expect(stageEl.getAttribute('data-view')).toBe('webgl');
+  });
+  it('a quick 3D room is not undone by the limit', async () => {
+    const { w, stageEl, roomPanel, host, attachWebglRoom } = await setupAttach();
+    const load = () => Promise.resolve({ createWebglRoom: () => ({ render() {}, dispose() {} }) });
+    attachWebglRoom(w, '', roomPanel, host, { load, timeout: 20 });
+    await later(60);
+    expect(stageEl.getAttribute('data-view')).toBe('webgl');
+  });
+});
+
+describe('a late room for a page that was replaced', () => {
+  it('is not started, so it cannot clean up the room of the new start', async () => {
+    const { window: w } = new JSDOM('<!doctype html><body></body>', { url: 'http://localhost/' });
+    w.WebGLRenderingContext = function WebGLRenderingContext() {};
+    w.HTMLCanvasElement.prototype.getContext = () => ({});
+    const stageEl = w.document.createElement('div');
+    const roomPanel = { stage: stageEl, attachView: vi.fn() };
+    const create = vi.fn(() => ({ render() {}, dispose() {} }));
+    const { attachWebglRoom } = await import(/* @vite-ignore */ resolve(process.cwd(), 'src/js/planner.js'));
+    attachWebglRoom(w, '', roomPanel, w.document.createElement('div'), { load: () => Promise.resolve({ createWebglRoom: create }), timeout: 1000 });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(create).not.toHaveBeenCalled();
+    expect(roomPanel.attachView).not.toHaveBeenCalled();
+  });
+});
