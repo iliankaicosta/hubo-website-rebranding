@@ -3,10 +3,10 @@
 // Not tested in jsdom (no WebGL): checked in the browser on desktop and at 375 px.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { roomDimensions, surfacesFor, plankRects, hiddenFaces, dragAngles, keyAngles } from './room-scene.js';
+import { roomDimensions, surfacesFor, plankRects, hiddenFaces, dragAngles, keyAngles, orientation, clampTilt } from './room-scene.js';
 
 const DEFAULT_SIZE = { width: 420, second: 260, isFloor: false };
-const TILT = 24; // degrees: the same view from above as the CSS room
+const TILT = 24; // degrees: the first view from above, as in the CSS room
 const FOV = 35;
 const PLANK_CELLS = 16; // cells per floor texture; a plank is 1 x 4 cells
 const PLANK_WIDTH = 0.2; // meters per cell
@@ -414,26 +414,25 @@ export function createWebglRoom(stage) {
     camera.lookAt(0, 0, 0);
   }
 
-  // Turning: the panel's yaw turns the room around its own vertical axis (left and right buttons, keys);
-  // free turns (drag, tilt and roll buttons) turn it around the axes of the screen, on top of a fixed tilt.
-  const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), TILT * DEG);
-  const free = new THREE.Quaternion(); // shown
-  const freeTarget = new THREE.Quaternion(); // asked
+  // Turning keeps the floor level (feedback 20 dec): the room turns around its own vertical axis (the panel's
+  // yaw from the left and right buttons and keys, plus your drags) and you look from higher or lower (tilt).
+  const asked = { yaw: 0, tilt: TILT }; // yaw here is the extra turn from dragging, in degrees
+  const shown = { yaw: 0, tilt: TILT };
   const yawTurn = new THREE.Quaternion();
+  const tiltTurn = new THREE.Quaternion();
+  const X_AXIS = new THREE.Vector3(1, 0, 0);
   const Y_AXIS = new THREE.Vector3(0, 1, 0);
-  const euler = new THREE.Euler();
   const turnBy = (angles, { now = false } = {}) => {
-    const step = new THREE.Quaternion().setFromEuler(euler.set(angles.x * DEG, angles.y * DEG, angles.z * DEG));
-    freeTarget.premultiply(step).normalize();
-    if (now) free.copy(freeTarget);
+    asked.yaw += angles.yaw;
+    asked.tilt = clampTilt(asked.tilt + angles.tilt);
+    if (now) Object.assign(shown, asked);
     request();
   };
+  const totalYaw = () => (shownYaw ?? 0) / DEG + shown.yaw;
 
   let shelfOn = false;
-  const vector = new THREE.Vector3();
   function hideNearFaces() {
-    const rotate = (v) => vector.set(v[0], v[1], v[2]).applyQuaternion(pivot.quaternion).toArray();
-    const hidden = hiddenFaces(rotate, dims, camera.position.z);
+    const hidden = hiddenFaces(orientation(totalYaw(), shown.tilt), dims, camera.position.z);
     parts.traverse((mesh) => {
       if (mesh.userData.face) mesh.visible = !hidden.includes(mesh.userData.face) && (mesh.name !== 'shelf' || shelfOn);
     });
@@ -451,11 +450,14 @@ export function createWebglRoom(stage) {
     // Ease towards the asked turn; the panel already keeps the turn on the short way round.
     shownYaw = shownYaw === null ? target : shownYaw + (target - shownYaw) * 0.2;
     if (Math.abs(target - shownYaw) < 0.001) shownYaw = target;
-    free.slerp(freeTarget, 0.25);
-    const settled = free.angleTo(freeTarget) < 0.001;
-    if (settled) free.copy(freeTarget);
-    yawTurn.setFromAxisAngle(Y_AXIS, shownYaw);
-    pivot.quaternion.copy(free).multiply(tilt).multiply(yawTurn);
+    shown.yaw += (asked.yaw - shown.yaw) * 0.25;
+    shown.tilt += (asked.tilt - shown.tilt) * 0.25;
+    const settled = Math.abs(asked.yaw - shown.yaw) < 0.05 && Math.abs(asked.tilt - shown.tilt) < 0.05;
+    if (settled) Object.assign(shown, asked);
+    // First the yaw around the room's vertical, then the tilt around the screen's x axis: never a roll.
+    yawTurn.setFromAxisAngle(Y_AXIS, totalYaw() * DEG);
+    tiltTurn.setFromAxisAngle(X_AXIS, shown.tilt * DEG);
+    pivot.quaternion.copy(tiltTurn).multiply(yawTurn);
     hideNearFaces();
     renderer.render(scene, camera);
     // Frames per second while turning, as a measure for phones (read it in data-fps).
@@ -479,7 +481,7 @@ export function createWebglRoom(stage) {
   }
   if (win.ResizeObserver) new win.ResizeObserver(resize).observe(stage);
 
-  // Dragging on the room turns it freely; Shift while dragging rolls it. The panel's own drag (yaw only) is
+  // Dragging on the room: sideways turns it around its vertical axis, up or down tilts. The panel's own drag is
   // stopped here, so one drag does not turn twice.
   let drag = null;
   canvas.addEventListener('pointerdown', (event) => {
@@ -491,7 +493,7 @@ export function createWebglRoom(stage) {
   });
   canvas.addEventListener('pointermove', (event) => {
     if (!drag) return;
-    turnBy(dragAngles(event.clientX - drag.x, event.clientY - drag.y, { roll: event.shiftKey }), { now: true });
+    turnBy(dragAngles(event.clientX - drag.x, event.clientY - drag.y), { now: true });
     drag = { x: event.clientX, y: event.clientY };
   });
   const release = () => {
@@ -501,7 +503,7 @@ export function createWebglRoom(stage) {
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
 
-  // Keys: up and down tilt, Shift with left or right rolls; plain left and right stay with the panel.
+  // Keys: up and down tilt; left and right stay with the panel (turning around the vertical axis).
   stage.addEventListener(
     'keydown',
     (event) => {
@@ -518,17 +520,17 @@ export function createWebglRoom(stage) {
   const axes = document.createElement('div');
   axes.className = 'room-axes';
   axes.append(
-    iconButton(document, 'Kantel naar boven', 'M8 17l6-6 6 6z', () => turnBy({ x: -15, y: 0, z: 0 })),
-    iconButton(document, 'Kantel naar onder', 'M8 11l6 6 6-6z', () => turnBy({ x: 15, y: 0, z: 0 })),
-    iconButton(document, 'Rol naar links', 'M14 7a7 7 0 1 0 7 7h-2.5a4.5 4.5 0 1 1-4.5-4.5V12l4-3.5L14 5z', () => turnBy({ x: 0, y: 0, z: 15 })),
-    iconButton(document, 'Rol naar rechts', 'M14 7a7 7 0 1 1-7 7h2.5a4.5 4.5 0 1 0 4.5-4.5V12l-4-3.5L14 5z', () => turnBy({ x: 0, y: 0, z: -15 })),
-    iconButton(document, 'Zet de kamer recht', 'M14 6l8 7h-3v8H9v-8H6z', () => {
-      freeTarget.identity();
+    iconButton(document, 'Kantel naar boven', 'M8 17l6-6 6 6z', () => turnBy({ yaw: 0, tilt: -15 })),
+    iconButton(document, 'Kantel naar onder', 'M8 11l6 6 6-6z', () => turnBy({ yaw: 0, tilt: 15 })),
+    iconButton(document, 'Standaard kijkhoek', 'M14 6l8 7h-3v8H9v-8H6z', () => {
+      // Back to the first viewing angle, along the short way round (the panel's own turn stays).
+      asked.yaw = Math.round(asked.yaw / 360) * 360;
+      asked.tilt = TILT;
       request();
     })
   );
   stage.append(axes);
-  stage.setAttribute('aria-label', 'Draai de kamer: sleep, of gebruik de pijltoetsen (Shift met links of rechts rolt)');
+  stage.setAttribute('aria-label', 'Draai de kamer: sleep, of gebruik de pijltoetsen (omhoog en omlaag kantelt)');
 
   // The panel calls render with the full state after every change.
   function render(next) {

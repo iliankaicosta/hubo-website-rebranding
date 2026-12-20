@@ -64,7 +64,7 @@ export function wantsWebglRoom({ search = '', hasWebgl = false, reducedMotion = 
   return Boolean(typeof hasWebgl === 'function' ? hasWebgl() : hasWebgl);
 }
 
-// Free turning (feedback 20 dec): the WebGL room turns around the x, y and z axes of the screen.
+// Turning the WebGL room freely (feedback 20 dec).
 // Inward normal of each face, in room coordinates (x right, y up, z towards you); the room centre is the origin.
 const FACE_NORMALS = { back: [0, 0, 1], front: [0, 0, -1], left: [1, 0, 0], right: [-1, 0, 0], floor: [0, 1, 0], ceiling: [0, -1, 0] };
 const halfAlong = ([x, y], { width, height, depth }) => (x ? width : y ? height : depth) / 2;
@@ -86,18 +86,30 @@ export function hiddenFaces(rotate, dims, distance) {
 const DRAG_DEG_PER_PX = 0.35;
 const KEY_STEP = 15;
 
-// Degrees around each screen axis for a drag of dx, dy pixels; with roll (Shift) sideways dragging rolls.
-export function dragAngles(dx, dy, { roll = false } = {}) {
-  if (roll) return { x: 0, y: 0, z: -dx * DRAG_DEG_PER_PX };
-  return { x: dy * DRAG_DEG_PER_PX, y: dx * DRAG_DEG_PER_PX, z: 0 };
+// The floor always stays level (feedback 20 dec): the room turns around its own vertical axis (yaw) and
+// you look at it from higher or lower (tilt), never rolled. Returns a function that turns a room vector
+// to the screen: first the yaw around y, then the tilt around the screen's x axis.
+export function orientation(yawDegrees, tiltDegrees) {
+  const [ys, yc] = [Math.sin(yawDegrees * (Math.PI / 180)), Math.cos(yawDegrees * (Math.PI / 180))];
+  const [ts, tc] = [Math.sin(tiltDegrees * (Math.PI / 180)), Math.cos(tiltDegrees * (Math.PI / 180))];
+  return ([x, y, z]) => {
+    const [x1, z1] = [x * yc + z * ys, -x * ys + z * yc];
+    return [x1, y * tc - z1 * ts, y * ts + z1 * tc];
+  };
 }
 
-// Up and down tilt (x), Shift with left or right rolls (z). Plain left and right stay with the panel (y).
-export function keyAngles({ key, shiftKey = false, altKey = false, ctrlKey = false, metaKey = false }) {
-  if (altKey || ctrlKey || metaKey) return null; // browser and system shortcuts
-  if (key === 'ArrowUp') return { x: -KEY_STEP, y: 0, z: 0 };
-  if (key === 'ArrowDown') return { x: KEY_STEP, y: 0, z: 0 };
-  if (shiftKey && key === 'ArrowLeft') return { x: 0, y: 0, z: KEY_STEP };
-  if (shiftKey && key === 'ArrowRight') return { x: 0, y: 0, z: -KEY_STEP };
+// From straight down on the floor (90) to straight up at the ceiling (-90); further would turn it upside down.
+export const clampTilt = (degrees) => Math.max(-90, Math.min(90, degrees));
+
+// Degrees for a drag of dx, dy pixels: sideways turns around the vertical axis, up or down tilts.
+export function dragAngles(dx, dy) {
+  return { yaw: dx * DRAG_DEG_PER_PX, tilt: dy * DRAG_DEG_PER_PX };
+}
+
+// Up and down tilt; left and right stay with the panel (yaw). Keys with Alt, Ctrl or Cmd are shortcuts.
+export function keyAngles({ key, altKey = false, ctrlKey = false, metaKey = false }) {
+  if (altKey || ctrlKey || metaKey) return null;
+  if (key === 'ArrowUp') return { yaw: 0, tilt: -KEY_STEP };
+  if (key === 'ArrowDown') return { yaw: 0, tilt: KEY_STEP };
   return null;
 }

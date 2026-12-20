@@ -39,45 +39,67 @@ describe('faces between you and the room are hidden, from any side', () => {
   });
 });
 
-describe('input turns the room around the axes of the screen', () => {
-  it('dragging sideways turns around y, dragging up or down around x', async () => {
-    const { dragAngles } = await scene();
-    const sideways = dragAngles(100, 0);
-    expect(sideways.y).toBeGreaterThan(0);
-    expect(sideways.x).toBe(0);
-    const down = dragAngles(0, 100);
-    expect(down.x).toBeGreaterThan(0);
-    expect(down.y).toBe(0);
+// Feedback 20 dec (2): the floor always stays level, wherever you grab the room. So the room turns around
+// its own vertical axis (yaw) and you look at it from higher or lower (tilt), but it never rolls.
+describe('the floor always stays level', () => {
+  it.each([
+    [0, 0],
+    [37, 24],
+    [-120, 80],
+    [200, -60],
+    [90, 90],
+  ])('turned %i degrees and tilted %i degrees, the room stays upright on screen', async (yaw, tilt) => {
+    const { orientation } = await scene();
+    const [x, y] = orientation(yaw, tilt)([0, 1, 0]);
+    expect(Math.abs(x)).toBeLessThan(1e-9); // the vertical of the room never leans left or right
+    expect(y).toBeGreaterThanOrEqual(-1e-9); // and never points down (no upside down)
   });
-  it('dragging with Shift rolls around z', async () => {
+  it('tilting 90 degrees looks straight down on the floor, -90 straight up at the ceiling', async () => {
+    const { orientation, hiddenFaces } = await scene();
+    expect(hiddenFaces(orientation(0, 90), dims, DISTANCE)).toContain('ceiling');
+    expect(hiddenFaces(orientation(0, -90), dims, DISTANCE)).toContain('floor');
+  });
+  it('the tilt stops at straight down and straight up', async () => {
+    const { clampTilt } = await scene();
+    expect(clampTilt(130)).toBe(90);
+    expect(clampTilt(-200)).toBe(-90);
+    expect(clampTilt(24)).toBe(24);
+  });
+});
+
+describe('input turns around the vertical axis and tilts, never rolls', () => {
+  it('dragging sideways turns around the vertical axis, up or down tilts', async () => {
     const { dragAngles } = await scene();
-    const roll = dragAngles(100, 0, { roll: true });
-    expect(roll.z).not.toBe(0);
-    expect(roll.x).toBe(0);
-    expect(roll.y).toBe(0);
+    expect(dragAngles(100, 0)).toEqual({ yaw: 35, tilt: 0 });
+    expect(dragAngles(0, 100)).toEqual({ yaw: 0, tilt: 35 });
   });
   it.each([
-    ['ArrowUp', false, 'x', -15],
-    ['ArrowDown', false, 'x', 15],
-    ['ArrowLeft', true, 'z', 15],
-    ['ArrowRight', true, 'z', -15],
-  ])('%s (Shift: %s) turns 15 degrees around %s', async (key, shiftKey, axis, degrees) => {
+    ['ArrowUp', -15],
+    ['ArrowDown', 15],
+  ])('%s tilts by %i degrees', async (key, tilt) => {
     const { keyAngles } = await scene();
-    expect(keyAngles({ key, shiftKey })).toMatchObject({ [axis]: degrees });
+    expect(keyAngles({ key })).toEqual({ yaw: 0, tilt });
+  });
+  it.each([
+    ['ArrowLeft', false],
+    ['ArrowRight', false],
+    ['ArrowLeft', true],
+    ['ArrowRight', true],
+  ])('%s (Shift: %s) stays with the panel: no roll', async (key, shiftKey) => {
+    const { keyAngles } = await scene();
+    expect(keyAngles({ key, shiftKey })).toBeNull();
   });
   it.each(['altKey', 'ctrlKey', 'metaKey'])('arrows with %s are left to the browser', async (modifier) => {
     const { keyAngles } = await scene();
     expect(keyAngles({ key: 'ArrowUp', [modifier]: true })).toBeNull();
-    expect(keyAngles({ key: 'ArrowLeft', shiftKey: true, [modifier]: true })).toBeNull();
   });
   it('a finger drag on the WebGL room turns it instead of scrolling the page', () => {
     const css = readFileSync(resolve(root, 'src/css/styles.css'), 'utf8');
     expect(css).toMatch(/\.room-webgl\s*\{[^}]*touch-action:\s*none/);
   });
-  it('plain left and right stay with the panel (turning around y)', async () => {
-    const { keyAngles } = await scene();
-    expect(keyAngles({ key: 'ArrowLeft', shiftKey: false })).toBeNull();
-    expect(keyAngles({ key: 'ArrowRight', shiftKey: false })).toBeNull();
+  it('there are no roll buttons', () => {
+    const js = readFileSync(resolve(root, 'src/js/room-webgl.js'), 'utf8');
+    expect(js).not.toMatch(/Rol naar/);
   });
 });
 
