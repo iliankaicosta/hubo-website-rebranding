@@ -703,6 +703,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   stage.append(fan.element);
 
   function setLayout(next, uid, message = '') {
+    if (disposed) return;
     const changed = next !== layout;
     layout = next;
     selected = layout.some((item) => item.uid === uid) ? uid : null;
@@ -777,6 +778,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   let dims = roomDimensions(DEFAULT_SIZE);
   let shownYaw = null;
   let frameRequest = 0;
+  let disposed = false; // set by dispose(): the room is cleaned up and does nothing any more
   const frameTimes = [];
 
   function draw(now) {
@@ -820,7 +822,10 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     frame(dims);
     request();
   }
-  if (win.ResizeObserver) new win.ResizeObserver(resize).observe(stage);
+  const resizeObserver = win.ResizeObserver ? new win.ResizeObserver(resize) : null;
+  resizeObserver?.observe(stage);
+  // Listeners on the stage stop when the room is cleaned up (dispose); canvas listeners go with the canvas.
+  const listening = new win.AbortController();
 
   // One finger or the mouse: sideways turns the room around its vertical axis, up or down tilts. The panel's
   // own drag is stopped here, so one drag does not turn twice. Two fingers: up zooms in, down zooms out, and
@@ -929,7 +934,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
       if (angles) turnBy(angles);
       if (factor) zoomBy(factor);
     },
-    { capture: true }
+    { capture: true, signal: listening.signal }
   );
 
   // Buttons for the same turns and zoom, and one for the first viewing angle.
@@ -958,6 +963,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
 
   // The panel calls render with the full state after every change.
   function render(next) {
+    if (disposed) return; // a cleaned-up room draws and saves nothing any more
     // The panel's yaw is unwrapped to -180..180; keep the shown angle continuous across that seam.
     if (shownYaw !== null) {
       const target = next.yaw * DEG;
@@ -997,5 +1003,30 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   }
 
   resize();
-  return { render, canvas };
+  // Cleans the room up completely: drawing loop, listeners, its buttons and fan, and everything on the
+  // graphics card, then gives the WebGL connection back (feedback 20 dec: after a profile switch).
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    if (frameRequest) win.cancelAnimationFrame(frameRequest);
+    frameRequest = -1; // never draw again
+    resizeObserver?.disconnect();
+    listening.abort();
+    for (const node of [canvas, axes, fan.element]) node.remove();
+    const textures = new Set([scene.environment, plaster, ...Object.values(made).flatMap((look) => [look.map, look.bump])]);
+    scene.traverse((node) => {
+      node.geometry?.dispose();
+      for (const material of [node.material].flat().filter(Boolean)) {
+        if (material.map) textures.add(material.map);
+        if (material.bumpMap) textures.add(material.bumpMap);
+        material.dispose();
+      }
+    });
+    for (const material of [...Object.values(materials), ...Object.values(furnitureMaterials), ...colourMaterials.values()]) material.dispose();
+    for (const texture of textures) texture?.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  }
+
+  return { render, canvas, dispose };
 }

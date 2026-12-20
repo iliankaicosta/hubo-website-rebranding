@@ -8,6 +8,7 @@ import { isPaintColor } from './paint-colors.js';
 import { tipIcon } from './tip-icons.js';
 import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
 import { wantsWebglRoom } from './room-scene.js';
+import { keepOnly } from './room-lifecycle.js';
 import { advisorTips, advisorTipCards, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
@@ -26,11 +27,18 @@ export function resumeQuery(project, search) {
 
 // The furniture part goes into panelHost, a fixed place in the right-hand panel.
 function attachWebglRoom(win, search, roomPanel, panelHost) {
+  // First clean up the room of the previous start (a profile switch), also when this start shows the CSS room
+  // or fails, so there are never two WebGL connections at once.
+  keepOnly(null);
   const hasWebgl = () => Boolean(win.WebGLRenderingContext && win.document.createElement('canvas').getContext?.('webgl2'));
   const reducedMotion = Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   if (!wantsWebglRoom({ search, hasWebgl, reducedMotion })) return;
   import('./room-webgl.js')
-    .then(({ createWebglRoom }) => roomPanel.attachView(createWebglRoom(roomPanel.stage, { panelHost })))
+    .then(({ createWebglRoom }) => {
+      const room = createWebglRoom(roomPanel.stage, { panelHost });
+      keepOnly(room); // remembered, so the next start can clean it up
+      roomPanel.attachView(room);
+    })
     .catch(() => {
       // Back to the CSS room: remove what the WebGL room added and give the stage its own label again.
       const { stage } = roomPanel;
