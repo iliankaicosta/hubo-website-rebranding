@@ -97,6 +97,43 @@ describe('TC-04.6.d: a specialist card opens a panel with the stores', () => {
     expect($(w, '.specialist-stores-panel')).toBeNull();
   });
 
+  it('Escape closes the panel and returns the focus to the card button', async () => {
+    const { w } = await open();
+    const button = cardOf(w, multi).querySelector('button.specialist-open');
+    button.click();
+    expect($(w, '.specialist-stores-panel')).not.toBeNull();
+    w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect($(w, '.specialist-stores-panel')).toBeNull();
+    expect(w.document.activeElement).toBe(button);
+  });
+
+  it('Escape without an open panel does nothing', async () => {
+    const { w } = await open();
+    w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect($(w, '.specialist-stores-panel')).toBeNull();
+  });
+
+  it('Escape with the appointment window open closes only the window; the panel stays', async () => {
+    const { w } = await open();
+    cardOf(w, multi).querySelector('button.specialist-open').click();
+    [...$$(w, 'button')].find((b) => flat(b.textContent) === 'Maak een afspraak').click();
+    expect(w.document.body.classList.contains('has-appointment')).toBe(true);
+    w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(w.document.body.classList.contains('has-appointment')).toBe(false);
+    expect($(w, '.specialist-stores-panel')).not.toBeNull();
+  });
+
+  it('after a profile switch Escape still closes the (new) panel and the old one is not kept', async () => {
+    const { w } = await open();
+    w.document.querySelector('header button[data-profile]')?.click();
+    w.document.querySelector('header button[data-profile]')?.click();
+    const sp = specialists.find((s) => s.storeIds.length >= 2);
+    cardOf(w, sp)?.querySelector('button.specialist-open').click();
+    expect($$(w, '.specialist-stores-panel')).toHaveLength(1);
+    w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect($$(w, '.specialist-stores-panel')).toHaveLength(0);
+  });
+
   it('opening another specialist replaces the panel (only one panel)', async () => {
     const { w } = await open();
     const other = specialists.find((s) => s.id !== multi.id);

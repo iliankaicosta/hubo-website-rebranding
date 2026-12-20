@@ -258,6 +258,7 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
       if (panel) cardButton(openFor)?.setAttribute('aria-expanded', 'true');
       status.textContent = shown.length ? `${shown.length} ${shown.length === 1 ? 'specialist' : 'specialisten'}` : 'Geen specialisten gevonden. Probeer een ander vakgebied of een andere winkel.';
     }
+    view.closePanel = () => { if (panel) closePanel(); };
     tradeSelect.addEventListener('change', update);
     onlyMine.addEventListener('change', update);
     view.update = update;
@@ -324,6 +325,11 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
   // The header buttons store the profile in their own handler first.
   document.addEventListener('click', (event) => {
     if (event.target.closest?.('header button[data-profile]')) render();
+  }, { signal: listener.signal });
+  // Escape closes the specialist panel, but not while the appointment window is open (that has its own Escape).
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || document.body.classList.contains('has-appointment')) return;
+    view.closePanel?.();
   }, { signal: listener.signal });
 }
 
