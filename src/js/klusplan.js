@@ -3,6 +3,8 @@ import { buildMaterials, levelPlan, planSavings, formatMeters } from './planner-
 import { loadPlan } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { createRoomPanel } from './panel.js';
+import { attachWebglRoom } from './room-attach.js';
+import { keepOnly } from './room-lifecycle.js';
 import { START_YAW } from './room3d.js';
 import { productPhoto } from './product-photo.js';
 import { toolsFor, toolCartId, parseToolCartId } from './tools-list.js';
@@ -28,7 +30,7 @@ const ANGLES = [
 // One profile listener per document, also when the page is started again.
 const listeners = new WeakMap();
 
-export async function initKlusplan({ document, data, storage, search = '', stores = [] }) {
+export async function initKlusplan({ document, data, storage, search = '', stores = [], roomLoader }) {
   const main = document.getElementById('inhoud');
   const exampleId = new URLSearchParams(search).get('voorbeeld');
   // "?voorbeeld=<project>" shows the plan of an example job of the active profile, without saving it.
@@ -89,6 +91,17 @@ export async function initKlusplan({ document, data, storage, search = '', store
     return [el('p', { className: 'plan-store-pick' }, el('label', { htmlFor: 'plan-store-select' }, 'Winkel: '), el('span', { className: 'select-wrap' }, select), el('span', { className: 'plan-store-note' }, ' De voorraad hieronder is die van deze winkel (voorbeeldgegevens).'))];
   }
 
+  // Demo: nothing is really ordered; the button shows what would happen.
+  function orderBlock(amount) {
+    const status = el('p', { className: 'plan-order-status', role: 'status' });
+    const button = el('button', { type: 'button', className: 'plan-order btn-primary' }, 'Bestelling afronden');
+    button.addEventListener('click', () => {
+      const store = myStore();
+      status.textContent = `Je bestelling van ${euro(amount)} staat klaar om af te halen${store ? ` in HUBO ${store.name}` : ' in de winkel'}. Dit is een demo: er wordt niets echt besteld of betaald.`;
+    });
+    return el('div', { className: 'plan-order-block' }, button, status);
+  }
+
   function materialsSection(lines, total) {
     const storeId = myStore()?.id;
     const tools = cartTools();
@@ -111,7 +124,8 @@ export async function initKlusplan({ document, data, storage, search = '', store
         el('thead', {}, el('tr', {}, ...COLUMNS.map((name) => el('th', { scope: 'col' }, name)))),
         el('tbody', {}, ...lines.map((line) => materialRow(line, storeId)), ...tools.map((entry) => toolRow(entry, storeId))),
         el('tfoot', {}, el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 4 }, 'Totaal'), el('td', {}, euro(total + toolsTotal))))
-      )
+      ),
+      orderBlock(total + toolsTotal)
     );
   }
 
@@ -136,7 +150,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       b.append(actionIcon(document, icon));
       return b;
     };
-    const have = iconButton('tool-have', 'check', 'Heb ik al');
+    const have = iconButton('tool-have', 'cross', 'Heb ik al');
     // A small tool is bought; a big one can be bought or rented, each with its own cart button.
     const cartButton = iconButton('tool-cart', 'cart', ADD_LABEL);
     const rentButton = t.big ? iconButton('tool-cart-rent', 'cart', 'Voeg huur toe aan winkelmandje') : null;
@@ -255,6 +269,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
   }
 
   // The finished room with buttons to look at it from four angles.
+  let pendingRoom = null;
   function visual(plan) {
     const panel = createRoomPanel(document, { final: true, color: plan.color });
     panel.update(formatMeters(plan.width), formatMeters(plan.height), plan.project);
@@ -262,7 +277,8 @@ export async function initKlusplan({ document, data, storage, search = '', store
     angles.setAttribute('aria-label', 'Hoek');
     const show = (angle) => {
       panel.element.toggleAttribute('data-top', angle.yaw === undefined);
-      if (angle.yaw !== undefined) panel.turnTo(angle.yaw);
+      panel.setTop(angle.yaw === undefined);
+      panel.turnTo(angle.yaw ?? 0); // from above the room is seen straight, not turned
       [...angles.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.angle === angle.id)));
     };
     for (const angle of ANGLES) {
@@ -272,6 +288,9 @@ export async function initKlusplan({ document, data, storage, search = '', store
       angles.append(button);
     }
     show(ANGLES[0]);
+    // The realistic 3D room (the same as in the planner, with the furniture of this profile); the CSS room is the fallback.
+    // The finished room has no furniture panel, so there is no host for it.
+    pendingRoom = () => attachWebglRoom(document.defaultView, search, panel, null, { pageScroll: true, ...(roomLoader ? { load: roomLoader } : {}) });
     return el('div', { className: 'plan-visual' }, angles, panel.element);
   }
 
@@ -423,11 +442,14 @@ export async function initKlusplan({ document, data, storage, search = '', store
     const example = examplePlan();
     const plan = example ?? loadPlan(storage);
     view = null;
+    pendingRoom = null;
+    keepOnly(null); // a room of an earlier start (a profile switch) is cleaned up
     main.replaceChildren(
       ...(plan
         ? planContent(plan, example ? `klusplanner.html?hervat=${exampleId}` : 'klusplanner.html?wijzig=1')
         : [el('h1', {}, 'Mijn klusplan'), el('p', {}, 'Je hebt nog geen klusplan.'), plannerLink('Maak je klusplan in de klusplanner')])
     );
+    pendingRoom?.(); // the room panel is in the page now: start the 3D room
   }
 
   render();

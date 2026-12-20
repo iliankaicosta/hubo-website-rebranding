@@ -1604,3 +1604,6 @@ body.has-dialog { overflow: hidden; }
 .plan-rent-note, .store-rent-note { margin: 0 0 8px; font-size: 0.875rem; }
 .tool-rent-word { margin-left: 6px; font-size: 0.875rem; font-weight: 700; }
 .tool-action:has(.tool-rent-word) { width: auto; padding: 0 14px; border-radius: 999px; }
+.plan-order-block { margin-top: 16px; }
+.plan-order-status { margin: 8px 0 0; font-weight: 700; color: var(--color-blue); }
+.room-stage[data-page-scroll] .room-webgl { touch-action: pan-y; }

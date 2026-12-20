@@ -7,6 +7,13 @@
   <script>document.documentElement.classList.add('js');</script>
   <link rel="stylesheet" href="https://use.typekit.net/okf7pkx.css">
   <link rel="stylesheet" href="css/styles.css">
+  <!-- The import map must come before any module loads (Safari refuses it later), so it sits above the preloads. -->
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
+  <!-- Start downloading the 3D room's library with the page, so it is ready sooner. -->
+  <link rel="modulepreload" href="vendor/three/three.module.js">
+  <link rel="modulepreload" href="vendor/three/three.core.js">
+  <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
+  <link rel="modulepreload" href="js/room-webgl.js">
 </head>
 <body class="plan-app site-app">
   <a href="#inhoud" class="skip-link">Naar de inhoud</a>

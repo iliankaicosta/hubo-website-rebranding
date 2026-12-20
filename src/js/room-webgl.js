@@ -777,6 +777,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   let state = { yaw: 0, size: DEFAULT_SIZE, projectId: '', paintHex: null, pattern: 'recht' };
   let dims = roomDimensions(DEFAULT_SIZE);
   let shownYaw = null;
+  let seenTopSeq;
   let frameRequest = 0;
   let disposed = false; // set by dispose(): the room is cleaned up and does nothing any more
   const frameTimes = [];
@@ -916,6 +917,8 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   canvas.addEventListener(
     'wheel',
     (event) => {
+      // On a page that scrolls the wheel scrolls the page; only a pinch on a trackpad (ctrl) zooms.
+      if (stage.hasAttribute('data-page-scroll') && !event.ctrlKey) return;
       event.preventDefault();
       zoomBy(wheelZoomFactor(event), { now: true });
     },
@@ -978,6 +981,12 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
       next = { ...next, yaw: next.yaw + turns * 360 };
     }
     state = { ...state, ...next, size: next.size || state.size };
+    // "Boven": every request from the panel (topSeq) looks straight down, or back to the first angle.
+    if (state.topSeq !== seenTopSeq) {
+      seenTopSeq = state.topSeq;
+      asked.tilt = state.top ? 90 : TILT;
+      request();
+    }
     dims = roomDimensions(state.size);
     const key = `${dims.width}x${dims.height}x${dims.depth}`;
     if (key !== builtFor) {

@@ -145,3 +145,23 @@ describe('review points: buy or rent, and a clear total', () => {
     expect(flat($$(w, 'li.tool-item.is-big')[0].querySelector('button.tool-cart-rent').textContent)).toBe('Huur');
   });
 });
+
+describe('feedback 20 dec (second round): cross and order button', () => {
+  it('"Heb ik al" is a cross, not a tick (you say: I do not need this)', async () => {
+    const w = await open();
+    const path = [...$(w, 'button.tool-have svg').querySelectorAll('path')].map((p) => p.getAttribute('d')).join(' ');
+    expect(path).toBe('M6 6l12 12M18 6L6 18');
+  });
+  it('has a "Bestelling afronden" button under the list that confirms the demo order for the chosen store', async () => {
+    const w = await open({ cart: ['tool:verfroller'] });
+    const button = $$(w, '.plan-materials-section button').find((b) => flat(b.textContent) === 'Bestelling afronden');
+    expect(button).toBeTruthy();
+    expect(flat($(w, '.plan-order-status').textContent)).toBe(''); // a live region that is still empty
+    button.click();
+    const text = flat($(w, '.plan-order-status').textContent);
+    expect(text).toContain('HUBO Wilrijk');
+    expect(text).toContain('€ 128,65');
+    expect(text).toMatch(/demo/i);
+    expect($(w, '.plan-order-status').getAttribute('role')).toBe('status');
+  });
+});

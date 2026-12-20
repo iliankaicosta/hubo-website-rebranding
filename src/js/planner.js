@@ -1,14 +1,13 @@
 // Klusplanner screen (US-03.2): four steps, one question at a time.
 import { matchProjects } from './match-projects.js';
 import { createRoomPanel } from './panel.js';
+import { attachWebglRoom } from './room-attach.js';
 import { createAppScreen } from './planner-app.js';
 import { savePlan, loadPlan, saveDraft, loadDraft, clearDraft } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { isPaintColor } from './paint-colors.js';
 import { tipIcon } from './tip-icons.js';
 import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
-import { wantsWebglRoom } from './room-scene.js';
-import { keepOnly } from './room-lifecycle.js';
 import { advisorTips, advisorTipCards, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
@@ -23,51 +22,7 @@ export function resumeQuery(project, search) {
   return text ? `?${text}` : '';
 }
 
-// After this long the old room shows after all while the 3D room keeps loading (Ilian, 20 dec).
-export const LOAD_TIMEOUT_MS = 10000;
-
-// The realistic room, drawn with three.js: on by default; ?kamer=css keeps the CSS room.
-// Without WebGL, with reduced motion or when loading fails, the CSS room simply stays.
-// The furniture part goes into panelHost, a fixed place in the right-hand panel.
-// load and timeout can be swapped in tests.
-export function attachWebglRoom(win, search, roomPanel, panelHost, { load = () => import('./room-webgl.js'), timeout = LOAD_TIMEOUT_MS } = {}) {
-  // First clean up the room of the previous start (a profile switch), also when this start shows the CSS room
-  // or fails, so there are never two WebGL connections at once.
-  keepOnly(null);
-  const hasWebgl = () => Boolean(win.WebGLRenderingContext && win.document.createElement('canvas').getContext?.('webgl2'));
-  const reducedMotion = Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-  if (!wantsWebglRoom({ search, hasWebgl, reducedMotion })) return;
-  // Hide the CSS room at once and show a loading state, so the old design never flashes (feedback 20 dec).
-  roomPanel.stage.setAttribute('data-view', 'loading');
-  roomPanel.stage.setAttribute('aria-busy', 'true');
-  // Still loading after the limit: show the old room meanwhile; the 3D room takes over when it arrives.
-  const timer = win.setTimeout(() => {
-    if (roomPanel.stage.getAttribute('data-view') !== 'loading') return;
-    roomPanel.stage.removeAttribute('data-view');
-    roomPanel.stage.removeAttribute('aria-busy');
-  }, timeout);
-  load()
-    .then(({ createWebglRoom }) => {
-      win.clearTimeout(timer);
-      // A page that was replaced meanwhile (a profile switch) gets no room: it would clean up the new one.
-      if (!roomPanel.stage.isConnected) return;
-      const room = createWebglRoom(roomPanel.stage, { panelHost });
-      keepOnly(room); // remembered, so the next start can clean it up
-      roomPanel.attachView(room);
-      roomPanel.stage.removeAttribute('aria-busy');
-    })
-    .catch(() => {
-      win.clearTimeout(timer);
-      // Back to the CSS room: remove what the WebGL room added and give the stage its own label again.
-      const { stage } = roomPanel;
-      stage.querySelectorAll('.room-webgl, .room-axes, .room-furnish').forEach((node) => node.remove());
-      panelHost.replaceChildren();
-      panelHost.hidden = true;
-      stage.removeAttribute('data-view');
-      stage.removeAttribute('aria-busy');
-      stage.setAttribute('aria-label', 'Draai de kamer met de pijltoetsen of sleep');
-    });
-}
+export { attachWebglRoom, LOAD_TIMEOUT_MS } from './room-attach.js';
 const OTHER_OPTION = 'Iets anders';
 const HERRINGBONE_OPTION = 'Schuin, in een visgraatpatroon'; // fixed option of the laying pattern question
 const ALERT_ID = 'step-alert';

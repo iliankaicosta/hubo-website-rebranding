@@ -173,7 +173,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   element.toggleAttribute('data-final', final);
   // A quick choice takes its colour from the tokens in styles.css; any other colour is set inline.
   // An optional extra view (the WebGL room) gets the full state after every change.
-  const view = { target: null, state: { yaw: 0, size: null, projectId: '', paintHex: null, pattern: 'recht' } };
+  const view = { target: null, state: { yaw: 0, size: null, projectId: '', paintHex: null, pattern: 'recht', top: false, topSeq: 0 } };
   const render = (change) => {
     Object.assign(view.state, change);
     view.target?.render({ ...view.state });
@@ -308,7 +308,10 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     render({});
   }
 
-  return { element, update, setPattern, turnTo: room.turnTo, cancelScan: () => scan?.cancel(), attachView, stage };
+  // Look at the room from above (the realistic room tilts all the way; the CSS room uses [data-top]).
+  const setTop = (top) => render({ top: Boolean(top), topSeq: view.state.topSeq + 1 });
+
+  return { element, update, setPattern, setTop, turnTo: room.turnTo, cancelScan: () => scan?.cancel(), attachView, stage };
 }
 
 // Real herringbone: planks of 1 x PLANK_LENGTH cells, alternately horizontal and vertical in a staircase,

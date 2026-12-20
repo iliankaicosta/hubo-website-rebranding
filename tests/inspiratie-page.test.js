@@ -65,7 +65,8 @@ describe('the cards', () => {
   it('TC-02.2.a: every illustration has a text alternative', async () => {
     const w = await open();
     for (const id of ids) {
-      const image = card(w, id).querySelector('.inspire-image[role="img"]');
+      // A labelled group (the realistic room holds buttons, so it cannot be one image).
+      const image = card(w, id).querySelector('.inspire-image[role="group"], .inspire-image[role="img"]');
       expect(image, id).not.toBeNull();
       expect(flat(image.getAttribute('aria-label')), id).not.toBe('');
     }
