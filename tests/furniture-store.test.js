@@ -61,6 +61,7 @@ describe('switching profile keeps the 3D room on', () => {
     expect(resumeQuery(null, '?kamer=3d')).toBe('?kamer=3d');
     expect(resumeQuery('laminaat-leggen', '?project=x')).toBe('?hervat=laminaat-leggen');
     expect(resumeQuery(null, '')).toBe('');
+    expect(resumeQuery('laminaat-leggen', '?kamer=css')).toBe('?hervat=laminaat-leggen&kamer=css');
   });
 });
 

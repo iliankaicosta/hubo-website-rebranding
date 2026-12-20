@@ -1,5 +1,5 @@
 // Feedback 20 dec: the furniture part lives in the right-hand planner panel, not over the room.
-// The planner keeps one fixed place for it there, which the WebGL room fills (only with ?kamer=3d).
+// The planner keeps one fixed place for it there, which the WebGL room fills (on by default; not without WebGL).
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

@@ -57,10 +57,11 @@ export function plankRects(pattern, cells) {
   return rects;
 }
 
-// The WebGL room is a test for now: only with ?kamer=3d, and never without WebGL or with reduced motion.
-// hasWebgl may be a function: it is then only called when the switch is on, because probing makes a WebGL context.
+// The WebGL room is on by default (Ilian, 20 dec), never without WebGL or with reduced motion.
+// ?kamer=css asks for the CSS room on purpose. hasWebgl may be a function: it is then only called when the
+// WebGL room is still wanted, because probing makes a WebGL context.
 export function wantsWebglRoom({ search = '', hasWebgl = false, reducedMotion = false }) {
-  if (new URLSearchParams(search).get('kamer') !== '3d' || reducedMotion) return false;
+  if (new URLSearchParams(search).get('kamer') === 'css' || reducedMotion) return false;
   return Boolean(typeof hasWebgl === 'function' ? hasWebgl() : hasWebgl);
 }
 

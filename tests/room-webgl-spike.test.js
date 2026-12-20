@@ -74,21 +74,23 @@ describe('plank layout for the floor texture', () => {
   });
 });
 
+// Since 20 dec the WebGL room is on by default (Ilian). ?kamer=css goes back to the CSS room on purpose.
 describe('the switch for the WebGL room', () => {
-  it('is on only with ?kamer=3d, WebGL and no reduced motion', async () => {
+  it('is on by default with WebGL and without reduced motion; ?kamer=css turns it off', async () => {
     const { wantsWebglRoom } = await scene();
+    expect(wantsWebglRoom({ search: '', hasWebgl: true, reducedMotion: false })).toBe(true);
     expect(wantsWebglRoom({ search: '?kamer=3d', hasWebgl: true, reducedMotion: false })).toBe(true);
-    expect(wantsWebglRoom({ search: '', hasWebgl: true, reducedMotion: false })).toBe(false);
-    expect(wantsWebglRoom({ search: '?kamer=3d', hasWebgl: false, reducedMotion: false })).toBe(false);
-    expect(wantsWebglRoom({ search: '?kamer=3d', hasWebgl: true, reducedMotion: true })).toBe(false);
+    expect(wantsWebglRoom({ search: '?kamer=css', hasWebgl: true, reducedMotion: false })).toBe(false);
+    expect(wantsWebglRoom({ search: '', hasWebgl: false, reducedMotion: false })).toBe(false);
+    expect(wantsWebglRoom({ search: '', hasWebgl: true, reducedMotion: true })).toBe(false);
   });
-  it('only probes for WebGL when the switch is on, so normal visitors get no WebGL context', async () => {
+  it('does not probe for WebGL when the CSS room is asked for, so no WebGL context is made', async () => {
     const { wantsWebglRoom } = await scene();
     let probed = 0;
     const hasWebgl = () => (probed += 1) > 0;
-    expect(wantsWebglRoom({ search: '', hasWebgl, reducedMotion: false })).toBe(false);
+    expect(wantsWebglRoom({ search: '?kamer=css', hasWebgl, reducedMotion: false })).toBe(false);
     expect(probed).toBe(0);
-    expect(wantsWebglRoom({ search: '?kamer=3d', hasWebgl, reducedMotion: false })).toBe(true);
+    expect(wantsWebglRoom({ search: '', hasWebgl, reducedMotion: false })).toBe(true);
     expect(probed).toBe(1);
   });
 });

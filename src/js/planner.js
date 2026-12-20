@@ -12,13 +12,14 @@ import { advisorTips, advisorTipCards, levelPlan, buildMaterials, validateDimens
 
 const TOTAL_STEPS = 4;
 
-// Spike for the realistic room: with ?kamer=3d the room is drawn with three.js, loaded only then.
+// The realistic room, drawn with three.js: on by default; ?kamer=css keeps the CSS room.
 // Without WebGL, with reduced motion or when loading fails, the CSS room simply stays.
-// The address after a profile switch: resume that profile's job, and keep the 3D room on when it was on.
+// The address after a profile switch: resume that profile's job, and keep the room choice (?kamer=...).
 export function resumeQuery(project, search) {
   const params = new URLSearchParams();
   if (project) params.set('hervat', project);
-  if (new URLSearchParams(search).get('kamer') === '3d') params.set('kamer', '3d');
+  const room = new URLSearchParams(search).get('kamer');
+  if (room === '3d' || room === 'css') params.set('kamer', room);
   const text = params.toString();
   return text ? `?${text}` : '';
 }

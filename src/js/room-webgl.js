@@ -1,4 +1,4 @@
-// The realistic room drawn with three.js (WebGL), behind ?kamer=3d (plan-3d-kamer.md, steps 1 and 2).
+// The realistic room drawn with three.js (WebGL), on by default; ?kamer=css keeps the CSS room (plan-3d-kamer.md).
 // It only draws and turns; what to draw comes from room-scene.js and the room panel (attachView).
 // Not tested in jsdom (no WebGL): checked in the browser on desktop and at 375 px.
 import * as THREE from 'three';
