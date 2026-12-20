@@ -134,13 +134,21 @@ describe('planner step 1: level choice in steps, visible at once (punt 2)', () =
   });
 });
 
-describe('planner on phones: the header scrolls away, the room stays (punt 3)', () => {
-  it('the site header is not fixed or sticky on phones', () => {
-    expect(String(decl(phone, '.site-header', 'position'))).toMatch(/^(static|relative)$/);
+// Changed by Ilian on 2026-12-20: the header stays visible while scrolling (it was scrolling away, punt 3).
+describe('planner on phones: the header stays, the room stays right under it', () => {
+  it('the site header is sticky at the top on phones', () => {
+    expect(decl(phone, '.site-header', 'position')).toBe('sticky');
+    expect(decl(phone, '.site-header', 'top')).toMatch(/^0(px)?$/);
   });
-  it('the room stays pinned at the top (sticky, top 0)', () => {
+  it('the room stays pinned right under the header', () => {
     expect(decl(phone, '.planner-stage', 'position')).toBe('sticky');
-    expect(decl(phone, '.planner-stage', 'top')).toMatch(/^0(px)?$/);
+    expect(decl(phone, '.planner-stage', 'top')).toBe('var(--planner-header)');
+  });
+  it('scrolling to the furniture part stops below the pinned header and room', () => {
+    expect(String(decl(phone, '.room-furniture', 'scroll-margin-top'))).toContain('var(--planner-header)');
+  });
+  it('the "Richt je kamer in" button moves into the room on the same phone layout (up to 899 px)', () => {
+    expect(String(decl(phone, '.room-furnish', 'bottom'))).toMatch(/^8px$/);
   });
   it('the steps bar is not pinned separately over the room', () => {
     expect(String(decl(phone, '.planner-rail', 'position'))).not.toBe('fixed');

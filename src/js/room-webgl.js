@@ -6,7 +6,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { pieceOf, shapeOf, noRoomMessage, openings, addPiece, moveTo, moveOnWall, moveToWall, resize as resizePiece, recolor, nudge, raise, shift, turn, nextWall, removePiece, fitLayout } from './room-furniture.js';
 import { loadFurniture, saveFurniture } from './furniture-store.js';
 import { createPieceFan } from './room-fan.js';
-import { createFurniturePanel } from './room-furniture-ui.js';
+import { createFurniturePanel, createFurnishButton } from './room-furniture-ui.js';
 import { roomDimensions, surfacesFor, plankRects, hiddenFaces, dragAngles, keyAngles, orientation, clampTilt, clampZoom, START_ZOOM, ZOOM_STEP, swipeZoomFactor, wheelZoomFactor, keyZoomFactor } from './room-scene.js';
 
 const DEFAULT_SIZE = { width: 420, second: 260, isFloor: false };
@@ -954,7 +954,14 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
       request();
     })
   );
+  // A clear way from the room to the furniture part in the side panel (feedback 20 dec).
+  const furnish = createFurnishButton(document, () => {
+    panel.expand();
+    const smooth = !win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    panel.element.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  });
   stage.append(axes);
+  if (panelHost) stage.append(furnish);
   if (panelHost) {
     panelHost.replaceChildren(panel.element);
     panelHost.hidden = false;
@@ -1012,7 +1019,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     frameRequest = -1; // never draw again
     resizeObserver?.disconnect();
     listening.abort();
-    for (const node of [canvas, axes, fan.element]) node.remove();
+    for (const node of [canvas, axes, fan.element, furnish]) node.remove();
     const textures = new Set([scene.environment, plaster, ...Object.values(made).flatMap((look) => [look.map, look.bump])]);
     scene.traverse((node) => {
       node.geometry?.dispose();

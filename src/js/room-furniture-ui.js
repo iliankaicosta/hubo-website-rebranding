@@ -5,6 +5,23 @@
 import { CATALOG, pieceOf } from './room-furniture.js';
 
 const GROUPS = ['Kasten', 'Wonen', 'Decoratie'];
+const SVG_NS = 'http://www.w3.org/2000/svg';
+// A sofa, drawn as a line icon on a 24 px grid.
+const SOFA = 'M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v4H3zM5 17v2M19 17v2';
+
+// The way in from the room itself (feedback 20 dec): a clear button that opens the furniture part.
+export function createFurnishButton(document, onClick) {
+  const button = el(document, 'button', { type: 'button', className: 'room-furnish' });
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', SOFA);
+  svg.append(path);
+  button.append(svg, el(document, 'span', { textContent: 'Richt je kamer in' }));
+  button.addEventListener('click', onClick);
+  return button;
+}
 let panels = 0;
 
 function el(document, tag, props = {}, ...children) {
@@ -97,5 +114,12 @@ export function createFurniturePanel(document, { onAdd, onSelect, onNudge, onRai
   }
   update([], null);
 
-  return { element, update, open: () => !body.hidden };
+  // Opens the furniture part (from the button in the room) and puts the focus on the first piece to add.
+  function expand() {
+    body.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+    catalog.querySelector('button')?.focus({ preventScroll: true });
+  }
+
+  return { element, update, expand, open: () => !body.hidden };
 }

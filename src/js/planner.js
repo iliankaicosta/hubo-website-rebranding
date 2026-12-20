@@ -42,7 +42,7 @@ function attachWebglRoom(win, search, roomPanel, panelHost) {
     .catch(() => {
       // Back to the CSS room: remove what the WebGL room added and give the stage its own label again.
       const { stage } = roomPanel;
-      stage.querySelectorAll('.room-webgl, .room-axes').forEach((node) => node.remove());
+      stage.querySelectorAll('.room-webgl, .room-axes, .room-furnish').forEach((node) => node.remove());
       panelHost.replaceChildren();
       panelHost.hidden = true;
       stage.removeAttribute('data-view');

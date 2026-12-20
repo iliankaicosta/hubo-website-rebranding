@@ -129,3 +129,24 @@ describe('messages', () => {
     expect(doc.querySelector('[role="status"]').textContent).toBe('Er is geen plaats meer voor de hoge kast.');
   });
 });
+
+// Feedback 20 dec: "Meubels in je kamer" sits far down; a clear button in the room itself leads there.
+describe('a clear way in from the room', () => {
+  it('a "Richt je kamer in" button with a sofa icon calls its handler', async () => {
+    const { window } = new JSDOM('<!doctype html><body></body>');
+    const { createFurnishButton } = await import(/* @vite-ignore */ resolve(root, 'src/js/room-furniture-ui.js'));
+    const onClick = vi.fn();
+    const button = createFurnishButton(window.document, onClick);
+    expect(button.tagName).toBe('BUTTON');
+    expect(button.textContent.trim()).toBe('Richt je kamer in');
+    expect(button.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    button.click();
+    expect(onClick).toHaveBeenCalled();
+  });
+  it('expand() opens the furniture part and puts the focus on the first piece to add', async () => {
+    const { panel, doc } = await setup();
+    panel.expand();
+    expect(button(doc, 'Meubels').getAttribute('aria-expanded')).toBe('true');
+    expect(doc.activeElement.getAttribute('aria-label')).toBe('Voeg onderkast toe');
+  });
+});
