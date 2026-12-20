@@ -113,3 +113,30 @@ export function keyAngles({ key, altKey = false, ctrlKey = false, metaKey = fals
   if (key === 'ArrowDown') return { yaw: 0, tilt: KEY_STEP };
   return null;
 }
+
+// Zoom (feedback 20 dec): above 1 the camera comes closer, below 1 it moves away.
+export const ZOOM_MIN = 0.5;
+export const ZOOM_MAX = 2.5;
+export const START_ZOOM = 0.85; // a little farther away than before: the room looked too big
+export const ZOOM_STEP = 1.25; // one press of a zoom button or the + key
+export const clampZoom = (zoom) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom));
+
+// Two fingers on a phone: moving up (negative dy, in pixels) zooms in, down zooms out.
+export const swipeZoomFactor = (dy) => Math.exp(-dy * 0.006);
+
+// Trackpad: two fingers up give a positive deltaY with natural scrolling (macOS) and zoom in.
+// A pinch arrives as a wheel event with ctrlKey; spreading gives a negative deltaY and zooms in.
+// Some browsers (Firefox) count the wheel in lines instead of pixels (deltaMode 1): about 16 pixels a line.
+const LINE_PX = 16;
+export function wheelZoomFactor({ deltaY, deltaMode = 0, ctrlKey = false }) {
+  const pixels = deltaMode === 1 ? deltaY * LINE_PX : deltaY;
+  return ctrlKey ? Math.exp(-pixels * 0.01) : Math.exp(pixels * 0.003);
+}
+
+// + (or = on the same key) zooms in, - zooms out; with Ctrl, Alt or Cmd the browser keeps its own zoom.
+export function keyZoomFactor({ key, altKey = false, ctrlKey = false, metaKey = false }) {
+  if (altKey || ctrlKey || metaKey) return null;
+  if (key === '+' || key === '=') return ZOOM_STEP;
+  if (key === '-') return 1 / ZOOM_STEP;
+  return null;
+}

@@ -1466,7 +1466,7 @@ body.has-dialog { overflow: hidden; }
 /* Spike for the realistic room (?kamer=3d): the WebGL canvas replaces the CSS room. */
 .room-stage[data-view="webgl"] .room-world, .room-stage[data-view="webgl"] .room-drawing { display: none; }
 .room-webgl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-/* Tilt and reset buttons of the WebGL room: a column on the right, a row at the top on phones. */
+/* Tilt, zoom and reset buttons of the WebGL room: a column on the right, a row at the top on phones. */
 .room-axes { position: absolute; z-index: 2; right: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; padding: 4px; background: var(--color-white); border-radius: 8px; box-shadow: 0 1px 4px color-mix(in srgb, var(--color-black) 12%, transparent); }
 .room-axes .room-turn { width: 44px; height: 44px; border-radius: 6px; }
 .room-axes .room-turn svg { border: 0; background: none; }

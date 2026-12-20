@@ -3,7 +3,7 @@
 // Not tested in jsdom (no WebGL): checked in the browser on desktop and at 375 px.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { roomDimensions, surfacesFor, plankRects, hiddenFaces, dragAngles, keyAngles, orientation, clampTilt } from './room-scene.js';
+import { roomDimensions, surfacesFor, plankRects, hiddenFaces, dragAngles, keyAngles, orientation, clampTilt, clampZoom, START_ZOOM, ZOOM_STEP, swipeZoomFactor, wheelZoomFactor, keyZoomFactor } from './room-scene.js';
 
 const DEFAULT_SIZE = { width: 420, second: 260, isFloor: false };
 const TILT = 24; // degrees: the first view from above, as in the CSS room
@@ -200,6 +200,7 @@ function iconButton(document, label, path, onClick) {
   svg.setAttribute('aria-hidden', 'true');
   const icon = document.createElementNS(SVG_NS, 'path');
   icon.setAttribute('d', path);
+  icon.setAttribute('fill-rule', 'evenodd'); // so a ring (the magnifier) keeps its hole
   svg.append(icon);
   button.append(svg);
   button.addEventListener('click', onClick);
@@ -409,10 +410,21 @@ export function createWebglRoom(stage) {
     const radius = 0.5 * Math.hypot(dims.width, dims.depth, dims.height);
     const vertical = (FOV * DEG) / 2;
     const horizontal = Math.atan(Math.tan(vertical) * aspect);
-    const distance = (radius / Math.sin(Math.min(vertical, horizontal))) * 0.85;
-    camera.position.set(0, 0, distance);
-    camera.lookAt(0, 0, 0);
+    // At zoom 1 the room just fits from any side; the zoom moves the camera closer or farther (see draw).
+    baseDistance = radius / Math.sin(Math.min(vertical, horizontal));
+    placeCamera();
   }
+  let baseDistance = 10;
+  const zoom = { asked: START_ZOOM, shown: START_ZOOM };
+  const placeCamera = () => {
+    camera.position.set(0, 0, baseDistance / zoom.shown);
+    camera.lookAt(0, 0, 0);
+  };
+  const zoomBy = (factor, { now = false } = {}) => {
+    zoom.asked = clampZoom(zoom.asked * factor);
+    if (now) zoom.shown = zoom.asked;
+    request();
+  };
 
   // Turning keeps the floor level (feedback 20 dec): the room turns around its own vertical axis (the panel's
   // yaw from the left and right buttons and keys, plus your drags) and you look from higher or lower (tilt).
@@ -452,8 +464,13 @@ export function createWebglRoom(stage) {
     if (Math.abs(target - shownYaw) < 0.001) shownYaw = target;
     shown.yaw += (asked.yaw - shown.yaw) * 0.25;
     shown.tilt += (asked.tilt - shown.tilt) * 0.25;
-    const settled = Math.abs(asked.yaw - shown.yaw) < 0.05 && Math.abs(asked.tilt - shown.tilt) < 0.05;
-    if (settled) Object.assign(shown, asked);
+    zoom.shown += (zoom.asked - zoom.shown) * 0.25;
+    const settled = Math.abs(asked.yaw - shown.yaw) < 0.05 && Math.abs(asked.tilt - shown.tilt) < 0.05 && Math.abs(zoom.asked - zoom.shown) < 0.002;
+    if (settled) {
+      Object.assign(shown, asked);
+      zoom.shown = zoom.asked;
+    }
+    placeCamera();
     // First the yaw around the room's vertical, then the tilt around the screen's x axis: never a roll.
     yawTurn.setFromAxisAngle(Y_AXIS, totalYaw() * DEG);
     tiltTurn.setFromAxisAngle(X_AXIS, shown.tilt * DEG);
@@ -481,56 +498,95 @@ export function createWebglRoom(stage) {
   }
   if (win.ResizeObserver) new win.ResizeObserver(resize).observe(stage);
 
-  // Dragging on the room: sideways turns it around its vertical axis, up or down tilts. The panel's own drag is
-  // stopped here, so one drag does not turn twice.
+  // One finger or the mouse: sideways turns the room around its vertical axis, up or down tilts. The panel's
+  // own drag is stopped here, so one drag does not turn twice. Two fingers: up zooms in, down zooms out, and
+  // a pinch zooms too.
+  const pointers = new Map();
   let drag = null;
+  let pinch = null;
+  const twoFingers = () => {
+    const [a, b] = [...pointers.values()];
+    return { y: (a.y + b.y) / 2, gap: Math.hypot(a.x - b.x, a.y - b.y) || 1 };
+  };
   canvas.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
     event.stopPropagation();
-    drag = { x: event.clientX, y: event.clientY };
     canvas.setPointerCapture?.(event.pointerId);
-    stage.setAttribute('data-dragging', '');
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 2) {
+      drag = null;
+      pinch = twoFingers();
+    } else if (pointers.size === 1) {
+      drag = { x: event.clientX, y: event.clientY };
+      stage.setAttribute('data-dragging', '');
+    }
   });
   canvas.addEventListener('pointermove', (event) => {
-    if (!drag) return;
-    turnBy(dragAngles(event.clientX - drag.x, event.clientY - drag.y), { now: true });
-    drag = { x: event.clientX, y: event.clientY };
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinch && pointers.size >= 2) {
+      const now = twoFingers();
+      zoomBy(swipeZoomFactor(now.y - pinch.y) * (now.gap / pinch.gap), { now: true });
+      pinch = now;
+    } else if (drag) {
+      turnBy(dragAngles(event.clientX - drag.x, event.clientY - drag.y), { now: true });
+      drag = { x: event.clientX, y: event.clientY };
+    }
   });
-  const release = () => {
+  const release = (event) => {
+    pointers.delete(event.pointerId);
+    if (pointers.size < 2) pinch = null;
+    // Lifting one of two fingers does not start a turn: that would make the room jump.
     drag = null;
-    stage.removeAttribute('data-dragging');
+    if (pointers.size === 0) stage.removeAttribute('data-dragging');
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
 
-  // Keys: up and down tilt; left and right stay with the panel (turning around the vertical axis).
+  // Trackpad: two fingers up or down zoom (and a pinch); the page does not scroll while you are over the room.
+  canvas.addEventListener(
+    'wheel',
+    (event) => {
+      event.preventDefault();
+      zoomBy(wheelZoomFactor(event), { now: true });
+    },
+    { passive: false }
+  );
+
+  // Keys: up and down tilt, + and - zoom; left and right stay with the panel (turning around the vertical axis).
   stage.addEventListener(
     'keydown',
     (event) => {
       const angles = keyAngles(event);
-      if (!angles) return;
+      const factor = keyZoomFactor(event);
+      if (!angles && !factor) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      turnBy(angles);
+      if (angles) turnBy(angles);
+      if (factor) zoomBy(factor);
     },
     { capture: true }
   );
 
-  // Buttons for the same turns, and one to set the room straight again.
+  // Buttons for the same turns and zoom, and one for the first viewing angle.
+  const RING = 'M12 4a8 8 0 1 1 0 16a8 8 0 1 1 0-16zM12 6a6 6 0 1 1 0 12a6 6 0 1 1 0-12zM17.5 19L19 17.5L24 22.5L22.5 24z';
   const axes = document.createElement('div');
   axes.className = 'room-axes';
   axes.append(
     iconButton(document, 'Kantel naar boven', 'M8 17l6-6 6 6z', () => turnBy({ yaw: 0, tilt: -15 })),
     iconButton(document, 'Kantel naar onder', 'M8 11l6 6 6-6z', () => turnBy({ yaw: 0, tilt: 15 })),
+    iconButton(document, 'Zoom in', `${RING}M11 8.5h2V11h2.5v2H13v2.5h-2V13H8.5v-2H11z`, () => zoomBy(ZOOM_STEP)),
+    iconButton(document, 'Zoom uit', `${RING}M8.5 11h7v2h-7z`, () => zoomBy(1 / ZOOM_STEP)),
     iconButton(document, 'Standaard kijkhoek', 'M14 6l8 7h-3v8H9v-8H6z', () => {
-      // Back to the first viewing angle, along the short way round (the panel's own turn stays).
+      // Back to the first viewing angle and zoom, along the short way round (the panel's own turn stays).
       asked.yaw = Math.round(asked.yaw / 360) * 360;
       asked.tilt = TILT;
+      zoom.asked = START_ZOOM;
       request();
     })
   );
   stage.append(axes);
-  stage.setAttribute('aria-label', 'Draai de kamer: sleep, of gebruik de pijltoetsen (omhoog en omlaag kantelt)');
+  stage.setAttribute('aria-label', 'Draai de kamer: sleep, of gebruik de pijltoetsen (omhoog en omlaag kantelt). Zoom met + en -.');
 
   // The panel calls render with the full state after every change.
   function render(next) {
