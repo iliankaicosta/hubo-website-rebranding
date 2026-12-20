@@ -1,105 +1,188 @@
-// Spike (plan-3d-kamer.md, step 1): the room drawn with three.js (WebGL), behind ?kamer=3d.
-// It only draws; what to draw comes from room-scene.js and the room panel (attachView).
+// The realistic room drawn with three.js (WebGL), behind ?kamer=3d (plan-3d-kamer.md, steps 1 and 2).
+// It only draws and turns; what to draw comes from room-scene.js and the room panel (attachView).
 // Not tested in jsdom (no WebGL): checked in the browser on desktop and at 375 px.
 import * as THREE from 'three';
-import { roomDimensions, surfacesFor, plankRects, hiddenWalls } from './room-scene.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { roomDimensions, surfacesFor, plankRects, hiddenFaces, dragAngles, keyAngles } from './room-scene.js';
 
 const DEFAULT_SIZE = { width: 420, second: 260, isFloor: false };
-const TILT = (24 * Math.PI) / 180; // the same view from above as the CSS room
+const TILT = 24; // degrees: the same view from above as the CSS room
 const FOV = 35;
 const PLANK_CELLS = 16; // cells per floor texture; a plank is 1 x 4 cells
 const PLANK_WIDTH = 0.2; // meters per cell
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const DEG = Math.PI / 180;
 
 function token(document, name, fallback) {
   const value = document.defaultView.getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   return value || fallback;
 }
 
-function canvasTexture(document, size, draw) {
+// A repeating texture drawn on a canvas. Colour maps are sRGB; bump maps are plain data.
+function canvasTexture(document, size, draw, { data = false } = {}) {
   const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size });
   draw(canvas.getContext('2d'), size);
   const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.colorSpace = data ? THREE.NoColorSpace : THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
   texture.anisotropy = 8;
   return texture;
 }
 
-// Planks with a little grain and a dark joint, drawn once per pattern and repeated over the floor.
-function plankTexture(document, pattern) {
+// Seeded noise, so textures look the same on every visit.
+function random(seed) {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+// Each plank: colour with grain, and in the bump map a slightly different height and a sunken joint.
+function forEachPlank(pattern, size, paint) {
+  const cell = size / PLANK_CELLS;
+  for (const r of plankRects(pattern, PLANK_CELLS)) {
+    // Draw each plank, and again one texture size to the left or up when it sticks out past the edge.
+    for (const dx of [0, -PLANK_CELLS]) {
+      for (const dy of [0, -PLANK_CELLS]) paint(r, (r.x + dx) * cell, (r.y + dy) * cell, r.w * cell, r.h * cell);
+    }
+  }
+}
+
+function grainLines(ctx, r, x, y, w, h, wobble) {
+  const along = w > h;
+  for (let i = 1; i < 9; i += 1) {
+    ctx.beginPath();
+    if (along) {
+      const gy = y + (h * i) / 9 + Math.sin(i * 3 + r.x) * wobble;
+      ctx.moveTo(x, gy);
+      ctx.bezierCurveTo(x + w / 3, gy + wobble, x + (2 * w) / 3, gy - wobble, x + w, gy);
+    } else {
+      const gx = x + (w * i) / 9 + Math.sin(i * 3 + r.y) * wobble;
+      ctx.moveTo(gx, y);
+      ctx.bezierCurveTo(gx + wobble, y + h / 3, gx - wobble, y + (2 * h) / 3, gx, y + h);
+    }
+    ctx.stroke();
+  }
+}
+
+function plankTextures(document, pattern) {
   const tones = [token(document, '--color-product-plank-light', '#c58a55'), token(document, '--color-product-plank', '#b5733f'), token(document, '--color-product-plank-dark', '#a05f31')];
   const grain = token(document, '--color-product-plank-grain', '#6b3615');
-  const texture = canvasTexture(document, 1024, (ctx, size) => {
-    const cell = size / PLANK_CELLS;
-    for (const r of plankRects(pattern, PLANK_CELLS)) {
-      // Draw each plank, and again one texture size to the left or up when it sticks out past the edge.
-      for (const dx of [0, -PLANK_CELLS]) {
-        for (const dy of [0, -PLANK_CELLS]) {
-          const [x, y, w, h] = [(r.x + dx) * cell, (r.y + dy) * cell, r.w * cell, r.h * cell];
-          ctx.fillStyle = tones[r.tone];
-          ctx.fillRect(x, y, w, h);
-          ctx.globalAlpha = 0.12;
-          ctx.strokeStyle = grain;
-          ctx.lineWidth = 1.5;
-          const along = w > h;
-          for (let i = 1; i < 6; i += 1) {
-            ctx.beginPath();
-            if (along) {
-              const gy = y + (h * i) / 6 + Math.sin(i * 3 + r.x) * 2;
-              ctx.moveTo(x, gy);
-              ctx.bezierCurveTo(x + w / 3, gy + 3, x + (2 * w) / 3, gy - 3, x + w, gy);
-            } else {
-              const gx = x + (w * i) / 6 + Math.sin(i * 3 + r.y) * 2;
-              ctx.moveTo(gx, y);
-              ctx.bezierCurveTo(gx + 3, y + h / 3, gx - 3, y + (2 * h) / 3, gx, y + h);
-            }
-            ctx.stroke();
-          }
-          ctx.globalAlpha = 0.55;
-          ctx.strokeStyle = grain;
-          ctx.lineWidth = 2;
-          ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
-          ctx.globalAlpha = 1;
-        }
-      }
+  const map = canvasTexture(document, 1024, (ctx, size) =>
+    forEachPlank(pattern, size, (r, x, y, w, h) => {
+      ctx.fillStyle = tones[r.tone];
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = grain;
+      ctx.globalAlpha = 0.1;
+      ctx.lineWidth = 1.5;
+      grainLines(ctx, r, x, y, w, h, 3);
+      ctx.globalAlpha = 0.6;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+      ctx.globalAlpha = 1;
+    })
+  );
+  const bump = canvasTexture(
+    document,
+    1024,
+    (ctx, size) =>
+      forEachPlank(pattern, size, (r, x, y, w, h) => {
+        const height = 170 + r.tone * 12;
+        ctx.fillStyle = `rgb(${height}, ${height}, ${height})`;
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.18)';
+        ctx.lineWidth = 1;
+        grainLines(ctx, r, x, y, w, h, 3);
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+      }),
+    { data: true }
+  );
+  for (const texture of [map, bump]) {
+    if (pattern === 'visgraat') {
+      texture.center.set(0.5, 0.5);
+      texture.rotation = Math.PI / 4;
     }
-  });
-  if (pattern === 'visgraat') {
-    texture.center.set(0.5, 0.5);
-    texture.rotation = Math.PI / 4;
   }
-  return texture;
+  return { map, bump, bumpScale: 2.2, roughness: 0.5 };
 }
 
-// Square tiles with grey joints.
-function tileTexture(document) {
-  return canvasTexture(document, 512, (ctx, size) => {
+// Square tiles with joints, slightly different per tile; the joints sink in the bump map.
+function tileTextures(document) {
+  const tiles = 4;
+  const grout = 5;
+  const map = canvasTexture(document, 512, (ctx, size) => {
     ctx.fillStyle = token(document, '--color-room-floor-seam', '#cfb18b');
     ctx.fillRect(0, 0, size, size);
-    const n = 4;
-    const t = size / n;
-    for (let i = 0; i < n; i += 1) {
-      for (let j = 0; j < n; j += 1) {
-        const shade = 244 - ((i * 3 + j * 5) % 4) * 3;
-        ctx.fillStyle = `rgb(${shade}, ${shade}, ${shade - 3})`;
-        ctx.fillRect(i * t + 3, j * t + 3, t - 6, t - 6);
+    const t = size / tiles;
+    for (let i = 0; i < tiles; i += 1) {
+      for (let j = 0; j < tiles; j += 1) {
+        const shade = 246 - ((i * 3 + j * 5) % 4) * 3;
+        ctx.fillStyle = `rgb(${shade}, ${shade}, ${shade - 2})`;
+        ctx.fillRect(i * t + grout / 2, j * t + grout / 2, t - grout, t - grout);
       }
     }
   });
+  const bump = canvasTexture(
+    document,
+    512,
+    (ctx, size) => {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, size, size);
+      const t = size / tiles;
+      ctx.fillStyle = '#fff';
+      for (let i = 0; i < tiles; i += 1) for (let j = 0; j < tiles; j += 1) ctx.fillRect(i * t + grout / 2, j * t + grout / 2, t - grout, t - grout);
+    },
+    { data: true }
+  );
+  return { map, bump, bumpScale: 3, roughness: 0.18 };
 }
 
-// A quiet grey floor with a little noise, for jobs that do not change the floor.
-function plainFloorTexture(document) {
-  return canvasTexture(document, 256, (ctx, size) => {
+// Fine plaster for walls and ceiling: no colour (the paint gives that), only a soft, uneven surface.
+function plasterBump(document) {
+  const rnd = random(7);
+  return canvasTexture(
+    document,
+    256,
+    (ctx, size) => {
+      ctx.fillStyle = 'rgb(128, 128, 128)';
+      ctx.fillRect(0, 0, size, size);
+      for (let i = 0; i < 2600; i += 1) {
+        const v = 100 + Math.floor(rnd() * 56);
+        ctx.fillStyle = `rgba(${v}, ${v}, ${v}, 0.5)`;
+        const r = 1 + rnd() * 3;
+        ctx.beginPath();
+        ctx.arc(rnd() * size, rnd() * size, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    },
+    { data: true }
+  );
+}
+
+// A smooth floor (concrete look) for jobs that do not change the floor.
+function plainFloorTextures(document) {
+  const rnd = random(11);
+  const specks = (ctx, size, colour) => {
+    for (let i = 0; i < 2200; i += 1) {
+      ctx.fillStyle = colour(rnd());
+      ctx.fillRect(rnd() * size, rnd() * size, 2, 2);
+    }
+  };
+  const map = canvasTexture(document, 256, (ctx, size) => {
     ctx.fillStyle = token(document, '--color-room-floor', '#dcc3a1');
     ctx.fillRect(0, 0, size, size);
-    for (let i = 0; i < 1800; i += 1) {
-      const v = 190 + Math.floor(Math.random() * 40);
-      ctx.fillStyle = `rgba(${v}, ${v - 4}, ${v - 10}, 0.35)`;
-      ctx.fillRect(Math.random() * size, Math.random() * size, 2, 2);
-    }
+    specks(ctx, size, (v) => `rgba(255, 255, 255, ${0.1 + v * 0.15})`);
   });
+  const bump = canvasTexture(document, 256, (ctx, size) => {
+    ctx.fillStyle = 'rgb(128, 128, 128)';
+    ctx.fillRect(0, 0, size, size);
+    specks(ctx, size, (v) => `rgba(${Math.floor(v * 255)}, ${Math.floor(v * 255)}, ${Math.floor(v * 255)}, 0.4)`);
+  }, { data: true });
+  return { map, bump, bumpScale: 0.6, roughness: 0.7 };
 }
 
 function box(w, h, d, material) {
@@ -109,6 +192,20 @@ function box(w, h, d, material) {
   return mesh;
 }
 
+function iconButton(document, label, path, onClick) {
+  const button = Object.assign(document.createElement('button'), { type: 'button', className: 'room-turn' });
+  button.setAttribute('aria-label', label);
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 28 28');
+  svg.setAttribute('aria-hidden', 'true');
+  const icon = document.createElementNS(SVG_NS, 'path');
+  icon.setAttribute('d', path);
+  svg.append(icon);
+  button.append(svg);
+  button.addEventListener('click', onClick);
+  return button;
+}
+
 export function createWebglRoom(stage) {
   const document = stage.ownerDocument;
   const win = document.defaultView;
@@ -116,46 +213,72 @@ export function createWebglRoom(stage) {
   canvas.setAttribute('aria-hidden', 'true');
   stage.prepend(canvas);
 
+  const small = stage.clientWidth < 600;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(win.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.8;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
-  const room = new THREE.Group();
-  scene.add(room);
+  // Soft reflections and fill light from a neutral studio room (image based lighting).
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const studio = new RoomEnvironment();
+  scene.environment = pmrem.fromScene(studio, 0.04).texture;
+  scene.environmentIntensity = 0.3;
+  studio.dispose();
+  pmrem.dispose();
 
-  // Light: a soft sky and bounce light, plus daylight that falls in through the window on the left wall.
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a58c, 1.6));
-  const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
+  const pivot = new THREE.Group(); // turns around the centre of the room
+  const room = new THREE.Group(); // floor at y = 0, lowered so the centre sits in the pivot
+  pivot.add(room);
+  scene.add(pivot);
+
+  // Light: a little sky light, daylight through the window (with shadow) and a warm pendant lamp.
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a58c, 0.45));
+  const sun = new THREE.DirectionalLight(0xfff1dc, 2.8);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.bias = -0.0005;
+  sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+  sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.02;
+  sun.shadow.radius = 4;
   room.add(sun, sun.target);
+  const lamp = new THREE.PointLight(0xffd6a0, 5, 0, 2);
+  room.add(lamp);
 
   const wallColor = new THREE.Color(token(document, '--color-product-wall', '#f2efe9'));
+  const plaster = plasterBump(document);
   const materials = {
-    wall: new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.92 }),
-    back: new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.92 }),
-    floor: new THREE.MeshStandardMaterial({ roughness: 0.65 }),
-    ceiling: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }),
-    wood: new THREE.MeshStandardMaterial({ color: token(document, '--color-product-plank', '#b5733f'), roughness: 0.55 }),
-    white: new THREE.MeshStandardMaterial({ color: token(document, '--color-room-door', '#f7f3ec'), roughness: 0.5 }),
-    metal: new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.4, metalness: 0.7 }),
-    glass: new THREE.MeshStandardMaterial({ color: token(document, '--color-room-glass-light', '#eaf4fb'), emissive: token(document, '--color-room-glass', '#cfe4f5'), emissiveIntensity: 0.9, roughness: 0.1 }),
-    pot: new THREE.MeshStandardMaterial({ color: token(document, '--color-room-pot', '#f7f3ec'), roughness: 0.8 }),
-    leaf: new THREE.MeshStandardMaterial({ color: token(document, '--color-room-plant', '#6f8f6a'), roughness: 0.8 }),
+    wall: new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.95, bumpMap: plaster, bumpScale: 0.35 }),
+    back: new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.95, bumpMap: plaster, bumpScale: 0.35 }),
+    floor: new THREE.MeshStandardMaterial({ roughness: 0.6 }),
+    ceiling: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, bumpMap: plaster, bumpScale: 0.25 }),
+    wood: new THREE.MeshStandardMaterial({ color: token(document, '--color-room-wood', '#b98d5e'), roughness: 0.55 }),
+    white: new THREE.MeshStandardMaterial({ color: token(document, '--color-room-door', '#f7f3ec'), roughness: 0.45 }),
+    metal: new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.35, metalness: 0.8 }),
+    glass: new THREE.MeshStandardMaterial({ color: token(document, '--color-room-glass-light', '#eaf4fb'), emissive: token(document, '--color-room-glass', '#cfe4f5'), emissiveIntensity: 1.2, roughness: 0.05 }),
+    pot: new THREE.MeshStandardMaterial({ color: token(document, '--color-room-pot', '#f7f3ec'), roughness: 0.7 }),
+    leaf: new THREE.MeshStandardMaterial({ color: token(document, '--color-room-plant', '#6f8f6a'), roughness: 0.75, flatShading: true }),
+    shade: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe2b8, emissiveIntensity: 0.6, roughness: 0.6, side: THREE.DoubleSide }),
   };
-  const textures = {
-    recht: plankTexture(document, 'recht'),
-    visgraat: plankTexture(document, 'visgraat'),
-    tiles: tileTexture(document),
-    plain: plainFloorTexture(document),
+  // Textures are drawn the first time a job needs them, then kept.
+  const makers = { recht: () => plankTextures(document, 'recht'), visgraat: () => plankTextures(document, 'visgraat'), tiles: () => tileTextures(document), plain: () => plainFloorTextures(document) };
+  const made = {};
+  const lookOf = (name) => {
+    if (!made[name]) {
+      made[name] = makers[name]();
+      const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      made[name].map.anisotropy = anisotropy;
+      made[name].bump.anisotropy = anisotropy;
+    }
+    return made[name];
+  };
+  const setRepeat = (look, x, y) => {
+    look.map.repeat.set(x, y);
+    look.bump.repeat.set(x, y);
   };
 
   let parts = null; // the meshes of the current room size, rebuilt when the size changes
@@ -168,12 +291,17 @@ export function createWebglRoom(stage) {
     }
     parts = new THREE.Group();
     const { width: W, height: H, depth: D } = dims;
+    // Everything on a face (skirting, window, door, shelf, furniture, lamp) hides together with that face.
+    const on = (face, ...meshes) => {
+      meshes.forEach((mesh) => Object.assign(mesh.userData, { face }));
+      parts.add(...meshes);
+    };
     const plane = (w, h, material) => {
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
       mesh.receiveShadow = true;
       return mesh;
     };
-    // Inner sides face into the room, so the wall nearest to you is culled and you look inside.
+    // Inner sides face into the room.
     const floor = plane(W, D, materials.floor);
     floor.rotation.x = -Math.PI / 2;
     const ceiling = plane(W, D, materials.ceiling);
@@ -190,22 +318,21 @@ export function createWebglRoom(stage) {
     const right = plane(D, H, materials.wall);
     right.rotation.y = -Math.PI / 2;
     right.position.set(W / 2, H / 2, 0);
-    parts.add(floor, ceiling, back, front, left, right);
-    // Everything on a wall (skirting, window, door, shelf) hides together with that wall.
-    const onWall = (wall, ...meshes) => meshes.forEach((mesh) => Object.assign(mesh.userData, { wall }));
-    onWall('back', back);
-    onWall('front', front);
-    onWall('left', left);
-    onWall('right', right);
+    on('floor', floor);
+    on('ceiling', ceiling);
+    on('back', back);
+    on('front', front);
+    on('left', left);
+    on('right', right);
+    for (const material of [materials.wall, materials.back, materials.ceiling]) material.bumpMap.repeat.set(2, 2);
 
     // Skirting boards along the walls.
     const skirt = 0.08;
-    for (const [wall, w, x, z, turn] of [['back', W, 0, -D / 2 + 0.006, 0], ['left', D, -W / 2 + 0.006, 0, Math.PI / 2], ['right', D, W / 2 - 0.006, 0, Math.PI / 2], ['front', W, 0, D / 2 - 0.006, 0]]) {
+    for (const [face, w, x, z, turn] of [['back', W, 0, -D / 2 + 0.006, 0], ['left', D, -W / 2 + 0.006, 0, Math.PI / 2], ['right', D, W / 2 - 0.006, 0, Math.PI / 2], ['front', W, 0, D / 2 - 0.006, 0]]) {
       const board = box(w, skirt, 0.012, materials.white);
       board.position.set(x, skirt / 2, z);
       board.rotation.y = turn;
-      onWall(wall, board);
-      parts.add(board);
+      on(face, board);
     }
 
     // Window in the left wall, door in the right wall, as in the CSS room.
@@ -215,34 +342,42 @@ export function createWebglRoom(stage) {
     const pane = plane(winW, winH, materials.glass);
     pane.rotation.y = Math.PI / 2;
     pane.position.set(-W / 2 + 0.004, sill + winH / 2, 0);
-    onWall('left', pane);
-    parts.add(pane);
-    for (const [w, h, y, z] of [[winW + 0.1, 0.05, sill, 0], [winW + 0.1, 0.05, sill + winH, 0], [0.05, winH, sill + winH / 2, -winW / 2], [0.05, winH, sill + winH / 2, winW / 2], [0.03, winH, sill + winH / 2, 0]]) {
-      const bar = box(0.05, h, w, materials.white);
-      bar.position.set(-W / 2 + 0.025, y, z);
-      onWall('left', bar);
-      parts.add(bar);
+    on('left', pane);
+    for (const [w, h, y, z, deep] of [[winW + 0.1, 0.05, sill, 0, 0.12], [winW + 0.1, 0.05, sill + winH, 0, 0.05], [0.05, winH, sill + winH / 2, -winW / 2, 0.05], [0.05, winH, sill + winH / 2, winW / 2, 0.05], [0.03, winH, sill + winH / 2, 0, 0.05]]) {
+      const bar = box(deep, h, w, materials.white);
+      bar.position.set(-W / 2 + deep / 2, y, z);
+      on('left', bar);
     }
     const doorW = Math.min(0.9, D * 0.4);
     const doorH = Math.min(2.05, H * 0.95);
     const door = box(0.03, doorH, doorW, materials.white);
     door.position.set(W / 2 - 0.016, doorH / 2, -D / 4);
+    const frameTop = box(0.04, 0.05, doorW + 0.1, materials.white);
+    frameTop.position.set(W / 2 - 0.02, doorH + 0.025, -D / 4);
     const handle = box(0.06, 0.02, 0.12, materials.metal);
-    handle.position.set(W / 2 - 0.05, 1.0, -D / 4 + doorW / 2 - 0.12);
-    onWall('right', door, handle);
-    parts.add(door, handle);
+    handle.position.set(W / 2 - 0.05, Math.min(1.0, doorH * 0.5), -D / 4 + doorW / 2 - 0.12);
+    on('right', door, frameTop, handle);
 
     // A bench and a plant along the side walls, so the room has depth and shadows.
     if (W >= 1.5 && H >= 1.5) {
       const bench = box(0.38, 0.42, D * 0.26, materials.wood);
       bench.position.set(-W / 2 + 0.24, 0.21, D * 0.18);
-      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.12, 0.34, 24), materials.pot);
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.12, 0.34, 32), materials.pot);
       pot.position.set(W / 2 - 0.3, 0.17, D / 2 - 0.35);
-      const plant = new THREE.Mesh(new THREE.IcosahedronGeometry(0.26, 1), materials.leaf);
+      const plant = new THREE.Mesh(new THREE.IcosahedronGeometry(0.26, 2), materials.leaf);
       plant.position.set(W / 2 - 0.3, 0.6, D / 2 - 0.35);
       for (const mesh of [pot, plant]) mesh.castShadow = mesh.receiveShadow = true;
-      parts.add(bench, pot, plant);
+      on('floor', bench, pot, plant);
     }
+
+    // A pendant lamp in the middle of the ceiling, with its warm light just below the shade.
+    const drop = Math.min(0.6, H * 0.25);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, drop, 6), materials.metal);
+    cord.position.set(0, H - drop / 2, 0);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.18, 32, 1, true), materials.shade);
+    shade.position.set(0, H - drop - 0.05, 0);
+    on('ceiling', cord, shade);
+    lamp.position.set(0, H - drop - 0.15, 0);
 
     // The shelf (rek ophangen): a board on two consoles, on the back wall.
     const shelf = new THREE.Group();
@@ -255,8 +390,7 @@ export function createWebglRoom(stage) {
       shelf.add(bracket);
     }
     shelf.name = 'shelf';
-    onWall('back', shelf);
-    parts.add(shelf);
+    on('back', shelf);
 
     // Daylight from outside the window, aimed at the floor in the middle.
     sun.position.set(-W / 2 - 3, H + 2.5, 1.2);
@@ -269,47 +403,66 @@ export function createWebglRoom(stage) {
     room.position.y = -H / 2;
   }
 
-  // Keep the whole room in view: distance from its size, the field of view and the shape of the stage.
+  // Keep the whole room in view from any side: distance from its size, the field of view and the stage shape.
   function frame(dims) {
     const aspect = camera.aspect || 1;
     const radius = 0.5 * Math.hypot(dims.width, dims.depth, dims.height);
-    const vertical = (FOV * Math.PI) / 360;
+    const vertical = (FOV * DEG) / 2;
     const horizontal = Math.atan(Math.tan(vertical) * aspect);
-    const distance = (radius / Math.sin(Math.min(vertical, horizontal))) * 0.95;
-    camera.position.set(0, Math.sin(TILT) * distance, Math.cos(TILT) * distance);
-    camera.lookAt(0, -dims.height * 0.06, 0);
+    const distance = (radius / Math.sin(Math.min(vertical, horizontal))) * 0.85;
+    camera.position.set(0, 0, distance);
+    camera.lookAt(0, 0, 0);
   }
 
-  // The camera stays on the front side, so the walls to hide follow from the turn alone (tested in room-scene.js).
-  // room.rotation.y is the shown yaw in radians; three.js and the CSS room turn the same way.
-  function hideNearWalls() {
-    const hidden = hiddenWalls((room.rotation.y * 180) / Math.PI);
+  // Turning: the panel's yaw turns the room around its own vertical axis (left and right buttons, keys);
+  // free turns (drag, tilt and roll buttons) turn it around the axes of the screen, on top of a fixed tilt.
+  const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), TILT * DEG);
+  const free = new THREE.Quaternion(); // shown
+  const freeTarget = new THREE.Quaternion(); // asked
+  const yawTurn = new THREE.Quaternion();
+  const Y_AXIS = new THREE.Vector3(0, 1, 0);
+  const euler = new THREE.Euler();
+  const turnBy = (angles, { now = false } = {}) => {
+    const step = new THREE.Quaternion().setFromEuler(euler.set(angles.x * DEG, angles.y * DEG, angles.z * DEG));
+    freeTarget.premultiply(step).normalize();
+    if (now) free.copy(freeTarget);
+    request();
+  };
+
+  let shelfOn = false;
+  const vector = new THREE.Vector3();
+  function hideNearFaces() {
+    const rotate = (v) => vector.set(v[0], v[1], v[2]).applyQuaternion(pivot.quaternion).toArray();
+    const hidden = hiddenFaces(rotate, dims, camera.position.z);
     parts.traverse((mesh) => {
-      if (mesh.userData.wall) mesh.visible = !hidden.includes(mesh.userData.wall) && (mesh.name !== 'shelf' || shelfOn);
+      if (mesh.userData.face) mesh.visible = !hidden.includes(mesh.userData.face) && (mesh.name !== 'shelf' || shelfOn);
     });
   }
-  let shelfOn = false;
 
   let state = { yaw: 0, size: DEFAULT_SIZE, projectId: '', paintHex: null, pattern: 'recht' };
   let dims = roomDimensions(DEFAULT_SIZE);
   let shownYaw = null;
   let frameRequest = 0;
-  const timings = [];
+  const frameTimes = [];
 
-  function draw() {
+  function draw(now) {
     frameRequest = 0;
-    const target = (state.yaw * Math.PI) / 180;
+    const target = state.yaw * DEG;
     // Ease towards the asked turn; the panel already keeps the turn on the short way round.
     shownYaw = shownYaw === null ? target : shownYaw + (target - shownYaw) * 0.2;
     if (Math.abs(target - shownYaw) < 0.001) shownYaw = target;
-    room.rotation.y = shownYaw;
-    hideNearWalls();
-    const start = win.performance.now();
+    free.slerp(freeTarget, 0.25);
+    const settled = free.angleTo(freeTarget) < 0.001;
+    if (settled) free.copy(freeTarget);
+    yawTurn.setFromAxisAngle(Y_AXIS, shownYaw);
+    pivot.quaternion.copy(free).multiply(tilt).multiply(yawTurn);
+    hideNearFaces();
     renderer.render(scene, camera);
-    timings.push(win.performance.now() - start);
-    if (timings.length > 60) timings.shift();
-    stage.dataset.renderMs = (timings.reduce((a, b) => a + b, 0) / timings.length).toFixed(2);
-    if (shownYaw !== target) request();
+    // Frames per second while turning, as a measure for phones (read it in data-fps).
+    frameTimes.push(now ?? win.performance.now());
+    while (frameTimes.length && frameTimes[frameTimes.length - 1] - frameTimes[0] > 1000) frameTimes.shift();
+    if (frameTimes.length > 10) stage.dataset.fps = String(Math.round((frameTimes.length - 1) / ((frameTimes.at(-1) - frameTimes[0]) / 1000)));
+    if (shownYaw !== target || !settled) request();
   }
   const request = () => {
     if (!frameRequest) frameRequest = win.requestAnimationFrame(draw);
@@ -326,11 +479,62 @@ export function createWebglRoom(stage) {
   }
   if (win.ResizeObserver) new win.ResizeObserver(resize).observe(stage);
 
+  // Dragging on the room turns it freely; Shift while dragging rolls it. The panel's own drag (yaw only) is
+  // stopped here, so one drag does not turn twice.
+  let drag = null;
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    drag = { x: event.clientX, y: event.clientY };
+    canvas.setPointerCapture?.(event.pointerId);
+    stage.setAttribute('data-dragging', '');
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    turnBy(dragAngles(event.clientX - drag.x, event.clientY - drag.y, { roll: event.shiftKey }), { now: true });
+    drag = { x: event.clientX, y: event.clientY };
+  });
+  const release = () => {
+    drag = null;
+    stage.removeAttribute('data-dragging');
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+
+  // Keys: up and down tilt, Shift with left or right rolls; plain left and right stay with the panel.
+  stage.addEventListener(
+    'keydown',
+    (event) => {
+      const angles = keyAngles(event);
+      if (!angles) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      turnBy(angles);
+    },
+    { capture: true }
+  );
+
+  // Buttons for the same turns, and one to set the room straight again.
+  const axes = document.createElement('div');
+  axes.className = 'room-axes';
+  axes.append(
+    iconButton(document, 'Kantel naar boven', 'M8 17l6-6 6 6z', () => turnBy({ x: -15, y: 0, z: 0 })),
+    iconButton(document, 'Kantel naar onder', 'M8 11l6 6 6-6z', () => turnBy({ x: 15, y: 0, z: 0 })),
+    iconButton(document, 'Rol naar links', 'M14 7a7 7 0 1 0 7 7h-2.5a4.5 4.5 0 1 1-4.5-4.5V12l4-3.5L14 5z', () => turnBy({ x: 0, y: 0, z: 15 })),
+    iconButton(document, 'Rol naar rechts', 'M14 7a7 7 0 1 1-7 7h2.5a4.5 4.5 0 1 0 4.5-4.5V12l-4-3.5L14 5z', () => turnBy({ x: 0, y: 0, z: -15 })),
+    iconButton(document, 'Zet de kamer recht', 'M14 6l8 7h-3v8H9v-8H6z', () => {
+      freeTarget.identity();
+      request();
+    })
+  );
+  stage.append(axes);
+  stage.setAttribute('aria-label', 'Draai de kamer: sleep, of gebruik de pijltoetsen (Shift met links of rechts rolt)');
+
   // The panel calls render with the full state after every change.
   function render(next) {
     // The panel's yaw is unwrapped to -180..180; keep the shown angle continuous across that seam.
     if (shownYaw !== null) {
-      const target = (next.yaw * Math.PI) / 180;
+      const target = next.yaw * DEG;
       const turns = Math.round((shownYaw - target) / (2 * Math.PI));
       next = { ...next, yaw: next.yaw + turns * 360 };
     }
@@ -343,13 +547,17 @@ export function createWebglRoom(stage) {
       frame(dims);
     }
     const look = surfacesFor(state);
-    materials.back.map = look.back.kind === 'tiles' ? textures.tiles : null;
-    materials.back.color.set(look.back.kind === 'paint' ? look.back.color : look.back.kind === 'tiles' ? 0xffffff : wallColor);
-    materials.back.roughness = look.back.kind === 'tiles' ? 0.25 : 0.92;
-    if (look.back.kind === 'tiles') textures.tiles.repeat.set(dims.width / 1.2, dims.height / 1.2);
-    const floorTexture = look.floor.kind === 'planks' ? textures[look.floor.pattern] : textures.plain;
-    floorTexture.repeat.set(dims.width / (PLANK_CELLS * PLANK_WIDTH), dims.depth / (PLANK_CELLS * PLANK_WIDTH));
-    materials.floor.map = floorTexture;
+    const tiled = look.back.kind === 'tiles';
+    const tiles = tiled ? lookOf('tiles') : null;
+    materials.back.map = tiled ? tiles.map : null;
+    materials.back.bumpMap = tiled ? tiles.bump : plaster;
+    materials.back.bumpScale = tiled ? tiles.bumpScale : 0.35;
+    materials.back.roughness = tiled ? tiles.roughness : 0.95;
+    materials.back.color.set(look.back.kind === 'paint' ? look.back.color : tiled ? 0xffffff : wallColor);
+    if (tiled) setRepeat(tiles, dims.width / 1.2, dims.height / 1.2);
+    const floorLook = lookOf(look.floor.kind === 'planks' ? look.floor.pattern : 'plain');
+    setRepeat(floorLook, dims.width / (PLANK_CELLS * PLANK_WIDTH), dims.depth / (PLANK_CELLS * PLANK_WIDTH));
+    Object.assign(materials.floor, { map: floorLook.map, bumpMap: floorLook.bump, bumpScale: floorLook.bumpScale, roughness: floorLook.roughness });
     materials.back.needsUpdate = true;
     materials.floor.needsUpdate = true;
     shelfOn = look.shelf;

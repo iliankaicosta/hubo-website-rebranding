@@ -1465,7 +1465,15 @@ body.has-dialog { overflow: hidden; }
 
 /* Spike for the realistic room (?kamer=3d): the WebGL canvas replaces the CSS room. */
 .room-stage[data-view="webgl"] .room-world, .room-stage[data-view="webgl"] .room-drawing { display: none; }
-.room-webgl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.room-webgl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+/* Tilt, roll and straighten buttons of the WebGL room: a column on the right, a row at the top on phones. */
+.room-axes { position: absolute; z-index: 2; right: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; padding: 4px; background: var(--color-white); border-radius: 8px; box-shadow: 0 1px 4px color-mix(in srgb, var(--color-black) 12%, transparent); }
+.room-axes .room-turn { width: 44px; height: 44px; border-radius: 6px; }
+.room-axes .room-turn svg { border: 0; background: none; }
+.room-axes .room-turn:hover { background: var(--color-blue-10); }
+@media (max-width: 47.99em) {
+  .room-axes { top: 8px; right: 50%; transform: translateX(50%); flex-direction: row; }
+}
 .room-stage:focus-visible { outline: 3px solid var(--color-blue); outline-offset: -3px; }
 
 /* Mijn klusplan: status of the job (US-03.24, US-03.25): one row of four cells, full width */

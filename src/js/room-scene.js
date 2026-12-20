@@ -63,3 +63,41 @@ export function wantsWebglRoom({ search = '', hasWebgl = false, reducedMotion = 
   if (new URLSearchParams(search).get('kamer') !== '3d' || reducedMotion) return false;
   return Boolean(typeof hasWebgl === 'function' ? hasWebgl() : hasWebgl);
 }
+
+// Free turning (feedback 20 dec): the WebGL room turns around the x, y and z axes of the screen.
+// Inward normal of each face, in room coordinates (x right, y up, z towards you); the room centre is the origin.
+const FACE_NORMALS = { back: [0, 0, 1], front: [0, 0, -1], left: [1, 0, 0], right: [-1, 0, 0], floor: [0, 1, 0], ceiling: [0, -1, 0] };
+const halfAlong = ([x, y], { width, height, depth }) => (x ? width : y ? height : depth) / 2;
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+// rotate turns a room vector to the screen; the camera looks from (0, 0, distance) at the centre.
+// A face is hidden when the camera is on its outer side, so you always look into the room.
+export function hiddenFaces(rotate, dims, distance) {
+  return Object.entries(FACE_NORMALS)
+    .filter(([, normal]) => {
+      const n = rotate(normal);
+      const half = halfAlong(normal, dims);
+      const p = rotate(normal.map((c) => -c * half));
+      return dot([-p[0], -p[1], distance - p[2]], n) < -1e-9;
+    })
+    .map(([name]) => name);
+}
+
+const DRAG_DEG_PER_PX = 0.35;
+const KEY_STEP = 15;
+
+// Degrees around each screen axis for a drag of dx, dy pixels; with roll (Shift) sideways dragging rolls.
+export function dragAngles(dx, dy, { roll = false } = {}) {
+  if (roll) return { x: 0, y: 0, z: -dx * DRAG_DEG_PER_PX };
+  return { x: dy * DRAG_DEG_PER_PX, y: dx * DRAG_DEG_PER_PX, z: 0 };
+}
+
+// Up and down tilt (x), Shift with left or right rolls (z). Plain left and right stay with the panel (y).
+export function keyAngles({ key, shiftKey = false, altKey = false, ctrlKey = false, metaKey = false }) {
+  if (altKey || ctrlKey || metaKey) return null; // browser and system shortcuts
+  if (key === 'ArrowUp') return { x: -KEY_STEP, y: 0, z: 0 };
+  if (key === 'ArrowDown') return { x: KEY_STEP, y: 0, z: 0 };
+  if (shiftKey && key === 'ArrowLeft') return { x: 0, y: 0, z: KEY_STEP };
+  if (shiftKey && key === 'ArrowRight') return { x: 0, y: 0, z: -KEY_STEP };
+  return null;
+}

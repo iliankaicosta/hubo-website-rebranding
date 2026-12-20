@@ -20,7 +20,13 @@ function attachWebglRoom(win, search, roomPanel) {
   if (!wantsWebglRoom({ search, hasWebgl, reducedMotion })) return;
   import('./room-webgl.js')
     .then(({ createWebglRoom }) => roomPanel.attachView(createWebglRoom(roomPanel.stage)))
-    .catch(() => roomPanel.stage.querySelector('.room-webgl')?.remove());
+    .catch(() => {
+      // Back to the CSS room: remove what the WebGL room added and give the stage its own label again.
+      const { stage } = roomPanel;
+      stage.querySelectorAll('.room-webgl, .room-axes').forEach((node) => node.remove());
+      stage.removeAttribute('data-view');
+      stage.setAttribute('aria-label', 'Draai de kamer met de pijltoetsen of sleep');
+    });
 }
 const OTHER_OPTION = 'Iets anders';
 const HERRINGBONE_OPTION = 'Schuin, in een visgraatpatroon'; // fixed option of the laying pattern question
