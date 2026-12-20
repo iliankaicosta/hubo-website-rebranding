@@ -1471,6 +1471,11 @@ body.has-dialog { overflow: hidden; }
 
 /* Spike for the realistic room (?kamer=3d): the WebGL canvas replaces the CSS room. */
 .room-stage[data-view="webgl"] .room-world, .room-stage[data-view="webgl"] .room-drawing { display: none; }
+/* While the 3D room loads, the CSS room stays hidden (no flash of the old design) and a calm message shows. */
+.room-stage[data-view="loading"] .room-world, .room-stage[data-view="loading"] .room-drawing, .room-stage[data-view="loading"] .room-turns { display: none; }
+.room-stage[data-view="loading"]::after { content: "Je kamer wordt geladen…"; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; color: var(--color-blue); animation: room-loading 1.2s ease-in-out infinite alternate; }
+@keyframes room-loading { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .room-stage[data-view="loading"]::after { animation: none; } }
 .room-webgl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 /* Tilt, zoom and reset buttons of the WebGL room: a column on the right, a row at the top on phones. */
 .room-axes { position: absolute; z-index: 2; right: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; padding: 4px; background: var(--color-white); border-radius: 8px; box-shadow: 0 1px 4px color-mix(in srgb, var(--color-black) 12%, transparent); }

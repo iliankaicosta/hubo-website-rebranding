@@ -33,11 +33,15 @@ function attachWebglRoom(win, search, roomPanel, panelHost) {
   const hasWebgl = () => Boolean(win.WebGLRenderingContext && win.document.createElement('canvas').getContext?.('webgl2'));
   const reducedMotion = Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   if (!wantsWebglRoom({ search, hasWebgl, reducedMotion })) return;
+  // Hide the CSS room at once and show a loading state, so the old design never flashes (feedback 20 dec).
+  roomPanel.stage.setAttribute('data-view', 'loading');
+  roomPanel.stage.setAttribute('aria-busy', 'true');
   import('./room-webgl.js')
     .then(({ createWebglRoom }) => {
       const room = createWebglRoom(roomPanel.stage, { panelHost });
       keepOnly(room); // remembered, so the next start can clean it up
       roomPanel.attachView(room);
+      roomPanel.stage.removeAttribute('aria-busy');
     })
     .catch(() => {
       // Back to the CSS room: remove what the WebGL room added and give the stage its own label again.
@@ -46,6 +50,7 @@ function attachWebglRoom(win, search, roomPanel, panelHost) {
       panelHost.replaceChildren();
       panelHost.hidden = true;
       stage.removeAttribute('data-view');
+      stage.removeAttribute('aria-busy');
       stage.setAttribute('aria-label', 'Draai de kamer met de pijltoetsen of sleep');
     });
 }
