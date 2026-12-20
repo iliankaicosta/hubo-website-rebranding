@@ -47,7 +47,7 @@ describe('the catalogue', () => {
     const { doc, panel, logic } = await setup();
     expect(button(doc, 'Voeg tv aan de muur toe')).toBeTruthy();
     panel.update(logic.addPiece([], 'tafel', ROOM), null);
-    expect(button(doc, 'Kies tafel met 4 stoelen')).toBeTruthy();
+    expect(button(doc, 'Kies tafel met stoelen')).toBeTruthy();
   });
   it('the group titles are headings, so screen readers can jump to them', async () => {
     const { doc } = await setup();

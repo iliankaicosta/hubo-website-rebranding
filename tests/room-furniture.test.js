@@ -11,15 +11,16 @@ const near = (a, b) => Math.abs(a - b) < 1e-9;
 describe('the catalogue', () => {
   // Feedback 20 dec: HUBO does not sell furniture. The pieces only help to picture the room, so no prices.
   it('has standard pieces in groups, with a name and a size in meters, and no prices', async () => {
-    const { CATALOG } = await load();
+    const { CATALOG, shapeOf } = await load();
     expect(CATALOG.length).toBeGreaterThanOrEqual(10);
     for (const p of CATALOG) {
       expect(p.name).toBeTruthy();
       expect(['Kasten', 'Wonen', 'Decoratie']).toContain(p.group);
       expect(['wall', 'freewall', 'floor']).toContain(p.mount);
-      expect(p.w).toBeGreaterThan(0);
-      expect(p.d).toBeGreaterThan(0);
-      expect(p.h).toBeGreaterThan(0);
+      const shape = shapeOf({ id: p.id });
+      expect(shape.w).toBeGreaterThan(0);
+      expect(shape.d).toBeGreaterThan(0);
+      expect(shape.h).toBeGreaterThan(0);
       expect(p.price).toBeUndefined();
     }
   });
@@ -252,7 +253,7 @@ describe('a rug, a plant, a table and a sofa: free on the floor', () => {
     const { door } = openings(ROOM);
     const x = ROOM.width / 2 - 0.3;
     expect(canStand([], { uid: 'a', id: 'plant', x, z: door.center, rot: 0 }, ROOM)).toBe(false);
-    expect(canStand([], { uid: 'a', id: 'tapijt', x: ROOM.width / 2 - 1.0, z: door.center, rot: 0 }, ROOM)).toBe(true);
+    expect(canStand([], { uid: 'a', id: 'tapijt', x: ROOM.width / 2 - 1.2, z: door.center, rot: 0 }, ROOM)).toBe(true);
   });
 });
 
@@ -265,5 +266,84 @@ describe('after the room gets smaller', () => {
     const kept = fitLayout(layout, smaller);
     expect(kept.length).toBeLessThan(layout.length);
     expect(kept.length).toBeGreaterThan(0);
+  });
+});
+
+// Feedback 20 dec (2): choose the wall, the size and the colour of a piece (in the option fan).
+describe('sizes and colours', () => {
+  it('every piece has at least two sizes; the starting size has the listed measures', async () => {
+    const { CATALOG, shapeOf } = await load();
+    for (const piece of CATALOG) {
+      expect(piece.sizes.length).toBeGreaterThanOrEqual(2);
+      const shape = shapeOf({ id: piece.id });
+      expect(shape.w).toBe(piece.sizes[piece.defaultSize].w);
+    }
+  });
+  it('a new piece gets its starting size and its first colour', async () => {
+    const { addPiece, pieceOf } = await load();
+    const [cabinet] = addPiece([], 'onderkast', ROOM);
+    expect(cabinet.size).toBe(pieceOf('onderkast').defaultSize);
+    expect(cabinet.color).toBe(pieceOf('onderkast').colors[0].id);
+  });
+  it('the tv comes in 43, 55 and 65 inch, and has no colour choice', async () => {
+    const { pieceOf } = await load();
+    expect(pieceOf('tv').sizes.map((s) => s.label)).toEqual(['43"', '55"', '65"']);
+    expect(pieceOf('tv').colors ?? []).toHaveLength(0);
+  });
+  it('a bigger tv is wider; when it does not fit there, it moves along the same wall', async () => {
+    const { addPiece, resize, shapeOf } = await load();
+    const layout = addPiece([], 'tv', ROOM);
+    const [big] = resize(layout, layout[0].uid, 2, ROOM);
+    expect(big.size).toBe(2);
+    expect(shapeOf(big).w).toBeGreaterThan(shapeOf(layout[0]).w);
+    expect(big.wall).toBe(layout[0].wall);
+  });
+  it('a table for 6 is longer than a table for 4', async () => {
+    const { pieceOf } = await load();
+    const labels = pieceOf('tafel').sizes.map((s) => s.label);
+    expect(labels).toContain('6 stoelen');
+    const four = pieceOf('tafel').sizes.find((s) => s.label === '4 stoelen');
+    const six = pieceOf('tafel').sizes.find((s) => s.label === '6 stoelen');
+    expect(six.w).toBeGreaterThan(four.w);
+  });
+  it('a size that fits nowhere leaves the layout as it was', async () => {
+    const { addPiece, resize } = await load();
+    const tiny = { width: 1.2, height: 2.6, depth: 1.2 };
+    const layout = addPiece([], 'tapijt', tiny) ?? [];
+    if (!layout.length) return;
+    expect(resize(layout, layout[0].uid, 2, tiny)).toBe(layout);
+  });
+  it('changes the colour; an unknown colour changes nothing', async () => {
+    const { addPiece, recolor, pieceOf } = await load();
+    const layout = addPiece([], 'zetel', ROOM);
+    const other = pieceOf('zetel').colors[1].id;
+    expect(recolor(layout, layout[0].uid, other)[0].color).toBe(other);
+    expect(recolor(layout, layout[0].uid, 'paars-met-stippen')).toBe(layout);
+  });
+});
+
+describe('choosing the wall', () => {
+  const LIVING = { width: 4, height: 3, depth: 3 };
+  it('puts the tv on the wall with the door, next to the door', async () => {
+    const { addPiece, moveToWall, openings, shapeOf } = await load();
+    const layout = addPiece([], 'tv', LIVING);
+    const [tv] = moveToWall(layout, layout[0].uid, 'right', LIVING);
+    expect(tv.wall).toBe('right');
+    const { door } = openings(LIVING);
+    const half = shapeOf(tv).w / 2;
+    const clear = tv.along - half >= door.center + door.width / 2 || tv.along + half <= door.center - door.width / 2;
+    expect(clear).toBe(true);
+  });
+  it('a cabinet can be sent to any wall with room', async () => {
+    const { addPiece, moveToWall } = await load();
+    const layout = addPiece([], 'onderkast', ROOM);
+    expect(moveToWall(layout, layout[0].uid, 'front', ROOM)[0].wall).toBe('front');
+  });
+  it('the wall it is already on, or a floor piece, changes nothing', async () => {
+    const { addPiece, moveToWall } = await load();
+    const cabinet = addPiece([], 'onderkast', ROOM);
+    expect(moveToWall(cabinet, cabinet[0].uid, 'back', ROOM)).toBe(cabinet);
+    const rug = addPiece([], 'tapijt', ROOM);
+    expect(moveToWall(rug, rug[0].uid, 'left', ROOM)).toBe(rug);
   });
 });

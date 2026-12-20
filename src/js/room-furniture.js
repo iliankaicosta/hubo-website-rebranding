@@ -7,20 +7,77 @@
 // - freewall: hangs anywhere on a wall (frames, a tv): as wall, plus "lift", the height of its bottom edge
 // - floor: stands anywhere on the floor (rug, plant, table, sofa): item { uid, id, x, z, rot } with rot in degrees
 
+// Colours to choose from (feedback 20 dec), product colours of the pieces, not brand colours.
+const CABINET = [
+  { id: 'wit', label: 'Wit', hex: '#f3f1ec' },
+  { id: 'eik', label: 'Eik', hex: '#b98d5e' },
+  { id: 'antraciet', label: 'Antraciet', hex: '#3d4045' },
+  { id: 'salie', label: 'Saliegroen', hex: '#9aab93' },
+];
+const FABRIC = [
+  { id: 'grijs', label: 'Grijs', hex: '#7d8590' },
+  { id: 'beige', label: 'Beige', hex: '#cbbba0' },
+  { id: 'blauw', label: 'Blauw', hex: '#3f5a7a' },
+  { id: 'groen', label: 'Groen', hex: '#5e7457' },
+];
+const RUG = [
+  { id: 'beige', label: 'Beige', hex: '#cdbfa8' },
+  { id: 'grijs', label: 'Grijs', hex: '#a7a9ab' },
+  { id: 'terracotta', label: 'Terracotta', hex: '#c4704f' },
+  { id: 'blauw', label: 'Blauw', hex: '#6b84a3' },
+];
+const WOOD = [
+  { id: 'eik', label: 'Eik', hex: '#b98d5e' },
+  { id: 'wit', label: 'Wit', hex: '#f3f1ec' },
+  { id: 'zwart', label: 'Zwart', hex: '#26272a' },
+];
+const FRAME = [
+  { id: 'zwart', label: 'Zwart', hex: '#26272a' },
+  { id: 'wit', label: 'Wit', hex: '#f3f1ec' },
+  { id: 'hout', label: 'Hout', hex: '#b98d5e' },
+];
+const POT = [
+  { id: 'wit', label: 'Wit', hex: '#f3f1ec' },
+  { id: 'terracotta', label: 'Terracotta', hex: '#c4704f' },
+  { id: 'zwart', label: 'Zwart', hex: '#26272a' },
+];
+const widths = (labels, list, rest) => list.map((w, i) => ({ label: labels[i], w, ...rest }));
+
+// Each piece: sizes to choose from (w, d, h in meters), the size it starts in, and optional colours.
 export const CATALOG = [
-  { id: 'onderkast', name: 'Onderkast', group: 'Kasten', mount: 'wall', w: 0.6, d: 0.6, h: 0.88, lift: 0 },
-  { id: 'hangkast', name: 'Hangkast', group: 'Kasten', mount: 'wall', w: 0.6, d: 0.35, h: 0.7, lift: 1.45 },
-  { id: 'wastafelkast', name: 'Wastafelkast met lavabo', group: 'Kasten', mount: 'wall', w: 0.8, d: 0.48, h: 0.55, lift: 0.3 },
-  { id: 'hogekast', name: 'Hoge kast', group: 'Kasten', mount: 'wall', w: 0.8, d: 0.6, h: 2.0, lift: 0 },
-  { id: 'tvmeubel', name: 'Tv-meubel', article: 'het', group: 'Wonen', mount: 'wall', w: 1.6, d: 0.4, h: 0.5, lift: 0 },
-  { id: 'tv', name: 'Tv aan de muur', group: 'Wonen', mount: 'freewall', w: 1.2, d: 0.06, h: 0.7, lift: 1.0 },
-  { id: 'zetel', name: 'Zetel', group: 'Wonen', mount: 'floor', w: 2.0, d: 0.9, h: 0.85, place: 'center', rot: 180 }, // faces the back wall
-  { id: 'tafel', name: 'Tafel met 4 stoelen', group: 'Wonen', mount: 'floor', w: 1.6, d: 1.5, h: 0.9, place: 'center' },
-  { id: 'tapijt', name: 'Tapijt', article: 'het', group: 'Wonen', mount: 'floor', w: 2.0, d: 1.4, h: 0.01, flat: true, place: 'center' },
-  { id: 'kader', name: 'Fotokader', article: 'het', group: 'Decoratie', mount: 'freewall', w: 0.5, d: 0.03, h: 0.4, lift: 1.4 },
-  { id: 'plant', name: 'Plant', group: 'Decoratie', mount: 'floor', w: 0.45, d: 0.45, h: 1.0, place: 'corner' },
+  { id: 'onderkast', name: 'Onderkast', group: 'Kasten', mount: 'wall', lift: 0, sizes: widths(['40 cm', '60 cm', '80 cm'], [0.4, 0.6, 0.8], { d: 0.6, h: 0.88 }), defaultSize: 1, colors: CABINET },
+  { id: 'hangkast', name: 'Hangkast', group: 'Kasten', mount: 'wall', lift: 1.45, sizes: widths(['40 cm', '60 cm', '80 cm'], [0.4, 0.6, 0.8], { d: 0.35, h: 0.7 }), defaultSize: 1, colors: CABINET },
+  { id: 'wastafelkast', name: 'Wastafelkast met lavabo', group: 'Kasten', mount: 'wall', lift: 0.3, sizes: widths(['60 cm', '80 cm', '100 cm'], [0.6, 0.8, 1.0], { d: 0.48, h: 0.55 }), defaultSize: 1, colors: CABINET },
+  { id: 'hogekast', name: 'Hoge kast', group: 'Kasten', mount: 'wall', lift: 0, sizes: widths(['60 cm', '80 cm', '100 cm'], [0.6, 0.8, 1.0], { d: 0.6, h: 2.0 }), defaultSize: 1, colors: CABINET },
+  { id: 'tvmeubel', name: 'Tv-meubel', article: 'het', group: 'Wonen', mount: 'wall', lift: 0, sizes: widths(['120 cm', '160 cm', '200 cm'], [1.2, 1.6, 2.0], { d: 0.4, h: 0.5 }), defaultSize: 1, colors: CABINET },
+  {
+    id: 'tv', name: 'Tv aan de muur', group: 'Wonen', mount: 'freewall', lift: 1.0, defaultSize: 1,
+    sizes: [{ label: '43"', w: 0.97, d: 0.06, h: 0.56 }, { label: '55"', w: 1.23, d: 0.06, h: 0.71 }, { label: '65"', w: 1.45, d: 0.06, h: 0.83 }],
+  },
+  { id: 'zetel', name: 'Zetel', group: 'Wonen', mount: 'floor', place: 'center', rot: 180, sizes: widths(['2-zits', '3-zits', '4-zits'], [1.6, 2.0, 2.4], { d: 0.9, h: 0.85 }), defaultSize: 1, colors: FABRIC }, // faces the back wall
+  { id: 'tafel', name: 'Tafel met stoelen', group: 'Wonen', mount: 'floor', place: 'center', sizes: widths(['2 stoelen', '4 stoelen', '6 stoelen'], [1.0, 1.6, 2.2], { d: 1.5, h: 0.9 }), defaultSize: 1, colors: WOOD },
+  {
+    id: 'tapijt', name: 'Tapijt', article: 'het', group: 'Wonen', mount: 'floor', flat: true, place: 'center', defaultSize: 1, colors: RUG,
+    sizes: [{ label: '120 × 170', w: 1.7, d: 1.2, h: 0.01 }, { label: '160 × 230', w: 2.3, d: 1.6, h: 0.01 }, { label: '200 × 290', w: 2.9, d: 2.0, h: 0.01 }],
+  },
+  {
+    id: 'kader', name: 'Fotokader', article: 'het', group: 'Decoratie', mount: 'freewall', lift: 1.4, defaultSize: 1, colors: FRAME,
+    sizes: [{ label: '30 × 40', w: 0.3, d: 0.03, h: 0.4 }, { label: '50 × 40', w: 0.5, d: 0.03, h: 0.4 }, { label: '70 × 50', w: 0.7, d: 0.03, h: 0.5 }],
+  },
+  {
+    id: 'plant', name: 'Plant', group: 'Decoratie', mount: 'floor', place: 'corner', defaultSize: 1, colors: POT,
+    sizes: [{ label: 'Klein', w: 0.3, d: 0.3, h: 0.6 }, { label: 'Middel', w: 0.45, d: 0.45, h: 1.0 }, { label: 'Groot', w: 0.6, d: 0.6, h: 1.6 }],
+  },
 ];
 export const pieceOf = (id) => CATALOG.find((p) => p.id === id);
+
+// The measures of an item: its piece in the size it has (or the size it starts in).
+export function shapeOf(item) {
+  const piece = pieceOf(item.id);
+  if (!piece) return null;
+  const size = piece.sizes[item.size ?? piece.defaultSize] ?? piece.sizes[piece.defaultSize];
+  return { ...piece, ...size };
+}
 
 // "Er is geen plaats meer voor het tapijt.": with the right article (de or het) for each piece.
 export function noRoomMessage(id) {
@@ -76,7 +133,7 @@ function centre(piece, wall, along, { width: W, depth: D }) {
 
 // The box a piece takes up: [min, max] on x, y and z.
 function boxOf(item, dims) {
-  const piece = pieceOf(item.id);
+  const piece = shapeOf(item);
   if (piece.mount === 'floor') {
     const [ex, ez] = floorSize(piece, item.rot ?? 0);
     return { x: [item.x - ex / 2, item.x + ex / 2], y: [0, piece.h], z: [item.z - ez / 2, item.z + ez / 2] };
@@ -104,7 +161,7 @@ const within = (v, [lo, hi]) => v >= lo - EPS && v <= hi + EPS;
 // Can this piece stand here: inside the room, under the ceiling, clear of the door, window and other pieces?
 // A rug is flat: other pieces stand on it, and it may lie where the door swings.
 export function canStand(layout, item, dims) {
-  const piece = pieceOf(item.id);
+  const piece = shapeOf(item);
   if (!piece) return false;
   if (piece.mount === 'floor') {
     const range = floorRange(piece, item.rot ?? 0, dims);
@@ -121,7 +178,7 @@ export function canStand(layout, item, dims) {
 }
 
 const placed = (item, dims) => {
-  const piece = pieceOf(item.id);
+  const piece = shapeOf(item);
   return piece.mount === 'floor' ? { ...item } : { ...item, ...centre(piece, item.wall, item.along, dims) };
 };
 
@@ -135,7 +192,7 @@ function spots(lo, hi) {
 
 // The first free spot on the given walls. Cabinets fill a wall from its corner; frames and a tv start in the middle.
 function firstFreeOnWall(layout, base, walls, dims) {
-  const piece = pieceOf(base.id);
+  const piece = shapeOf(base);
   for (const wall of walls) {
     const [lo, hi] = alongRange(piece, wall, dims);
     const list = piece.mount === 'freewall' ? spots(lo, hi).sort((a, b) => Math.abs(a) - Math.abs(b)) : spots(lo, hi);
@@ -152,7 +209,7 @@ const coarse = (lo, hi) => spots(lo, hi).filter((v, i, all) => i === 0 || i === 
 
 // The first free spot on the floor: from the middle outwards, or for a plant from the corners inwards.
 function firstFreeOnFloor(layout, base, dims) {
-  const piece = pieceOf(base.id);
+  const piece = shapeOf(base);
   const range = floorRange(piece, base.rot, dims);
   const candidates = [];
   for (const x of coarse(...range.x)) {
@@ -177,7 +234,7 @@ function nextUid(layout, id) {
 export function addPiece(layout, id, dims) {
   const piece = pieceOf(id);
   if (!piece) return null;
-  const base = { uid: nextUid(layout, id), id };
+  const base = { uid: nextUid(layout, id), id, size: piece.defaultSize, ...(piece.colors?.length ? { color: piece.colors[0].id } : {}) };
   let item;
   if (piece.mount === 'floor') item = firstFreeOnFloor(layout, { ...base, rot: piece.rot ?? 0 }, dims);
   else item = firstFreeOnWall(layout, piece.mount === 'freewall' ? { ...base, lift: piece.lift } : base, WALLS, dims);
@@ -198,7 +255,7 @@ function attempt(layout, item, changed, dims) {
 export function moveTo(layout, uid, { x, z }, dims) {
   const item = find(layout, uid);
   if (!item) return layout;
-  const piece = pieceOf(item.id);
+  const piece = shapeOf(item);
   if (piece.mount === 'floor') {
     const range = floorRange(piece, item.rot ?? 0, dims);
     return attempt(layout, item, { ...item, x: clamp(snap(x), ...range.x), z: clamp(snap(z), ...range.z) }, dims);
@@ -213,7 +270,7 @@ export function moveTo(layout, uid, { x, z }, dims) {
 // A frame or tv dragged over its own wall: to that spot and height, on the grid, under the ceiling.
 export function moveOnWall(layout, uid, { along, lift }, dims) {
   const item = find(layout, uid);
-  const piece = item && pieceOf(item.id);
+  const piece = item && shapeOf(item);
   if (!piece || !onWall(piece)) return layout;
   const changed = { ...item, along: clamp(snap(along), ...alongRange(piece, item.wall, dims)) };
   if (piece.mount === 'freewall') changed.lift = clamp(snap(lift), ...liftRange(piece, dims));
@@ -224,7 +281,7 @@ export function moveOnWall(layout, uid, { along, lift }, dims) {
 export function nudge(layout, uid, direction, dims) {
   const item = find(layout, uid);
   if (!item) return layout;
-  const piece = pieceOf(item.id);
+  const piece = shapeOf(item);
   const changed = piece.mount === 'floor' ? { ...item, x: mm(item.x + direction * NUDGE) } : { ...item, along: mm(item.along + direction * RIGHT_IS[item.wall] * NUDGE) };
   return attempt(layout, item, changed, dims);
 }
@@ -247,7 +304,7 @@ export function shift(layout, uid, direction, dims) {
 export function turn(layout, uid, dims) {
   const item = find(layout, uid);
   if (!item || pieceOf(item.id).mount !== 'floor') return layout;
-  const piece = pieceOf(item.id);
+  const piece = shapeOf(item);
   const rot = ((item.rot ?? 0) + 90) % 360;
   const range = floorRange(piece, rot, dims);
   return attempt(layout, item, { ...item, rot, x: clamp(item.x, ...range.x), z: clamp(item.z, ...range.z) }, dims);
@@ -263,13 +320,51 @@ export function nextWall(layout, uid, dims) {
   return moved ? replace(layout, uid, moved) : layout;
 }
 
+// To the first free spot on the chosen wall (frames and the tv keep their height). Floor pieces have no wall.
+export function moveToWall(layout, uid, wall, dims) {
+  const item = find(layout, uid);
+  if (!item || !onWall(pieceOf(item.id)) || item.wall === wall || !WALLS.includes(wall)) return layout;
+  const moved = firstFreeOnWall(layout, item, [wall], dims);
+  return moved ? replace(layout, uid, moved) : layout;
+}
+
+// Another size: at the same spot when it fits, otherwise at the first free spot on the same wall or floor.
+export function resize(layout, uid, size, dims) {
+  const item = find(layout, uid);
+  const piece = item && pieceOf(item.id);
+  if (!piece || !piece.sizes[size] || item.size === size) return layout;
+  const changed = { ...item, size };
+  const shape = shapeOf(changed);
+  if (shape.mount === 'floor') {
+    const range = floorRange(shape, changed.rot ?? 0, dims);
+    const there = { ...changed, x: clamp(item.x, ...range.x), z: clamp(item.z, ...range.z) };
+    if (canStand(layout, there, dims)) return replace(layout, uid, there);
+    const others = layout.filter((other) => other.uid !== uid);
+    const spot = firstFreeOnFloor(others, changed, dims);
+    return spot ? replace(layout, uid, spot) : layout;
+  }
+  const there = { ...changed, along: clamp(item.along, ...alongRange(shape, item.wall, dims)) };
+  if (shape.mount === 'freewall') there.lift = clamp(item.lift, ...liftRange(shape, dims));
+  if (canStand(layout, there, dims)) return replace(layout, uid, placed(there, dims));
+  const moved = firstFreeOnWall(layout, there, [item.wall], dims);
+  return moved ? replace(layout, uid, moved) : layout;
+}
+
+// Another colour from the piece's own list; anything else changes nothing.
+export function recolor(layout, uid, color) {
+  const item = find(layout, uid);
+  const piece = item && pieceOf(item.id);
+  if (!piece?.colors?.some((c) => c.id === color) || item.color === color) return layout;
+  return replace(layout, uid, { ...item, color });
+}
+
 export const removePiece = (layout, uid) => layout.filter((item) => item.uid !== uid);
 
 // After the room changes size: keep, in order, the pieces that still fit, at their new place.
 export function fitLayout(layout, dims) {
   const kept = [];
   for (const item of layout) {
-    const piece = pieceOf(item.id);
+    const piece = shapeOf(item);
     if (!piece) continue;
     let moved;
     if (piece.mount === 'floor') {

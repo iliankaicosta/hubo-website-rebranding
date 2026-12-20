@@ -14,6 +14,15 @@ const TOTAL_STEPS = 4;
 
 // Spike for the realistic room: with ?kamer=3d the room is drawn with three.js, loaded only then.
 // Without WebGL, with reduced motion or when loading fails, the CSS room simply stays.
+// The address after a profile switch: resume that profile's job, and keep the 3D room on when it was on.
+export function resumeQuery(project, search) {
+  const params = new URLSearchParams();
+  if (project) params.set('hervat', project);
+  if (new URLSearchParams(search).get('kamer') === '3d') params.set('kamer', '3d');
+  const text = params.toString();
+  return text ? `?${text}` : '';
+}
+
 // The furniture part goes into panelHost, a fixed place in the right-hand panel.
 function attachWebglRoom(win, search, roomPanel, panelHost) {
   const hasWebgl = () => Boolean(win.WebGLRenderingContext && win.document.createElement('canvas').getContext?.('webgl2'));
@@ -701,7 +710,7 @@ export function initPlanner({ document, data, search = '', container }) {
     }
     let draft = null;
     try { draft = loadDraft(win.localStorage); } catch { /* storage blocked: start fresh */ }
-    const query = draft ? `?hervat=${draft.project}` : '';
+    const query = resumeQuery(draft?.project ?? null, search);
     const hash = `#stap-${draft ? draft.step : 1}`;
     win.history.replaceState(null, '', (container ? win.location.search : win.location.pathname + query) + hash);
     initPlanner({ document, data, search: query, container });
