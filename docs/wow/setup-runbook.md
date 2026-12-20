@@ -25,7 +25,7 @@ code --version
 ### A3. Git-identiteit en GitHub-login
 ```bash
 git config --global user.name "Ilian Costa";
-git config --global user.email "ilian.kai.costa@gmail.com";
+git config --global user.email "jouw-e-mailadres@voorbeeld.be";
 git config --global init.defaultBranch main;
 gh auth login;
 gh auth status
