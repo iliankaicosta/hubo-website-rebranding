@@ -1,9 +1,10 @@
-// The furniture panel of the realistic room (plan-3d-kamer.md, step 3): add pieces from a small catalogue,
-// see what is in the room with the total, and move the chosen piece with buttons. The buttons also make
-// everything possible without dragging (keyboard, screen readers).
-import { CATALOG, pieceOf, totalPrice } from './room-furniture.js';
+// The furniture part of the realistic room (plan-3d-kamer.md, step 3). It sits in the right-hand planner
+// panel, so it never covers the room (feedback 20 dec). Add standard pieces by group, see what is in the room,
+// and move the chosen piece with buttons that fit how it is placed. The buttons also make everything possible
+// without dragging (keyboard, screen readers). No prices: HUBO does not sell furniture.
+import { CATALOG, pieceOf } from './room-furniture.js';
 
-const euro = (amount) => `€ ${amount.toLocaleString('nl-BE')}`;
+const GROUPS = ['Kasten', 'Wonen', 'Decoratie'];
 let panels = 0;
 
 function el(document, tag, props = {}, ...children) {
@@ -12,11 +13,12 @@ function el(document, tag, props = {}, ...children) {
   return node;
 }
 
-export function createFurniturePanel(document, { onAdd, onSelect, onNudge, onNextWall, onRemove }) {
+export function createFurniturePanel(document, { onAdd, onSelect, onNudge, onRaise, onShift, onTurn, onNextWall, onRemove }) {
   panels += 1;
   const bodyId = `furniture-panel-${panels}`;
-  const element = el(document, 'div', { className: 'room-furniture' });
-  const toggle = el(document, 'button', { type: 'button', className: 'furniture-toggle', textContent: 'Meubels' });
+  // The toggle names this part; a second label on the section would be read out twice.
+  const element = el(document, 'section', { className: 'room-furniture' });
+  const toggle = el(document, 'button', { type: 'button', className: 'furniture-toggle' }, el(document, 'span', { textContent: 'Meubels in je kamer' }), el(document, 'span', { className: 'furniture-hint', textContent: 'Zie hoe je ruimte er echt uitziet' }));
   toggle.setAttribute('aria-expanded', 'false');
   toggle.setAttribute('aria-controls', bodyId);
   const body = el(document, 'div', { id: bodyId, className: 'furniture-body', hidden: true });
@@ -25,21 +27,29 @@ export function createFurniturePanel(document, { onAdd, onSelect, onNudge, onNex
     toggle.setAttribute('aria-expanded', String(!body.hidden));
   });
 
-  const catalog = el(document, 'ul', { className: 'furniture-catalog' });
-  for (const piece of CATALOG) {
-    const add = el(document, 'button', { type: 'button', className: 'furniture-add' }, el(document, 'span', { textContent: piece.name }), el(document, 'span', { className: 'furniture-price', textContent: euro(piece.price) }));
-    add.setAttribute('aria-label', `Voeg ${piece.name} toe, ${piece.price} euro`);
-    add.dataset.key = `add-${piece.id}`;
-    add.addEventListener('click', () => onAdd(piece.id));
-    catalog.append(el(document, 'li', {}, add));
+  const catalog = el(document, 'div', { className: 'furniture-catalog' });
+  for (const group of GROUPS) {
+    const list = el(document, 'ul');
+    for (const piece of CATALOG.filter((p) => p.group === group)) {
+      const add = el(document, 'button', { type: 'button', className: 'furniture-add', textContent: piece.name });
+      add.setAttribute('aria-label', `Voeg ${piece.name.toLowerCase()} toe`);
+      add.dataset.key = `add-${piece.id}`;
+      add.addEventListener('click', () => onAdd(piece.id));
+      list.append(el(document, 'li', {}, add));
+    }
+    catalog.append(el(document, 'h3', { className: 'furniture-group-title', textContent: group }), list);
   }
 
-  const placedTitle = el(document, 'p', { className: 'furniture-title', textContent: 'In je kamer' });
   const placed = el(document, 'div', { className: 'furniture-placed' });
-  const total = el(document, 'p', { className: 'furniture-total' });
   const status = el(document, 'p', { className: 'furniture-status' });
   status.setAttribute('role', 'status');
-  body.append(el(document, 'p', { className: 'furniture-title', textContent: 'Voeg toe' }), catalog, placedTitle, placed, total, status);
+  body.append(
+    el(document, 'p', { className: 'furniture-intro', textContent: 'Zet meubels in je kamer om je klus beter voor te stellen. Sleep ze in de kamer of gebruik de knoppen.' }),
+    catalog,
+    el(document, 'h3', { className: 'furniture-title', textContent: 'In je kamer' }),
+    placed,
+    status
+  );
   element.append(toggle, body);
 
   const action = (label, key, onClick) => {
@@ -48,6 +58,17 @@ export function createFurniturePanel(document, { onAdd, onSelect, onNudge, onNex
     button.addEventListener('click', onClick);
     return button;
   };
+  // The buttons for the chosen piece, by how it is placed.
+  function actionsFor(item) {
+    const { mount } = pieceOf(item.id);
+    const uid = item.uid;
+    const list = [action('Schuif naar links', 'left', () => onNudge(uid, -1)), action('Schuif naar rechts', 'right', () => onNudge(uid, 1))];
+    if (mount === 'freewall') list.push(action('Hoger', 'up', () => onRaise(uid, 1)), action('Lager', 'down', () => onRaise(uid, -1)));
+    if (mount === 'floor') list.push(action('Naar achter', 'back', () => onShift(uid, -1)), action('Naar voor', 'front', () => onShift(uid, 1)), action('Draai', 'turn', () => onTurn(uid)));
+    else list.push(action('Andere muur', 'wall', () => onNextWall(uid)));
+    list.push(action('Verwijder', 'remove', () => onRemove(uid)));
+    return list;
+  }
 
   // Rebuilds the list; the button that had focus gets it back, so keyboard users keep their place.
   function update(layout, selectedUid, message = '') {
@@ -60,31 +81,18 @@ export function createFurniturePanel(document, { onAdd, onSelect, onNudge, onNex
       for (const item of layout) {
         const piece = pieceOf(item.id);
         const choose = el(document, 'button', { type: 'button', className: 'furniture-item', textContent: piece.name });
-        choose.setAttribute('aria-label', `Kies ${piece.name}`);
+        choose.setAttribute('aria-label', `Kies ${piece.name.toLowerCase()}`);
         choose.setAttribute('aria-pressed', String(item.uid === selectedUid));
         choose.dataset.key = `item-${item.uid}`;
         choose.addEventListener('click', () => onSelect(item.uid));
         const row = el(document, 'li', {}, choose);
-        if (item.uid === selectedUid) {
-          row.append(
-            el(
-              document,
-              'div',
-              { className: 'furniture-actions' },
-              action('Schuif naar links', 'left', () => onNudge(item.uid, -1)),
-              action('Schuif naar rechts', 'right', () => onNudge(item.uid, 1)),
-              action('Andere muur', 'wall', () => onNextWall(item.uid)),
-              action('Verwijder', 'remove', () => onRemove(item.uid))
-            )
-          );
-        }
+        if (item.uid === selectedUid) row.append(el(document, 'div', { className: 'furniture-actions' }, ...actionsFor(item)));
         list.append(row);
       }
       placed.append(list);
     }
-    total.textContent = `Totaal: ${euro(totalPrice(layout))} (voorbeeldprijzen)`;
     status.textContent = message;
-    // When the focused button is gone (a removed piece), focus goes back to the "Meubels" button.
+    // When the focused button is gone (a removed piece), focus goes back to the toggle button.
     if (focused) (element.querySelector(`[data-key="${focused}"]`) ?? toggle).focus();
   }
   update([], null);

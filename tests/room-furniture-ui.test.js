@@ -1,5 +1,6 @@
-// Plan 3D room, step 3: the furniture panel. Add pieces from a small catalogue, see what is in the room with
-// the total price, and move, change wall or remove the chosen piece with buttons (also for the keyboard).
+// Plan 3D room, step 3: the furniture panel, in the right-hand planner panel (feedback 20 dec, so it never
+// covers the room). Add standard pieces by group, see what is in the room, and move the chosen piece with
+// buttons that fit how it is placed (also for the keyboard). No prices: HUBO does not sell furniture.
 import { describe, it, expect, vi } from 'vitest';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
@@ -11,15 +12,17 @@ async function setup() {
   const { window } = new JSDOM('<!doctype html><body></body>');
   const { createFurniturePanel } = await import(/* @vite-ignore */ resolve(root, 'src/js/room-furniture-ui.js'));
   const logic = await import(/* @vite-ignore */ resolve(root, 'src/js/room-furniture.js'));
-  const calls = { onAdd: vi.fn(), onSelect: vi.fn(), onNudge: vi.fn(), onNextWall: vi.fn(), onRemove: vi.fn() };
+  const names = ['onAdd', 'onSelect', 'onNudge', 'onRaise', 'onShift', 'onTurn', 'onNextWall', 'onRemove'];
+  const calls = Object.fromEntries(names.map((n) => [n, vi.fn()]));
   const panel = createFurniturePanel(window.document, calls);
   window.document.body.append(panel.element);
   return { window, panel, calls, logic, doc: window.document };
 }
 const button = (doc, name) => [...doc.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') || b.textContent).includes(name));
+const buttonLabels = (doc) => [...doc.querySelectorAll('.furniture-actions button')].map((b) => b.textContent);
 
 describe('opening the panel', () => {
-  it('has a "Meubels" button that opens and closes the panel', async () => {
+  it('has a button that opens and closes the furniture part', async () => {
     const { doc } = await setup();
     const toggle = button(doc, 'Meubels');
     const body = doc.getElementById(toggle.getAttribute('aria-controls'));
@@ -28,21 +31,32 @@ describe('opening the panel', () => {
     toggle.click();
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(body.hidden).toBe(false);
-    toggle.click();
-    expect(body.hidden).toBe(true);
   });
 });
 
 describe('the catalogue', () => {
-  it('shows each piece with its price and adds it on a click', async () => {
+  it('shows the pieces in groups and adds one on a click', async () => {
     const { doc, calls, logic } = await setup();
-    for (const piece of logic.CATALOG) {
-      const add = button(doc, `Voeg ${piece.name} toe`);
-      expect(add).toBeTruthy();
-      expect(add.textContent).toContain(String(piece.price));
-    }
-    button(doc, 'Voeg Hangkast 60 cm toe').click();
-    expect(calls.onAdd).toHaveBeenCalledWith('hangkast');
+    const titles = [...doc.querySelectorAll('.furniture-group-title')].map((t) => t.textContent);
+    expect(titles).toEqual(['Kasten', 'Wonen', 'Decoratie']);
+    for (const piece of logic.CATALOG) expect(button(doc, `Voeg ${piece.name.toLowerCase()} toe`)).toBeTruthy();
+    button(doc, 'Voeg fotokader toe').click();
+    expect(calls.onAdd).toHaveBeenCalledWith('kader');
+  });
+  it('button labels read as one sentence: no capital in the middle', async () => {
+    const { doc, panel, logic } = await setup();
+    expect(button(doc, 'Voeg tv aan de muur toe')).toBeTruthy();
+    panel.update(logic.addPiece([], 'tafel', ROOM), null);
+    expect(button(doc, 'Kies tafel met 4 stoelen')).toBeTruthy();
+  });
+  it('the group titles are headings, so screen readers can jump to them', async () => {
+    const { doc } = await setup();
+    expect([...doc.querySelectorAll('h3.furniture-group-title')].map((h) => h.textContent)).toEqual(['Kasten', 'Wonen', 'Decoratie']);
+  });
+  it('shows no prices and no total', async () => {
+    const { panel, doc, logic } = await setup();
+    panel.update(logic.addPiece([], 'onderkast', ROOM), null);
+    expect(doc.body.textContent).not.toMatch(/€|euro|totaal/i);
   });
 });
 
@@ -52,36 +66,13 @@ describe('what is in the room', () => {
     panel.update([], null);
     expect(doc.body.textContent).toContain('Nog geen meubels');
   });
-  it('lists the pieces and the total in example prices', async () => {
-    const { panel, doc, logic } = await setup();
-    const layout = logic.addPiece(logic.addPiece([], 'onderkast', ROOM), 'wastafelkast', ROOM);
-    panel.update(layout, null);
-    const items = doc.querySelectorAll('.furniture-placed li');
-    expect(items).toHaveLength(2);
-    expect(doc.querySelector('.furniture-total').textContent).toContain(String(logic.totalPrice(layout)));
-    expect(doc.querySelector('.furniture-total').textContent.toLowerCase()).toContain('voorbeeldprijzen');
-  });
-  it('choosing a piece in the list selects it', async () => {
+  it('lists the pieces; choosing one selects it', async () => {
     const { panel, doc, calls, logic } = await setup();
-    const layout = logic.addPiece([], 'onderkast', ROOM);
+    const layout = logic.addPiece(logic.addPiece([], 'onderkast', ROOM), 'tapijt', ROOM);
     panel.update(layout, null);
-    button(doc, 'Kies Onderkast 60 cm').click();
-    expect(calls.onSelect).toHaveBeenCalledWith(layout[0].uid);
-  });
-  it('the chosen piece gets buttons to move it, change wall and remove it', async () => {
-    const { panel, doc, calls, logic } = await setup();
-    const layout = logic.addPiece([], 'onderkast', ROOM);
-    const { uid } = layout[0];
-    panel.update(layout, uid);
-    expect(button(doc, 'Kies Onderkast 60 cm').getAttribute('aria-pressed')).toBe('true');
-    button(doc, 'Schuif naar links').click();
-    expect(calls.onNudge).toHaveBeenCalledWith(uid, -1);
-    button(doc, 'Schuif naar rechts').click();
-    expect(calls.onNudge).toHaveBeenCalledWith(uid, 1);
-    button(doc, 'Andere muur').click();
-    expect(calls.onNextWall).toHaveBeenCalledWith(uid);
-    button(doc, 'Verwijder').click();
-    expect(calls.onRemove).toHaveBeenCalledWith(uid);
+    expect(doc.querySelectorAll('.furniture-placed li')).toHaveLength(2);
+    button(doc, 'Kies tapijt').click();
+    expect(calls.onSelect).toHaveBeenCalledWith(layout[1].uid);
   });
   it('without a chosen piece there are no move buttons', async () => {
     const { panel, doc, logic } = await setup();
@@ -90,11 +81,51 @@ describe('what is in the room', () => {
   });
 });
 
+describe('buttons that fit how a piece is placed', () => {
+  it('a cabinet against a wall: left, right, other wall, remove', async () => {
+    const { panel, doc, calls, logic } = await setup();
+    const layout = logic.addPiece([], 'onderkast', ROOM);
+    const { uid } = layout[0];
+    panel.update(layout, uid);
+    expect(button(doc, 'Kies onderkast').getAttribute('aria-pressed')).toBe('true');
+    expect(buttonLabels(doc)).toEqual(['Schuif naar links', 'Schuif naar rechts', 'Andere muur', 'Verwijder']);
+    button(doc, 'Schuif naar links').click();
+    expect(calls.onNudge).toHaveBeenCalledWith(uid, -1);
+    button(doc, 'Andere muur').click();
+    expect(calls.onNextWall).toHaveBeenCalledWith(uid);
+    button(doc, 'Verwijder').click();
+    expect(calls.onRemove).toHaveBeenCalledWith(uid);
+  });
+  it('a frame on the wall: also higher and lower', async () => {
+    const { panel, doc, calls, logic } = await setup();
+    const layout = logic.addPiece([], 'kader', ROOM);
+    const { uid } = layout[0];
+    panel.update(layout, uid);
+    expect(buttonLabels(doc)).toEqual(['Schuif naar links', 'Schuif naar rechts', 'Hoger', 'Lager', 'Andere muur', 'Verwijder']);
+    button(doc, 'Hoger').click();
+    expect(calls.onRaise).toHaveBeenCalledWith(uid, 1);
+    button(doc, 'Lager').click();
+    expect(calls.onRaise).toHaveBeenCalledWith(uid, -1);
+  });
+  it('a table on the floor: left, right, to the back, to the front, turn, remove', async () => {
+    const { panel, doc, calls, logic } = await setup();
+    const layout = logic.addPiece([], 'tafel', ROOM);
+    const { uid } = layout[0];
+    panel.update(layout, uid);
+    expect(buttonLabels(doc)).toEqual(['Schuif naar links', 'Schuif naar rechts', 'Naar achter', 'Naar voor', 'Draai', 'Verwijder']);
+    button(doc, 'Naar achter').click();
+    expect(calls.onShift).toHaveBeenCalledWith(uid, -1);
+    button(doc, 'Naar voor').click();
+    expect(calls.onShift).toHaveBeenCalledWith(uid, 1);
+    button(doc, 'Draai').click();
+    expect(calls.onTurn).toHaveBeenCalledWith(uid);
+  });
+});
+
 describe('messages', () => {
   it('tells what happened in a live region, e.g. when a piece does not fit', async () => {
     const { panel, doc } = await setup();
     panel.update([], null, 'Er is geen plaats meer voor de hoge kast.');
-    const status = doc.querySelector('[role="status"]');
-    expect(status.textContent).toBe('Er is geen plaats meer voor de hoge kast.');
+    expect(doc.querySelector('[role="status"]').textContent).toBe('Er is geen plaats meer voor de hoge kast.');
   });
 });

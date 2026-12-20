@@ -3,7 +3,7 @@
 // Not tested in jsdom (no WebGL): checked in the browser on desktop and at 375 px.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { pieceOf, openings, addPiece, moveTo, nudge, nextWall, removePiece, fitLayout } from './room-furniture.js';
+import { pieceOf, noRoomMessage, openings, addPiece, moveTo, moveOnWall, nudge, raise, shift, turn, nextWall, removePiece, fitLayout } from './room-furniture.js';
 import { createFurniturePanel } from './room-furniture-ui.js';
 import { roomDimensions, surfacesFor, plankRects, hiddenFaces, dragAngles, keyAngles, orientation, clampTilt, clampZoom, START_ZOOM, ZOOM_STEP, swipeZoomFactor, wheelZoomFactor, keyZoomFactor } from './room-scene.js';
 
@@ -187,6 +187,31 @@ function plainFloorTextures(document) {
   return { map, bump, bumpScale: 0.6, roughness: 0.7 };
 }
 
+// A simple landscape for the photo frames: sky, hills and a sun.
+function pictureTexture(document) {
+  return canvasTexture(document, 256, (ctx, size) => {
+    const sky = ctx.createLinearGradient(0, 0, 0, size);
+    sky.addColorStop(0, '#9cc3dd');
+    sky.addColorStop(1, '#e8d9bd');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#f3c76b';
+    ctx.beginPath();
+    ctx.arc(size * 0.72, size * 0.32, size * 0.09, 0, Math.PI * 2);
+    ctx.fill();
+    for (const [colour, top] of [['#7f9a6f', 0.62], ['#5d7a55', 0.74]]) {
+      ctx.fillStyle = colour;
+      ctx.beginPath();
+      ctx.moveTo(0, size);
+      ctx.lineTo(0, size * top);
+      ctx.quadraticCurveTo(size * 0.35, size * (top - 0.18), size * 0.6, size * top);
+      ctx.quadraticCurveTo(size * 0.8, size * (top + 0.08), size, size * (top - 0.04));
+      ctx.lineTo(size, size);
+      ctx.fill();
+    }
+  });
+}
+
 function box(w, h, d, material) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
   mesh.castShadow = true;
@@ -209,7 +234,8 @@ function iconButton(document, label, path, onClick) {
   return button;
 }
 
-export function createWebglRoom(stage) {
+// panelHost: where the furniture part goes, a fixed place in the right-hand planner panel (feedback 20 dec).
+export function createWebglRoom(stage, { panelHost = null } = {}) {
   const document = stage.ownerDocument;
   const win = document.defaultView;
   const canvas = Object.assign(document.createElement('canvas'), { className: 'room-webgl' });
@@ -476,6 +502,13 @@ export function createWebglRoom(stage) {
     groove: new THREE.MeshStandardMaterial({ color: 0x8c877f, roughness: 0.8 }),
     outline: new THREE.LineBasicMaterial({ color: blue }),
     ghost: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, transparent: true, opacity: 0.22, depthWrite: false }),
+    fabric: new THREE.MeshStandardMaterial({ color: 0x7d8590, roughness: 0.95 }),
+    black: new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: 0.4 }),
+    screen: new THREE.MeshStandardMaterial({ color: 0x0b0f14, roughness: 0.15, metalness: 0.2 }),
+    rug: new THREE.MeshStandardMaterial({ color: 0xa8957a, roughness: 1 }),
+    rugInner: new THREE.MeshStandardMaterial({ color: 0xcdbfa8, roughness: 1 }),
+    paper: new THREE.MeshStandardMaterial({ color: 0xfbfaf7, roughness: 0.9 }),
+    picture: new THREE.MeshStandardMaterial({ roughness: 0.7, map: pictureTexture(document) }),
   };
   const furniture = new THREE.Group();
   room.add(furniture);
@@ -515,14 +548,54 @@ export function createWebglRoom(stage) {
       bowl.scale.set(1, 1, 0.7);
       add(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.16, 16), furnitureMaterials.chrome), 0, h + 0.08, -d / 2 + 0.07);
       add(box(0.025, 0.025, 0.12, furnitureMaterials.chrome), 0, h + 0.15, -d / 2 + 0.12);
-    } else {
+    } else if (piece.id === 'hogekast') {
       add(box(w, h, d - 0.02, materials.white), 0, h / 2, -0.01);
       for (const x of [-w / 4, w / 4]) add(box(w / 2 - 0.006, h - 0.02, 0.02, materials.wood), x, h / 2, d / 2 - 0.01);
       handleBar(-0.04, h / 2, true);
       handleBar(0.04, h / 2, true);
+    } else if (piece.id === 'tvmeubel') {
+      add(box(w, h - 0.06, d, materials.wood), 0, 0.06 + (h - 0.06) / 2, 0);
+      for (const x of [-w / 2 + 0.05, w / 2 - 0.05]) add(box(0.04, 0.06, d - 0.06, materials.black), x, 0.03, 0);
+      for (const x of [-w / 6, w / 6]) add(box(0.004, h - 0.12, 0.004, furnitureMaterials.groove), x, 0.06 + (h - 0.06) / 2, d / 2 + 0.001);
+    } else if (piece.id === 'tv') {
+      add(box(w, h, d, furnitureMaterials.black), 0, h / 2, 0);
+      add(box(w - 0.03, h - 0.03, 0.004, furnitureMaterials.screen), 0, h / 2, d / 2 + 0.002);
+    } else if (piece.id === 'zetel') {
+      add(box(w, 0.25, d, furnitureMaterials.fabric), 0, 0.18, 0);
+      for (const x of [-w / 4 + 0.05, w / 4 - 0.05]) add(box(w / 2 - 0.24, 0.14, d - 0.25, furnitureMaterials.fabric), x, 0.37, 0.08);
+      add(box(w, 0.5, 0.22, furnitureMaterials.fabric), 0, 0.55, -d / 2 + 0.11);
+      for (const x of [-w / 2 + 0.09, w / 2 - 0.09]) add(box(0.18, 0.62, d, furnitureMaterials.fabric), x, 0.31, 0);
+      for (const x of [-w / 2 + 0.1, w / 2 - 0.1]) for (const z of [-d / 2 + 0.1, d / 2 - 0.1]) add(box(0.04, 0.06, 0.04, furnitureMaterials.black), x, 0.03, z);
+    } else if (piece.id === 'tafel') {
+      // A table with two chairs on each long side; the footprint includes the chairs.
+      const [tw, td, th] = [w - 0.2, 0.85, 0.75];
+      add(box(tw, 0.04, td, materials.wood), 0, th - 0.02, 0);
+      for (const x of [-tw / 2 + 0.06, tw / 2 - 0.06]) for (const z of [-td / 2 + 0.06, td / 2 - 0.06]) add(box(0.05, th - 0.04, 0.05, materials.wood), x, (th - 0.04) / 2, z);
+      for (const side of [-1, 1]) {
+        for (const x of [-tw / 4, tw / 4]) {
+          const z = side * (td / 2 + 0.12);
+          add(box(0.42, 0.04, 0.42, materials.white), x, 0.45, z);
+          add(box(0.42, 0.42, 0.03, materials.white), x, 0.68, z + side * 0.2);
+          for (const lx of [-0.18, 0.18]) for (const lz of [-0.18, 0.18]) add(box(0.025, 0.43, 0.025, furnitureMaterials.black), x + lx, 0.215, z + lz);
+        }
+      }
+    } else if (piece.id === 'tapijt') {
+      add(box(w, 0.008, d, furnitureMaterials.rug), 0, 0.004, 0);
+      add(box(w - 0.16, 0.002, d - 0.16, furnitureMaterials.rugInner), 0, 0.009, 0);
+    } else if (piece.id === 'kader') {
+      add(box(w, h, d, furnitureMaterials.black), 0, h / 2, 0);
+      add(box(w - 0.03, h - 0.03, 0.004, furnitureMaterials.paper), 0, h / 2, d / 2 + 0.002);
+      const picture = add(new THREE.Mesh(new THREE.PlaneGeometry(w - 0.13, h - 0.13), furnitureMaterials.picture), 0, h / 2, d / 2 + 0.005);
+      picture.receiveShadow = true;
+    } else if (piece.id === 'plant') {
+      add(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.36, 32), materials.pot), 0, 0.18, 0);
+      for (const [x, y, z, r] of [[0, 0.62, 0, 0.24], [-0.09, 0.8, 0.05, 0.16], [0.1, 0.86, -0.04, 0.14]]) add(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), materials.leaf), x, y, z);
     }
+    // Everything casts and gets shadows, except the flat rug, which only gets them.
     group.traverse((mesh) => {
-      if (mesh.isMesh) mesh.castShadow = mesh.receiveShadow = true;
+      if (!mesh.isMesh) return;
+      mesh.receiveShadow = true;
+      mesh.castShadow = piece.id !== 'tapijt';
     });
     return group;
   }
@@ -535,8 +608,13 @@ export function createWebglRoom(stage) {
     for (const item of layout) {
       const piece = pieceOf(item.id);
       const group = pieceMesh(piece);
-      group.position.set(item.x, piece.lift, item.z);
-      group.rotation.y = WALL_TURN[item.wall];
+      if (piece.mount === 'floor') {
+        group.position.set(item.x, 0, item.z);
+        group.rotation.y = (item.rot ?? 0) * DEG;
+      } else {
+        group.position.set(item.x, piece.mount === 'freewall' ? item.lift : piece.lift, item.z);
+        group.rotation.y = WALL_TURN[item.wall];
+      }
       Object.assign(group.userData, { uid: item.uid, wall: item.wall });
       if (item.uid === selected) {
         // A blue outline around the chosen piece.
@@ -553,13 +631,25 @@ export function createWebglRoom(stage) {
   const panel = createFurniturePanel(document, {
     onAdd(id) {
       const next = addPiece(layout, id, dims);
-      if (!next) return setLayout(layout, selected, `Er is geen plaats meer voor de ${pieceOf(id).name.toLowerCase()}.`);
+      if (!next) return setLayout(layout, selected, noRoomMessage(id));
       setLayout(next, next.at(-1).uid, `${pieceOf(id).name} staat in je kamer.`);
     },
     onSelect: (uid) => setLayout(layout, uid === selected ? null : uid),
     onNudge(uid, direction) {
       const next = nudge(layout, uid, direction, dims);
       setLayout(next, uid, next === layout ? 'Daar is geen plaats: de muur, de deur, het raam of een ander meubel zit in de weg.' : '');
+    },
+    onRaise(uid, direction) {
+      const next = raise(layout, uid, direction, dims);
+      setLayout(next, uid, next === layout ? 'Hoger of lager kan niet: het plafond, de vloer, het raam of een ander meubel zit in de weg.' : '');
+    },
+    onShift(uid, direction) {
+      const next = shift(layout, uid, direction, dims);
+      setLayout(next, uid, next === layout ? 'Daar is geen plaats: een muur, de deur of een ander meubel zit in de weg.' : '');
+    },
+    onTurn(uid) {
+      const next = turn(layout, uid, dims);
+      setLayout(next, uid, next === layout ? 'Draaien kan hier niet: er is te weinig plaats.' : '');
     },
     onNextWall(uid) {
       const next = nextWall(layout, uid, dims);
@@ -599,6 +689,17 @@ export function createWebglRoom(stage) {
     const local = raycaster.ray.clone().applyMatrix4(room.matrixWorld.clone().invert());
     const hit = local.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -height), new THREE.Vector3());
     return hit ? { x: hit.x, z: hit.z } : null;
+  };
+  // Pointer to a spot on one wall: its position along the wall and its height.
+  const WALL_PLANES = { back: [[0, 0, 1], 'depth'], front: [[0, 0, -1], 'depth'], left: [[1, 0, 0], 'width'], right: [[-1, 0, 0], 'width'] };
+  const wallPoint = (event, wall) => {
+    aim(event);
+    room.updateMatrixWorld();
+    const local = raycaster.ray.clone().applyMatrix4(room.matrixWorld.clone().invert());
+    const [normal, side] = WALL_PLANES[wall];
+    const hit = local.intersectPlane(new THREE.Plane(new THREE.Vector3(...normal), dims[side] / 2), new THREE.Vector3());
+    if (!hit) return null;
+    return { along: wall === 'back' || wall === 'front' ? hit.x : hit.z, y: hit.y };
   };
 
   let state = { yaw: 0, size: DEFAULT_SIZE, projectId: '', paintHex: null, pattern: 'recht' };
@@ -675,8 +776,18 @@ export function createWebglRoom(stage) {
       tap = { x: event.clientX, y: event.clientY };
       const uid = pieceAt(event);
       if (uid) {
-        const piece = pieceOf(layout.find((item) => item.uid === uid).id);
-        carry = { uid, height: piece.lift + piece.h / 2 };
+        // Where you grab the piece stays under your finger: keep the offset to its position.
+        const item = layout.find((other) => other.uid === uid);
+        const piece = pieceOf(item.id);
+        if (piece.mount === 'freewall') {
+          const at = wallPoint(event, item.wall);
+          carry = at && { uid, mount: 'freewall', along: item.along - at.along, lift: item.lift - at.y };
+        } else if (piece.mount === 'floor') {
+          const at = roomPoint(event, 0);
+          carry = at && { uid, mount: 'floor', x: item.x - at.x, z: item.z - at.z };
+        } else {
+          carry = { uid, mount: 'wall', height: piece.lift + piece.h / 2 };
+        }
         if (uid !== selected) setLayout(layout, uid);
       } else {
         drag = { x: event.clientX, y: event.clientY };
@@ -692,8 +803,18 @@ export function createWebglRoom(stage) {
       zoomBy(swipeZoomFactor(now.y - pinch.y) * (now.gap / pinch.gap), { now: true });
       pinch = now;
     } else if (carry) {
-      const point = roomPoint(event, carry.height);
-      const next = point ? moveTo(layout, carry.uid, point, dims) : layout;
+      let next = layout;
+      if (carry.mount === 'freewall') {
+        const item = layout.find((other) => other.uid === carry.uid);
+        const at = item && wallPoint(event, item.wall);
+        if (at) next = moveOnWall(layout, carry.uid, { along: at.along + carry.along, lift: at.y + carry.lift }, dims);
+      } else if (carry.mount === 'floor') {
+        const at = roomPoint(event, 0);
+        if (at) next = moveTo(layout, carry.uid, { x: at.x + carry.x, z: at.z + carry.z }, dims);
+      } else {
+        const at = roomPoint(event, carry.height);
+        if (at) next = moveTo(layout, carry.uid, at, dims);
+      }
       if (next !== layout) setLayout(next, carry.uid);
     } else if (drag) {
       turnBy(dragAngles(event.clientX - drag.x, event.clientY - drag.y), { now: true });
@@ -756,9 +877,11 @@ export function createWebglRoom(stage) {
       request();
     })
   );
-  // A press on the open card (its text or edge) must not turn the room through the panel's own drag.
-  panel.element.addEventListener('pointerdown', (event) => event.stopPropagation());
-  stage.append(axes, panel.element);
+  stage.append(axes);
+  if (panelHost) {
+    panelHost.replaceChildren(panel.element);
+    panelHost.hidden = false;
+  }
   stage.setAttribute('aria-label', 'Draai de kamer: sleep, of gebruik de pijltoetsen (omhoog en omlaag kantelt). Zoom met + en -.');
 
   // The panel calls render with the full state after every change.

@@ -1,20 +1,36 @@
 // Furniture in the realistic room (plan-3d-kamer.md, step 3). Pure logic, no DOM and no three.js.
+// HUBO does not sell furniture (feedback 20 dec): the pieces only help to picture the room, so no prices.
 // Room coordinates in meters: x from left to right wall, z from the back wall (-depth/2) to the front,
-// y up from the floor. Every piece stands or hangs with its back against a wall and faces into the room.
-// A layout is a list of pieces: { uid, id, wall, along, x, z }. "along" is the position of the piece's
-// centre along its wall (x for the back and front wall, z for the left and right wall).
+// y up from the floor. Three ways to place a piece ("mount"):
+// - wall: stands or hangs with its back against a wall at a fixed height (cabinets)
+//   item { uid, id, wall, along, x, z }; "along" is the centre along the wall (x on back/front, z on left/right)
+// - freewall: hangs anywhere on a wall (frames, a tv): as wall, plus "lift", the height of its bottom edge
+// - floor: stands anywhere on the floor (rug, plant, table, sofa): item { uid, id, x, z, rot } with rot in degrees
 
-// Example prices (voorbeeldprijzen) for the demo, in euro.
 export const CATALOG = [
-  { id: 'onderkast', name: 'Onderkast 60 cm', w: 0.6, d: 0.6, h: 0.88, lift: 0, price: 129 },
-  { id: 'hangkast', name: 'Hangkast 60 cm', w: 0.6, d: 0.35, h: 0.7, lift: 1.45, price: 79 },
-  { id: 'wastafelkast', name: 'Wastafelkast met lavabo', w: 0.8, d: 0.48, h: 0.55, lift: 0.3, price: 249 },
-  { id: 'hogekast', name: 'Hoge kast 80 cm', w: 0.8, d: 0.6, h: 2.0, lift: 0, price: 299 },
+  { id: 'onderkast', name: 'Onderkast', group: 'Kasten', mount: 'wall', w: 0.6, d: 0.6, h: 0.88, lift: 0 },
+  { id: 'hangkast', name: 'Hangkast', group: 'Kasten', mount: 'wall', w: 0.6, d: 0.35, h: 0.7, lift: 1.45 },
+  { id: 'wastafelkast', name: 'Wastafelkast met lavabo', group: 'Kasten', mount: 'wall', w: 0.8, d: 0.48, h: 0.55, lift: 0.3 },
+  { id: 'hogekast', name: 'Hoge kast', group: 'Kasten', mount: 'wall', w: 0.8, d: 0.6, h: 2.0, lift: 0 },
+  { id: 'tvmeubel', name: 'Tv-meubel', article: 'het', group: 'Wonen', mount: 'wall', w: 1.6, d: 0.4, h: 0.5, lift: 0 },
+  { id: 'tv', name: 'Tv aan de muur', group: 'Wonen', mount: 'freewall', w: 1.2, d: 0.06, h: 0.7, lift: 1.0 },
+  { id: 'zetel', name: 'Zetel', group: 'Wonen', mount: 'floor', w: 2.0, d: 0.9, h: 0.85, place: 'center', rot: 180 }, // faces the back wall
+  { id: 'tafel', name: 'Tafel met 4 stoelen', group: 'Wonen', mount: 'floor', w: 1.6, d: 1.5, h: 0.9, place: 'center' },
+  { id: 'tapijt', name: 'Tapijt', article: 'het', group: 'Wonen', mount: 'floor', w: 2.0, d: 1.4, h: 0.01, flat: true, place: 'center' },
+  { id: 'kader', name: 'Fotokader', article: 'het', group: 'Decoratie', mount: 'freewall', w: 0.5, d: 0.03, h: 0.4, lift: 1.4 },
+  { id: 'plant', name: 'Plant', group: 'Decoratie', mount: 'floor', w: 0.45, d: 0.45, h: 1.0, place: 'corner' },
 ];
 export const pieceOf = (id) => CATALOG.find((p) => p.id === id);
 
+// "Er is geen plaats meer voor het tapijt.": with the right article (de or het) for each piece.
+export function noRoomMessage(id) {
+  const piece = pieceOf(id);
+  return `Er is geen plaats meer voor ${piece.article ?? 'de'} ${piece.name.toLowerCase()}.`;
+}
+
 export const GRID = 0.05; // pieces snap to 5 cm
-const NUDGE = 0.1; // one press of "move left" or "move right"
+const NUDGE = 0.1; // one press of a move button
+const FLOOR_STEP = 0.1; // spots tried when a floor piece is added
 const WALLS = ['back', 'left', 'right', 'front'];
 // +1 when "to the right, as seen from inside the room" means a larger along value on that wall.
 const RIGHT_IS = { back: 1, right: 1, left: -1, front: -1 };
@@ -24,9 +40,10 @@ const EPS = 1e-9;
 const mm = (v) => Math.round(v * 1000) / 1000;
 const snap = (v) => mm(Math.round(v / GRID) * GRID);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const onWall = (piece) => piece.mount === 'wall' || piece.mount === 'freewall';
 
 // The door (right wall) and the window (left wall), with the same sizes as the drawn room.
-export function openings({ width: W, height: H, depth: D }) {
+export function openings({ height: H, depth: D }) {
   const winW = Math.min(1.3, D * 0.5);
   const winH = Math.min(1.2, H * 0.5);
   const sill = Math.min(0.9, H * 0.35);
@@ -40,8 +57,16 @@ export function openings({ width: W, height: H, depth: D }) {
 
 const wallLength = (wall, dims) => (wall === 'back' || wall === 'front' ? dims.width : dims.depth);
 const alongRange = (piece, wall, dims) => [-wallLength(wall, dims) / 2 + piece.w / 2, wallLength(wall, dims) / 2 - piece.w / 2];
+const liftRange = (piece, dims) => [0, dims.height - piece.h];
+// A floor piece turned a quarter swaps its width and depth on the floor plan.
+const floorSize = (piece, rot) => (rot % 180 === 0 ? [piece.w, piece.d] : [piece.d, piece.w]);
+const floorRange = (piece, rot, dims) => {
+  const [ex, ez] = floorSize(piece, rot);
+  return { x: [-dims.width / 2 + ex / 2, dims.width / 2 - ex / 2], z: [-dims.depth / 2 + ez / 2, dims.depth / 2 - ez / 2] };
+};
+const liftOf = (item, piece) => (piece.mount === 'freewall' ? item.lift : piece.lift);
 
-// Centre of a piece on the floor plan, from its wall and its position along that wall.
+// Centre of a wall piece on the floor plan, from its wall and its position along that wall.
 function centre(piece, wall, along, { width: W, depth: D }) {
   if (wall === 'back') return { x: along, z: -D / 2 + piece.d / 2 };
   if (wall === 'front') return { x: along, z: D / 2 - piece.d / 2 };
@@ -52,9 +77,14 @@ function centre(piece, wall, along, { width: W, depth: D }) {
 // The box a piece takes up: [min, max] on x, y and z.
 function boxOf(item, dims) {
   const piece = pieceOf(item.id);
+  if (piece.mount === 'floor') {
+    const [ex, ez] = floorSize(piece, item.rot ?? 0);
+    return { x: [item.x - ex / 2, item.x + ex / 2], y: [0, piece.h], z: [item.z - ez / 2, item.z + ez / 2] };
+  }
   const { x, z } = centre(piece, item.wall, item.along, dims);
   const [ex, ez] = item.wall === 'back' || item.wall === 'front' ? [piece.w, piece.d] : [piece.d, piece.w];
-  return { x: [x - ex / 2, x + ex / 2], y: [piece.lift, piece.lift + piece.h], z: [z - ez / 2, z + ez / 2] };
+  const lift = liftOf(item, piece);
+  return { x: [x - ex / 2, x + ex / 2], y: [lift, lift + piece.h], z: [z - ez / 2, z + ez / 2] };
 }
 
 // Openings as boxes: the window only where it is in the wall, the door with room to swing open.
@@ -69,19 +99,31 @@ function openingBoxes(dims) {
 }
 
 const overlap = (a, b) => ['x', 'y', 'z'].every((k) => a[k][0] < b[k][1] - EPS && b[k][0] < a[k][1] - EPS);
+const within = (v, [lo, hi]) => v >= lo - EPS && v <= hi + EPS;
 
 // Can this piece stand here: inside the room, under the ceiling, clear of the door, window and other pieces?
+// A rug is flat: other pieces stand on it, and it may lie where the door swings.
 export function canStand(layout, item, dims) {
   const piece = pieceOf(item.id);
   if (!piece) return false;
-  const [lo, hi] = alongRange(piece, item.wall, dims);
-  if (item.along < lo - EPS || item.along > hi + EPS || piece.lift + piece.h > dims.height + EPS) return false;
+  if (piece.mount === 'floor') {
+    const range = floorRange(piece, item.rot ?? 0, dims);
+    if (!within(item.x, range.x) || !within(item.z, range.z) || piece.h > dims.height + EPS) return false;
+  } else {
+    if (!within(item.along, alongRange(piece, item.wall, dims))) return false;
+    const lift = liftOf(item, piece);
+    if (lift < -EPS || lift + piece.h > dims.height + EPS) return false;
+  }
+  if (piece.flat) return true;
   const box = boxOf(item, dims);
   if (openingBoxes(dims).some((o) => overlap(box, o))) return false;
-  return layout.every((other) => other.uid === item.uid || !overlap(box, boxOf(other, dims)));
+  return layout.every((other) => other.uid === item.uid || pieceOf(other.id)?.flat || !overlap(box, boxOf(other, dims)));
 }
 
-const placed = (item, dims) => ({ ...item, ...centre(pieceOf(item.id), item.wall, item.along, dims) });
+const placed = (item, dims) => {
+  const piece = pieceOf(item.id);
+  return piece.mount === 'floor' ? { ...item } : { ...item, ...centre(piece, item.wall, item.along, dims) };
+};
 
 // Spots to try along a wall: tight in the first corner, then every grid step, then tight in the other corner.
 function spots(lo, hi) {
@@ -91,15 +133,37 @@ function spots(lo, hi) {
   return list.filter((v) => v >= lo - EPS && v <= hi + EPS);
 }
 
-// The first free spot on the given walls, from one end of each wall to the other.
-function firstFree(layout, base, walls, dims) {
+// The first free spot on the given walls. Cabinets fill a wall from its corner; frames and a tv start in the middle.
+function firstFreeOnWall(layout, base, walls, dims) {
   const piece = pieceOf(base.id);
   for (const wall of walls) {
     const [lo, hi] = alongRange(piece, wall, dims);
-    for (const along of spots(lo, hi)) {
+    const list = piece.mount === 'freewall' ? spots(lo, hi).sort((a, b) => Math.abs(a) - Math.abs(b)) : spots(lo, hi);
+    for (const along of list) {
       const item = { ...base, wall, along };
       if (canStand(layout, item, dims)) return placed(item, dims);
     }
+  }
+  return null;
+}
+
+// Grid spots every FLOOR_STEP plus both ends: enough to find a place quickly.
+const coarse = (lo, hi) => spots(lo, hi).filter((v, i, all) => i === 0 || i === all.length - 1 || Math.abs(v / FLOOR_STEP - Math.round(v / FLOOR_STEP)) < 1e-6);
+
+// The first free spot on the floor: from the middle outwards, or for a plant from the corners inwards.
+function firstFreeOnFloor(layout, base, dims) {
+  const piece = pieceOf(base.id);
+  const range = floorRange(piece, base.rot, dims);
+  const candidates = [];
+  for (const x of coarse(...range.x)) {
+    for (const z of coarse(...range.z)) {
+      candidates.push({ x, z, d: Math.hypot(x, z) });
+    }
+  }
+  candidates.sort((a, b) => (piece.place === 'corner' ? b.d - a.d : a.d - b.d));
+  for (const { x, z } of candidates) {
+    const item = { ...base, x, z };
+    if (canStand(layout, item, dims)) return item;
   }
   return null;
 }
@@ -109,52 +173,97 @@ function nextUid(layout, id) {
   return `${id}-${Math.max(0, ...numbers) + 1}`;
 }
 
-// Adds a piece at the first free spot (back wall first); null when it fits nowhere.
+// Adds a piece at its first free spot; null when it fits nowhere.
 export function addPiece(layout, id, dims) {
-  if (!pieceOf(id)) return null;
-  const item = firstFree(layout, { uid: nextUid(layout, id), id }, WALLS, dims);
+  const piece = pieceOf(id);
+  if (!piece) return null;
+  const base = { uid: nextUid(layout, id), id };
+  let item;
+  if (piece.mount === 'floor') item = firstFreeOnFloor(layout, { ...base, rot: piece.rot ?? 0 }, dims);
+  else item = firstFreeOnWall(layout, piece.mount === 'freewall' ? { ...base, lift: piece.lift } : base, WALLS, dims);
   return item ? [...layout, item] : null;
 }
 
 const replace = (layout, uid, item) => layout.map((other) => (other.uid === uid ? item : other));
 const find = (layout, uid) => layout.find((item) => item.uid === uid);
+const same = (a, b) => ['wall', 'along', 'lift', 'x', 'z', 'rot'].every((k) => (a[k] === undefined && b[k] === undefined) || Math.abs((a[k] ?? 0) - (b[k] ?? 0)) < EPS || a[k] === b[k]);
+// Tries a changed item: the new layout, or the same layout when nothing changed or it does not fit there.
+function attempt(layout, item, changed, dims) {
+  if (same(item, changed)) return layout;
+  return canStand(layout, changed, dims) ? replace(layout, item.uid, placed(changed, dims)) : layout;
+}
 
-// Drag to a point on the floor: the piece goes to the nearest wall, at that spot along it (on the grid).
-// When it would not fit there, the same layout comes back, so the caller can tell nothing moved.
+// Drag to a point on the floor. A floor piece goes there; a wall piece goes to the nearest wall, at that spot
+// along it. Always on the grid. When nothing changes or it would not fit, the same layout comes back.
 export function moveTo(layout, uid, { x, z }, dims) {
   const item = find(layout, uid);
   if (!item) return layout;
+  const piece = pieceOf(item.id);
+  if (piece.mount === 'floor') {
+    const range = floorRange(piece, item.rot ?? 0, dims);
+    return attempt(layout, item, { ...item, x: clamp(snap(x), ...range.x), z: clamp(snap(z), ...range.z) }, dims);
+  }
   const { width: W, depth: D } = dims;
   const distance = { back: z + D / 2, front: D / 2 - z, left: x + W / 2, right: W / 2 - x };
   const wall = WALLS.reduce((best, w) => (distance[w] < distance[best] ? w : best), 'back');
-  const [lo, hi] = alongRange(pieceOf(item.id), wall, dims);
-  const along = clamp(snap(wall === 'back' || wall === 'front' ? x : z), lo, hi);
-  if (wall === item.wall && Math.abs(along - item.along) < EPS) return layout; // same spot: nothing to redraw
-  const moved = { ...item, wall, along };
-  return canStand(layout, moved, dims) ? replace(layout, uid, placed(moved, dims)) : layout;
+  const [lo, hi] = alongRange(piece, wall, dims);
+  return attempt(layout, item, { ...item, wall, along: clamp(snap(wall === 'back' || wall === 'front' ? x : z), lo, hi) }, dims);
 }
 
-// One step to the left (-1) or right (+1), as seen from inside the room, along the piece's wall.
+// A frame or tv dragged over its own wall: to that spot and height, on the grid, under the ceiling.
+export function moveOnWall(layout, uid, { along, lift }, dims) {
+  const item = find(layout, uid);
+  const piece = item && pieceOf(item.id);
+  if (!piece || !onWall(piece)) return layout;
+  const changed = { ...item, along: clamp(snap(along), ...alongRange(piece, item.wall, dims)) };
+  if (piece.mount === 'freewall') changed.lift = clamp(snap(lift), ...liftRange(piece, dims));
+  return attempt(layout, item, changed, dims);
+}
+
+// One step to the left (-1) or right (+1): along the wall as seen from inside the room, or along x on the floor.
 export function nudge(layout, uid, direction, dims) {
   const item = find(layout, uid);
   if (!item) return layout;
-  const moved = { ...item, along: item.along + direction * RIGHT_IS[item.wall] * NUDGE };
-  return canStand(layout, moved, dims) ? replace(layout, uid, placed(moved, dims)) : layout;
+  const piece = pieceOf(item.id);
+  const changed = piece.mount === 'floor' ? { ...item, x: mm(item.x + direction * NUDGE) } : { ...item, along: mm(item.along + direction * RIGHT_IS[item.wall] * NUDGE) };
+  return attempt(layout, item, changed, dims);
 }
 
-// To the first free spot on the next wall (back, left, right, front, and round again).
+// A frame or tv one step higher (+1) or lower (-1).
+export function raise(layout, uid, direction, dims) {
+  const item = find(layout, uid);
+  if (!item || pieceOf(item.id).mount !== 'freewall') return layout;
+  return attempt(layout, item, { ...item, lift: mm(item.lift + direction * NUDGE) }, dims);
+}
+
+// A floor piece one step to the back (-1) or the front (+1).
+export function shift(layout, uid, direction, dims) {
+  const item = find(layout, uid);
+  if (!item || pieceOf(item.id).mount !== 'floor') return layout;
+  return attempt(layout, item, { ...item, z: mm(item.z + direction * NUDGE) }, dims);
+}
+
+// A floor piece turned a quarter (it stays inside the room, or it does not turn).
+export function turn(layout, uid, dims) {
+  const item = find(layout, uid);
+  if (!item || pieceOf(item.id).mount !== 'floor') return layout;
+  const piece = pieceOf(item.id);
+  const rot = ((item.rot ?? 0) + 90) % 360;
+  const range = floorRange(piece, rot, dims);
+  return attempt(layout, item, { ...item, rot, x: clamp(item.x, ...range.x), z: clamp(item.z, ...range.z) }, dims);
+}
+
+// A wall piece to the first free spot on the next wall (back, left, right, front, and round again).
 export function nextWall(layout, uid, dims) {
   const item = find(layout, uid);
-  if (!item) return layout;
+  if (!item || !onWall(pieceOf(item.id))) return layout;
   const start = WALLS.indexOf(item.wall);
   const walls = [1, 2, 3].map((i) => WALLS[(start + i) % WALLS.length]);
-  const moved = firstFree(layout, item, walls, dims);
+  const moved = firstFreeOnWall(layout, item, walls, dims);
   return moved ? replace(layout, uid, moved) : layout;
 }
 
 export const removePiece = (layout, uid) => layout.filter((item) => item.uid !== uid);
-
-export const totalPrice = (layout) => layout.reduce((sum, item) => sum + (pieceOf(item.id)?.price ?? 0), 0);
 
 // After the room changes size: keep, in order, the pieces that still fit, at their new place.
 export function fitLayout(layout, dims) {
@@ -162,8 +271,14 @@ export function fitLayout(layout, dims) {
   for (const item of layout) {
     const piece = pieceOf(item.id);
     if (!piece) continue;
-    const [lo, hi] = alongRange(piece, item.wall, dims);
-    const moved = { ...item, along: clamp(item.along, lo, hi) };
+    let moved;
+    if (piece.mount === 'floor') {
+      const range = floorRange(piece, item.rot ?? 0, dims);
+      moved = { ...item, x: clamp(item.x, ...range.x), z: clamp(item.z, ...range.z) };
+    } else {
+      moved = { ...item, along: clamp(item.along, ...alongRange(piece, item.wall, dims)) };
+      if (piece.mount === 'freewall') moved.lift = clamp(item.lift, ...liftRange(piece, dims));
+    }
     if (canStand(kept, moved, dims)) kept.push(placed(moved, dims));
   }
   return kept;

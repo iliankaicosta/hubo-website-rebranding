@@ -14,16 +14,19 @@ const TOTAL_STEPS = 4;
 
 // Spike for the realistic room: with ?kamer=3d the room is drawn with three.js, loaded only then.
 // Without WebGL, with reduced motion or when loading fails, the CSS room simply stays.
-function attachWebglRoom(win, search, roomPanel) {
+// The furniture part goes into panelHost, a fixed place in the right-hand panel.
+function attachWebglRoom(win, search, roomPanel, panelHost) {
   const hasWebgl = () => Boolean(win.WebGLRenderingContext && win.document.createElement('canvas').getContext?.('webgl2'));
   const reducedMotion = Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   if (!wantsWebglRoom({ search, hasWebgl, reducedMotion })) return;
   import('./room-webgl.js')
-    .then(({ createWebglRoom }) => roomPanel.attachView(createWebglRoom(roomPanel.stage)))
+    .then(({ createWebglRoom }) => roomPanel.attachView(createWebglRoom(roomPanel.stage, { panelHost })))
     .catch(() => {
       // Back to the CSS room: remove what the WebGL room added and give the stage its own label again.
       const { stage } = roomPanel;
-      stage.querySelectorAll('.room-webgl, .room-axes, .room-furniture').forEach((node) => node.remove());
+      stage.querySelectorAll('.room-webgl, .room-axes').forEach((node) => node.remove());
+      panelHost.replaceChildren();
+      panelHost.hidden = true;
       stage.removeAttribute('data-view');
       stage.setAttribute('aria-label', 'Draai de kamer met de pijltoetsen of sleep');
     });
@@ -360,7 +363,10 @@ export function initPlanner({ document, data, search = '', container }) {
     },
     onScanned: fillSizes,
   });
-  attachWebglRoom(win, search, roomPanel);
+  // One fixed place for the furniture of the WebGL room in the right-hand panel: render() moves this same
+  // element along, so what is in it survives every step (feedback 20 dec: never over the room).
+  const furnitureSlot = Object.assign(document.createElement('div'), { className: 'planner-furniture', hidden: true });
+  attachWebglRoom(win, search, roomPanel, furnitureSlot);
   const app = !container && document.body.classList.contains('planner-app')
     ? createAppScreen(document, { room: roomPanel, state: () => state, data, check, allowedStep, go, save: saveNow })
     : null;
@@ -647,6 +653,7 @@ export function initPlanner({ document, data, search = '', container }) {
         ...body,
         alert,
         nav,
+        ...(app ? [furnitureSlot] : []),
         help
       ),
       el('div', { className: 'planner-side' }, ...(app ? [app.stage] : state.step === 2 ? [roomPanel.element] : []), advisorBox))

@@ -9,16 +9,23 @@ const ROOM = { width: 4, height: 2.6, depth: 3.4 };
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 
 describe('the catalogue', () => {
-  it('has four pieces with a name, size in meters and a price', async () => {
+  // Feedback 20 dec: HUBO does not sell furniture. The pieces only help to picture the room, so no prices.
+  it('has standard pieces in groups, with a name and a size in meters, and no prices', async () => {
     const { CATALOG } = await load();
-    expect(CATALOG.map((p) => p.id)).toEqual(['onderkast', 'hangkast', 'wastafelkast', 'hogekast']);
+    expect(CATALOG.length).toBeGreaterThanOrEqual(10);
     for (const p of CATALOG) {
       expect(p.name).toBeTruthy();
+      expect(['Kasten', 'Wonen', 'Decoratie']).toContain(p.group);
+      expect(['wall', 'freewall', 'floor']).toContain(p.mount);
       expect(p.w).toBeGreaterThan(0);
       expect(p.d).toBeGreaterThan(0);
       expect(p.h).toBeGreaterThan(0);
-      expect(p.price).toBeGreaterThan(0);
+      expect(p.price).toBeUndefined();
     }
+  });
+  it.each(['tapijt', 'tv', 'kader', 'plant', 'tafel', 'zetel', 'onderkast', 'wastafelkast'])('has a %s', async (id) => {
+    const { CATALOG } = await load();
+    expect(CATALOG.some((p) => p.id === id)).toBe(true);
   });
   it('the wall cabinet and the washbasin hang above the floor', async () => {
     const { CATALOG } = await load();
@@ -26,6 +33,12 @@ describe('the catalogue', () => {
     expect(byId.hangkast.lift).toBeGreaterThan(1);
     expect(byId.wastafelkast.lift).toBeGreaterThan(0);
     expect(byId.onderkast.lift).toBe(0);
+  });
+  it('frames and the tv hang freely on a wall; a rug, a plant and a table stand freely on the floor', async () => {
+    const { pieceOf } = await load();
+    expect(pieceOf('kader').mount).toBe('freewall');
+    expect(pieceOf('tv').mount).toBe('freewall');
+    for (const id of ['tapijt', 'plant', 'tafel', 'zetel']) expect(pieceOf(id).mount).toBe('floor');
   });
 });
 
@@ -145,22 +158,101 @@ describe('nothing changes when nothing moves (no redraw while dragging on the sa
   });
 });
 
-describe('the panel does not block the room', () => {
-  it('only the button and the open card catch the pointer, not the empty space around them', async () => {
-    const { readFileSync } = await import('node:fs');
-    const css = readFileSync(resolve(root, 'src/css/styles.css'), 'utf8');
-    expect(css).toMatch(/\.room-furniture\s*\{[^}]*pointer-events:\s*none/);
-    expect(css).toMatch(/\.furniture-toggle,\s*\.furniture-body\s*\{[^}]*pointer-events:\s*auto/);
+describe('Dutch messages', () => {
+  it.each([
+    ['tapijt', 'Er is geen plaats meer voor het tapijt.'],
+    ['tvmeubel', 'Er is geen plaats meer voor het tv-meubel.'],
+    ['hogekast', 'Er is geen plaats meer voor de hoge kast.'],
+  ])('no room for %s: "%s"', async (id, text) => {
+    const { noRoomMessage } = await load();
+    expect(noRoomMessage(id)).toBe(text);
   });
 });
 
-describe('price', () => {
-  it('adds up the prices of all pieces in the room', async () => {
-    const { addPiece, totalPrice, CATALOG } = await load();
-    const price = (id) => CATALOG.find((p) => p.id === id).price;
-    const layout = addPiece(addPiece([], 'onderkast', ROOM), 'wastafelkast', ROOM);
-    expect(totalPrice(layout)).toBe(price('onderkast') + price('wastafelkast'));
-    expect(totalPrice([])).toBe(0);
+describe('frames and the tv: anywhere on a wall', () => {
+  it('a frame starts in the middle of the back wall, at eye height', async () => {
+    const { addPiece } = await load();
+    const [frame] = addPiece([], 'kader', ROOM);
+    expect(frame.wall).toBe('back');
+    expect(near(frame.along, 0)).toBe(true);
+    expect(frame.lift).toBeGreaterThan(1);
+  });
+  it('moves left, right, up and down on its wall', async () => {
+    const { addPiece, moveOnWall, raise } = await load();
+    const layout = addPiece([], 'kader', ROOM);
+    const [moved] = moveOnWall(layout, layout[0].uid, { along: 1.0, lift: 0.8 }, ROOM);
+    expect(near(moved.along, 1.0)).toBe(true);
+    expect(near(moved.lift, 0.8)).toBe(true);
+    const [higher] = raise(layout, layout[0].uid, 1, ROOM);
+    expect(near(higher.lift - layout[0].lift, 0.1)).toBe(true);
+  });
+  it('stays under the ceiling and above the floor', async () => {
+    const { addPiece, moveOnWall } = await load();
+    const layout = addPiece([], 'kader', ROOM);
+    const [top] = moveOnWall(layout, layout[0].uid, { along: 0, lift: 5 }, ROOM);
+    expect(top.lift + 0.4).toBeLessThanOrEqual(ROOM.height + 1e-9);
+    const [bottom] = moveOnWall(layout, layout[0].uid, { along: 0, lift: -3 }, ROOM);
+    expect(bottom.lift).toBeGreaterThanOrEqual(0);
+  });
+  it('may not cover the window', async () => {
+    const { canStand, openings } = await load();
+    const { window } = openings(ROOM);
+    expect(canStand([], { uid: 'a', id: 'kader', wall: 'left', along: window.center, lift: window.bottom + 0.2 }, ROOM)).toBe(false);
+  });
+  it('a tv can hang above a tv cabinet', async () => {
+    const { addPiece, moveOnWall } = await load();
+    let layout = addPiece([], 'tvmeubel', ROOM);
+    layout = addPiece(layout, 'tv', ROOM);
+    const cabinet = layout[0];
+    const after = moveOnWall(layout, layout[1].uid, { along: cabinet.along, lift: 0.9 }, ROOM);
+    expect(after).not.toBe(layout);
+  });
+});
+
+describe('a rug, a plant, a table and a sofa: free on the floor', () => {
+  it('a rug starts in the middle of the room', async () => {
+    const { addPiece } = await load();
+    const [rug] = addPiece([], 'tapijt', ROOM);
+    expect(near(rug.x, 0)).toBe(true);
+    expect(near(rug.z, 0)).toBe(true);
+  });
+  it('a sofa starts facing the back wall, where a tv usually is', async () => {
+    const { addPiece } = await load();
+    expect(addPiece([], 'zetel', ROOM)[0].rot).toBe(180);
+  });
+  it('a plant starts in a corner', async () => {
+    const { addPiece } = await load();
+    const [plant] = addPiece([], 'plant', ROOM);
+    expect(Math.abs(plant.x)).toBeGreaterThan(ROOM.width / 2 - 0.5);
+    expect(Math.abs(plant.z)).toBeGreaterThan(ROOM.depth / 2 - 0.5);
+  });
+  it('a table may stand on a rug, but not on another table', async () => {
+    const { addPiece, canStand } = await load();
+    const layout = addPiece(addPiece([], 'tapijt', ROOM), 'tafel', ROOM);
+    expect(near(layout[1].x, 0) && near(layout[1].z, 0)).toBe(true);
+    expect(canStand(layout, { uid: 'x', id: 'tafel', x: layout[1].x, z: layout[1].z, rot: 0 }, ROOM)).toBe(false);
+  });
+  it('moves anywhere on the floor on the 5 cm grid, inside the walls', async () => {
+    const { addPiece, moveTo } = await load();
+    const layout = addPiece([], 'plant', ROOM);
+    const [moved] = moveTo(layout, layout[0].uid, { x: 0.52, z: -0.33 }, ROOM);
+    expect(near(moved.x, 0.5) && near(moved.z, -0.35)).toBe(true);
+    const [edge] = moveTo(layout, layout[0].uid, { x: 10, z: 0 }, ROOM);
+    expect(edge.x).toBeLessThanOrEqual(ROOM.width / 2 - 0.45 / 2 + 1e-9);
+  });
+  it('nudges left, right, back and front, and turns a quarter', async () => {
+    const { addPiece, nudge, shift, turn } = await load();
+    const layout = addPiece([], 'tafel', ROOM);
+    expect(near(nudge(layout, layout[0].uid, 1, ROOM)[0].x - layout[0].x, 0.1)).toBe(true);
+    expect(near(shift(layout, layout[0].uid, -1, ROOM)[0].z - layout[0].z, -0.1)).toBe(true);
+    expect(turn(layout, layout[0].uid, ROOM)[0].rot).toBe(90);
+  });
+  it('nothing stands in the door swing, except a rug', async () => {
+    const { canStand, openings } = await load();
+    const { door } = openings(ROOM);
+    const x = ROOM.width / 2 - 0.3;
+    expect(canStand([], { uid: 'a', id: 'plant', x, z: door.center, rot: 0 }, ROOM)).toBe(false);
+    expect(canStand([], { uid: 'a', id: 'tapijt', x: ROOM.width / 2 - 1.0, z: door.center, rot: 0 }, ROOM)).toBe(true);
   });
 });
 
