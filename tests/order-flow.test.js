@@ -222,3 +222,46 @@ describe('the thank-you page', () => {
     }
   });
 });
+
+describe('review of round 4', () => {
+  const click = (w, node, init = {}) => node.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, ...init }));
+  it('the second tap of a double tap does nothing in the check', async () => {
+    const { w } = await open('winkelmandje');
+    $(w, '.cart-bar-order').click();
+    for (const sel of ['.check-anyway', '.check-all', '.check-own', 'dialog.order-check']) click(w, $(w, sel), { detail: 2, clientX: 900 });
+    expect($(w, 'dialog.order-check')).not.toBeNull();
+    expect(w.localStorage.getItem('hubo-bestelling:gast')).toBeNull();
+    expect(saved(w)).toEqual([]);
+  });
+  it('a click on the edge inside the check keeps it open, a click beside it closes it', async () => {
+    const { w } = await open('klusplan');
+    $(w, '.plan-order').click();
+    const check = $(w, 'dialog.order-check');
+    check.getBoundingClientRect = () => ({ left: 100, right: 500, top: 100, bottom: 500 });
+    click(w, check, { clientX: 110, clientY: 300 });
+    expect($(w, 'dialog.order-check')).not.toBeNull();
+    click(w, check, { clientX: 50, clientY: 300 });
+    expect($(w, 'dialog.order-check')).toBeNull();
+  });
+  it('"Heb ik al" takes the tool out of the cart: you do not pay for what you have', async () => {
+    const { w } = await open('klusplan', { cart: ['tool:meetlint', 'tool:vloerzaag:rent'] });
+    tool(w, 'Vloerzaag').querySelector('.tool-have').click();
+    expect(saved(w)).toEqual(['tool:meetlint']);
+    expect(tool(w, 'Vloerzaag').querySelector('.tool-days').hidden).toBe(true);
+  });
+  it('an example project does not ask to choose tools, because they are not in its order', async () => {
+    const { w } = await open('klusplan', { profile: 'emma', search: '?voorbeeld=muur-schilderen' });
+    const example = data.profiles.find((p) => p.id === 'emma').projects.find((p) => p.plan).projectId;
+    const page = example === 'muur-schilderen' ? w : (await open('klusplan', { profile: 'emma', search: `?voorbeeld=${example}` })).w;
+    expect($(page, '.essentials-count')).toBeNull();
+    expect($(page, '.tool-open')).toBeNull();
+  });
+  it('a full storage still confirms on the page', async () => {
+    const { w, went } = await open('winkelmandje', { owned: ESSENTIAL });
+    w.Storage.prototype.setItem = () => { throw new Error('full'); };
+    $(w, '.cart-order').click();
+    await wait(900);
+    expect(flat($(w, '.cart-order-status').textContent)).toContain('Dit is een demo');
+    expect(went).toEqual([]);
+  });
+});

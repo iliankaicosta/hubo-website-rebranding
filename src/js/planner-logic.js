@@ -234,7 +234,7 @@ const TIP_CARDS = {
     voorbereiding: {
       Beginner: 'Jij kan dit! Leg alles klaar voor je start: verf, roller, tape en folie. Dan hoef je later niet te zoeken met natte handen.',
       Gemiddeld: 'Leg je spullen klaar en plak eerst af. Een scherpe tapelijn is het halve werk.',
-      Gevorderd: 'Check de muur met een lamp schuin langs de muur. Plekken die je nu ziet, zie je straks in de verf.',
+      Gevorderd: 'Bekijk de muur met een lamp schuin langs de muur. Plekken die je nu ziet, zie je straks in de verf.',
     },
     tijdens: {
       Beginner: 'Werk in vlakken van ongeveer een meter en rol steeds in dezelfde richting. Rustig tempo, geen stress.',
@@ -272,7 +272,7 @@ const TIP_CARDS = {
     voorbereiding: {
       Beginner: 'Jij kan dit! Houd het rek tegen de muur en teken met potlood de gaten aan. Gebruik je waterpas voor je boort.',
       Gemiddeld: 'Zoek met een detector naar leidingen en teken je boorgaten af op een strook tape.',
-      Gevorderd: 'Check het draagvermogen van muur, pluggen en rek samen. Het zwakste punt bepaalt hoeveel het houdt.',
+      Gevorderd: 'Controleer het draagvermogen van muur, pluggen en rek samen. Het zwakste punt bepaalt hoeveel het houdt.',
     },
     tijdens: {
       Beginner: 'Boor op een rustig tempo en zet tape op de boor als diepte-merkteken. Schroef daarna eerst alles los vast.',
@@ -294,9 +294,9 @@ const TIP_CARDS = {
       Gevorderd: 'Zet een lat als hulplijn en bereken waar je laatste rij uitkomt, dan vermijd je een smalle strook.',
     },
     tijdens: {
-      Beginner: 'Werk in kleine stukken van ongeveer een halve vierkante meter. Druk elke tegel stevig aan en check met je waterpas.',
+      Beginner: 'Werk in kleine stukken van ongeveer een halve vierkante meter. Druk elke tegel stevig aan en controleer met je waterpas.',
       Gemiddeld: 'Kam de lijm in een richting en leg tegelkruisjes op elke hoek. Haal na een paar tegels er een terug los om te controleren.',
-      Gevorderd: 'Werk in vlakken en check regelmatig je waterpas. Verwijder lijm uit de voegen voor ze hard wordt.',
+      Gevorderd: 'Werk in vlakken en controleer regelmatig met je waterpas. Verwijder lijm uit de voegen voor ze hard wordt.',
     },
     wachttijd: {
       Beginner: 'Lijm moet drogen? Dat duurt een dag. Ruim op, maak foto\u2019s van het resultaat en stuur ze naar iemand die je trots wil maken.',

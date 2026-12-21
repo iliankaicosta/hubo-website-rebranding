@@ -599,8 +599,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .plan-materials tbody td:not(:first-child), .plan-materials tfoot td { font-variant-numeric: tabular-nums; }
 .plan-materials tbody td:last-child { color: var(--color-blue); font-weight: 700; }
 .plan-materials tbody td { vertical-align: middle; }
-.plan-product-name, .plan-tool-kind { display: block; }
-.plan-tool-kind { margin-top: 2px; font-size: 0.75rem; font-weight: 400; color: var(--color-blue); }
+.plan-product-name { display: block; }
 .plan-store-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
 .plan-store-pick label { font-weight: 700; color: var(--color-blue); }
 .plan-store-note { font-size: 0.875rem; }
@@ -1591,8 +1590,8 @@ body.has-dialog { overflow: hidden; }
 @media (min-width: 40em) {
   .plan-order-section { grid-template-columns: minmax(0, 1fr) auto; }
   .plan-order-section .plan-order-status { grid-column: 1 / -1; }
+  .plan-order-section .plan-order-status:empty { margin-top: -12px; }
 }
-.plan-order-status:empty { display: none; }
 .tool-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .tool-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 12px; padding: 16px 0; }
 .tool-item + .tool-item { border-top: 1px solid var(--color-blue-20); }
@@ -1829,7 +1828,7 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
 .order-check h2 { margin: 0 44px 8px 0; color: var(--color-blue); font-size: 1.5rem; line-height: 1.15; }
 .order-check [hidden] { display: none; }
 .check-intro { margin: 0; }
-.check-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; padding: 0; color: var(--color-blue); background: none; border: 0; border-radius: 50%; font-size: 1.75rem; line-height: 1; cursor: pointer; }
+.check-close { user-select: none; -webkit-user-select: none; position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; padding: 0; color: var(--color-blue); background: none; border: 0; border-radius: 50%; font-size: 1.75rem; line-height: 1; cursor: pointer; }
 .check-list { margin: 12px 0 0; padding: 0; list-style: none; }
 .check-tool { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 8px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--color-blue-20); }
 .check-tool .tool-photo { width: 48px; height: 48px; }

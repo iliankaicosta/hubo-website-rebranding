@@ -1,6 +1,6 @@
 // Ronde 6 (T5), US-03.25: a calmer klusplan with the status on top.
-// Agreed names: section.plan-status with p.plan-status-line; rentable tools in
-// ul.tool-list[data-group="huren"] under the h3 "Huren of lenen".
+// Agreed names: section.plan-status with p.plan-status-line; rentable tools
+// stand with the essential or the handy ones (changed 22 dec).
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

@@ -272,13 +272,18 @@ export async function initKlusplan({ document, data, storage, search = '', store
     cartToggle(cartButton, false, t.big ? 'Koop in mandje' : 'In mandje');
     if (rentButton) cartToggle(rentButton, true, 'Huur in mandje', 'Huur zit in mandje');
     have.addEventListener('click', () => {
-      setOwned(storage, job, t.id, !ownedTools(storage, job).has(t.id));
-      refreshParts();
+      const on = !ownedTools(storage, job).has(t.id);
+      setOwned(storage, job, t.id, on);
+      // What you have, you do not pay for.
+      const cart = loadCart(storage);
+      const ids = cart.ids.filter((id) => id !== toolCartId(t.id) && id !== toolCartId(t.id, true));
+      if (on && ids.length < cart.ids.length) saveCart(storage, { ids, total: cart.total });
+      document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
     });
     toolShows.push(showHave);
     showHave();
     // An essential tool says so until it is in the cart or at home.
-    const open = t.priority === 'essentieel' ? el('span', { className: 'tool-open' }, 'Nog te kiezen') : null;
+    const open = t.priority === 'essentieel' && !examplePlan() ? el('span', { className: 'tool-open' }, 'Nog te kiezen') : null;
     if (open) {
       const showOpen = () => { open.hidden = arrangedTools(storage, job).has(t.id); };
       toolShows.push(showOpen);
@@ -349,7 +354,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       el('h2', {}, 'Gereedschap en werkmateriaal'),
       el('p', {}, `Dit heb je nodig om de klus goed uit te voeren, voor niveau ${level.toLowerCase()}. Leg in je mandje wat je nog niet hebt; grote machines kun je per dag huren of lenen.`),
       ...(essential.length ? [el('div', { className: 'tool-essentials' },
-        el('div', { className: 'essentials-head' }, el('h3', {}, 'Essentieel'), count),
+        el('div', { className: 'essentials-head' }, el('h3', {}, 'Essentieel'), ...(examplePlan() ? [] : [count])), // the tools are not part of an example order
         el('p', { className: 'essentials-why' }, 'Zonder deze stukken lukt de klus niet goed. Kies bij elk: in je mandje, of je hebt het al.'),
         list(essential))] : []),
       ...(handy.length ? [el('h3', {}, 'Handig om te hebben'), list(handy)] : []),

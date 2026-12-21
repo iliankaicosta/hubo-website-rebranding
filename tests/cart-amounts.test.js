@@ -173,7 +173,7 @@ describe('other screens follow the amounts', () => {
     await (await load('klusplan.js')).initKlusplan({ document: w.document, data, storage: w.localStorage, stores });
     expect(flat($(w, '.plan-order-note').textContent)).toContain('€ 176,65');
     $(w, 'button.plan-order').click();
-    $(w, '.check-anyway')?.click(); // essential tools are missing in this cart: order anyway
+    $(w, '.check-anyway').click(); // essential tools are missing in this cart: order anyway
     expect(flat($(w, '.plan-order-status').textContent)).toContain('€ 176,65');
   });
 });
@@ -190,7 +190,7 @@ describe('ordering', () => {
     const w = await open();
     const button = $(w, '.cart-order');
     button.click();
-    $(w, '.check-anyway')?.click(); // essential tools are missing in this cart: order anyway
+    $(w, '.check-anyway').click(); // essential tools are missing in this cart: order anyway
     expect(button.classList.contains('is-confirmed')).toBe(true);
     expect(flat(button.textContent)).toBe('Besteld');
     expect(button.querySelector('svg.confirm-check')).not.toBeNull();

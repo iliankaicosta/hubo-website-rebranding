@@ -68,8 +68,7 @@ export function openOrderCheck({ document, storage, plan, doneText, anywayText, 
     show();
     done.focus();
   });
-  const done = button('check-order btn-primary', doneText, (event) => {
-    if (event.detail > 1) return; // the second half of a double click on "Leg alles in mandje"
+  const done = button('check-order btn-primary', doneText, () => {
     close();
     onDone();
   });
@@ -101,7 +100,22 @@ export function openOrderCheck({ document, storage, plan, doneText, anywayText, 
     onClose();
   }
   dialog.addEventListener('close', close); // Escape
-  dialog.addEventListener('click', (event) => { if (event.target === dialog) close(); }); // a click beside it
+  // The second tap of a double tap never counts, here or on the button that opened this: it could order by accident.
+  // Touch screens do not always number their taps, so a real tap right after opening is ignored too.
+  const openedAt = Date.now();
+  dialog.addEventListener('click', (event) => {
+    if (event.detail > 1 || (event.isTrusted && Date.now() - openedAt < 400)) {
+      event.stopImmediatePropagation();
+      event.preventDefault();
+    }
+  }, true);
+  // A click beside it closes it; the empty edge inside has the same target, so the position decides.
+  dialog.addEventListener('click', (event) => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+    if (!inside) close();
+  });
   show();
   document.body.append(dialog);
   if (dialog.showModal) dialog.showModal();
