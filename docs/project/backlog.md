@@ -674,7 +674,7 @@ Acceptatiecriteria:
 - [x] De berekening volgt het niveau (Beginner 30% overkoop en 3 extra ritten, Gemiddeld 20% en 2, Gevorderd 10% en 1) en is duidelijk als voorbeeldberekening gemarkeerd.
 
 Test cases:
-- Vervangen op 21 dec 2026 (optimalisaties, A7): Mijn klusplan toont nu de berekening van het hoofdmateriaal (`materialReason`) in plaats van een aangenomen besparing. Onderstaande test cases gelden niet meer.
+- Vervangen op 21 dec 2026 (optimalisaties, A7): Mijn klusplan toont nu de berekening van het hoofdmateriaal in plaats van een aangenomen besparing. Sinds 22 dec staat er alleen nog "Berekend op jouw maten." Onderstaande test cases gelden niet meer.
 - TC-03.16.a: Gegeven een totaal en niveau, dan geeft `planSavings` besparing, percentage en minuten (onbekend niveau telt als Gemiddeld).
 - TC-03.16.b: Gegeven een plan, dan staat de sectie direct na de wijzig-link en vóór het overzicht, met percentage, geld, tijd en disclaimer van dat niveau.
 - TC-03.16.c: Gegeven de stijlen, dan is het percentage groot en staan er geen vaste kleuren buiten :root.

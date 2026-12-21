@@ -111,7 +111,10 @@ export async function initKlusplan({ document, data, storage, search = '', store
       ...orderTools().map(({ id, tool, rent, days, quantity, lineTotal }) => ({ id, tool, name: rent ? `${tool.name} (huur)` : tool.name, photo: toolPhoto(document, tool.id), amount: rent ? daysText(days) : `${quantity}×`, lineTotal })),
     ];
     trayCounter = { before: trayCounter.now, now: `${items.length} · ${euro(total)}` };
-    if (!items.length) return el('div', { className: 'plan-tray is-empty' });
+    if (!items.length) {
+      trayOpen = false;
+      return el('div', { className: 'plan-tray is-empty' });
+    }
     // The cart page shows your own plan, so an example project has no link to it.
     const overview = examplePlan() ? [] : [el('a', { className: 'plan-tray-link', href: 'winkelmandje.html' }, 'Bekijk')];
     overview[0]?.setAttribute('aria-label', 'Bekijk je winkelmandje');
@@ -122,7 +125,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       grip,
       el('div', { className: 'plan-tray-head' }, el('h3', {}, 'Je winkelmandje'), el('span', { className: 'plan-tray-count' }, trayCounter.now), ...overview),
       list,
-      orderButton(total),
+      orderButton(),
       el('p', { className: 'plan-order-status', role: 'status' }));
     const tray = el('div', { className: 'plan-tray' }, sheet);
     traySheet = attachTraySheet({ tray, sheet, grip, list, open: trayOpen, onChange: (open) => { trayOpen = open; } });
@@ -132,6 +135,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
   function replaceTray(price) {
     const old = main.querySelector('.plan-tray');
     const oldList = old?.querySelector('.plan-tool-tiles');
+    traySheet?.detach();
     const tray = trayBlock(price);
     if (trayOpen && old) {
       tray.classList.add('is-raised');
@@ -185,9 +189,8 @@ export async function initKlusplan({ document, data, storage, search = '', store
   }
 
   // Demo: nothing is really ordered. The order is the cart: amounts the visitor changed there count here too.
-  function orderButton(total) {
+  function orderButton() {
     const button = el('button', { type: 'button', className: 'plan-order btn-primary' }, 'Ik ga bestellen');
-    button.disabled = total === 0;
     button.addEventListener('click', () => {
       if (!missingEssentials(storage, view.plan).length) return sendOrder();
       openOrderCheck({ document, storage, plan: view.plan, doneText: 'Ik ga bestellen', anywayText: 'Toch bestellen', onDone: sendOrder, onAnyway: sendOrder, onClose: () => main.querySelector('.plan-order')?.focus({ preventScroll: true }) });
@@ -558,6 +561,8 @@ export async function initKlusplan({ document, data, storage, search = '', store
     const plan = example ?? loadPlan(storage);
     view = null;
     toolShows = [];
+    traySheet?.detach();
+    trayOpen = false;
     pendingRoom = null;
     keepOnly(null); // a room of an earlier start (a profile switch) is cleaned up
     main.replaceChildren(

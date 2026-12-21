@@ -128,6 +128,68 @@ describe('the cart opens with a swipe up', () => {
   });
 });
 
+describe('review of the sheet', () => {
+  const noMaterials = async (w) => {
+    const { cartContents } = await load('cart-contents.js');
+    const { setMaterialAmount } = await load('cart-amounts.js');
+    for (const m of cartContents(w.localStorage, data, floor).materials) setMaterialAmount(w.localStorage, floor.project, m.id, 0, m.need);
+    w.document.dispatchEvent(new w.CustomEvent('hubo-cart-changed'));
+  };
+  it('the last tool out of an open cart: the keyboard goes to the tools, and a new cart starts closed', async () => {
+    const w = await open({ cart: ['tool:meetlint'] });
+    await noMaterials(w);
+    grip(w).click();
+    $(w, '.plan-tool-remove').click();
+    expect(flat(w.document.activeElement.textContent)).toBe('Gereedschap en werkmateriaal');
+    $(w, '.tool-cart').click();
+    expect(isOpen(w)).toBe(false);
+  });
+  it('another profile starts with a closed cart', async () => {
+    const w = await open();
+    grip(w).click();
+    w.localStorage.setItem('hubo-plan:emma', JSON.stringify(floor));
+    w.localStorage.setItem('hubo-profile', 'emma');
+    const button = w.document.createElement('button');
+    button.dataset.profile = 'emma';
+    w.document.body.append(button);
+    button.click();
+    expect(isOpen(w)).toBe(false);
+  });
+  it('can be caught on the cards while it is still opening', async () => {
+    const w = await open();
+    layout(w);
+    const list = $(w, '.plan-tool-tiles');
+    Object.defineProperty(list, 'scrollHeight', { configurable: true, value: 400 });
+    Object.defineProperty(list, 'clientHeight', { configurable: true, value: 200 });
+    grip(w).click();
+    swipe(w, 300, 500, { target: list });
+    expect(isOpen(w)).toBe(false);
+  });
+  it('a swipe the browser takes over leaves the cart as it was', async () => {
+    const w = await open();
+    layout(w);
+    pointer(w, 'pointerdown', 700, { at: 1 });
+    pointer(w, 'pointermove', 400, { at: 50 });
+    pointer(w, 'pointercancel', 400, { at: 60 });
+    await settled();
+    expect(isOpen(w)).toBe(false);
+    expect($(w, '.plan-tool-tiles').style.height).toBe('');
+  });
+  it('a cart rebuilt during a swipe ignores the rest of that swipe', async () => {
+    const w = await open();
+    layout(w);
+    pointer(w, 'pointerdown', 700, { at: 1 });
+    pointer(w, 'pointermove', 400, { at: 50 });
+    w.document.dispatchEvent(new w.CustomEvent('hubo-cart-changed'));
+    pointer(w, 'pointerup', 400, { at: 60 });
+    w.document.dispatchEvent(new w.CustomEvent('hubo-cart-changed'));
+    expect(isOpen(w)).toBe(false);
+  });
+  it('the empty message stays in the page, so a screen reader hears the order', () => {
+    expect(css).not.toMatch(/\.plan-order-status:empty \{ display: none/);
+  });
+});
+
 describe('the order button travels with the cart', () => {
   it('stands in the tray, once, under the cards', async () => {
     const w = await open();

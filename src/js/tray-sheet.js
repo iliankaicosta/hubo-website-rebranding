@@ -69,9 +69,9 @@ export function attachTraySheet({ tray, sheet, grip, list, open, onChange }) {
     watching?.abort();
   };
   sheet.addEventListener('pointerdown', (event) => {
-    if (drag || event.button || win.getComputedStyle(grip).display === 'none') return;
-    if (open && list.contains(event.target) && !fits()) return; // a long open list scrolls by itself
     swallowClick = false;
+    if (drag || event.button || win.getComputedStyle(grip).display === 'none') return;
+    if (open && list.contains(event.target) && !sheet.classList.contains('is-moving') && !fits()) return; // a long open list scrolls by itself
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, samples: [{ t: event.timeStamp, x: event.clientX, y: event.clientY }], moving: false };
     watching = new win.AbortController();
     const { signal } = watching;
@@ -121,5 +121,11 @@ export function attachTraySheet({ tray, sheet, grip, list, open, onChange }) {
   grip.addEventListener('click', () => settle(!open));
   label();
   if (open) sheet.classList.add('is-open');
-  return { markFit }; // to call once the tray is in the page
+  return {
+    markFit, // to call once the tray is in the page
+    detach() { // the tray is replaced: the rest of a swipe is not for the new one
+      stop();
+      win.clearTimeout(timer);
+    },
+  };
 }

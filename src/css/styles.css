@@ -1657,7 +1657,9 @@ body.has-dialog { overflow: hidden; }
   .plan-cart-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; align-items: end; }
   .plan-cart-tools > :is(.plan-tray-head, .plan-order-status) { grid-column: 1 / -1; }
 }
-.plan-cart-tools > .plan-order-status:empty { display: none; }
+.plan-cart-tools > .plan-order-status:empty { margin: 0; }
+/* A phone on its side: one row of cards, so the page stays in sight. */
+@media (min-width: 40.01em) and (max-height: 30em) { .plan-tool-tiles { max-height: 50px; } }
 .plan-tool-cost { color: var(--color-blue); font-variant-numeric: tabular-nums; }
 .plan-tool-ghost { position: fixed; z-index: 50; margin: 0; pointer-events: none; list-style: none; }
 .tool-photo { object-fit: contain; background: var(--color-white); border-radius: 8px; }
@@ -1756,7 +1758,7 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
 .cart-total { display: flex; justify-content: space-between; color: var(--color-blue); font-family: var(--font-heading); font-weight: 900; font-size: 1.5rem; }
 .cart-order { width: 100%; cursor: pointer; }
 .cart-total, .cart-sums, .cart-bar-total { font-variant-numeric: tabular-nums; }
-:is(.cart-order, .cart-bar-order, .plan-order):disabled { opacity: 0.4; cursor: not-allowed; }
+:is(.cart-order, .cart-bar-order):disabled { opacity: 0.4; cursor: not-allowed; }
 .plan-order-note { margin: 4px 0 0; }
 /* The total and the order button travel along: beside the list on a wide screen, in a bar at the bottom on a phone. */
 .cart-bar { position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 16px; margin: 24px -16px 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--layer-bg); backdrop-filter: var(--layer-blur); border-top: 1px solid var(--color-blue-20); box-shadow: var(--layer-edge), 0 -4px 16px color-mix(in srgb, var(--color-black) 10%, transparent); }
