@@ -183,7 +183,7 @@ export function createStoreLocator({ document, stores, partners, L, mineId: star
     partnerLayer = L.layerGroup();
     for (const partner of partners) {
       partnerLayer.addLayer(L.marker([partner.lat, partner.lon], { icon: icon('partner', false), keyboard: true })
-        .bindTooltip(tooltip(`${partner.name}, ${partner.trade} in ${partner.city} (voorbeeld)`))
+        .bindTooltip(tooltip(`${partner.name}, ${partner.trade} in ${partner.city}`))
         .bindPopup(() => partnerPopup(partner)));
     }
     showPartners();

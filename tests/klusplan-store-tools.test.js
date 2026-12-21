@@ -208,6 +208,12 @@ describe('tools as tiles in their own block (feedback 21 dec)', () => {
     expect(scrolled).toBe(0);
     expect(read('css/styles.css')).toMatch(/\.plan-tray[^{]*\{[^}]*position:\s*sticky/);
   });
+  it('scrolls the tray, not the page, so a new tile is in sight', async () => {
+    const w = await open({ cart: ['tool:verfroller'] });
+    Object.defineProperty(w.HTMLElement.prototype, 'offsetLeft', { configurable: true, get() { return this.classList.contains('plan-tool-tile') ? 500 : 0; } });
+    $$(w, 'li.tool-item').find((li) => flat(li.textContent).includes('Hoekkwast')).querySelector('button.tool-cart').click();
+    expect($(w, '.plan-tool-tiles').scrollLeft).toBe(500);
+  });
   it('adding a tool makes its new tile move there; removing does not animate', async () => {
     const w = await open();
     const moved = [];

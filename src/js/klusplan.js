@@ -116,7 +116,12 @@ export async function initKlusplan({ document, data, storage, search = '', store
   function flyTo(from, id) {
     const tile = [...main.querySelectorAll('.plan-tool-tile')].find((node) => node.dataset.cartId === id);
     const win = document.defaultView;
-    if (!tile || win.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (!tile) return;
+    // Only the tray scrolls (sideways on a phone, down when it is full), never the page.
+    const tray = tile.parentElement;
+    tray.scrollLeft = tile.offsetLeft - tray.offsetLeft;
+    tray.scrollTop = tile.offsetTop - tray.offsetTop;
+    if (win.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const to = tile.getBoundingClientRect();
     const ghost = tile.cloneNode(true);
     ghost.classList.add('plan-tool-ghost');

@@ -148,7 +148,7 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
   }
 
   function siteLink(pro) {
-    const a = el('a', { className: 'pro-site' }, 'Bekijk website');
+    const a = el('a', { className: 'pro-site' }, 'Bekijk website (voorbeeld)');
     a.setAttribute('href', `klusser.html?id=${pro.id}`);
     a.setAttribute('aria-label', `Bekijk de website van ${pro.name}`);
     return a;

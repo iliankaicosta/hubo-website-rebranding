@@ -57,7 +57,7 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     const remove = el('button', { type: 'button', className: 'cart-remove btn-secondary' }, 'Verwijder');
     remove.setAttribute('aria-label', `Verwijder ${tool.name} uit je mandje`);
     remove.addEventListener('click', () => setCart(loadCart(storage).ids.filter((id) => id !== toolCartId(tool.id, rent))));
-    return line(toolPhoto(document, tool.id), tool.name, rent ? el('span', {}, el('span', { className: 'cart-rent-badge' }, 'Huur'), ' 1 dag, ophalen aan de balie') : '1× gereedschap, kopen', rent ? `${euro(tool.rent.price)} per ${tool.rent.per}` : euro(tool.price), remove);
+    return line(toolPhoto(document, tool.id), tool.name, rent ? el('span', {}, el('span', { className: 'cart-rent-badge' }, 'Huur'), ` 1 ${tool.rent.per}, ophalen aan de balie`) : '1× gereedschap, kopen', rent ? `${euro(tool.rent.price)} per ${tool.rent.per}` : euro(tool.price), remove);
   }
 
   function tipCard(tool) {
@@ -74,7 +74,7 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
       el('strong', { className: 'cart-price' }, euro(tool.price)),
       el('span', { className: 'cart-tip-buttons' },
         addButton('cart-add', 'Voeg toe', `Voeg ${tool.name} toe aan je mandje`, false),
-        ...(tool.big ? [addButton('cart-add-rent', `Huur ${euro(tool.rent.price)} per ${tool.rent.per}`, `Huur ${tool.name} voor ${euro(tool.rent.price)} per ${tool.rent.per}`, true)] : [])));
+        ...(tool.rentable ? [addButton('cart-add-rent', `Huur ${euro(tool.rent.price)} per ${tool.rent.per}`, `Huur ${tool.name} voor ${euro(tool.rent.price)} per ${tool.rent.per}`, true)] : [])));
   }
 
   const group = (kind, title, lines, note) => (lines.length ? [el('div', { className: `cart-group cart-group-${kind}` },

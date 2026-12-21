@@ -21,10 +21,10 @@ Opgehaald op 21 december 2026 voor het schoolproject. Niet vrij te gebruiken bui
 | `multitool.jpg` | https://www.hubo.be/nl/p/makita-tm3010cx15-multitool-230v/1078760/ |
 | `rubberhamer.jpg` | https://www.hubo.be/nl/p/rubber-hamer-520g-wit/106108/ |
 | `schroevendraaier.jpg` | https://www.hubo.be/nl/p/stanley-cushiongrip-schroevendraaierset-6-delig/1089712/ |
-| `schuurblok.jpg` | https://www.hubo.be/nl/p/vileda-slalom-soft-schuurspons-3-1-gratis/1092545/ |
+| `schuurblok.jpg` | eigen 3D-render (three.js) |
 | `schuurmachine.jpg` | https://www.hubo.be/nl/p/criko-ck-56-excentrische-schuurmachine/1085645/ |
 | `spons.jpg` | https://www.hubo.be/nl/p/wonderspons-3-stuks/1052163/ |
-| `stofvanger.jpg` | https://www.hubo.be/nl/p/powerplus-powx326a-stofopvangzak-papier-3-stuks/1082173/ |
+| `stofvanger.jpg` | eigen 3D-render (three.js) |
 | `stofzuiger.jpg` | https://www.hubo.be/nl/p/dewalt-dxv20p-nat-droogzuiger-20l/1090686/ |
 | `tegelsnijder.jpg` | https://www.hubo.be/nl/p/powerplus-powx2300-tegelsnijder-800w-accessoires/1077331/ |
 | `trapladder.jpg` | https://www.hubo.be/nl/p/hailo-l100-trapladder-3-treden/1089041/ |
@@ -33,7 +33,7 @@ Opgehaald op 21 december 2026 voor het schoolproject. Niet vrij te gebruiken bui
 | `verfroller.jpg` | https://www.hubo.be/nl/p/sam-turbo-verfroller-met-verlengsteel-anti-spat-18cm/1052652/ |
 | `verlengsteel.jpg` | https://www.hubo.be/nl/p/telescoopsteel-metaal-150cm/1063313/ |
 | `vloerzaag.jpg` | https://www.hubo.be/nl/p/makita-ls0816f-afkort-en-verstekzaag-1200w-216mm/1085602/ |
-| `vulmes.jpg` | https://www.hubo.be/nl/p/perfax-houtplamuur-250g/104028/ |
+| `vulmes.jpg` | eigen 3D-render (three.js) |
 | `waterpas.jpg` | https://www.hubo.be/nl/p/stanley-classic-waterpas-magnetisch-80cm/1060803/ |
 | `aantrekijzer.jpg` | eigen 3D-render (three.js) |
 | `afstandhouders.jpg` | eigen 3D-render (three.js) |

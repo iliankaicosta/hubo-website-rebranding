@@ -91,6 +91,9 @@ describe('many local partners, above all in the cities (feedback 21 dec)', () =>
     expect(new Set(partners.map((p) => p.name)).size).toBe(partners.length);
     expect(partners.every((p) => p.example === true)).toBe(true);
   });
+  it('every name says it is an example, so none passes for a real business', () => {
+    for (const p of partners) expect(p.name).toMatch(/\(voorbeeld\)$/);
+  });
   it('the big cities have several close by', () => {
     for (const [name, lat, lon] of [['Antwerpen', 51.2194, 4.4025], ['Brussel', 50.8503, 4.3517], ['Gent', 51.0543, 3.7174], ['Luik', 50.6326, 5.5797], ['Charleroi', 50.4108, 4.4446]]) {
       expect(near(lat, lon, 6).length, name).toBeGreaterThanOrEqual(6);
