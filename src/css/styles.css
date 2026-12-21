@@ -614,9 +614,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .plan-edit { margin: 0; }
 .plan-edit a { display: inline-flex; align-items: center; min-height: 48px; color: var(--color-blue); font-weight: 700; }
 .room-panel[data-final] .paint-wall { background-color: var(--color-product-paint); animation: none; }
-.plan-qr-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.plan-qr-row p { margin: 0; font-size: 0.875rem; }
-.plan-qr { width: 104px; height: 104px; flex: none; border: 1px solid var(--color-blue-20); border-radius: 4px; }
 .plan-price { color: var(--color-blue); font-size: 1.125rem; }
 .plan-actions { display: flex; flex-direction: column; gap: 12px; }
 .plan-actions > * { cursor: pointer; }
@@ -696,7 +693,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 @media (max-width: 63.99em) {
   .js .site-header .logo-link { margin: 0; }
   .js .menu a { padding: 12px 0; }
-  .js .site-header { display: grid; grid-template-columns: 48px 1fr 48px 48px; grid-template-areas: "toggle logo store profile" "nav nav nav nav"; gap: 0 8px; padding: 8px; }
+  .js .site-header { display: grid; grid-template-columns: 48px 48px 1fr 48px 48px; grid-template-areas: "toggle . logo store profile" "nav nav nav nav nav"; gap: 0 4px; padding: 8px; }
   .js .site-header .btn-start { display: none; }
   .js .site-header .logo-link { grid-area: logo; justify-self: center; display: flex; align-items: center; min-height: 48px; }
   .js .site-header img { height: 32px; }
@@ -782,17 +779,27 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 @media (min-width: 64em) {
   .site-header { flex-wrap: nowrap; }
   .site-header img { height: 32px; }
-  .site-header .logo-link { margin-right: 0; }
-  .site-header nav { order: 1; flex-basis: auto; margin: 0 auto; }
+  /* The menu stands in the middle of the screen, whatever is beside it. */
+  .site-header .logo-link { margin-right: auto; }
+  .site-header nav { position: absolute; left: 50%; translate: -50% 0; width: max-content; }
   .menu, .js .menu { gap: 16px; font-size: 0.9375rem; }
   .btn-start { flex: none; }
 }
-@media (min-width: 64em) and (max-width: 74.99em) {
+@media (min-width: 64em) and (max-width: 79.99em) {
+  .site-header { gap: 8px; }
+  .btn-start { padding: 10px 12px; font-size: 1rem; }
+}
+@media (min-width: 64em) and (max-width: 71.99em) {
+  .menu, .js .menu { gap: 12px; font-size: 0.875rem; }
+  .site-header { gap: 4px; }
+  .btn-start { padding: 10px; font-size: 0.9375rem; }
+}
+@media (min-width: 64em) and (max-width: 89.99em) {
   .js .profile-toggle { display: grid; place-items: center; place-content: center; width: 48px; padding: 0; overflow: hidden; font-size: 0; border-radius: 50%; }
   .js .profile-toggle::before { content: ""; width: 26px; height: 26px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E") center / contain no-repeat; }
   .js .profile-menu:not(.is-ready) .profile-toggle { display: none; }
 }
-@media (min-width: 75em) {
+@media (min-width: 80em) {
   .site-header img { height: 40px; }
   .menu, .js .menu { gap: 24px; font-size: 1rem; }
 }
@@ -1295,7 +1302,6 @@ body.has-appointment { overflow: hidden; }
 .plan-app :is(.plan-step, .plan-steps-short) { overflow: hidden; border: 0; border-radius: 10px; }
 .plan-app .plan-steps summary { background: var(--color-paper); }
 .plan-app .plan-card img { border-radius: 10px; }
-.plan-app .plan-qr { border-radius: 8px; }
 @media (min-width: 48em) {
   .plan-app .plan-section { padding: 24px; }
 }
@@ -1318,7 +1324,7 @@ body.has-appointment { overflow: hidden; }
 .site-app .site-header .btn-start { border-radius: 8px; }
 .site-app .profile-panel { border: 1px solid var(--color-blue-20); border-radius: 14px; }
 .site-app .profile-switch button { border-radius: 8px; }
-@media (min-width: 75em) { .site-app .profile-toggle { border-radius: 8px; } }
+@media (min-width: 90em) { .site-app .profile-toggle { border-radius: 8px; } }
 .site-app .site-footer { border-radius: 16px 16px 0 0; }
 
 /* Page frame and title. The home has its own full-width layout. */
@@ -1583,15 +1589,6 @@ body.has-dialog { overflow: hidden; }
 .tool-open[hidden], .tool-days[hidden] { display: none; }
 .tool-days { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; color: var(--color-blue); font-weight: 700; font-variant-numeric: tabular-nums; }
 .tool-days .amount { background: var(--color-white); }
-.plan-order-section { display: grid; gap: 12px 24px; align-items: center; }
-.plan-app .plan-order-section h2 { margin-bottom: 4px; }
-.plan-order-sum { margin: 0; }
-.plan-order-sum strong { margin-right: 8px; color: var(--color-blue); font-family: var(--font-heading); font-weight: 900; font-size: 1.5rem; }
-@media (min-width: 40em) {
-  .plan-order-section { grid-template-columns: minmax(0, 1fr) auto; }
-  .plan-order-section .plan-order-status { grid-column: 1 / -1; }
-  .plan-order-section .plan-order-status:empty { margin-top: -12px; }
-}
 .tool-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .tool-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 12px; padding: 16px 0; }
 .tool-item + .tool-item { border-top: 1px solid var(--color-blue-20); }
@@ -1640,14 +1637,14 @@ body.has-dialog { overflow: hidden; }
 .baseline-mark { display: inline-block; background: linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 100% 0.12em no-repeat; padding-bottom: 0.04em; }
 @keyframes baseline-draw { from { background-size: 0 0.12em; } to { background-size: 100% 0.12em; } }
 @media (prefers-reduced-motion: no-preference) { .home-app .baseline-mark { animation: baseline-draw 0.9s 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; } }
-/* The whole cart in small cards: a tray at the bottom of the tools section (feedback 21 dec, round 4). */
-.plan-tray { position: sticky; bottom: 0; z-index: 5; padding-bottom: env(safe-area-inset-bottom); }
+/* The whole cart in small cards with the order button: a tray along the materials and the tools (feedback 21 and 22 dec). */
+.plan-tray { display: flow-root; position: sticky; bottom: 0; z-index: 5; padding-bottom: env(safe-area-inset-bottom); }
 .plan-tray-count { display: inline-block; font-variant-numeric: tabular-nums; }
 .plan-tray.is-empty { display: none; }
 .plan-cart-tools { margin-top: 16px; padding: 12px; background: var(--layer-bg); backdrop-filter: var(--layer-blur); border-radius: 14px; box-shadow: var(--layer-edge), 0 -4px 16px color-mix(in srgb, var(--color-black) 14%, transparent); }
 .plan-tray-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 8px; color: var(--color-blue); }
 .plan-tray-head h3 { margin: 0; color: var(--color-blue); }
-.plan-tray-link { position: relative; margin-left: auto; }
+.plan-tray-link { position: relative; z-index: 1; margin-left: auto; }
 .plan-tray-link::after { content: ''; position: absolute; inset: -12px; /* 44 px to tap */ }
 .plan-tool-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 6px; max-height: 164px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
 .plan-tool-tile { box-sizing: border-box; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 8px; align-content: center; min-height: 50px; padding: 4px 4px 4px 6px; background: var(--color-paper); border-radius: 10px; font-size: 0.875rem; line-height: 1.3; }
@@ -1655,6 +1652,12 @@ body.has-dialog { overflow: hidden; }
 .plan-tool-tile > :not(.product-photo, .tool-photo, .plan-tool-remove) { grid-column: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .plan-tool-remove { grid-column: 3; grid-row: 1 / span 2; align-self: center; width: 44px; height: 44px; margin: -2px -4px -2px -8px; padding: 0; background: none; border: 0; color: var(--color-blue); font-size: 1.375rem; cursor: pointer; }
 @media (hover: hover) and (min-width: 40.01em) { .plan-tool-remove { width: 30px; } }
+.tray-grip { display: none; }
+@media (min-width: 40.01em) {
+  .plan-cart-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; align-items: end; }
+  .plan-cart-tools > :is(.plan-tray-head, .plan-order-status) { grid-column: 1 / -1; }
+}
+.plan-cart-tools > .plan-order-status:empty { display: none; }
 .plan-tool-cost { color: var(--color-blue); font-variant-numeric: tabular-nums; }
 .plan-tool-ghost { position: fixed; z-index: 50; margin: 0; pointer-events: none; list-style: none; }
 .tool-photo { object-fit: contain; background: var(--color-white); border-radius: 8px; }
@@ -1669,11 +1672,25 @@ body.has-dialog { overflow: hidden; }
 }
 /* Phone: one swipeable row, so the tray leaves room for the tools themselves. */
 @media (max-width: 40em) {
-  .plan-cart-tools { padding: 8px; }
+  .plan-cart-tools { padding: 0 8px 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
   .plan-tray-head h3 { font-size: 1rem; }
-  .plan-tool-tiles { display: flex; overflow-x: auto; }
+  .plan-tool-tiles { display: flex; overflow-x: auto; touch-action: pan-x; }
   .plan-tool-tile { flex: none; width: 13.5rem; }
+  .plan-cart-tools > .plan-order { width: 100%; margin-top: 8px; }
+  /* The pill says: swipe up. The whole strip can be tapped. */
+  .tray-grip { position: relative; display: grid; place-items: center; width: 100%; height: 20px; padding: 0; background: none; border: 0; cursor: pointer; }
+  .tray-grip::before { content: ""; width: 40px; height: 5px; background: color-mix(in srgb, var(--color-blue) 35%, transparent); border-radius: 999px; }
+  .tray-grip::after { content: ""; position: absolute; inset: -8px 0 -16px; }
+  /* Open: the same cards under each other. The tray keeps its room in the page and grows upwards. */
+  .plan-tray.is-raised { z-index: 7; display: flex; align-items: flex-end; box-sizing: border-box; height: var(--tray-height); }
+  .plan-tray.is-raised > .plan-cart-tools { flex: 1 0 100%; box-sizing: border-box; min-width: 0; }
+  .plan-cart-tools.is-open .plan-tool-tiles { flex-direction: column; max-height: max(150px, min(26rem, 100svh - 330px)); overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; }
+  .plan-cart-tools.is-open .plan-tool-tiles.is-fit { touch-action: none; }
+  .plan-cart-tools.is-open .plan-tool-tile { width: auto; }
+  .plan-cart-tools.is-moving .plan-tool-tiles { max-height: none; overflow: hidden; transition: height .32s cubic-bezier(.22, 1, .36, 1); }
+  .plan-cart-tools.is-held .plan-tool-tiles { transition: none; }
 }
+@media (prefers-reduced-motion: reduce) { .plan-cart-tools.is-moving .plan-tool-tiles { transition: none; } }
 /* Cart page: materials, tools to buy and tools to rent apart. */
 .cart-group + .cart-group { margin-top: 24px; }
 .cart-group h3 { margin: 0; color: var(--color-blue); }
@@ -1794,17 +1811,15 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
 .footer-note { max-width: 72rem; margin: 4px auto 0; font-size: 0.875rem; }
 .home-app .home-project-facts { margin: 0; color: var(--color-blue); }
 
-/* The calculation behind the plan. */
 .plan-reason { max-width: 40rem; margin: 0 0 16px; text-wrap: pretty; }
 .plan-subtotal > * { padding-bottom: 4px; border-bottom: 0; font-weight: 400; color: var(--color-text); }
 .plan-saved { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 0.875rem; }
 .plan-saved::before { content: ""; width: 18px; height: 18px; background-color: var(--color-blue); mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center / contain no-repeat; }
 .plan-need { display: block; white-space: nowrap; }
 
-/* On a phone there is nothing to scan with: the walking route replaces the QR code. */
+/* The walking route is for in the store, so only on a phone. */
 .plan-app .plan-route-link { display: none; margin-bottom: 12px; }
 @media (max-width: 47.99em) {
-  .plan-app .plan-qr-row { display: none; }
   .plan-app .plan-route-link { display: flex; }
 }
 

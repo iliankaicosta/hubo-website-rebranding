@@ -52,8 +52,8 @@ describe('mobile header', () => {
   });
 
   it('puts menu, logo, cart and profile on one row', () => {
-    // Ronde 6: the store cart sits next to the profile icon, so the grid gets a fourth column.
-    expect(has(collapsed, '.js .site-header', /grid-template-areas:\s*"toggle logo store profile"\s*"nav nav nav nav"/)).toBe(true);
+    // Ronde 6: the store cart sits next to the profile icon, so the grid gets an extra column; an empty one on the left keeps the logo in the middle (22 Dec).
+    expect(has(collapsed, '.js .site-header', /grid-template-areas:\s*"toggle \. logo store profile"\s*"nav nav nav nav nav"/)).toBe(true);
   });
 
   it('uses a smaller logo', () => {
@@ -129,7 +129,7 @@ describe('desktop header and hero (feedback Ilian, 2026-12-16)', () => {
 
   it('keeps everything on one row with the menu in the middle', () => {
     expect(has(row, '.site-header', /flex-wrap:\s*nowrap/)).toBe(true);
-    expect(has(row, '.site-header nav', /margin:\s*0 auto/)).toBe(true);
+    expect(has(row, '.site-header nav', /left:\s*50%/)).toBe(true); // Changed 22 Dec: the middle of the screen
   });
 
   it('opens the profile panel at the right edge', () => {

@@ -26,7 +26,7 @@ async function open({ cart } = {}) {
 const table = (w) => $(w, 'table.plan-materials');
 const productRows = (w) => $$(w, 'table.plan-materials tbody tr');
 // The tray holds the whole cart (feedback 21 dec, round 4); these are its tools.
-const toolRows = (w) => $$(w, '.plan-tools .plan-tool-tile').filter((li) => li.dataset.cartId.startsWith('tool:'));
+const toolRows = (w) => $$(w, '.plan-tray .plan-tool-tile').filter((li) => li.dataset.cartId.startsWith('tool:'));
 const stockOf = (w, i) => flat(productRows(w)[i].querySelector('.plan-stock').textContent);
 const change = (w, sel, value) => { const s = $(w, sel); s.value = value; s.dispatchEvent(new w.Event('change', { bubbles: true })); };
 
@@ -155,7 +155,7 @@ describe('feedback 20 dec (second round): order button', () => {
   });
   it('has a "Ik ga bestellen" button after the tools that confirms the demo order for the chosen store', async () => {
     const w = await open({ cart: ['tool:verfroller'] });
-    const button = $$(w, '.plan-order-section button').find((b) => flat(b.textContent) === 'Ik ga bestellen');
+    const button = $$(w, '.plan-tray button').find((b) => flat(b.textContent) === 'Ik ga bestellen');
     expect(button).toBeTruthy();
     expect(flat($(w, '.plan-order-status').textContent)).toBe(''); // a live region that is still empty
     button.click();
@@ -179,11 +179,11 @@ describe('consistent drop-downs and filters (feedback 21 dec)', () => {
 });
 
 describe('tools as tiles in their own block (feedback 21 dec)', () => {
-  it('the block sits at the bottom of the tools section, and the table holds materials only', async () => {
+  it('the block sits below the tools, and the table holds materials only', async () => {
     const w = await open({ cart: ['tool:verfroller'] });
     const block = $(w, '.plan-cart-tools');
     expect(flat(block.querySelector('h3').textContent)).toBe('Je winkelmandje');
-    expect($(w, '.plan-tools').lastElementChild.contains(block)).toBe(true);
+    expect($(w, '.plan-shop').lastElementChild.contains(block)).toBe(true);
     expect(block.querySelector('a[href="winkelmandje.html"]')).not.toBeNull();
     expect(flat(table(w).textContent)).not.toContain('Verfroller met rolsteel');
     expect(flat($(w, 'tr.plan-total th').textContent)).toMatch(/materiaal en gereedschap/i);

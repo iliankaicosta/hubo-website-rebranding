@@ -2,7 +2,7 @@
 import { findProfile, getStoredProfileId } from './profile.js';
 import { loadDraft, loadPlan } from './plan-store.js';
 import { buildMaterials } from './planner-logic.js';
-import { cartContents } from './cart-contents.js';
+import { cartContents, jobTools } from './cart-contents.js';
 
 export const STATUS = { lopend: ['bezig', 'Bezig'], vastgelopen: ['vastgelopen', 'Vastgelopen'], afgerond: ['afgerond', 'Afgerond'] };
 export const euro = (n) => `€ ${n.toFixed(2).replace('.', ',')}`;
@@ -41,7 +41,10 @@ export function totalCost(item, data, storage) {
   const answers = item.draft ?? item.plan;
   if (!item.plan || !answers.level) return 'Nog niet berekend';
   if (item.own && !item.draft) return euro(cartContents(storage, data, item.plan).total);
-  return euro(buildMaterials(item.projectId, answers.width, answers.height, data, answers.level).total);
+  const materials = buildMaterials(item.projectId, answers.width, answers.height, data, answers.level).total;
+  // An example job counts the tools you chose for it, the same as on its plan page. A draft has no tools yet.
+  const tools = item.draft ? [] : jobTools(storage, { project: item.projectId, level: answers.level });
+  return euro(tools.reduce((sum, { lineTotal }) => sum + lineTotal, materials));
 }
 
 export function leftoverText(item) {

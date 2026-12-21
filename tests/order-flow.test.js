@@ -249,13 +249,6 @@ describe('review of round 4', () => {
     expect(saved(w)).toEqual(['tool:meetlint']);
     expect(tool(w, 'Vloerzaag').querySelector('.tool-days').hidden).toBe(true);
   });
-  it('an example project does not ask to choose tools, because they are not in its order', async () => {
-    const { w } = await open('klusplan', { profile: 'emma', search: '?voorbeeld=muur-schilderen' });
-    const example = data.profiles.find((p) => p.id === 'emma').projects.find((p) => p.plan).projectId;
-    const page = example === 'muur-schilderen' ? w : (await open('klusplan', { profile: 'emma', search: `?voorbeeld=${example}` })).w;
-    expect($(page, '.essentials-count')).toBeNull();
-    expect($(page, '.tool-open')).toBeNull();
-  });
   it('a full storage still confirms on the page', async () => {
     const { w, went } = await open('winkelmandje', { owned: ESSENTIAL });
     w.Storage.prototype.setItem = () => { throw new Error('full'); };

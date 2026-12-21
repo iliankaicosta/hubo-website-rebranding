@@ -191,7 +191,7 @@ describe('screen 1: show the plan to an expert', () => {
   });
 });
 
-describe('QR code on Mijn klusplan', () => {
+describe('Mijn klusplan leads to the store page', () => {
   async function openPlan(profile) {
     const w = windowFor('klusplan.html');
     if (profile) w.localStorage.setItem('hubo-profile', profile);
@@ -201,13 +201,7 @@ describe('QR code on Mijn klusplan', () => {
     return w;
   }
 
-  it.each([['emma', 'emma'], [undefined, 'gast']])('TC-05.1.d: with profile %s the QR code is qr-%s.svg and no longer says it does not work', async (profile, id) => {
-    const w = await openPlan(profile);
-    expect(w.document.querySelector('img.plan-qr')?.getAttribute('src')).toBe(`assets/images/qr-${id}.svg`);
-    expect(main(w).textContent).not.toMatch(/werkt nog niet/i);
-  });
-
-  it('TC-05.1.d: there is also a link "Toon in de winkel"', async () => {
+  it('TC-05.1.d: there is a link "Toon in de winkel"', async () => {
     const w = await openPlan('emma');
     expect(find(w, 'main a', 'Toon in de winkel')?.getAttribute('href')).toBe('in-de-winkel.html');
   });

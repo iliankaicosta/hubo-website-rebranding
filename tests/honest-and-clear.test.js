@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
-import { buildMaterials, materialReason } from '../src/js/planner-logic.js';
+import { buildMaterials } from '../src/js/planner-logic.js';
 
 const root = process.cwd();
 const read = (f) => readFileSync(resolve(root, 'src', f), 'utf8');
@@ -82,29 +82,13 @@ describe('one honest sentence instead of labels everywhere (A5)', () => {
   });
 });
 
-describe('the calculation instead of an assumed saving (A7)', () => {
+describe('no assumed saving (A7)', () => {
   it('shows no percentage saved', async () => {
     const w = await klusplan();
     expect(w.document.querySelector('.plan-savings')).toBeNull();
     expect(text(w, 'main')).not.toMatch(/bespaar|minder uitgeven/i);
-    // Changed: round 2, B2: one paragraph with the materials.
-    expect(text(w, '.plan-reason')).toBe(`Berekend op jouw maten. ${materialReason(floor)}`);
-  });
-  it.each([
-    [floor, '6 pakken laminaat: 12 m² plus 10% zaagverlies is 13,2 m², en in een pak zit 2,2 m².'],
-    [{ ...floor, level: 'Beginner' }, '7 pakken laminaat: 12 m² plus 10% zaagverlies is 13,2 m², en in een pak zit 2,2 m². Eén pak is reserve.'],
-    [{ project: 'muur-schilderen', width: 400, height: 300, level: 'Gemiddeld' }, '1 pot muurverf: met 10 L verf je tot 50 m², jouw muur is 12 m².'],
-    [{ project: 'muur-schilderen', width: 2000, height: 300, level: 'Gemiddeld' }, '2 potten muurverf: met 10 L verf je tot 50 m², jouw muur is 60 m².'],
-    [{ project: 'rek-ophangen', width: 150, height: 200, level: 'Gemiddeld' }, '2 wandrekken: een rek is 80 cm breed, jouw muur 1,50 m.'],
-    [{ project: 'badkamer-betegelen', width: 300, height: 240, level: 'Gevorderd' }, '8 m² tegels: 7,2 m² plus 10% snijverlies, naar boven afgerond.'],
-  ])('explains the main material of %o', (plan, expected) => {
-    expect(materialReason(plan)).toBe(expected);
-  });
-  it('names the same number as the material list', () => {
-    for (const { id } of data.projects) for (const level of ['Beginner', 'Gemiddeld', 'Gevorderd']) for (const width of [90, 400, 1300]) {
-      const { lines } = buildMaterials(id, width, 300, data, level);
-      expect(materialReason({ project: id, width, height: 300, level }).startsWith(`${lines[0].quantity} `), `${id} ${level} ${width}`).toBe(true);
-    }
+    // Changed 22 Dec: short, without the calculation.
+    expect(text(w, '.plan-reason')).toBe('Berekend op jouw maten.');
   });
 });
 
@@ -154,20 +138,19 @@ describe('one price (B1)', () => {
 });
 
 describe('review of round 1', () => {
-  it('an example project does not count tools you picked for another job, the same as on Mijn projecten', async () => {
-    const w = await klusplan({ plan: null, extra: { 'hubo-profile': 'karim', 'hubo-kar:karim': JSON.stringify({ ids: ['tool:meetlint'], total: 0 }) }, search: '?voorbeeld=muur-schilderen' });
+  it('an example project counts only the tools it needs, the same as on Mijn projecten (Changed 22 Dec: its order button stands under the cart)', async () => {
+    const w = await klusplan({ plan: null, extra: { 'hubo-profile': 'karim', 'hubo-kar:karim': JSON.stringify({ ids: ['tool:vloerzaag', 'tool:verfroller'], total: 0 }) }, search: '?voorbeeld=muur-schilderen' });
     const { totalCost, loadProjects } = await load('project-state.js');
     const cost = totalCost(loadProjects(data, w.localStorage).find((p) => p.projectId === 'muur-schilderen'), data, w.localStorage);
     expect([text(w, '.plan-price strong'), text(w, '.plan-total td')]).toEqual([cost, cost]);
+    expect(text(w, '.plan-tool-tiles')).toContain('Verfroller met');
+    expect(text(w, '.plan-tool-tiles')).not.toContain('Vloerzaag');
     w.document.querySelector('.plan-order').click();
+    w.document.querySelector('.check-anyway').click();
     expect(text(w, '.plan-order-status')).toContain(cost);
   });
   it('the note under the price is also true when you took materials out', async () => {
     expect(text(await klusplan(), '.plan-price-note')).toBe('Materiaal, zonder gereedschap');
-  });
-  it('the calculation never contradicts itself by rounding', () => {
-    expect(materialReason({ project: 'laminaat-leggen', width: 51, height: 393, level: 'Gemiddeld' })).toContain('is 2,21 m²');
-    expect(materialReason({ project: 'muur-schilderen', width: 516, height: 969, level: 'Gemiddeld' })).toContain('is 50,01 m²');
   });
   it('the planner hides the footer, so it says itself that prices and the room scan are examples', async () => {
     const w = new JSDOM(read('klusplanner.html'), { url: 'http://localhost/klusplanner.html' }).window;
@@ -186,11 +169,11 @@ describe('phone (B8, B9)', () => {
   it('the advisor button moves to the top bar, away from the answers', () => {
     expect(css).toMatch(/@media \(max-width: 899px\) \{[^@]*\.advisor-fab \{[^}]*top:[^}]*bottom: auto/);
   });
-  it('shows the QR code on a wide screen and the walking route on a phone', async () => {
+  it('shows the walking route on a phone only', async () => {
     const w = await klusplan();
     expect(w.document.querySelector('.plan-route-link').getAttribute('href')).toBe('in-de-winkel.html#route');
     expect(css).toMatch(/\.plan-route-link \{[^}]*display: none/);
-    expect(css).toMatch(/@media \(max-width: 47\.99em\) \{[^@]*\.plan-qr-row \{ display: none; \}[^@]*\.plan-route-link \{ display: flex; \}/);
+    expect(css).toMatch(/@media \(max-width: 47\.99em\) \{\s*\.plan-app \.plan-route-link \{ display: flex; \}/);
   });
 });
 

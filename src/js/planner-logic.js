@@ -324,21 +324,3 @@ export function advisorTipCards(projectId, { level, color, width, height } = {},
   while (cards.length > MAX_TIP_CARDS) cards.splice(cards.findLastIndex((card) => card.type !== 'wachttijd'), 1);
   return cards;
 }
-
-// Why the plan asks this many of the main material, with the numbers of MATERIAL_RULES.
-// Rounded up like the amounts, so "more than fits in 1" never reads as "exactly 1".
-const decimal = (n) => String(Math.ceil(n * 100 - 1e-6) / 100).replace('.', ',');
-const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const REASONS = {
-  'muur-schilderen': (n, area) => `${count(n, 'pot', 'potten')} muurverf: met 10 L verf je tot 50 m², jouw muur is ${decimal(area)} m².`,
-  'laminaat-leggen': (n, area) => `${count(n, 'pak', 'pakken')} laminaat: ${decimal(area)} m² plus 10% zaagverlies is ${decimal(area * 1.1)} m², en in een pak zit 2,2 m².`,
-  'rek-ophangen': (n, area, width) => `${count(n, 'wandrek', 'wandrekken')}: een rek is 80 cm breed, jouw muur ${formatMeters(width)} m.`,
-  'badkamer-betegelen': (n, area) => `${n} m² tegels: ${decimal(area)} m² plus 10% snijverlies, naar boven afgerond.`,
-};
-export function materialReason({ project, width, height, level }) {
-  const [id, rule] = Object.entries(MATERIAL_RULES[project])[0];
-  const area = (width * height) / 10000;
-  const spare = LEVEL_MATERIALS[project][level]?.extra?.[id] ?? 0;
-  const reason = REASONS[project](rule({ widthCm: width, heightCm: height, area }) + spare, area, width);
-  return spare ? `${reason} Eén pak is reserve.` : reason;
-}

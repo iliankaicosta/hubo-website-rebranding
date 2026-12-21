@@ -26,9 +26,9 @@ const text = (w, sel) => flat($(w, sel)?.textContent);
 const cartChanged = (w) => w.document.dispatchEvent(new w.CustomEvent('hubo-cart-changed'));
 
 describe('B2: your plan and price come first', () => {
-  it('order: title, one status line, plan and price, contents, materials, tools, order, steps, help, store', async () => {
+  it('order: title, one status line, plan and price, contents, materials and tools with the cart, steps, help, store', async () => {
     const kids = [...$(await open(example), 'main#inhoud').children].map((k) => k.className.replace('plan-section ', ''));
-    expect(kids).toEqual(['', 'plan-chips', 'plan-edit', 'plan-status', 'plan-overview', 'plan-toc', 'plan-materials-section', 'plan-tools', 'plan-order-section', 'plan-steps', 'plan-help', 'plan-store', '']);
+    expect(kids).toEqual(['', 'plan-chips', 'plan-edit', 'plan-status', 'plan-overview', 'plan-toc', 'plan-shop', 'plan-steps', 'plan-help', 'plan-store', '']);
   });
 
   it('the status is one line: state, progress and a link to the rest on Mijn projecten', async () => {
@@ -40,10 +40,9 @@ describe('B2: your plan and price come first', () => {
     expect(text(w, '.plan-status')).not.toMatch(/Totale kost|Overschot/);
   });
 
-  it('the calculation stands with the materials it explains, also after a change in the cart', async () => {
+  it('the short explanation stands with the materials, also after a change in the cart', async () => {
     const w = await open();
-    const { materialReason } = await load('planner-logic.js');
-    const reason = `Berekend op jouw maten. ${materialReason(floor)}`;
+    const reason = 'Berekend op jouw maten.';
     expect(text(w, '.plan-materials-section .plan-reason')).toBe(reason);
     cartChanged(w);
     expect(text(w, '.plan-materials-section .plan-reason')).toBe(reason);

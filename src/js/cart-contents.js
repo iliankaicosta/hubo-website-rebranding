@@ -1,7 +1,7 @@
 // What is in the order: the materials of the plan and the tools, each with the amount the visitor chose.
 import { buildMaterials } from './planner-logic.js';
 import { loadCart } from './cart-store.js';
-import { parseToolCartId, toolCartId } from './tools-list.js';
+import { parseToolCartId, toolCartId, toolsFor } from './tools-list.js';
 import { materialAmount, rentDays, toolAmount } from './cart-amounts.js';
 
 const cents = (amount) => Math.round(amount * 100) / 100;
@@ -34,6 +34,12 @@ export function cartTools(storage) {
     const quantity = toolAmount(storage, id);
     return { tool, rent, id, quantity, lineTotal: cents(quantity * tool.price) };
   });
+}
+
+// Only the tools in the cart that this job needs.
+export function jobTools(storage, plan) {
+  const needed = new Set(toolsFor(plan.project, plan.level || 'Beginner').map((t) => t.id));
+  return cartTools(storage).filter(({ tool }) => needed.has(tool.id));
 }
 
 export function cartContents(storage, data, plan) {

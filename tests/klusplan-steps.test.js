@@ -1,6 +1,6 @@
 // Ronde 4, story 2 part B (US-03.5): steps per level, actions, example QR code, help, store and end result.
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
 
@@ -205,17 +205,6 @@ describe('price and actions', () => {
     const total = flat($(w, '.plan-total td').textContent);
     expect(total).toMatch(/€ \d+,\d{2}/);
     expect(flat($(w, '.plan-price')?.textContent)).toContain(total);
-  });
-});
-
-describe('QR code', () => {
-  it('the guest QR code with alt text stands above the material list (TC-03.5.d)', async () => {
-    const w = await open(muurPlan);
-    expect(follows(w, 'main#inhoud img.plan-qr', 'table.plan-materials')).toBe(true);
-    const img = $(w, 'img.plan-qr');
-    expect(img.getAttribute('src')).toBe('assets/images/qr-gast.svg');
-    expect(img.getAttribute('alt')).toMatch(/QR/i);
-    expect(existsSync(resolve(root, 'src/assets/images/qr-gast.svg'))).toBe(true);
   });
 });
 

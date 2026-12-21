@@ -91,7 +91,6 @@ describe('US-03.14 overview of the plan', () => {
     for (const sel of ['.plan-steps', '.plan-help', '.plan-store']) {
       expect(overview.compareDocumentPosition($(w, sel)), sel).toBe(w.Node.DOCUMENT_POSITION_FOLLOWING);
     }
-    expect($(w, 'img.plan-qr')).not.toBeNull();
     expect($(w, 'table.plan-materials')).not.toBeNull();
   });
 });
