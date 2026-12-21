@@ -83,13 +83,13 @@ describe('TC-03.23.b: the klusplan page shows the tools section', () => {
     expect(flat($(w, 'main#inhoud').textContent)).toContain('Dit heb je nodig');
   });
 
-  it('has the groups Essentieel and Nice to have, with every tool of the logic as li.tool-item', async () => {
+  it('has the groups Essentieel and Handig om te hebben, with every tool of the logic as li.tool-item', async () => {
     const { toolsFor } = await load('tools-list.js');
     const plan = plans['badkamer-betegelen'];
     const w = await open(plan);
     const headings = $$(w, 'section.plan-tools h3').map((h) => flat(h.textContent));
     expect(headings).toContain('Essentieel');
-    expect(headings).toContain('Nice to have');
+    expect(headings).toContain('Handig om te hebben');
     const expected = toolsFor(plan.project, plan.level);
     const items = $$(w, 'section.plan-tools li.tool-item');
     expect(items).toHaveLength(expected.length);

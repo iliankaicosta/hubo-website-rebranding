@@ -72,8 +72,8 @@ describe('the cart page', () => {
     expect(flat(rent.querySelector('.cart-rent-badge').textContent)).toBe('Huur');
     expect(flat(rent.textContent)).toMatch(/terugbrengen/i);
     const sums = $$(w, '.cart-sum').map((li) => flat(li.textContent));
-    expect(sums).toEqual(['Materiaal € 121,70', 'Gereedschap kopen € 6,95', 'Huren (1 dag) € 24,95']);
-    expect(total(w)).toBe('€ 153,60');
+    expect(sums).toEqual(['Materiaal € 121,70', 'Gereedschap kopen € 6,95', 'Huren € 5,50']);
+    expect(total(w)).toBe('€ 134,15');
   });
   it('every tool line and tip has a photo', async () => {
     const w = await open({ cart: ['tool:verfroller'] });
@@ -84,13 +84,14 @@ describe('the cart page', () => {
     const w = await open();
     const tip = $$(w, '.cart-tip').find((li) => flat(li.textContent).includes('schuurmachine'));
     const button = tip.querySelector('button.cart-add-rent');
-    expect(flat(button.textContent)).toBe('Huur € 24,95 per dag');
+    expect(flat(button.textContent)).toBe('Huur € 5,50 per dag');
     button.click();
     expect(flat($(w, '.cart-group-rent').textContent)).toContain('Excentrische schuurmachine');
   });
   it('the order button confirms the demo order for the chosen store', async () => {
     const w = await open();
     $(w, 'button.cart-order').click();
+    $(w, '.check-anyway').click(); // essential tools are missing in this cart: order anyway
     const text = flat($(w, '.cart-order-status').textContent);
     expect(text).toContain('HUBO Wilrijk');
     expect(text).toMatch(/demo/i);

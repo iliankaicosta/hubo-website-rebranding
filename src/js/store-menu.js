@@ -1,7 +1,7 @@
 // Cart button in the header: opens a small panel with links to the in-store screens.
 import { loadCart } from './cart-store.js';
 import { loadPlan } from './plan-store.js';
-import { cartContents } from './cart-contents.js';
+import { cartContents, daysText } from './cart-contents.js';
 import { resolveMyStore, STORE_CHANGED } from './my-store.js';
 import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
 import { growFrom } from './grow-from.js';
@@ -73,7 +73,7 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
     };
     // Tools in the cart ("tool:<id>" to buy, "tool:<id>:rent" to rent) join the list with their price.
     const { materials, tools, total } = cartContents(storage, data, data.products ? plan : null);
-    const toolItems = tools.map(({ tool, rent, quantity, lineTotal }) => item(rent ? `${tool.name} (huren)` : tool.name, `${quantity}×`, `€ ${euro(lineTotal)}${rent ? ` per ${tool.rent.per}` : ''}`, 'store-tool-item'));
+    const toolItems = tools.map(({ tool, rent, days, quantity, lineTotal }) => item(rent ? `${tool.name} (huur, ${daysText(days)})` : tool.name, `${quantity}×`, `€ ${euro(lineTotal)}`, 'store-tool-item'));
     const showEmpty = () => {
       const empty = el('div', 'store-empty');
       const link = el('a', 'store-empty-link', 'Start een project');
@@ -87,7 +87,7 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
     const items = el('ul', 'store-list-items');
     for (const line of materials.filter((m) => m.quantity > 0)) items.append(item(line.name, `${line.quantity}×`, `€ ${euro(line.lineTotal)}`));
     items.append(...toolItems);
-    list.append(el('p', 'store-list-title', 'Jouw lijst'), items, ...(tools.some((x) => x.rent) ? [el('p', 'store-rent-note', 'Een huurprijs telt één keer mee in het totaal.')] : []), el('p', 'store-list-total', `Totaal € ${euro(total)}`));
+    list.append(el('p', 'store-list-title', 'Jouw lijst'), items, el('p', 'store-list-total', `Totaal € ${euro(total)}`));
     listBox.replaceChildren(...(plan ? [] : [showEmpty()]), list);
   };
 

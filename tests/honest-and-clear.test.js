@@ -77,6 +77,7 @@ describe('one honest sentence instead of labels everywhere (A5)', () => {
   it('ordering still says that nothing is really ordered', async () => {
     const w = await klusplan();
     w.document.querySelector('.plan-order').click();
+    w.document.querySelector('.check-anyway').click();
     expect(text(w, '.plan-order-status')).toContain('Dit is een demo');
   });
 });
@@ -139,6 +140,7 @@ describe('one price (B1)', () => {
     const [first, ...rest] = totals(w);
     expect(rest).toEqual([first]);
     w.document.querySelector('.plan-order').click();
+    w.document.querySelector('.check-anyway').click();
     expect(text(w, '.plan-order-status')).toContain(first);
   });
   it('Mijn projecten shows that same price for your own plan', async () => {

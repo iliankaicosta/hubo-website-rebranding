@@ -191,7 +191,7 @@ describe('price and actions', () => {
   // Changed 21 Dec (optimalisaties, ronde 1): the two concept buttons are gone, see honest-and-clear.test.js.
   it('has no form or payment fields (TC-03.5.c)', async () => {
     const w = await open(muurPlan);
-    expect($$(w, 'main#inhoud form, main#inhoud input:not(.tool-item input[type=checkbox]), main#inhoud select, main#inhoud textarea, main#inhoud iframe')).toEqual([]);
+    expect($$(w, 'main#inhoud form, main#inhoud input:not(.tool-days input), main#inhoud select, main#inhoud textarea, main#inhoud iframe')).toEqual([]);
   });
 
   it('"Vraag advies of vakman" links to the store page', async () => {

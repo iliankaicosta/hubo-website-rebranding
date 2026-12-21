@@ -54,7 +54,7 @@ describe('B7: one button with words per tool, and a quiet "Heb ik al"', () => {
     const w = await open();
     for (const li of $$(w, 'li.tool-item:not(.is-big)')) {
       const name = flat(li.querySelector('.tool-name').textContent);
-      const [cart, have, ...rest] = li.querySelectorAll('.tool-actions button');
+      const [cart, have, ...rest] = li.querySelectorAll('.tool-actions > button');
       expect(rest).toEqual([]);
       expect(flat(cart.textContent)).toBe('In mandje');
       expect(cart.getAttribute('aria-label')).toBe(`In mandje: ${name}`);
@@ -75,7 +75,7 @@ describe('B7: one button with words per tool, and a quiet "Heb ik al"', () => {
   it('a big tool says what the button does: rent (first) or buy', async () => {
     const w = await open({ plan: { ...floor, project: 'muur-schilderen' } });
     const li = item(w, 'Excentrische schuurmachine');
-    const labels = () => [...li.querySelectorAll('.tool-actions button')].map((b) => flat(b.textContent));
+    const labels = () => [...li.querySelectorAll('.tool-actions > button')].map((b) => flat(b.textContent));
     expect(labels()).toEqual(['Huur in mandje', 'Koop in mandje', 'Heb ik al']);
     li.querySelector('.tool-cart-rent').click();
     expect(labels()).toEqual(['Huur zit in mandje', 'Koop in mandje', 'Heb ik al']);

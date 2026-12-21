@@ -2,11 +2,15 @@
 import { loadPlan } from './plan-store.js';
 import { loadCart, saveCart } from './cart-store.js';
 import { getStoredProfileId } from './profile.js';
+import { missingEssentials, ownedTools } from './owned-tools.js';
+import { missingText, openOrderCheck } from './order-check.js';
+import { orderFrom, placeOrder } from './order.js';
+import { createStepper, DAYS } from './amount-stepper.js';
 import { toolsFor, toolCartId } from './tools-list.js';
-import { cartContents } from './cart-contents.js';
-import { setMaterialAmount, setToolAmount, maxAmount } from './cart-amounts.js';
+import { cartContents, daysText } from './cart-contents.js';
+import { setMaterialAmount, setToolAmount, maxAmount, MAX_RENT_DAYS } from './cart-amounts.js';
 import { actionIcon } from './action-icons.js';
-import { confirmButton, resetButton } from './confirm-button.js';
+import { resetButton } from './confirm-button.js';
 import { productPhoto, toolPhoto, TOOL_PHOTO_CREDIT } from './product-photo.js';
 import { resolveMyStore, STORE_CHANGED } from './my-store.js';
 
@@ -17,7 +21,7 @@ const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 // One set of page listeners per document, also when the page is started again.
 const listeners = new WeakMap();
 
-export async function initCartPage({ document, data, storage, stores = [] }) {
+export async function initCartPage({ document, data, storage, stores = [], navigate }) {
   const main = document.getElementById('inhoud');
 
   function el(tag, props = {}, ...children) {
@@ -31,15 +35,6 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     a.setAttribute('href', href);
     return a;
   };
-
-  function ownedTools(job) {
-    try {
-      const ids = JSON.parse(storage.getItem(`hubo-tools:${getStoredProfileId(storage) ?? 'gast'}:${job}`));
-      return new Set(Array.isArray(ids) ? ids : []);
-    } catch {
-      return new Set();
-    }
-  }
 
   const changed = () => document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
 
@@ -56,33 +51,6 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     node.setAttribute('aria-label', label);
     return node;
   };
-
-  // Minus, number, plus. It calls onChange with a whole number from 1 to max.
-  function stepper(name, onChange, max = maxAmount()) {
-    let value = 1;
-    const input = labelled(el('input', { type: 'number', className: 'amount-input', inputMode: 'numeric', min: '1', max: String(max) }), `Aantal ${name}`);
-    const button = (className, text, label, step) => {
-      const b = labelled(el('button', { type: 'button', className }, text), label);
-      b.addEventListener('click', () => set(value + step));
-      return b;
-    };
-    const minus = button('amount-minus', '−', `Eén ${name} minder`, -1);
-    const plus = button('amount-plus', '+', `Eén ${name} meer`, 1);
-    const show = (n) => {
-      value = n;
-      input.value = String(n);
-      // aria-disabled instead of disabled: at the last step the keyboard stays on the button.
-      minus.setAttribute('aria-disabled', String(n <= 1));
-      plus.setAttribute('aria-disabled', String(n >= max));
-    };
-    function set(n) {
-      const next = Math.min(max, Math.max(1, n));
-      if (next === value) return show(value);
-      onChange(next);
-    }
-    input.addEventListener('change', () => set(/^\d+$/.test(input.value) ? Number(input.value) : value));
-    return { node: el('span', { className: 'amount' }, minus, input, plus), show };
-  }
 
   const photos = new Map(); // a photo is kept when the list is rebuilt, so it does not flicker
   const photoOnce = (key, make) => {
@@ -137,10 +105,10 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     if (material.quantity === 0) {
       view = lineView({ photo, name, className: 'is-out', detail: el('span', {}, `Niet in je bestelling, je plan vraagt er ${need}`), controls: [reset] });
     } else {
-      const amount = stepper(name, (n) => {
+      const amount = createStepper(document, name, (n) => {
         setAmount(n);
         announce(name, n, needNote({ quantity: n, need })[1]);
-      }, maxAmount(need));
+      }, { max: maxAmount(need) });
       const note = el('p', { className: 'cart-need' });
       view = lineView({
         photo, name,
@@ -167,9 +135,23 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     const photo = photoOnce(id, () => toolPhoto(document, tool.id));
     const remove = removeButton(tool.name, () => setCart(loadCart(storage).ids.filter((other) => other !== id)));
     if (rent) {
-      return lineView({ photo, name: tool.name, detail: el('span', {}, el('span', { className: 'cart-rent-badge' }, 'Huur'), ` 1 ${tool.rent.per}, ophalen aan de balie`), price: `${euro(tool.rent.price)} per ${tool.rent.per}`, remove });
+      const daysNote = el('span', { className: 'cart-days' });
+      const days = createStepper(document, tool.name, (n) => {
+        setToolAmount(storage, id, n);
+        changed();
+        announce(tool.name, daysText(n));
+      }, { max: MAX_RENT_DAYS, unit: DAYS });
+      return lineView({
+        photo, name: tool.name, remove,
+        detail: el('span', {}, el('span', { className: 'cart-rent-badge' }, 'Huur'), ` ${euro(tool.rent.price)} per ${tool.rent.per}`),
+        controls: [days.node, daysNote],
+        update: (item) => {
+          days.show(item.days);
+          daysNote.textContent = daysText(item.days);
+        },
+      });
     }
-    const amount = stepper(tool.name, (n) => {
+    const amount = createStepper(document, tool.name, (n) => {
       setToolAmount(storage, id, n);
       changed();
       announce(tool.name, n);
@@ -207,19 +189,42 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     const plan = loadPlan(storage);
     const contents = cartContents(storage, data, plan);
     const store = stores.length ? resolveMyStore(storage, data, stores) : null;
-    const owned = plan ? ownedTools(plan.project) : new Set();
+    const owned = plan ? ownedTools(storage, plan.project) : new Set();
     const signature = JSON.stringify([getStoredProfileId(storage), plan?.project, plan?.level, store?.id, moreTips, contents.materials.map((m) => [m.id, m.need, m.quantity > 0]), contents.tools.map((t) => t.id), [...owned]]);
     if (shown?.signature !== signature) shown = { signature, update: draw(plan, contents, store, owned) };
     shown.update(contents);
   }
 
-  function orderButton(className, orders, statuses, current, store) {
+  function orderButton(className) {
     const order = el('button', { type: 'button', className: `${className} btn-primary` }, ORDER);
     order.addEventListener('click', () => {
-      for (const button of orders) confirmButton(button, 'Besteld');
-      for (const status of statuses) status.textContent = `Je bestelling van ${euro(current())} staat klaar om af te halen${store ? ` in HUBO ${store.name}` : ' in de winkel'}. Dit is een demo: er wordt niets echt besteld of betaald.`;
+      const plan = loadPlan(storage);
+      if (!missingEssentials(storage, plan).length) return sendOrder();
+      openOrderCheck({ document, storage, plan, doneText: ORDER, anywayText: 'Toch bestellen', onDone: sendOrder, onAnyway: sendOrder, onClose: () => focusFirst(`.${className}`) });
     });
     return order;
+  }
+  const focusFirst = (selector) => main.querySelector(selector)?.focus({ preventScroll: true });
+
+  // The page may be drawn again while the check is open, so everything is looked up at the moment of ordering.
+  function sendOrder() {
+    const plan = loadPlan(storage);
+    const store = stores.length ? resolveMyStore(storage, data, stores) : null;
+    placeOrder({
+      document, storage, store, navigate,
+      order: orderFrom({ ...cartContents(storage, data, plan), store, plan }),
+      buttons: main.querySelectorAll('.cart-order, .cart-bar-order'),
+      statuses: main.querySelectorAll('.cart-order-status, .cart-bar-status'),
+    });
+  }
+
+  // Tells early what is missing, not only at the order button.
+  function missingNotice(plan) {
+    const missing = missingEssentials(storage, plan);
+    if (!missing.length) return [];
+    const choose = el('button', { type: 'button', className: 'btn-secondary' }, 'Bekijk en kies');
+    choose.addEventListener('click', () => openOrderCheck({ document, storage, plan, doneText: 'Klaar', anywayText: 'Later kiezen', onDone: () => {}, onClose: () => focusFirst('.cart-missing button') }));
+    return [el('div', { className: 'cart-missing' }, el('p', {}, el('strong', {}, `${missingText(missing.length)}.`), ` ${missing.map((t) => t.name).join(', ')}.`), choose)];
   }
 
   // Builds the page and returns a function that shows new amounts in it.
@@ -255,10 +260,10 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     const status = el('p', { className: 'cart-order-status', role: 'status' });
     const barStatus = el('p', { className: 'cart-bar-status', role: 'status' });
     const orders = [];
-    for (const className of ['cart-order', 'cart-bar-order']) orders.push(orderButton(className, orders, [status, barStatus], () => total, store));
+    for (const className of ['cart-order', 'cart-bar-order']) orders.push(orderButton(className));
     const totalText = el('strong');
     const barTotal = el('strong');
-    const sums = [['Materiaal', 'materials'], ['Gereedschap kopen', 'bought'], ['Huren (1 dag)', 'rented']]
+    const sums = [['Materiaal', 'materials'], ['Gereedschap kopen', 'bought'], ['Huren', 'rented']]
       .filter(([, key]) => views[key].length)
       .map(([name, key]) => ({ key, name, amount: el('span') }));
 
@@ -266,11 +271,12 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
       heading,
       el('div', { className: 'cart-layout' },
         el('section', { className: 'cart-items' },
+          ...missingNotice(plan),
           el('h2', {}, 'Dit ga je kopen'),
           el('p', { className: 'cart-announce visually-hidden', role: 'status' }),
           ...group('materials', 'Materiaal voor je klus', nodes(views.materials)),
           ...group('buy', 'Gereedschap dat je koopt', nodes(views.bought), 'Dit koop je extra en neem je mee naar huis.'),
-          ...group('rent', 'Gereedschap dat je huurt', nodes(views.rented), 'Na gebruik terugbrengen aan de balie. De prijs is voor één dag.')),
+          ...group('rent', 'Gereedschap dat je huurt', nodes(views.rented), 'Kies hoeveel dagen je huurt. Ophalen en terugbrengen doe je aan de balie.')),
         el('aside', { className: 'cart-summary' },
           el('h2', {}, 'Overzicht'),
           el('p', { className: 'cart-store' }, store ? `Afhalen in HUBO ${store.name}. ` : '', link('winkel.html', 'cart-change', 'Andere winkel kiezen')),

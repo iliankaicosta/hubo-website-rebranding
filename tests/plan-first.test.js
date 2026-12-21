@@ -26,9 +26,9 @@ const text = (w, sel) => flat($(w, sel)?.textContent);
 const cartChanged = (w) => w.document.dispatchEvent(new w.CustomEvent('hubo-cart-changed'));
 
 describe('B2: your plan and price come first', () => {
-  it('order: title, one status line, plan and price, contents, materials, tools, steps, help, store', async () => {
+  it('order: title, one status line, plan and price, contents, materials, tools, order, steps, help, store', async () => {
     const kids = [...$(await open(example), 'main#inhoud').children].map((k) => k.className.replace('plan-section ', ''));
-    expect(kids).toEqual(['', 'plan-chips', 'plan-edit', 'plan-status', 'plan-overview', 'plan-toc', 'plan-materials-section', 'plan-tools', 'plan-steps', 'plan-help', 'plan-store', '']);
+    expect(kids).toEqual(['', 'plan-chips', 'plan-edit', 'plan-status', 'plan-overview', 'plan-toc', 'plan-materials-section', 'plan-tools', 'plan-order-section', 'plan-steps', 'plan-help', 'plan-store', '']);
   });
 
   it('the status is one line: state, progress and a link to the rest on Mijn projecten', async () => {

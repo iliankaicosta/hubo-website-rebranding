@@ -112,15 +112,15 @@ describe('amounts in the cart', () => {
     expect(amount(line(w, PAINT))).toBe('3');
     expect(flat(note(line(w, PAINT)).textContent)).toBe('Genoeg voor je klus');
   });
-  it('a bought tool has an amount but no plan note; a rented tool stays one', async () => {
+  it('a bought tool has an amount but no plan note; a rented tool has days', async () => {
     const w = await open(['tool:verfroller', 'tool:schuurmachine:rent']);
     const bought = $(w, '.cart-group-buy .cart-line');
     bought.querySelector('.amount-plus').click();
     expect(amount(bought)).toBe('2');
     expect(flat(bought.querySelector('.cart-price').textContent)).toBe('€ 13,90');
     expect(note(bought)).toBeNull();
-    expect($(w, '.cart-group-rent .amount-input')).toBeNull();
-    expect(total(w)).toBe('€ 160,55');
+    expect($(w, '.cart-group-rent .amount-input').getAttribute('aria-label')).toMatch(/^Aantal dagen /);
+    expect(total(w)).toBe('€ 141,10');
   });
   it('a tool you remove and add again starts at one', async () => {
     const w = await open(['tool:verfroller']);
@@ -173,6 +173,7 @@ describe('other screens follow the amounts', () => {
     await (await load('klusplan.js')).initKlusplan({ document: w.document, data, storage: w.localStorage, stores });
     expect(flat($(w, '.plan-order-note').textContent)).toContain('€ 176,65');
     $(w, 'button.plan-order').click();
+    $(w, '.check-anyway')?.click(); // essential tools are missing in this cart: order anyway
     expect(flat($(w, '.plan-order-status').textContent)).toContain('€ 176,65');
   });
 });
@@ -189,6 +190,7 @@ describe('ordering', () => {
     const w = await open();
     const button = $(w, '.cart-order');
     button.click();
+    $(w, '.check-anyway')?.click(); // essential tools are missing in this cart: order anyway
     expect(button.classList.contains('is-confirmed')).toBe(true);
     expect(flat(button.textContent)).toBe('Besteld');
     expect(button.querySelector('svg.confirm-check')).not.toBeNull();

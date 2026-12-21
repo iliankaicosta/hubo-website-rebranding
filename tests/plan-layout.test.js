@@ -38,38 +38,20 @@ describe('TC-03.25.a: the status line', () => {
   });
 });
 
-describe('TC-03.25.c: rentable tools have their own group', () => {
+// Changed: feedback 21 dec, round 4: no group for renting; a tool stands where its importance puts it, with its rent choices.
+describe('TC-03.25.c: rentable tools stand with the essential or the handy ones', () => {
   const cases = [['karim', 'badkamer-betegelen', 'Gevorderd'], ['jeroen', 'laminaat-leggen', 'Gemiddeld']];
-  for (const [profile, job, level] of cases) {
-    it(`${job}: all rentable tools sit in ul[data-group="huren"] under "Huren of lenen" and nowhere else`, async () => {
-      const { toolsFor } = await load('tools-list.js');
-      const w = await planPage(profile, job);
-      const rentable = toolsFor(job, level).filter((t) => t.rentable);
-      expect(rentable.length).toBeGreaterThan(0);
-      const group = $(w, 'section.plan-tools ul.tool-list[data-group="huren"]');
-      expect(group, 'ul.tool-list[data-group="huren"]').not.toBeNull();
-      expect(flat(group.previousElementSibling?.textContent)).toBe('Huren of lenen');
-      expect(group.previousElementSibling.tagName).toBe('H3');
-      const inGroup = [...group.querySelectorAll('li.tool-item')].map((li) => flat(li.textContent));
-      expect(inGroup).toHaveLength(rentable.length);
-      for (const t of rentable) {
-        expect(inGroup.filter((text) => text.includes(t.name)), t.name).toHaveLength(1);
-        const others = $$(w, 'section.plan-tools ul.tool-list:not([data-group="huren"]) li.tool-item').map((li) => flat(li.textContent));
-        expect(others.some((text) => text.includes(t.name)), `${t.name} not again elsewhere`).toBe(false);
-      }
-      for (const li of group.querySelectorAll('li.tool-item')) {
-        expect(li.querySelector('button.tool-have'), 'Heb ik al').not.toBeNull();
-        expect(li.querySelector('a.tool-rent')).not.toBeNull();
-      }
-    });
-  }
-
-  it('keeps the other groups Essentieel and Nice to have with only the tools you buy or own', async () => {
+  it.each(cases)('%s %s: every rentable tool is in its group once, with rent, borrow and "Heb ik al"', async (profile, job, level) => {
     const { toolsFor } = await load('tools-list.js');
-    const w = await planPage('karim', 'badkamer-betegelen');
-    const headings = $$(w, 'section.plan-tools h3').map((h) => flat(h.textContent));
-    expect(headings).toEqual(expect.arrayContaining(['Huren of lenen', 'Essentieel', 'Nice to have']));
-    const rest = toolsFor('badkamer-betegelen', 'Gevorderd').filter((t) => !t.rentable);
-    expect($$(w, 'section.plan-tools ul.tool-list:not([data-group="huren"]) li.tool-item')).toHaveLength(rest.length);
+    const w = await planPage(profile, job);
+    const rentable = toolsFor(job, level).filter((t) => t.rentable);
+    expect(rentable.length).toBeGreaterThan(0);
+    for (const t of rentable) {
+      const found = $$(w, 'li.tool-item').filter((li) => flat(li.querySelector('.tool-name').textContent) === t.name);
+      expect(found, t.name).toHaveLength(1);
+      expect(Boolean(found[0].closest('.tool-essentials')), t.name).toBe(t.priority === 'essentieel');
+      for (const sel of ['button.tool-cart-rent', 'button.tool-have', 'a.tool-rent', 'a.tool-borrow']) expect(found[0].querySelector(sel), sel).not.toBeNull();
+    }
+    expect($$(w, 'li.tool-item')).toHaveLength(toolsFor(job, level).length);
   });
 });

@@ -24,16 +24,16 @@ afterEach(() => vi.resetModules());
 const items = (w) => [...w.document.querySelectorAll('#store-panel .store-list-item')].map((li) => flat(li.textContent));
 
 describe('the cart panel list with tools', () => {
-  it('shows tools as items of the same list, with the price (rent: price per period)', async () => {
+  it('shows tools as items of the same list, with the price (rent: how many days)', async () => {
     const w = await open({ cart: ['tool:verfroller', 'tool:schuurmachine:rent'] });
     const all = items(w);
     expect(all.some((t) => t.includes('Verfroller met rolsteel') && t.includes('€ 6,95'))).toBe(true);
-    expect(all.some((t) => t.includes('Excentrische schuurmachine') && t.includes('€ 24,95 per dag'))).toBe(true);
+    expect(all.some((t) => t.includes('Excentrische schuurmachine (huur, 1 dag)') && t.includes('€ 5,50'))).toBe(true);
     expect(w.document.querySelectorAll('#store-panel .store-list-items')).toHaveLength(1);
   });
   it('counts the tools in the total', async () => {
     const w = await open({ cart: ['tool:verfroller', 'tool:schuurmachine:rent'] });
-    expect(flat(w.document.querySelector('#store-panel .store-list-total').textContent)).toBe('Totaal € 153,60');
+    expect(flat(w.document.querySelector('#store-panel .store-list-total').textContent)).toBe('Totaal € 134,15');
   });
   it('without a plan the tools are still listed', async () => {
     const w = await open({ withPlan: false, cart: ['tool:hoekkwast'] });
@@ -45,12 +45,15 @@ describe('the cart panel list with tools', () => {
   });
 });
 
+// Changed: feedback 21 dec, round 4: the days are in the total, so the note "counts once" is gone.
 describe('review points', () => {
-  it('the panel says a rent price counts once in the total, only when something is rented', async () => {
+  it('a longer rent shows its days and its full price', async () => {
     const w = await open({ cart: ['tool:schuurmachine:rent'] });
-    expect(flat(w.document.querySelector('#store-panel .store-rent-note')?.textContent)).toMatch(/huur.*één keer/i);
-    const w2 = await open({ cart: ['tool:verfroller'] });
-    expect(w2.document.querySelector('#store-panel .store-rent-note')).toBeNull();
+    w.document.querySelector('.store-toggle').click();
+    (await load('cart-amounts.js')).setToolAmount(w.localStorage, 'tool:schuurmachine:rent', 3);
+    w.document.querySelector('.store-toggle').click();
+    expect(items(w).join(' ')).toContain('(huur, 3 dagen)');
+    expect(items(w).join(' ')).toContain('€ 16,50');
   });
 });
 

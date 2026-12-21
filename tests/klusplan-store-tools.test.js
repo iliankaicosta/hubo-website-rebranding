@@ -25,8 +25,8 @@ async function open({ cart } = {}) {
 }
 const table = (w) => $(w, 'table.plan-materials');
 const productRows = (w) => $$(w, 'table.plan-materials tbody tr');
-// Tools are tiles in their own block above the table (Ilian, 21 dec).
-const toolRows = (w) => $$(w, '.plan-tools .plan-tool-tile');
+// The tray holds the whole cart (feedback 21 dec, round 4); these are its tools.
+const toolRows = (w) => $$(w, '.plan-tools .plan-tool-tile').filter((li) => li.dataset.cartId.startsWith('tool:'));
 const stockOf = (w, i) => flat(productRows(w)[i].querySelector('.plan-stock').textContent);
 const change = (w, sel, value) => { const s = $(w, sel); s.value = value; s.dispatchEvent(new w.Event('change', { bubbles: true })); };
 
@@ -72,21 +72,20 @@ describe('the material table', () => {
 });
 
 describe('tools in the cart join the list with their price', () => {
-  it('a tool in the cart is a row with price; a rented one says the price per period', async () => {
+  it('a tool in the cart is a row with price; a rented one says for how many days', async () => {
     const w = await open({ cart: ['tool:verfroller', 'tool:schuurmachine:rent'] });
     expect(toolRows(w)).toHaveLength(2);
     const [buy, rent] = toolRows(w).map((r) => flat(r.textContent));
     expect(buy).toContain('Verfroller met rolsteel');
     expect(buy).toContain('€ 6,95');
     expect(rent).toContain('Excentrische schuurmachine');
-    expect(rent).toMatch(/huren/i);
-    expect(rent).toContain('€ 24,95 per dag');
+    expect(rent).toContain('(huur)1 dag · € 5,50');
   });
   it('the total counts products and tools', async () => {
     const w = await open({ cart: ['tool:verfroller', 'tool:schuurmachine:rent'] });
     const productTotal = 54.95 + 29.95 + 20.85 + 6.98 + 8.97; // see the plan of Emma, 400 x 300
     const shown = flat($(w, 'tr.plan-total td').textContent);
-    expect(shown).toBe(`€ ${(productTotal + 6.95 + 24.95).toFixed(2).replace('.', ',')}`);
+    expect(shown).toBe(`€ ${(productTotal + 6.95 + 5.5).toFixed(2).replace('.', ',')}`);
   });
   it('without tools there are no tool rows and the total is the products total', async () => {
     const w = await open();
@@ -106,7 +105,7 @@ describe('tools in the cart join the list with their price', () => {
     const item = $$(w, 'li.tool-item.is-big')[0];
     item.querySelector('button.tool-cart-rent').click();
     expect(JSON.parse(w.localStorage.getItem('hubo-kar:gast')).ids).toContain('tool:schuurmachine:rent');
-    expect(toolRows(w).map((r) => flat(r.textContent)).join(' ')).toContain('€ 24,95 per dag');
+    expect(toolRows(w).map((r) => flat(r.textContent)).join(' ')).toContain('(huur)1 dag · € 5,50');
   });
 });
 
@@ -117,7 +116,7 @@ describe('tool prices in the tool list', () => {
     expect(flat(small.querySelector('.tool-price').textContent)).toBe('€ 4,95');
     const big = flat($(w, 'li.tool-item.is-big .tool-price').textContent);
     expect(big).toContain('Kopen € 89,95');
-    expect(big).toContain('Huren € 24,95 per dag');
+    expect(big).toContain('Huren € 5,50 per dag');
   });
 });
 
@@ -135,11 +134,13 @@ describe('review points: buy or rent, and a clear total', () => {
     expect(item().querySelector('button.tool-cart-rent').getAttribute('aria-pressed')).toBe('false');
     expect(toolRows(w)).toHaveLength(1);
   });
-  it('says that a rent price counts for one period in the total, only when something is rented', async () => {
+  it('the total counts every day you rent, so no note is needed (Changed: feedback 21 dec, round 4)', async () => {
     const w = await open({ cart: ['tool:schuurmachine:rent'] });
-    expect(flat($(w, '.plan-rent-note').textContent)).toMatch(/huur.*één keer.*totaal/i);
-    const w2 = await open({ cart: ['tool:verfroller'] });
-    expect($(w2, '.plan-rent-note')).toBeNull();
+    const total = () => flat($(w, 'tr.plan-total td').textContent);
+    expect(total()).toBe('€ 127,20');
+    $(w, '.tool-days .amount-plus').click();
+    expect(total()).toBe('€ 132,70');
+    expect($(w, '.plan-rent-note')).toBeNull();
   });
   it('the rent button says that it rents (Changed: round 2, B7)', async () => {
     const w = await open();
@@ -152,12 +153,13 @@ describe('feedback 20 dec (second round): order button', () => {
     const w = await open();
     expect(flat($(w, 'button.tool-have').textContent)).toBe('Heb ik al');
   });
-  it('has a "Ik ga bestellen" button under the list that confirms the demo order for the chosen store', async () => {
+  it('has a "Ik ga bestellen" button after the tools that confirms the demo order for the chosen store', async () => {
     const w = await open({ cart: ['tool:verfroller'] });
-    const button = $$(w, '.plan-materials-section button').find((b) => flat(b.textContent) === 'Ik ga bestellen');
+    const button = $$(w, '.plan-order-section button').find((b) => flat(b.textContent) === 'Ik ga bestellen');
     expect(button).toBeTruthy();
     expect(flat($(w, '.plan-order-status').textContent)).toBe(''); // a live region that is still empty
     button.click();
+    $(w, '.check-anyway').click();
     const text = flat($(w, '.plan-order-status').textContent);
     expect(text).toContain('HUBO Wilrijk');
     expect(text).toContain('€ 128,65');
@@ -180,7 +182,7 @@ describe('tools as tiles in their own block (feedback 21 dec)', () => {
   it('the block sits at the bottom of the tools section, and the table holds materials only', async () => {
     const w = await open({ cart: ['tool:verfroller'] });
     const block = $(w, '.plan-cart-tools');
-    expect(flat(block.querySelector('h3').textContent)).toBe('Gereedschap in je mandje');
+    expect(flat(block.querySelector('h3').textContent)).toBe('Je winkelmandje');
     expect($(w, '.plan-tools').lastElementChild.contains(block)).toBe(true);
     expect(block.querySelector('a[href="winkelmandje.html"]')).not.toBeNull();
     expect(flat(table(w).textContent)).not.toContain('Verfroller met rolsteel');

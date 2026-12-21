@@ -2,7 +2,7 @@
 import { buildMaterials } from './planner-logic.js';
 import { loadCart } from './cart-store.js';
 import { parseToolCartId, toolCartId } from './tools-list.js';
-import { materialAmount, toolAmount } from './cart-amounts.js';
+import { materialAmount, rentDays, toolAmount } from './cart-amounts.js';
 
 const cents = (amount) => Math.round(amount * 100) / 100;
 const sum = (lines) => cents(lines.reduce((total, line) => total + line.lineTotal, 0));
@@ -22,11 +22,17 @@ export function planToOrder(storage, data, plan) {
   return { lines, total: sum(lines) };
 }
 
+export const daysText = (days) => (days === 1 ? '1 dag' : `${days} dagen`);
+
 export function cartTools(storage) {
   return loadCart(storage).ids.map(parseToolCartId).filter(Boolean).map(({ tool, rent }) => {
     const id = toolCartId(tool.id, rent);
-    const quantity = rent ? 1 : toolAmount(storage, id);
-    return { tool, rent, id, quantity, lineTotal: cents(quantity * (rent ? tool.rent.price : tool.price)) };
+    if (rent) {
+      const days = rentDays(storage, id);
+      return { tool, rent, id, quantity: 1, days, lineTotal: cents(days * tool.rent.price) };
+    }
+    const quantity = toolAmount(storage, id);
+    return { tool, rent, id, quantity, lineTotal: cents(quantity * tool.price) };
   });
 }
 

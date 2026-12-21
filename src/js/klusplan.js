@@ -13,15 +13,18 @@ import { stockAt } from './store-stock.js';
 import { openStatus } from './store-locator.js';
 import { actionIcon, swapIcon } from './action-icons.js';
 import { loadCart, saveCart } from './cart-store.js';
-import { cartTools as toolsInCart, planMaterials } from './cart-contents.js';
-import { confirmButton } from './confirm-button.js';
+import { cartContents, cartTools, daysText, planMaterials } from './cart-contents.js';
+import { MAX_RENT_DAYS, rentDays, setToolAmount } from './cart-amounts.js';
+import { createStepper, DAYS } from './amount-stepper.js';
+import { arrangedTools, missingEssentials, ownedTools, setOwned } from './owned-tools.js';
+import { openOrderCheck } from './order-check.js';
+import { orderFrom, placeOrder } from './order.js';
 import { STATUS, loadProjects, progressOf, progressBar } from './project-state.js';
 import { springKeyframes, SPRING_MS } from './spring.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 const IN_CART = 'Zit in mandje';
 const COLUMNS = ['Product', 'Aantal', 'Prijs'];
-const TOOL_STOCK = 12; // example stock of a tool in the default store
 // Viewing angles of the finished room; without a yaw the room is seen from above.
 const ANGLES = [
   { id: 'voor', label: 'Voor', yaw: START_YAW },
@@ -33,7 +36,7 @@ const ANGLES = [
 // One profile listener per document, also when the page is started again.
 const listeners = new WeakMap();
 
-export async function initKlusplan({ document, data, storage, search = '', stores = [], roomLoader }) {
+export async function initKlusplan({ document, data, storage, search = '', stores = [], roomLoader, navigate }) {
   const main = document.getElementById('inhoud');
   const exampleId = new URLSearchParams(search).get('voorbeeld');
   // "?voorbeeld=<project>" shows the plan of an example job of the active profile, without saving it.
@@ -66,18 +69,22 @@ export async function initKlusplan({ document, data, storage, search = '', store
     );
   }
 
-  // Tools the visitor put in the cart, with the way they chose: buy or rent.
-  function cartTools() {
-    return toolsInCart(storage);
-  }
-
   // The tool buttons further down show what is in the cart; refreshed when a tile is removed.
   let toolShows = [];
 
-  function toolTile({ tool, rent, quantity, lineTotal }, storeId) {
-    const id = toolCartId(tool.id, rent);
+  // One small card in the tray: photo, name, amount and price. Tools can be taken out here, materials belong to the plan.
+  function trayTile({ id, name, photo, amount, lineTotal, tool }) {
+    const tile = el(
+      'li',
+      { className: 'plan-tool-tile', title: name },
+      photo,
+      el('strong', { className: 'plan-product-name' }, name),
+      el('span', { className: 'plan-tool-cost' }, `${amount} · ${euro(lineTotal)}`)
+    );
+    tile.dataset.cartId = id;
+    if (!tool) return tile;
     const remove = el('button', { type: 'button', className: 'plan-tool-remove', title: 'Verwijder' }, '×');
-    remove.setAttribute('aria-label', `Verwijder ${tool.name} uit je mandje`);
+    remove.setAttribute('aria-label', `Verwijder ${name} uit je mandje`);
     remove.addEventListener('click', () => {
       const cart = loadCart(storage);
       saveCart(storage, { ids: cart.ids.filter((x) => x !== id), total: cart.total });
@@ -87,33 +94,27 @@ export async function initKlusplan({ document, data, storage, search = '', store
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     });
-    const tile = el(
-      'li',
-      { className: `plan-tool-tile${rent ? ' is-rent' : ''}` },
-      toolPhoto(document, tool.id),
-      el('strong', { className: 'plan-product-name' }, tool.name),
-      el('span', { className: 'plan-tool-kind' }, rent ? 'Gereedschap: huren' : `Gereedschap: kopen${quantity > 1 ? ` (${quantity}×)` : ''}`),
-      el('strong', { className: 'plan-tool-cost' }, rent ? euroPer(tool.rent) : euro(lineTotal)),
-      el('span', { className: 'plan-tool-where' }, `${rent ? 'Balie' : 'Gang 7'} · voorraad ${Math.max(0, stockAt(TOOL_STOCK, tool.id, storeId))}`),
-      remove
-    );
-    tile.dataset.cartId = id;
+    tile.append(remove);
     return tile;
   }
 
   let trayCounter = { before: '', now: '' }; // the counter text before and after the last change
   // The tray sticks to the bottom of the screen while you pick tools, so the page never jumps.
+  // It holds the whole cart: the materials of your own plan and the tools you chose.
   function trayBlock() {
-    const tools = cartTools();
-    const storeId = myStore()?.id;
-    const sum = tools.reduce((total, { lineTotal }) => total + lineTotal, 0);
-    const overview = el('a', { className: 'plan-tray-link' }, 'Naar je winkelmandje');
-    trayCounter = { before: trayCounter.now, now: `${tools.length} · ${euro(sum)}` };
+    const { materials, tools, total } = cartContents(storage, data, loadPlan(storage));
+    const items = [
+      ...materials.filter((m) => m.quantity > 0).map((m) => ({ id: m.id, name: m.name, photo: productPhoto(document, m.id), amount: `${m.quantity}×`, lineTotal: m.lineTotal })),
+      ...tools.map(({ id, tool, rent, days, quantity, lineTotal }) => ({ id, tool, name: rent ? `${tool.name} (huur)` : tool.name, photo: toolPhoto(document, tool.id), amount: rent ? daysText(days) : `${quantity}×`, lineTotal })),
+    ];
+    const overview = el('a', { className: 'plan-tray-link' }, 'Bekijk');
+    overview.setAttribute('aria-label', 'Bekijk je winkelmandje');
+    trayCounter = { before: trayCounter.now, now: `${items.length} · ${euro(total)}` };
     overview.setAttribute('href', 'winkelmandje.html');
-    return el('div', { className: `plan-tray${tools.length ? '' : ' is-empty'}` },
-      ...(tools.length ? [el('div', { className: 'plan-cart-tools' },
-        el('div', { className: 'plan-tray-head' }, el('h3', {}, 'Gereedschap in je mandje'), el('span', { className: 'plan-tray-count' }, trayCounter.now), overview),
-        el('ul', { className: 'plan-tool-tiles' }, ...tools.map((entry) => toolTile(entry, storeId))))] : []));
+    return el('div', { className: `plan-tray${items.length ? '' : ' is-empty'}` },
+      ...(items.length ? [el('div', { className: 'plan-cart-tools' },
+        el('div', { className: 'plan-tray-head' }, el('h3', {}, 'Je winkelmandje'), el('span', { className: 'plan-tray-count' }, trayCounter.now), overview),
+        el('ul', { className: 'plan-tool-tiles' }, ...items.map(trayTile)))] : []));
   }
 
   // A copy of the new tile travels from the tool you clicked to its place in the tray.
@@ -155,23 +156,37 @@ export async function initKlusplan({ document, data, storage, search = '', store
     return [el('p', { className: 'plan-store-pick' }, el('label', { htmlFor: 'plan-store-select' }, 'Winkel: '), el('span', { className: 'select-wrap' }, select), el('span', { className: 'plan-store-note' }, ' De voorraad hieronder is die van deze winkel.'))];
   }
 
-  // Demo: nothing is really ordered; the button shows what would happen.
-  // The order is the cart: amounts the visitor changed there count here too.
-  function orderBlock(amount, changed) {
-    const status = el('p', { className: 'plan-order-status', role: 'status' });
+  // Demo: nothing is really ordered. The order is the cart: amounts the visitor changed there count here too.
+  function orderSection({ lines, materials, tools, total }) {
     const button = el('button', { type: 'button', className: 'plan-order btn-primary' }, 'Ik ga bestellen');
-    button.disabled = amount === 0;
+    button.disabled = total === 0;
     button.addEventListener('click', () => {
-      confirmButton(button, 'Besteld');
-      const store = myStore();
-      status.textContent = `Je bestelling van ${euro(amount)} staat klaar om af te halen${store ? ` in HUBO ${store.name}` : ' in de winkel'}. Dit is een demo: er wordt niets echt besteld of betaald.`;
+      // An example project has no tools in its order, so there is nothing to check.
+      if (examplePlan() || !missingEssentials(storage, view.plan).length) return sendOrder();
+      openOrderCheck({ document, storage, plan: view.plan, doneText: 'Ik ga bestellen', anywayText: 'Toch bestellen', onDone: sendOrder, onAnyway: sendOrder, onClose: () => main.querySelector('.plan-order')?.focus({ preventScroll: true }) });
     });
-    const note = changed ? [el('p', { className: 'plan-order-note' }, `Je paste aantallen aan in je winkelmandje. Je bestelt voor ${euro(amount)}.`)] : [];
-    return el('div', { className: 'plan-order-block' }, ...note, button, status);
+    const changed = lines.some((line) => line.quantity !== line.need);
+    return el('section', { className: 'plan-section plan-order-section' },
+      el('div', {},
+        el('h2', {}, 'Alles gekozen?'),
+        el('p', { className: 'plan-order-sum' }, el('strong', {}, euro(total)), ` ${tools ? `Materiaal ${euro(materials)} · gereedschap ${euro(tools)}` : 'Materiaal, zonder gereedschap'}`),
+        ...(changed ? [el('p', { className: 'plan-order-note' }, `Je paste aantallen aan in je winkelmandje. Je bestelt voor ${euro(total)}.`)] : [])),
+      button,
+      el('p', { className: 'plan-order-status', role: 'status' }));
+  }
+  function sendOrder() {
+    const { lines, total } = currentPrice();
+    const store = myStore();
+    placeOrder({
+      document, storage, store, navigate,
+      order: orderFrom({ materials: lines, tools: orderTools(), total, store, plan: view.plan, example: Boolean(examplePlan()) }),
+      buttons: main.querySelectorAll('.plan-order'),
+      statuses: main.querySelectorAll('.plan-order-status'),
+    });
   }
 
   // The tools in the cart belong to your own plan, not to an example project.
-  const orderTools = () => (examplePlan() ? [] : cartTools());
+  const orderTools = () => (examplePlan() ? [] : cartTools(storage));
 
   // What the visitor pays now, the same everywhere on the page: amounts changed in the cart and the tools count too.
   // An example project is not in the cart, so it keeps the amounts of its plan.
@@ -201,33 +216,17 @@ export async function initKlusplan({ document, data, storage, search = '', store
       // On a phone there is nothing to scan: the route opens right here. The route is that of your own plan.
       ...(examplePlan() ? [] : [el('a', { className: 'plan-route-link btn-secondary', href: 'in-de-winkel.html#route' }, 'Start mijn looproute')]),
       ...storeChoice(),
-      ...(tools.some((x) => x.rent) ? [el('p', { className: 'plan-rent-note' }, 'Een huurprijs telt één keer (voor één periode) mee in het totaal.')] : []),
       el(
         'table',
         { className: 'plan-materials' },
         el('thead', {}, el('tr', {}, ...COLUMNS.map((name) => el('th', { scope: 'col' }, name)))),
         el('tbody', {}, ...lines.map((line) => materialRow(line, storeId))),
         el('tfoot', {}, ...(tools.length ? [subtotal('Materiaal', materials), subtotal('Gereedschap', toolsTotal)] : []), el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 2 }, tools.length ? 'Totaal (materiaal en gereedschap)' : 'Totaal'), el('td', {}, euro(total))))
-      ),
-      orderBlock(total, lines.some((line) => line.quantity !== line.need))
+      )
     );
   }
 
-  // "Heb ik al" ticks, kept per profile and job.
-  const toolsKey = (job) => `hubo-tools:${getStoredProfileId(storage) ?? 'gast'}:${job}`;
-  function ownedTools(job) {
-    try {
-      const ids = JSON.parse(storage.getItem(toolsKey(job)));
-      return new Set(Array.isArray(ids) ? ids : []);
-    } catch {
-      return new Set();
-    }
-  }
-  function saveOwnedTools(job, owned) {
-    try { storage.setItem(toolsKey(job), JSON.stringify([...owned])); } catch { /* storage blocked: the tick lasts until the page reloads */ }
-  }
-
-  function toolItem(job, t, owned) {
+  function toolItem(job, t) {
     const actionButton = (className) => el('button', { type: 'button', className: `tool-action ${className}` }, swapIcon(document, 'cart', 'check'), el('span', { className: 'tool-action-text' }));
     const have = el('button', { type: 'button', className: 'tool-have' }, actionIcon(document, 'check'), 'Heb ik al');
     have.setAttribute('aria-label', `Heb ik al: ${t.name}`);
@@ -235,7 +234,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
     const cartButton = actionButton('tool-cart');
     const rentButton = t.big ? actionButton('tool-cart-rent') : null;
     const showHave = () => {
-      const on = owned.has(t.id);
+      const on = ownedTools(storage, job).has(t.id);
       have.setAttribute('aria-pressed', String(on));
       cartButton.disabled = on;
       if (rentButton) rentButton.disabled = on;
@@ -273,12 +272,36 @@ export async function initKlusplan({ document, data, storage, search = '', store
     cartToggle(cartButton, false, t.big ? 'Koop in mandje' : 'In mandje');
     if (rentButton) cartToggle(rentButton, true, 'Huur in mandje', 'Huur zit in mandje');
     have.addEventListener('click', () => {
-      if (owned.has(t.id)) owned.delete(t.id);
-      else owned.add(t.id);
-      saveOwnedTools(job, owned);
-      showHave();
+      setOwned(storage, job, t.id, !ownedTools(storage, job).has(t.id));
+      refreshParts();
     });
+    toolShows.push(showHave);
     showHave();
+    // An essential tool says so until it is in the cart or at home.
+    const open = t.priority === 'essentieel' ? el('span', { className: 'tool-open' }, 'Nog te kiezen') : null;
+    if (open) {
+      const showOpen = () => { open.hidden = arrangedTools(storage, job).has(t.id); };
+      toolShows.push(showOpen);
+      showOpen();
+    }
+    // How many days you rent it, as long as it is rented.
+    const rentId = toolCartId(t.id, true);
+    const stepper = t.rent && createStepper(document, t.name, (n) => {
+      setToolAmount(storage, rentId, n);
+      document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
+    }, { max: MAX_RENT_DAYS, unit: DAYS });
+    const daysNote = el('span', { className: 'tool-days-note' });
+    const days = stepper && el('div', { className: 'tool-days' }, stepper.node, daysNote);
+    if (days) {
+      const showDays = () => {
+        const n = rentDays(storage, rentId);
+        days.hidden = !loadCart(storage).ids.includes(rentId);
+        stepper.show(n);
+        daysNote.textContent = `${daysText(n)} · ${euro(n * t.rent.price)}`;
+      };
+      toolShows.push(showDays);
+      showDays();
+    }
     const link = (className, href, text, label) => {
       const a = el('a', { className, href }, text);
       if (label) {
@@ -293,10 +316,10 @@ export async function initKlusplan({ document, data, storage, search = '', store
       { className: `tool-item${t.big ? ' is-big' : ''}` },
       toolPhoto(document, t.id),
       el('div', { className: 'tool-text' },
-        el('strong', { className: 'tool-name' }, t.name),
+        el('strong', { className: 'tool-name' }, t.name), ...(open ? [' ', open] : []),
         el('p', { className: 'tool-why' }, t.why),
         el('p', { className: 'tool-price' }, t.big ? `Kopen ${euro(t.price)} · Huren ${euroPer(t.rent)}` : euro(t.price))),
-      el('div', { className: 'tool-actions' }, ...(rentButton ? [rentButton] : []), cartButton, have),
+      el('div', { className: 'tool-actions' }, ...(rentButton ? [rentButton, days] : []), cartButton, have),
       ...(t.big
         ? [el('div', { className: 'tool-buttons' },
             link('tool-rent', 'https://www.hubo.be/nl/diensten/diensten-in-de-winkel/verhuurservice/', 'Huur bij HUBO', `Huur ${t.name} bij HUBO (opent in nieuw tabblad)`),
@@ -307,22 +330,29 @@ export async function initKlusplan({ document, data, storage, search = '', store
 
   function toolsSection(plan, level) {
     const tools = toolsFor(plan.project, level);
-    const owned = ownedTools(plan.project);
-    const list = (items, group) => {
-      const ul = el('ul', { className: 'tool-list' }, ...items.map((t) => toolItem(plan.project, t, owned)));
-      if (group) ul.dataset.group = group;
-      return ul;
+    const essential = tools.filter((t) => t.priority === 'essentieel');
+    const handy = tools.filter((t) => t.priority !== 'essentieel');
+    const list = (items) => el('ul', { className: 'tool-list' }, ...items.map((t) => toolItem(plan.project, t)));
+    const count = el('p', { className: 'essentials-count', role: 'status' });
+    const showCount = () => {
+      const arranged = arrangedTools(storage, plan.project);
+      const ready = essential.filter((t) => arranged.has(t.id)).length;
+      const text = `${ready} van ${essential.length} geregeld`;
+      if (count.textContent !== text) count.textContent = text;
+      count.classList.toggle('is-complete', ready === essential.length);
     };
-    const group = (items, title, key) => (items.length ? [el('h3', {}, title), list(items, key)] : []);
-    const buy = tools.filter((t) => !t.rentable);
+    toolShows.push(showCount);
+    showCount();
     return el(
       'section',
       { id: 'gereedschap', className: 'plan-section plan-tools' },
       el('h2', {}, 'Gereedschap en werkmateriaal'),
-      el('p', {}, `Dit heb je nodig om de klus goed uit te voeren, voor niveau ${level.toLowerCase()}. Leg in je mandje wat je nog niet hebt; grote machines huur of leen je voor een dag.`),
-      ...group(tools.filter((t) => t.rentable), 'Huren of lenen', 'huren'),
-      ...group(buy.filter((t) => t.priority === 'essentieel'), 'Essentieel'),
-      ...group(buy.filter((t) => t.priority === 'nice'), 'Nice to have'),
+      el('p', {}, `Dit heb je nodig om de klus goed uit te voeren, voor niveau ${level.toLowerCase()}. Leg in je mandje wat je nog niet hebt; grote machines kun je per dag huren of lenen.`),
+      ...(essential.length ? [el('div', { className: 'tool-essentials' },
+        el('div', { className: 'essentials-head' }, el('h3', {}, 'Essentieel'), count),
+        el('p', { className: 'essentials-why' }, 'Zonder deze stukken lukt de klus niet goed. Kies bij elk: in je mandje, of je hebt het al.'),
+        list(essential))] : []),
+      ...(handy.length ? [el('h3', {}, 'Handig om te hebben'), list(handy)] : []),
       el('p', { className: 'photo-credit' }, TOOL_PHOTO_CREDIT),
       trayBlock()
     );
@@ -460,6 +490,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
     main.querySelector('.plan-price-note').textContent = priceNote(price);
     main.querySelector('.plan-store')?.replaceWith(storeSection(view.store));
     main.querySelector('.plan-tray')?.replaceWith(trayBlock());
+    main.querySelector('.plan-order-section')?.replaceWith(orderSection(price));
     if (hadFocus) main.querySelector('.plan-store-select')?.focus();
   }
 
@@ -499,6 +530,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       contents(),
       materialsSection(price),
       toolsSection(plan, level),
+      orderSection(price),
       stepsSection(project.steps, level, advisor),
       helpSection(advisor),
       storeSection(store),
@@ -545,7 +577,9 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
     .then(async (data) => {
       // The list of stores is extra: without it the page works with the example store of the advisor.
       const stores = await fetch('data/stores.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
-      return initKlusplan({ document, data, storage, search: window.location.search, stores });
+      await initKlusplan({ document, data, storage, search: window.location.search, stores });
+      // The parts are made by this script, so a link such as klusplan.html#stappen has to wait for them.
+      if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
     })
     .catch(() => {
       document.getElementById('inhoud').append(

@@ -32,7 +32,7 @@ const TOOLS = {
     tool('stofzuiger', 'Stofzuiger', 'Een schone ondergrond voorkomt kraken en oneffenheden.', 'nice', 'B'),
   ],
   'badkamer-betegelen': [
-    tool('tegelsnijder', 'Tegelsnijder', 'Breekt tegels recht en schoon op maat. Je huurt hem voor een dag.', 'essentieel', 'BGV', true),
+    tool('tegelsnijder', 'Tegelsnijder', 'Breekt tegels recht en schoon op maat. Je kunt hem per dag huren.', 'essentieel', 'BGV', true),
     tool('lijmkam', 'Lijmkam', 'Trekt de lijm in gelijke ribbels, voor een stevige hechting.', 'essentieel', 'BGV'),
     tool('tegelkruisjes', 'Tegelkruisjes', 'Houden de voegen overal even breed.', 'essentieel', 'BGV'),
     tool('tegelwaterpas', 'Waterpas', 'Zonder rechte eerste rij loopt de hele wand scheef.', 'essentieel', 'BGV'),
@@ -69,12 +69,13 @@ const PRICES = {
   'kniebeschermers-tegels': 14.95, boormachine: 79.95, boorset: 19.95, rekwaterpas: 11.95, rekmeetlint: 4.95,
   leidingzoeker: 24.95, schroevendraaier: 6.95, boorhamer: 149, hamer: 9.95, stofvanger: 3.95,
 };
+// Renting costs about 6% of the price of the tool per day; 3 to 6% is the rule of thumb of rental companies.
 const RENT = {
-  schuurmachine: { price: 24.95, per: 'dag' },
-  vloerzaag: { price: 29.95, per: 'dag' },
-  tegelsnijder: { price: 22.5, per: 'dag' },
-  hoekslijper: { price: 19.95, per: 'dag' },
-  boorhamer: { price: 27.5, per: 'dag' },
+  schuurmachine: { price: 5.5, per: 'dag' },
+  vloerzaag: { price: 7.95, per: 'dag' },
+  tegelsnijder: { price: 6.95, per: 'dag' },
+  hoekslijper: { price: 5.95, per: 'dag' },
+  boorhamer: { price: 8.95, per: 'dag' },
 };
 for (const list of Object.values(TOOLS)) {
   for (const t of list) {

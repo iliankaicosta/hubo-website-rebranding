@@ -38,6 +38,12 @@ export function toolAmount(storage, cartId) {
   const n = load(storage).tools[cartId];
   return isAmount(n) && n > 0 ? n : 1;
 }
+// A rented tool is always one piece; its number is how many days you keep it.
+export const MAX_RENT_DAYS = 14;
+export function rentDays(storage, cartId) {
+  const days = toolAmount(storage, cartId);
+  return days <= MAX_RENT_DAYS ? days : 1;
+}
 export function setToolAmount(storage, cartId, n) {
   const amounts = load(storage);
   amounts.tools[cartId] = n;
