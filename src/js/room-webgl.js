@@ -470,6 +470,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   const Y_AXIS = new THREE.Vector3(0, 1, 0);
   let stretch = 0; // degrees pulled past the tilt limit; springs back once nobody holds the room
   let held = false;
+  let lastDraw = 0;
   const lessMotion = () => !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const turnBy = (angles, { now = false, keepRolling = false } = {}) => {
     if (!keepRolling) coaster.stop(); // buttons and keys take over from a rolling room
@@ -798,7 +799,11 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     shown.yaw += (asked.yaw - shown.yaw) * 0.25;
     shown.tilt += (asked.tilt - shown.tilt) * 0.25;
     zoom.shown += (zoom.asked - zoom.shown) * 0.25;
-    if (!held) stretch = Math.abs(stretch) < 0.1 ? 0 : stretch * 0.82;
+    // By the clock, so a 120 Hz screen springs back just as calmly.
+    const time = now ?? win.performance.now();
+    const passed = Math.min(time - lastDraw, 50);
+    lastDraw = time;
+    if (!held) stretch = Math.abs(stretch) < 0.1 ? 0 : stretch * 0.988 ** passed;
     const settled = Math.abs(asked.yaw - shown.yaw) < 0.05 && Math.abs(asked.tilt - shown.tilt) < 0.05 && Math.abs(zoom.asked - zoom.shown) < 0.002;
     if (settled) {
       Object.assign(shown, asked);

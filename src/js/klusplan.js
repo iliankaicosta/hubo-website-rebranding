@@ -159,7 +159,8 @@ export async function initKlusplan({ document, data, storage, search = '', store
   // Demo: nothing is really ordered; the button shows what would happen.
   // The order is the cart: amounts the visitor changed there count here too.
   function orderBlock(planAmount) {
-    const amount = cartContents(storage, data, loadPlan(storage)).total;
+    // An example project is not in the cart: it orders what is on the screen.
+    const amount = examplePlan() ? planAmount : cartContents(storage, data, loadPlan(storage)).total;
     const changed = Math.abs(amount - planAmount) > 0.004;
     const status = el('p', { className: 'plan-order-status', role: 'status' });
     const button = el('button', { type: 'button', className: 'plan-order btn-primary' }, 'Ik ga bestellen');

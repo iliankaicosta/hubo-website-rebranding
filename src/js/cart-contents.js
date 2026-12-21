@@ -16,10 +16,10 @@ export function planMaterials(storage, data, plan) {
   });
 }
 
-// The materials to take along in the store. Everything taken out? Then the plan itself is the route.
+// The materials to take along in the store.
 export function planToOrder(storage, data, plan) {
   const lines = planMaterials(storage, data, plan).filter((line) => line.quantity > 0);
-  return lines.length ? { lines, total: sum(lines) } : buildMaterials(plan.project, plan.width, plan.height, data, plan.level);
+  return { lines, total: sum(lines) };
 }
 
 export function cartTools(storage) {

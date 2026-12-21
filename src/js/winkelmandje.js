@@ -4,7 +4,7 @@ import { loadCart, saveCart } from './cart-store.js';
 import { getStoredProfileId } from './profile.js';
 import { toolsFor, toolCartId } from './tools-list.js';
 import { cartContents } from './cart-contents.js';
-import { setMaterialAmount, setToolAmount, MAX_AMOUNT } from './cart-amounts.js';
+import { setMaterialAmount, setToolAmount, maxAmount } from './cart-amounts.js';
 import { actionIcon } from './action-icons.js';
 import { confirmButton, resetButton } from './confirm-button.js';
 import { productPhoto, toolPhoto, TOOL_PHOTO_CREDIT } from './product-photo.js';
@@ -57,13 +57,18 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     return node;
   };
 
-  // Minus, number, plus. It calls onChange with a whole number from 1 to 99.
-  function stepper(name, onChange) {
+  // Minus, number, plus. It calls onChange with a whole number from 1 to max.
+  function stepper(name, onChange, max = maxAmount()) {
     let value = 1;
-    const input = labelled(el('input', { type: 'number', className: 'amount-input', inputMode: 'numeric', min: '1', max: String(MAX_AMOUNT) }), `Aantal ${name}`);
+    const input = labelled(el('input', { type: 'number', className: 'amount-input', inputMode: 'numeric', min: '1', max: String(max) }), `Aantal ${name}`);
     const button = (className, text, label, step) => {
       const b = labelled(el('button', { type: 'button', className }, text), label);
-      b.addEventListener('click', () => set(value + step));
+      b.addEventListener('click', () => {
+        const hadFocus = document.activeElement === b;
+        set(value + step);
+        // The last step disables its own button: hand the keyboard to the other one.
+        if (hadFocus && b.disabled) (b === minus ? plus : minus).focus({ preventScroll: true });
+      });
       return b;
     };
     const minus = button('amount-minus', '−', `Eén ${name} minder`, -1);
@@ -72,14 +77,12 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
       value = n;
       input.value = String(n);
       minus.disabled = n <= 1;
-      plus.disabled = n >= MAX_AMOUNT;
+      plus.disabled = n >= max;
     };
     function set(n) {
-      const next = Math.min(MAX_AMOUNT, Math.max(1, n));
+      const next = Math.min(max, Math.max(1, n));
       if (next === value) return show(value);
       onChange(next);
-      // The last step disables its own button: keep the keyboard at the number.
-      if (document.activeElement === document.body || document.activeElement?.disabled) input.focus({ preventScroll: true });
     }
     input.addEventListener('change', () => set(/^\d+$/.test(input.value) ? Number(input.value) : value));
     return { node: el('span', { className: 'amount' }, minus, input, plus), show };
@@ -96,6 +99,11 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     if (quantity === need) return ['enough', 'Genoeg voor je klus'];
     if (quantity < need) return ['less', `${need - quantity} te weinig, je plan vraagt er ${need}`];
     return ['more', `${quantity - need} meer dan nodig`];
+  }
+
+  // One status line for screen readers: the new amount and what the order costs now.
+  function announce(name, n, note) {
+    main.querySelector('.cart-announce').textContent = `${name}: ${n}${note ? `, ${note}` : ''}. Totaal ${main.querySelector('.cart-total strong').textContent}`;
   }
 
   // One line of the list. `update` shows new amounts in place, so buttons and focus stay where they are.
@@ -133,9 +141,11 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     if (material.quantity === 0) {
       view = lineView({ photo, name, className: 'is-out', detail: el('span', {}, `Niet in je bestelling, je plan vraagt er ${need}`), controls: [reset] });
     } else {
-      const amount = stepper(name, setAmount);
+      const amount = stepper(name, (n) => {
+        setAmount(n);
+        announce(name, n, needNote({ quantity: n, need })[1]);
+      }, maxAmount(need));
       const note = el('p', { className: 'cart-need' });
-      note.setAttribute('aria-live', 'polite');
       view = lineView({
         photo, name,
         controls: [amount.node, note, reset],
@@ -166,6 +176,7 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     const amount = stepper(tool.name, (n) => {
       setToolAmount(storage, id, n);
       changed();
+      announce(tool.name, n);
     });
     return lineView({ photo, name: tool.name, controls: [amount.node], remove, update: (item) => amount.show(item.quantity) });
   }
@@ -201,7 +212,7 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     const contents = cartContents(storage, data, plan);
     const store = stores.length ? resolveMyStore(storage, data, stores) : null;
     const owned = plan ? ownedTools(plan.project) : new Set();
-    const signature = JSON.stringify([plan?.project, plan?.level, store?.id, moreTips, contents.materials.map((m) => [m.id, m.need, m.quantity > 0]), contents.tools.map((t) => t.id), [...owned]]);
+    const signature = JSON.stringify([getStoredProfileId(storage), plan?.project, plan?.level, store?.id, moreTips, contents.materials.map((m) => [m.id, m.need, m.quantity > 0]), contents.tools.map((t) => t.id), [...owned]]);
     if (shown?.signature !== signature) shown = { signature, update: draw(plan, contents, store, owned) };
     shown.update(contents);
   }
@@ -260,6 +271,7 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
       el('div', { className: 'cart-layout' },
         el('section', { className: 'cart-items' },
           el('h2', {}, 'Dit ga je kopen'),
+          el('p', { className: 'cart-announce visually-hidden', role: 'status' }),
           ...group('materials', 'Materiaal voor je klus', nodes(views.materials)),
           ...group('buy', 'Gereedschap dat je koopt', nodes(views.bought), 'Dit koop je extra en neem je mee naar huis.'),
           ...group('rent', 'Gereedschap dat je huurt', nodes(views.rented), 'Na gebruik terugbrengen aan de balie. De prijs is voor één dag.')),

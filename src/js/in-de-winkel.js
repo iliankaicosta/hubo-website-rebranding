@@ -259,6 +259,13 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
       return;
     }
     const { lines, total } = planToOrder(storage, data, plan);
+    if (!lines.length) {
+      root.replaceChildren(
+        el('h1', { tabIndex: -1 }, 'Je looproute is leeg'),
+        el('p', {}, 'Je hebt geen materiaal in je bestelling.'),
+        link('winkelmandje.html', 'btn-primary', 'Naar je winkelmandje'));
+      return;
+    }
     root.replaceChildren(...(['#route', '#scan'].includes(window.location.hash) ? routeScreen(lines) : expertScreen(plan, lines, total)));
   }
 

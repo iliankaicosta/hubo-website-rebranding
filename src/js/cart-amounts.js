@@ -1,15 +1,17 @@
 // The amounts a visitor changed in the cart, kept per profile. Only changes are stored: no entry means the plan's own number.
 import { getStoredProfileId } from './profile.js';
 
-export const MAX_AMOUNT = 99;
+// At most 99 of an item, unless a big job needs more.
+export const maxAmount = (need = 1) => Math.max(99, need * 2);
 const keyOf = (storage) => `hubo-aantallen:${getStoredProfileId(storage) ?? 'gast'}`;
-const isAmount = (n) => Number.isInteger(n) && n >= 0 && n <= MAX_AMOUNT;
+const isAmount = (n, need) => Number.isInteger(n) && n >= 0 && n <= maxAmount(need);
+const asObject = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
 
 // { materials: { <project>: { <product id>: { n, need } } }, tools: { <cart id>: n } }
 function load(storage) {
   try {
     const { materials, tools } = JSON.parse(storage.getItem(keyOf(storage)));
-    return { materials: materials ?? {}, tools: tools ?? {} };
+    return { materials: asObject(materials), tools: asObject(tools) };
   } catch {
     return { materials: {}, tools: {} };
   }
@@ -21,11 +23,11 @@ function save(storage, amounts) {
 // A changed amount counts only while the plan still needs the same number.
 export function materialAmount(storage, project, id, need) {
   const entry = load(storage).materials[project]?.[id];
-  return entry?.need === need && isAmount(entry.n) ? entry.n : need;
+  return entry?.need === need && isAmount(entry.n, need) ? entry.n : need;
 }
 export function setMaterialAmount(storage, project, id, n, need) {
   const amounts = load(storage);
-  const items = { ...amounts.materials[project] };
+  const items = { ...asObject(amounts.materials[project]) };
   if (n === need) delete items[id];
   else items[id] = { n, need };
   amounts.materials[project] = items;
