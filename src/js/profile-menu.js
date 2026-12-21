@@ -37,6 +37,7 @@ export function initProfileMenu(document, storage, data) {
   toggle.closest('.profile-menu').classList.add('is-ready');
 
   const setOpen = (open) => {
+    if (open) panel.classList.add('has-opened'); // from now on it may animate; not while the page loads
     panel.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
     if (open) growFrom(panel, toggle);

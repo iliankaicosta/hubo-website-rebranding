@@ -25,10 +25,12 @@ describe('US-02.7 one design for the whole site', () => {
   });
 
   it.each([
-    ['is white', /background(-color)?:\s*var\(--color-white\)/],
     ['has a thin light blue line below it', /border-bottom:\s*1px solid var\(--color-blue-10\)/],
   ])('TC-02.7.a: the shared header %s', (_, declaration) => {
     expect(stylesOf('.site-app .site-header')).toMatch(declaration);
+  });
+  it('TC-02.7.a: the shared header is white, as a layer that may be see-through', () => {
+    expect(stylesOf('.site-header::before')).toMatch(/background:\s*var\(--layer-bg\)/);
   });
 });
 

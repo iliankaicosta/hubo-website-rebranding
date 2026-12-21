@@ -87,3 +87,20 @@ describe('growFrom', () => {
     expect(w.document.getElementById('p').style.transformOrigin).toBe('');
   });
 });
+
+describe('the profile panel does not flash while a page loads', () => {
+  it('has no transition until it was opened once, also with reduced motion', () => {
+    expect(ruleFor('.js .profile-menu.is-ready .profile-panel:not(.has-opened)')).toMatch(/transition:\s*none !important/);
+  });
+  it('gets its transition on the first opening and keeps it for closing', async () => {
+    const w = new JSDOM(htmlOf('index.html'), { url: 'http://localhost/' }).window;
+    const { initProfileMenu } = await load('profile-menu.js');
+    initProfileMenu(w.document, w.localStorage, data);
+    const panel = $(w, '.profile-panel');
+    expect(panel.classList.contains('has-opened')).toBe(false);
+    $(w, '.profile-toggle').click();
+    expect(panel.classList.contains('has-opened')).toBe(true);
+    $(w, '.profile-toggle').click();
+    expect(panel.classList.contains('has-opened')).toBe(true);
+  });
+});

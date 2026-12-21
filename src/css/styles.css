@@ -50,6 +50,11 @@
   --color-room-pot: #f7f3ec;
   --color-room-plant: #6f8f6a;
 
+  /* Layers that float over the page: solid here, see-through below where the browser and the visitor allow it. */
+  --layer-bg: var(--color-white);
+  --layer-blur: none;
+  --layer-edge: 0 0 transparent;
+
   /* Marks content that is still to be delivered; not a brand color. */
   --color-placeholder: #fff3b0;
 
@@ -57,10 +62,22 @@
   --font-heading: "clother", system-ui, sans-serif;
   --font-body: "evert-pe-variable", "Evert PE Variable", system-ui, sans-serif;
 }
+@supports (backdrop-filter: blur(20px)) and (color: color-mix(in srgb, white 50%, transparent)) {
+  :root {
+    --layer-bg: color-mix(in srgb, var(--color-white) 82%, transparent);
+    --layer-blur: blur(20px);
+    --layer-edge: inset 0 1px 0 color-mix(in srgb, var(--color-white) 80%, transparent);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --layer-bg: var(--color-white); --layer-blur: none; --layer-edge: 0 0 transparent; }
+}
 /* Links in the house style (US-01.10). In a layer, so every class-based colour (buttons, menus, footer) still wins. */
 @layer base {
   a, a:visited { color: var(--color-blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   @media (hover: hover) { a:hover { color: var(--color-red); text-decoration-thickness: 2px; } }
+  /* On a see-through layer red is too faint when the page behind it is dark. */
+  @media (hover: hover) { :is(.store-panel, .profile-panel, .advisor-popup, .plan-cart-tools) a:hover { color: var(--color-blue); } }
 }
 /* Press feedback (Apple design): the control answers a tap at once, and touch screens get no sticky hover. */
 :where(a, button, label, summary, [role="button"], input, select, textarea) { touch-action: manipulation; }
@@ -83,8 +100,9 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); font-weight: 900; }
   align-items: center;
   gap: 12px;
   padding: 16px;
-  background: var(--color-bg);
 }
+/* The see-through layer is not on the header itself: then the panels inside it could not blur the page. */
+.site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--layer-bg); backdrop-filter: var(--layer-blur); box-shadow: var(--layer-edge); pointer-events: none; }
 .site-header img { display: block; height: 48px; width: auto; }
 .btn-start {
   margin-left: auto;
@@ -260,13 +278,15 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .js .profile-menu { position: static; }
 .profile-toggle, .profile-switch button { min-height: 48px; padding: 0 16px; background: var(--color-white); color: var(--color-blue); font: inherit; font-weight: 700; border: 2px solid var(--color-blue); border-radius: 4px; cursor: pointer; }
 .profile-switch button[aria-pressed="true"] { background: var(--color-blue); color: var(--color-white); }
-.profile-panel { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; }
+.profile-panel { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--layer-bg); backdrop-filter: var(--layer-blur); box-shadow: var(--layer-edge); border: 2px solid var(--color-blue); border-radius: 4px; }
 .profile-panel a { display: flex; align-items: center; min-height: 48px; color: var(--color-blue); font-weight: 700; }
 .profile-switch { display: flex; flex-wrap: wrap; gap: 8px; }
 .profile-note { margin: 0; font-size: 0.875rem; }
 /* Anchored to the sticky header so the panel never leaves the screen. */
 /* Panels grow out of their button and close along the same path; display is animated too, so nothing is cut off. */
 .js .profile-menu.is-ready .profile-panel { position: absolute; top: 100%; left: 16px; z-index: 15; display: none; box-sizing: border-box; width: min(20rem, calc(100% - 32px)); transform-origin: top left; opacity: 0; transform: scale(.94); filter: blur(6px); pointer-events: none; transition: opacity .2s ease-out, transform .2s ease-out, filter .2s ease-out, display .2s allow-discrete; }
+/* Without JavaScript the panel is visible; it must not fade out in view when the page gets ready. */
+.js .profile-menu.is-ready .profile-panel:not(.has-opened) { transition: none !important; }
 .js .profile-menu.is-ready .profile-panel.is-open { display: flex; opacity: 1; transform: none; filter: none; pointer-events: auto; }
 .profile-menu:not(.is-ready) .profile-toggle, .profile-menu:not(.is-ready) .profile-switch, .profile-menu:not(.is-ready) .profile-switch-label { display: none; }
 .profile-switch-label { margin: 0; font-weight: 700; color: var(--color-blue); }
@@ -275,7 +295,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .store-toggle { display: grid; place-items: center; box-sizing: border-box; min-width: 48px; min-height: 48px; width: 48px; height: 48px; padding: 0; color: var(--color-blue); background: transparent; border: 0; border-radius: 50%; cursor: pointer; }
 .store-toggle[aria-expanded="true"] { background: var(--color-blue-10); }
 .store-toggle::before { content: ""; width: 28px; height: 28px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h3l2.5 12h11L21 7H6'/%3E%3Ccircle cx='9' cy='20' r='1.5'/%3E%3Ccircle cx='17' cy='20' r='1.5'/%3E%3C/svg%3E") center / contain no-repeat; }
-.store-panel { position: absolute; top: 100%; left: 16px; z-index: 15; display: none; flex-direction: column; gap: 8px; box-sizing: border-box; width: min(20rem, calc(100% - 32px)); padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 10px; transform-origin: top right; opacity: 0; transform: scale(.94); filter: blur(6px); pointer-events: none; transition: opacity .2s ease-out, transform .2s ease-out, filter .2s ease-out, display .2s allow-discrete; }
+.store-panel { position: absolute; top: 100%; left: 16px; z-index: 15; display: none; flex-direction: column; gap: 8px; box-sizing: border-box; width: min(20rem, calc(100% - 32px)); padding: 12px; background: var(--layer-bg); backdrop-filter: var(--layer-blur); box-shadow: var(--layer-edge); border: 2px solid var(--color-blue); border-radius: 10px; transform-origin: top right; opacity: 0; transform: scale(.94); filter: blur(6px); pointer-events: none; transition: opacity .2s ease-out, transform .2s ease-out, filter .2s ease-out, display .2s allow-discrete; }
 .store-panel.is-open { position: absolute; top: 100%; left: 16px; z-index: 15; display: flex; box-sizing: border-box; width: min(20rem, calc(100% - 32px)); opacity: 1; transform: none; filter: none; pointer-events: auto; }
 .store-link { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "icon name" "icon hint"; column-gap: 12px; align-items: center; box-sizing: border-box; min-height: 64px; padding: 10px 12px; color: var(--color-blue); font-weight: 700; text-decoration: none; background: var(--color-paper); border-radius: 10px; }
 .store-link::before { content: ""; grid-area: icon; width: 44px; height: 44px; background-color: var(--color-blue); mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9v6M12 9v6M16 9v6'/%3E%3C/svg%3E") center / 24px no-repeat; }
@@ -494,7 +514,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .advisor-fab:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 3px; }
 /* Dimmed layer behind a pop-up; a tap on it closes the pop-up (US-01.9). Under the header and the advisor button (10). */
 .popup-scrim { position: fixed; inset: 0; z-index: 9; background: color-mix(in srgb, var(--color-blue) 35%, transparent); }
-.advisor-popup, .advisor-popup-leaving { transform-origin: bottom right; opacity: 0; transform: scale(.94); filter: blur(6px); transition: opacity .2s ease-out, transform .2s ease-out, filter .2s ease-out, display .2s allow-discrete; position: fixed; z-index: 11; right: 16px; bottom: 120px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; width: min(22rem, calc(100vw - 32px)); max-height: calc(100dvh - 144px); padding: 16px; overflow-y: auto; overscroll-behavior: contain; color: var(--color-blue); background: var(--color-white); border-radius: 14px; box-shadow: 0 12px 32px color-mix(in srgb, var(--color-blue) 30%, transparent); }
+.advisor-popup, .advisor-popup-leaving { transform-origin: bottom right; opacity: 0; transform: scale(.94); filter: blur(6px); transition: opacity .2s ease-out, transform .2s ease-out, filter .2s ease-out, display .2s allow-discrete; position: fixed; z-index: 11; right: 16px; bottom: 120px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; width: min(22rem, calc(100vw - 32px)); max-height: calc(100dvh - 144px); padding: 16px; overflow-y: auto; overscroll-behavior: contain; color: var(--color-blue); background: var(--layer-bg); backdrop-filter: var(--layer-blur); border-radius: 14px; box-shadow: var(--layer-edge), 0 12px 32px color-mix(in srgb, var(--color-blue) 30%, transparent); }
 .advisor-popup { opacity: 1; transform: none; filter: none; }
 .advisor-popup-leaving { pointer-events: none; }
 @starting-style {
@@ -534,7 +554,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .paint-more { box-sizing: border-box; min-height: 44px; padding: 0 12px; font: inherit; font-size: 0.875rem; font-weight: 700; color: var(--color-blue); background: transparent; border: 0; border-radius: 6px; text-decoration: underline; cursor: pointer; }
 @media (hover: hover) { .paint-more:hover { background: var(--color-blue-10); } }
 .paint-backdrop { position: fixed; z-index: 40; inset: 0; background: color-mix(in srgb, var(--color-blue) 55%, transparent); }
-.paint-dialog { position: fixed; z-index: 41; top: 50%; left: 50%; display: flex; flex-direction: column; box-sizing: border-box; width: min(28rem, calc(100vw - 32px)); max-height: 80dvh; transform: translate(-50%, -50%); background: var(--color-white); color: var(--color-blue); border-radius: 16px; box-shadow: 0 12px 32px color-mix(in srgb, var(--color-blue) 30%, transparent); }
+.paint-dialog { position: fixed; z-index: 41; top: 50%; left: 50%; display: flex; flex-direction: column; box-sizing: border-box; width: min(28rem, calc(100vw - 32px)); max-height: 80dvh; transform: translate(-50%, -50%); background: var(--layer-bg); backdrop-filter: var(--layer-blur); color: var(--color-blue); border-radius: 16px; box-shadow: var(--layer-edge), 0 12px 32px color-mix(in srgb, var(--color-blue) 30%, transparent); }
 .paint-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 8px; }
 .paint-title { margin: 0; font-size: 1.25rem; }
 .paint-close { min-height: 44px; padding: 0 12px; font: inherit; font-weight: 700; color: var(--color-blue); background: var(--color-blue-10); border: 0; border-radius: 8px; cursor: pointer; }
@@ -545,7 +565,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .paint-list button[aria-pressed="true"]::after { content: "\2713"; margin-left: 4px; }
 .paint-chip { flex: none; box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--color-white); outline: 1px solid color-mix(in srgb, var(--color-blue) 30%, transparent); }
 .paint-name { flex: 1 1 auto; }
-.paint-code { font-size: 0.8125rem; font-variant-numeric: tabular-nums; opacity: 0.75; }
+.paint-code { font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 @media (max-width: 47.99em) {
   .paint-dialog { position: fixed; top: auto; bottom: 0; left: 0; width: 100%; max-height: 80dvh; transform: none; border-radius: 16px 16px 0 0; }
 }
@@ -685,7 +705,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .js .site-header .logo-link { grid-area: logo; justify-self: center; display: flex; align-items: center; min-height: 48px; }
   .js .site-header img { height: 32px; }
   .js .site-header nav { position: absolute; top: 100%; left: 0; right: 0; }
-  .js .menu, .js .menu.is-open { transform-origin: top left; box-sizing: border-box; max-height: calc(100dvh - 64px); overflow-y: auto; padding: 4px 16px 16px; background: var(--color-bg); border-radius: 0 0 12px 12px; box-shadow: 0 12px 24px color-mix(in srgb, var(--color-blue) 18%, transparent);  opacity: 0; transform: scale(.94); filter: blur(6px); pointer-events: none; transition: opacity .2s ease-out, transform .2s ease-out, filter .2s ease-out, display .2s allow-discrete; }
+  .js .menu, .js .menu.is-open { transform-origin: top left; box-sizing: border-box; max-height: calc(100dvh - 64px); overflow-y: auto; padding: 4px 16px 16px; background: var(--layer-bg); backdrop-filter: var(--layer-blur); border-radius: 0 0 12px 12px; box-shadow: var(--layer-edge), 0 12px 24px color-mix(in srgb, var(--color-blue) 18%, transparent);  opacity: 0; transform: scale(.94); filter: blur(6px); pointer-events: none; transition: opacity .2s ease-out, transform .2s ease-out, filter .2s ease-out, display .2s allow-discrete; }
   .js .menu.is-open { opacity: 1; transform: none; filter: none; pointer-events: auto; }
   @starting-style { .js .menu.is-open { opacity: 0; transform: scale(.96); filter: blur(6px); } }
   .js .menu .menu-start a { margin-top: 8px; padding: 14px 16px; background: var(--color-accent); color: var(--color-white); font-family: var(--font-heading); font-size: 1.25rem; font-weight: 900; text-align: center; border-radius: 4px; }
@@ -999,7 +1019,7 @@ body.has-appointment { overflow: hidden; }
 .planner-app:has(.planner) main > h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* The site header shrinks to a floating block with the logo and the profile button. */
-.planner-app:has(.planner) .site-header.site-header { position: fixed; z-index: 10; top: 16px; left: 16px; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; padding: 4px 4px 4px 14px; background: var(--color-white); border-radius: 10px; }
+.planner-app:has(.planner) .site-header.site-header { position: fixed; z-index: 10; top: 16px; left: 16px; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; padding: 4px 4px 4px 14px; border-radius: 10px; }
 .planner-app:has(.planner) .site-header.site-header :is(nav, .menu-toggle, .btn-start) { display: none; }
 .planner-app:has(.planner) .site-header.site-header .logo-link { display: flex; align-items: center; min-height: 48px; margin: 0; }
 .planner-app:has(.planner) .site-header.site-header img { height: 30px; }
@@ -1288,7 +1308,7 @@ body.has-appointment { overflow: hidden; }
 }
 
 /* One design for the whole site (US-02.7). Everything is scoped to body.site-app; the klusplanner keeps its own design. */
-.site-app .site-header { background: var(--color-white); border-bottom: 1px solid var(--color-blue-10); }
+.site-app .site-header { border-bottom: 1px solid var(--color-blue-10); }
 .site-app .site-header .btn-start { border-radius: 8px; }
 .site-app .profile-panel { border: 1px solid var(--color-blue-20); border-radius: 14px; }
 .site-app .profile-switch button { border-radius: 8px; }
@@ -1647,7 +1667,7 @@ body.has-dialog { overflow: hidden; }
 .plan-tray { position: sticky; bottom: 0; z-index: 5; padding-bottom: env(safe-area-inset-bottom); }
 .plan-tray-count { display: inline-block; font-variant-numeric: tabular-nums; }
 .plan-tray.is-empty { display: none; }
-.plan-cart-tools { margin-top: 16px; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 14px; box-shadow: 0 -4px 16px color-mix(in srgb, var(--color-black) 14%, transparent); }
+.plan-cart-tools { margin-top: 16px; padding: 12px; background: var(--layer-bg); backdrop-filter: var(--layer-blur); border: 2px solid var(--color-blue); border-radius: 14px; box-shadow: var(--layer-edge), 0 -4px 16px color-mix(in srgb, var(--color-black) 14%, transparent); }
 .plan-tray-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 8px; color: var(--color-blue); }
 .plan-tray-head h3 { margin: 0; color: var(--color-blue); }
 .plan-tray-link { margin-left: auto; }
