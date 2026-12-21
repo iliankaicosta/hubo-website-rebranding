@@ -26,14 +26,14 @@ const jeroen = { project: 'laminaat-leggen', width: 500, height: 400, answer3: '
 describe('Mijn klusplan: the calculation', () => {
   it.each([['Emma', emma], ['Karim', karim], ['Jeroen', jeroen]])('%s: explains the main material of the own sizes', async (_n, plan) => {
     const w = await klusplan(plan);
-    expect(flat($(w, 'main#inhoud section.plan-reason p').textContent)).toBe(materialReason(plan));
+    expect(flat($(w, 'main#inhoud .plan-reason').textContent)).toBe(`Berekend op jouw maten. ${materialReason(plan)}`);
   });
 
   it('a plan without level explains the basic list', async () => {
     const { level, ...noLevel } = jeroen;
     expect(materialReason(noLevel)).not.toContain('reserve');
     const w = await klusplan(noLevel);
-    expect(flat($(w, '.plan-reason p').textContent)).toBe(materialReason(noLevel));
+    expect(flat($(w, '.plan-reason').textContent)).toBe(`Berekend op jouw maten. ${materialReason(noLevel)}`);
   });
 
   it('makes no claims about money or time saved', async () => {

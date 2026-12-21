@@ -1,6 +1,5 @@
 // Ronde 6 (T5), US-03.25: a calmer klusplan with the status on top.
-// Agreed names: section.plan-status before section.plan-reason; the status block has div.plan-status-grid with
-// status, progress, cost and leftover; rentable tools in
+// Agreed names: section.plan-status with p.plan-status-line; rentable tools in
 // ul.tool-list[data-group="huren"] under the h3 "Huren of lenen".
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -10,7 +9,6 @@ import { JSDOM } from 'jsdom';
 const root = process.cwd();
 const htmlOf = (file) => readFileSync(resolve(root, 'src', file), 'utf8');
 const data = JSON.parse(htmlOf('data/mockdata.json'));
-const css = htmlOf('css/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
 const load = (file) => import(/* @vite-ignore */ resolve(root, 'src/js', file));
 const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
 const $ = (w, sel) => w.document.querySelector(sel);
@@ -26,43 +24,17 @@ async function planPage(profile, id) {
   return w;
 }
 
-describe('TC-03.25.a: the status block comes before the calculation', () => {
-  it('puts section.plan-status before section.plan-reason, after the title and chips', async () => {
+// Changed: round 2, B2 (21 Dec): the status is one line; the order of the page is tested in plan-first.test.js.
+describe('TC-03.25.a: the status line', () => {
+  it('puts the reason and the help button below the line, not inside it', async () => {
     const w = await planPage('karim', 'badkamer-betegelen');
-    const status = $(w, 'main#inhoud section.plan-status');
-    const reason = $(w, 'main#inhoud section.plan-reason');
-    expect(status, 'section.plan-status').not.toBeNull();
-    expect(reason, 'section.plan-reason').not.toBeNull();
-    const pos = (a, b) => a.compareDocumentPosition(b);
-    expect(pos(status, reason) & w.Node.DOCUMENT_POSITION_FOLLOWING, 'status before reason').toBeTruthy();
-    expect(pos($(w, 'main#inhoud h1'), status) & w.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(pos($(w, 'main#inhoud ul.plan-chips'), status) & w.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  it('keeps the status block in one row container with status, progress, cost and leftover', async () => {
-    const w = await planPage('karim', 'badkamer-betegelen');
-    const grid = $(w, 'section.plan-status .plan-status-grid');
-    expect(grid, '.plan-status-grid').not.toBeNull();
-    expect(grid.querySelector('.plan-status-value')).not.toBeNull();
-    expect(grid.querySelector('[role="progressbar"]')).not.toBeNull();
-    expect(grid.querySelector('.project-cost')).not.toBeNull();
-    expect(grid.querySelector('.project-leftover')).not.toBeNull();
-  });
-
-  it('puts the reason and the help button below the row, not inside it', async () => {
-    const w = await planPage('karim', 'badkamer-betegelen');
-    const grid = $(w, 'section.plan-status .plan-status-grid');
-    const reason = $(w, 'section.plan-status .plan-stuck-reason');
-    const help = $(w, 'section.plan-status a.project-help');
-    expect(reason && help).toBeTruthy();
-    for (const node of [reason, help]) {
-      expect(grid.contains(node)).toBe(false);
-      expect(grid.compareDocumentPosition(node) & w.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const line = $(w, 'section.plan-status .plan-status-line');
+    expect(line.querySelector('.plan-status-value')).not.toBeNull();
+    expect(line.querySelector('[role="progressbar"]')).not.toBeNull();
+    for (const node of [$(w, 'section.plan-status .plan-stuck-reason'), $(w, 'section.plan-status a.project-help')]) {
+      expect(line.contains(node)).toBe(false);
+      expect(line.compareDocumentPosition(node) & w.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
-  });
-
-  it('lays the row out in columns on wide screens (css)', () => {
-    expect(css).toMatch(/\.plan-status-grid\s*\{[^}]*display:\s*(grid|flex)/);
   });
 });
 

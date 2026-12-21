@@ -86,8 +86,8 @@ describe('the calculation instead of an assumed saving (A7)', () => {
     const w = await klusplan();
     expect(w.document.querySelector('.plan-savings')).toBeNull();
     expect(text(w, 'main')).not.toMatch(/bespaar|minder uitgeven/i);
-    expect(text(w, '.plan-reason h2')).toBe('Berekend op jouw maten');
-    expect(text(w, '.plan-reason p')).toBe(materialReason(floor));
+    // Changed: round 2, B2: one paragraph with the materials.
+    expect(text(w, '.plan-reason')).toBe(`Berekend op jouw maten. ${materialReason(floor)}`);
   });
   it.each([
     [floor, '6 pakken laminaat: 12 m² plus 10% zaagverlies is 13,2 m², en in een pak zit 2,2 m².'],
@@ -108,11 +108,12 @@ describe('the calculation instead of an assumed saving (A7)', () => {
 });
 
 describe('one price (B1)', () => {
-  const totals = (w) => [text(w, '.plan-price strong'), text(w, '.plan-total td'), text(w, '.plan-status .project-cost strong')];
-  it('top, status and table agree, with tools in the cart', async () => {
+  // Changed: round 2, B2: the status line no longer repeats the price.
+  const totals = (w) => [text(w, '.plan-price strong'), text(w, '.plan-total td')];
+  it('top and table agree, with tools in the cart', async () => {
     const w = await klusplan({ cart: ['tool:meetlint'] });
     const [first, ...rest] = totals(w);
-    expect(rest).toEqual([first, first]);
+    expect(rest).toEqual([first]);
     expect(text(w, '.plan-price-note')).toMatch(/^Materiaal € [\d,]+ · gereedschap € [\d,]+$/);
   });
   it('the table shows how the total is made up when there are tools', async () => {
@@ -129,14 +130,14 @@ describe('one price (B1)', () => {
     w.document.querySelector('.tool-cart').click();
     const [first, ...rest] = totals(w);
     expect(first).not.toBe(before);
-    expect(rest).toEqual([first, first]);
+    expect(rest).toEqual([first]);
   });
   it('uses amounts changed in the cart, and shows what the plan asked', async () => {
     const extra = { 'hubo-aantallen:gast': JSON.stringify({ materials: { 'laminaat-leggen': { p06: { n: 8, need: 6 } } }, tools: {} }) };
     const w = await klusplan({ extra });
     expect(text(w, '.plan-materials tbody tr')).toContain('8× plan: 6');
     const [first, ...rest] = totals(w);
-    expect(rest).toEqual([first, first]);
+    expect(rest).toEqual([first]);
     w.document.querySelector('.plan-order').click();
     expect(text(w, '.plan-order-status')).toContain(first);
   });
@@ -155,7 +156,7 @@ describe('review of round 1', () => {
     const w = await klusplan({ plan: null, extra: { 'hubo-profile': 'karim', 'hubo-kar:karim': JSON.stringify({ ids: ['tool:meetlint'], total: 0 }) }, search: '?voorbeeld=muur-schilderen' });
     const { totalCost, loadProjects } = await load('project-state.js');
     const cost = totalCost(loadProjects(data, w.localStorage).find((p) => p.projectId === 'muur-schilderen'), data, w.localStorage);
-    expect([text(w, '.plan-price strong'), text(w, '.plan-total td'), text(w, '.plan-status .project-cost strong')]).toEqual([cost, cost, cost]);
+    expect([text(w, '.plan-price strong'), text(w, '.plan-total td')]).toEqual([cost, cost]);
     w.document.querySelector('.plan-order').click();
     expect(text(w, '.plan-order-status')).toContain(cost);
   });

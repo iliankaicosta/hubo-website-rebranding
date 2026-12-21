@@ -50,7 +50,7 @@ describe('TC-03.24.a: the photo on the project card links to the klusplan', () =
 });
 
 describe('TC-03.24.b: Mijn klusplan shows the status block of a stuck project', () => {
-  it('shows status, progress bar with percent, cost, leftover, reason and help link', async () => {
+  it('shows status, progress bar with percent, reason and help link (Changed: round 2, B2: cost and leftover are on Mijn projecten)', async () => {
     const w = await planPage(sharedStorage('karim'), 'badkamer-betegelen');
     const s = $(w, 'main#inhoud section.plan-status');
     expect(s, 'section.plan-status').not.toBeNull();
@@ -59,9 +59,7 @@ describe('TC-03.24.b: Mijn klusplan shows the status block of a stuck project', 
     expect(bar).not.toBeNull();
     expect(bar.getAttribute('aria-valuenow')).toBe('45');
     expect(flat(s.textContent)).toContain('45%');
-    expect(flat(s.textContent)).toMatch(/Totale kost\s*€/);
-    expect(flat(s.textContent)).toContain('Overschot');
-    expect(flat(s.textContent)).toContain('6 tegels');
+    expect(s.querySelector('a[href="mijn-projecten.html"]')).not.toBeNull();
     expect(flat(s.querySelector('.plan-stuck-reason').textContent)).toBe('Tegels rond de hoek snijden lukt niet');
     const help = s.querySelector('a.project-help');
     expect(help).not.toBeNull();

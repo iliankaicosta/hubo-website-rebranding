@@ -155,21 +155,7 @@ describe('planner on phones: the header stays, the room stays right under it', (
   });
 });
 
-describe('Mijn klusplan: the calculation comes first (punt 4)', () => {
-  it('puts plan-reason right after the chips and edit link, before the overview', async () => {
-    const w = new JSDOM(read('klusplan.html'), { url: 'http://localhost/klusplan.html' }).window;
-    (await load('plan-store.js')).savePlan(w.localStorage, { project: 'muur-schilderen', width: 400, height: 300, answer3: 'Een muur met oude verf', answer4: 'Mat', level: 'Gemiddeld' });
-    await (await load('klusplan.js')).initKlusplan({ document: w.document, data, storage: w.localStorage });
-    const kids = [...$(w, 'main#inhoud').children];
-    const i = kids.findIndex((k) => k.matches('section.plan-reason'));
-    expect(i).toBeGreaterThan(-1);
-    // Changed: US-03.25, the status block now sits between the edit link and the calculation (was: the savings).
-    expect(kids[i - 1].matches('section.plan-status')).toBe(true);
-    expect(kids[i - 2].matches('p.plan-edit')).toBe(true);
-    expect(kids[i - 3].matches('ul.plan-chips')).toBe(true);
-    expect(kids[i + 1].matches('div.plan-overview')).toBe(true);
-  });
-});
+// Removed: round 2, B2 (21 Dec): the calculation now stands with the materials; see plan-first.test.js for the order.
 
 describe('Home: general expert block (punt 5)', () => {
   const d = () => new JSDOM(read('index.html')).window.document;

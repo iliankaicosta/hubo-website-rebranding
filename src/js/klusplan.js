@@ -15,7 +15,7 @@ import { actionIcon, swapIcon } from './action-icons.js';
 import { loadCart, saveCart } from './cart-store.js';
 import { cartTools as toolsInCart, planMaterials } from './cart-contents.js';
 import { confirmButton } from './confirm-button.js';
-import { STATUS, loadProjects, totalCost, leftoverText, progressOf, progressBar } from './project-state.js';
+import { STATUS, loadProjects, progressOf, progressBar } from './project-state.js';
 import { springKeyframes, SPRING_MS } from './spring.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
@@ -188,8 +188,10 @@ export async function initKlusplan({ document, data, storage, search = '', store
     const tools = orderTools();
     return el(
       'section',
-      { className: 'plan-section plan-materials-section' },
+      { id: 'materiaal', className: 'plan-section plan-materials-section' },
       el('h2', {}, '1. Dit heb je nodig'),
+      // Why this many: the calculation behind the main material.
+      el('p', { className: 'plan-reason' }, el('strong', {}, 'Berekend op jouw maten.'), ` ${materialReason(view.plan)}`),
       el(
         'div',
         { className: 'plan-qr-row' },
@@ -316,7 +318,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
     const buy = tools.filter((t) => !t.rentable);
     return el(
       'section',
-      { className: 'plan-section plan-tools' },
+      { id: 'gereedschap', className: 'plan-section plan-tools' },
       el('h2', {}, 'Gereedschap en werkmateriaal'),
       el('p', {}, `Dit heb je nodig om de klus goed uit te voeren, voor niveau ${level.toLowerCase()}. Leg in je mandje wat je nog niet hebt; grote machines huur of leen je voor een dag.`),
       ...group(tools.filter((t) => t.rentable), 'Huren of lenen', 'huren'),
@@ -327,32 +329,26 @@ export async function initKlusplan({ document, data, storage, search = '', store
     );
   }
 
-  // Status of the job, from the same data and storage as "Mijn projecten".
-  function statusSection(plan, price) {
+  // Status of the job in one line, from the same data and storage as "Mijn projecten"; cost and leftovers are there.
+  function statusSection(plan) {
     const item = loadProjects(data, storage).find((p) => p.projectId === plan.project);
     if (!item) return null;
     const [key, label] = STATUS[item.status] ?? STATUS.lopend;
     const progress = progressOf(item);
-    const paid = typeof item.cost === 'number'; // a finished job keeps what it really cost
-    const cell = (className, name, ...value) => el('div', { className: `plan-status-cell ${className}` }, el('span', { className: 'plan-status-name' }, name), ...value);
     const node = el(
       'section',
-      { className: 'plan-section plan-status' },
-      el('h2', {}, 'Waar sta je met deze klus?'),
-      el(
-        'div',
-        { className: 'plan-status-grid' },
-        cell('plan-status-state', 'Status', el('strong', { className: 'plan-status-value' }, label)),
-        cell('plan-status-progress', 'Voortgang', el('strong', {}, `${progress}%`), progressBar(document, 'project-bar', 'Voortgang van deze klus', progress)),
-        cell('project-cost', 'Totale kost', el('strong', {}, paid ? totalCost(item, data) : euro(price.total))),
-        cell('project-leftover', 'Overschot', el('strong', {}, leftoverText(item)))
-      ),
+      { className: 'plan-status' },
+      el('p', { className: 'plan-status-line' },
+        el('strong', { className: 'plan-status-value' }, label), ' ',
+        progressBar(document, 'project-bar', 'Voortgang van deze klus', progress),
+        el('span', {}, `${progress}%`), ' ',
+        el('a', { href: 'mijn-projecten.html' }, 'Bekijk in Mijn projecten')),
       ...(item.status === 'vastgelopen'
         ? [el('p', { className: 'plan-stuck-reason' }, item.stuckReason), el('a', { href: 'winkel.html', className: 'project-help' }, 'Vraag hulp van een expert')]
         : [])
     );
+    node.setAttribute('aria-label', 'Status van deze klus');
     node.dataset.status = key;
-    node.toggleAttribute('data-paid', paid);
     return node;
   }
 
@@ -421,7 +417,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
                 : [el('p', {}, s.explanation), el('p', { className: 'plan-tip' }, el('strong', {}, `Tip van ${advisor.name}: `), s.tip)])
             )
           );
-    return el('section', { className: 'plan-section plan-steps' }, el('h2', {}, '2. Zo pak je het aan'), ...content);
+    return el('section', { id: 'stappen', className: 'plan-section plan-steps' }, el('h2', {}, '2. Zo pak je het aan'), ...content);
   }
 
   function helpSection(advisor) {
@@ -463,16 +459,27 @@ export async function initKlusplan({ document, data, storage, search = '', store
     main.querySelector('.plan-materials-section')?.replaceWith(materialsSection(price));
     main.querySelector('.plan-price strong').textContent = euro(price.total);
     main.querySelector('.plan-price-note').textContent = priceNote(price);
-    const cost = main.querySelector('.plan-status:not([data-paid]) .project-cost strong');
-    if (cost) cost.textContent = euro(price.total);
     main.querySelector('.plan-store')?.replaceWith(storeSection(view.store));
     main.querySelector('.plan-tray')?.replaceWith(trayBlock());
     if (hadFocus) main.querySelector('.plan-store-select')?.focus();
   }
 
-  // Why this many: the calculation behind the main material.
-  function reasonSection(plan) {
-    return el('section', { className: 'plan-reason' }, el('h2', {}, 'Berekend op jouw maten'), el('p', {}, materialReason(plan)));
+  // A small table of contents that stays on screen on a phone; it marks the part you are reading.
+  const PARTS = [['materiaal', 'Materiaal'], ['gereedschap', 'Gereedschap'], ['stappen', 'Stappen']];
+  function contents() {
+    const nav = el('nav', { className: 'plan-toc' }, ...PARTS.map(([id, label]) => el('a', { href: `#${id}` }, label)));
+    nav.setAttribute('aria-label', 'Op deze pagina');
+    return nav;
+  }
+  function markPart() {
+    const nav = main.querySelector('.plan-toc');
+    if (!nav) return;
+    const line = nav.getBoundingClientRect().bottom + 60; // a part counts once its title is just under the contents
+    const current = PARTS.filter(([id]) => document.getElementById(id)?.getBoundingClientRect().top <= line).at(-1)?.[0];
+    for (const link of nav.children) {
+      if (link.getAttribute('href') === `#${current}`) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
   }
 
   function planContent(plan, editHref) {
@@ -488,9 +495,9 @@ export async function initKlusplan({ document, data, storage, search = '', store
       el('h1', {}, `Jouw klusplan: ${project.name.replace(/^Een /, '').toLowerCase()}`),
       el('ul', { className: 'plan-chips' }, ...chips.map((chip) => el('li', {}, chip))),
       el('p', { className: 'plan-edit' }, el('a', { href: editHref }, 'Wijzig mijn antwoorden')),
-      ...[statusSection(plan, price)].filter(Boolean),
-      reasonSection(plan),
+      ...[statusSection(plan)].filter(Boolean),
       el('div', { className: 'plan-overview' }, visual(plan), side(price, advisor)),
+      contents(),
       materialsSection(price),
       toolsSection(plan, level),
       stepsSection(project.steps, level, advisor),
@@ -523,6 +530,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
   document.addEventListener('click', (event) => {
     if (event.target.closest?.('button[data-profile]')) render();
   }, { signal: listener.signal });
+  document.defaultView.addEventListener('scroll', markPart, { passive: true, signal: listener.signal });
   document.addEventListener('hubo-cart-changed', refreshParts, { signal: listener.signal });
   document.addEventListener(STORE_CHANGED, refreshParts, { signal: listener.signal });
 }
