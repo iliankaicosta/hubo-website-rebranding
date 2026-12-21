@@ -1612,3 +1612,13 @@ body.has-dialog { overflow: hidden; }
 .plan-store-pick select { width: auto; min-width: 14rem; }
 .field .select-wrap { display: block; }
 .specialist-filters .choice, .site-app:not(.home-app) main .specialist-filters .choice { margin-bottom: 0; }
+/* The baseline, large above the hero box (feedback 21 dec). */
+.home-app .hero > .hero-baseline { margin: 8px auto 20px; padding: 0 16px; max-width: 24em; color: var(--color-blue); font-family: var(--font-heading); font-weight: 900; font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.08; letter-spacing: -0.02em; text-align: center; text-wrap: balance; }
+.baseline-mark { display: inline-block; background: linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 100% 0.12em no-repeat; padding-bottom: 0.04em; }
+@keyframes baseline-draw { from { background-size: 0 0.12em; } to { background-size: 100% 0.12em; } }
+@media (prefers-reduced-motion: no-preference) { .home-app .baseline-mark { animation: baseline-draw 0.9s 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; } }
+/* Photos that belong to a button. */
+.photo-link { display: block; }
+.advisor-photo { display: block; width: fit-content; padding: 0; background: none; border: 0; cursor: pointer; }
+.home-app .home-experts .photo-link { grid-row: 1 / 3; }
+@media (min-width: 40em) { .home-app .home-experts .photo-link { grid-row: auto; } }

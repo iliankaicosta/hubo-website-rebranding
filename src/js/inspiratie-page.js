@@ -40,7 +40,10 @@ export async function initInspiratiePage({ document, data, search = '', roomLoad
     const photo = el('img', { className: 'inspire-photo', alt: EXAMPLES[project.id].photoAlt });
     photo.setAttribute('loading', 'lazy');
     photo.setAttribute('src', `assets/images/photos/klaar-${project.id}.jpg`);
-    return el('div', { className: 'inspire-visuals' }, photo, illustration(project));
+    // The photo does the same as "Start deze klus"; the button below stays the keyboard stop.
+    const link = el('a', { className: 'photo-link', tabIndex: -1 }, photo);
+    link.setAttribute('href', `klusplanner.html?project=${project.id}`);
+    return el('div', { className: 'inspire-visuals' }, link, illustration(project));
   }
 
   function card(project) {

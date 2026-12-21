@@ -129,11 +129,15 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
 
   function advisorCard(advisor, recommended) {
     const open = button('btn-primary', 'Maak een afspraak', () => openAppointment(advisor, open));
+    // The photo does the same as the button; the button stays the keyboard stop.
+    const photo = button('advisor-photo', '', () => openAppointment(advisor, photo));
+    photo.tabIndex = -1;
+    photo.replaceChildren(el('img', { src: advisor.image.src, alt: advisor.image.alt }));
     const card = el(
       'article',
       { className: `advisor-card${recommended ? ' is-recommended' : ''}` },
       ...(recommended ? [el('p', { className: 'advisor-badge' }, 'Aanbevolen voor jouw klus')] : []),
-      el('img', { src: advisor.image.src, alt: advisor.image.alt }),
+      photo,
       el('h3', {}, advisor.name),
       el('p', {}, advisor.expertise),
       open

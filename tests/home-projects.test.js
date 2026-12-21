@@ -75,7 +75,8 @@ describe('home example projects', () => {
 
   it('each card has one "Doe dit project" link to the planner with that project', () => {
     cards().forEach((c, i) => {
-      const links = c.querySelectorAll('a');
+      // Besides the button, the photo is clickable too (Ilian, 21 dec).
+      const links = c.querySelectorAll('a:not(.photo-link)');
       expect(links).toHaveLength(1);
       expect(links[0].classList.contains('btn-secondary') || links[0].classList.contains('btn-primary')).toBe(true);
       expect(links[0].textContent).toContain('Doe dit project');
@@ -85,7 +86,7 @@ describe('home example projects', () => {
 
   it('every link target exists as a page', () => {
     cards().forEach((c) => {
-      const file = c.querySelector('a').getAttribute('href').split('?')[0];
+      const file = c.querySelector('a:not(.photo-link)').getAttribute('href').split('?')[0];
       expect(existsSync(resolve(process.cwd(), 'src', file))).toBe(true);
     });
   });
