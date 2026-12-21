@@ -24,14 +24,15 @@ describe('press feedback', () => {
   it('scales buttons, chips, tiles and cards to 0.97 while pressed', () => {
     const rule = css.match(/([^{}]*:active[^{}]*)\{([^}]*)\}/);
     expect(rule, 'an :active rule').toBeTruthy();
-    expect(rule[2]).toMatch(/scale\(0?\.97\)/);
+    expect(rule[2]).toMatch(/scale:\s*0?\.97/);
+    expect(rule[2]).not.toMatch(/transform/); // a separate property, so it never replaces a control's own transform
     for (const sel of ['button', '.btn-start', '.choice', '.product-card', '.plan-tool-tile', '.specialist-card']) {
       expect(rule[1], sel).toContain(sel);
     }
   });
 
   it('animates the press in about 100 ms', () => {
-    expect(css).toMatch(/transition:\s*transform\s*\.1s/);
+    expect(css).toMatch(/transition:\s*scale\s*\.1s/);
   });
 
   it('removes the 300 ms tap delay with touch-action: manipulation', () => {

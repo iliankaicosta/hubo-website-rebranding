@@ -32,8 +32,8 @@ describe('safe edges', () => {
 
 describe('clean-up', () => {
   it('animates the press of planner choices and filters together with their colours', () => {
-    expect(css).toMatch(/\.planner-app \.choice\s*\{[^}]*transition:[^;}]*transform \.1s/);
-    expect(css).toMatch(/\.site-app \.product-filters button\s*\{[^}]*transition:[^;}]*transform \.1s/);
+    expect(css).toMatch(/\.planner-app \.choice\s*\{[^}]*transition:[^;}]*scale \.1s/);
+    expect(css).toMatch(/\.site-app \.product-filters button\s*\{[^}]*transition:[^;}]*scale \.1s/);
   });
   it('turns optical sizing on for the variable font', () => {
     expect(css).toMatch(/body\s*\{[^}]*font-optical-sizing:\s*auto/);

@@ -123,6 +123,7 @@ export function createRoom3d(document, stage) {
     notify();
   }
 
+  let stopRolling = () => {}; // set by makeTurnable: buttons and keys take over from a rolling room
   function turnButton(label, direction, path) {
     const button = Object.assign(document.createElement('button'), { type: 'button', className: 'room-turn' });
     button.setAttribute('aria-label', label);
@@ -133,7 +134,7 @@ export function createRoom3d(document, stage) {
     icon.setAttribute('d', path);
     svg.append(icon);
     button.append(svg);
-    button.addEventListener('click', () => turnTo(yaw + direction * TURN_STEP));
+    button.addEventListener('click', () => { stopRolling(); turnTo(yaw + direction * TURN_STEP); });
     return button;
   }
 
@@ -151,6 +152,7 @@ export function createRoom3d(document, stage) {
       onMove: (dx) => turnTo(yaw + dx * DRAG_DEG_PER_PX),
       onEnd: () => { if (!drag) stage.removeAttribute('data-dragging'); },
     });
+    stopRolling = () => coaster.stop();
     stage.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || event.target.closest?.('button')) return;
       coaster.stop();
@@ -176,6 +178,7 @@ export function createRoom3d(document, stage) {
       const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
       if (!direction) return;
       event.preventDefault();
+      stopRolling();
       turnTo(yaw + direction * TURN_STEP);
     });
     stage.addEventListener('pointerup', release);

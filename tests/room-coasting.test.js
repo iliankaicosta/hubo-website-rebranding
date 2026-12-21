@@ -58,3 +58,20 @@ describe('illustrated room coasting', () => {
     expect(s.stage.hasAttribute('data-dragging')).toBe(false);
   });
 });
+
+describe('buttons and keys take over from a rolling room', () => {
+  it('stops the roll when a turn button or an arrow key is used', async () => {
+    const s = await setup();
+    const roll = () => { s.fire('pointerdown', 0, 0); s.fire('pointermove', 20, 20); s.fire('pointermove', 40, 40); s.fire('pointerup', 40, 40); };
+    roll();
+    s.stage.querySelector('.room-turns button').click();
+    const after = s.yawOf();
+    await wait(100);
+    expect(s.yawOf()).toBe(after);
+    roll();
+    s.stage.dispatchEvent(new s.w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    const afterKey = s.yawOf();
+    await wait(100);
+    expect(s.yawOf()).toBe(afterKey);
+  });
+});

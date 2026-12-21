@@ -468,7 +468,8 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   const tiltTurn = new THREE.Quaternion();
   const X_AXIS = new THREE.Vector3(1, 0, 0);
   const Y_AXIS = new THREE.Vector3(0, 1, 0);
-  const turnBy = (angles, { now = false } = {}) => {
+  const turnBy = (angles, { now = false, keepRolling = false } = {}) => {
+    if (!keepRolling) coaster.stop(); // buttons and keys take over from a rolling room
     asked.yaw += angles.yaw;
     asked.tilt = clampTilt(asked.tilt + angles.tilt);
     if (now) Object.assign(shown, asked);
@@ -846,7 +847,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     reduced: () => !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
     onMove: (dx, dy) => {
       const a = dragAngles(dx, dy);
-      turnBy({ yaw: a.yaw, tilt: softTilt(asked.tilt, a.tilt) }, { now: true });
+      turnBy({ yaw: a.yaw, tilt: softTilt(asked.tilt, a.tilt) }, { now: true, keepRolling: true });
     },
     onEnd: () => { if (pointers.size === 0) stage.removeAttribute('data-dragging'); },
   });
@@ -911,7 +912,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
       }
       if (next !== layout) setLayout(next, carry.uid);
     } else if (drag) {
-      turnBy(dragAngles(event.clientX - drag.x, event.clientY - drag.y), { now: true });
+      turnBy(dragAngles(event.clientX - drag.x, event.clientY - drag.y), { now: true, keepRolling: true });
       drag = { x: event.clientX, y: event.clientY };
       samples.push({ t: event.timeStamp, x: event.clientX, y: event.clientY });
       if (samples.length > 8) samples.shift();
@@ -972,6 +973,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     iconButton(document, 'Zoom uit', `${RING}M8.5 11h7v2h-7z`, () => zoomBy(1 / ZOOM_STEP)),
     iconButton(document, 'Standaard kijkhoek', 'M14 6l8 7h-3v8H9v-8H6z', () => {
       // Back to the first viewing angle and zoom, along the short way round (the panel's own turn stays).
+      coaster.stop();
       asked.yaw = Math.round(asked.yaw / 360) * 360;
       asked.tilt = TILT;
       zoom.asked = START_ZOOM;
@@ -1005,6 +1007,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     // "Boven": every request from the panel (topSeq) looks straight down, or back to the first angle.
     if (state.topSeq !== seenTopSeq) {
       seenTopSeq = state.topSeq;
+      coaster.stop();
       asked.tilt = state.top ? 90 : TILT;
       request();
     }

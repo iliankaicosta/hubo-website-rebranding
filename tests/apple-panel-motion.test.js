@@ -27,7 +27,9 @@ describe('panels grow from their button', () => {
   });
   it('has a starting style for the open state of each panel', () => {
     const starting = css.match(/@starting-style\s*\{[^]*?\n\}/g)?.join('\n') ?? '';
-    for (const part of ['.store-panel.is-open', '.profile-panel.is-open', '.advisor-popup', '.menu.is-open']) expect(starting, part).toContain(part);
+    for (const part of ['.store-panel.is-open', '.profile-panel.is-open', '.advisor-popup']) expect(starting, part).toContain(part);
+    // The menu's starting style must come after its open rule, or the open rule wins and nothing animates.
+    expect(css.lastIndexOf('@starting-style { .js .menu.is-open')).toBeGreaterThan(css.lastIndexOf('.js .menu.is-open { opacity: 1'));
     expect(starting).toMatch(/blur\(/);
     expect(starting).toMatch(/scale\(/);
   });
