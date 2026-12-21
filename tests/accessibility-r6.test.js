@@ -287,9 +287,9 @@ describe('TC-01.5.f: reduced motion', () => {
     expect(reduceCss).toMatch(/\*\s*\{[^}]*animation:\s*none\s*!important/);
   });
 
-  it('also switches off the motion of the new parts: level bar, advisor, colour dialog, savings bar, route progress, store panel', () => {
+  it('also switches off the motion of the new parts: level bar, advisor, colour dialog, route progress, store panel', () => {
     const all = [...cssAll.matchAll(/([^{}@]+)\{([^{}]*)\}/g)];
-    const moving = all.filter(([, sel, body]) => /(^|[\s,.])(\.level-bar|\.advisor-(popup|fab)|\.paint-(dialog|backdrop)|\.savings-bar|\.route-(progress|bar)|\.store-(panel|menu|toggle))/.test(sel) && /\b(transition|animation|scroll-behavior)\s*:/.test(body));
+    const moving = all.filter(([, sel, body]) => /(^|[\s,.])(\.level-bar|\.advisor-(popup|fab)|\.paint-(dialog|backdrop)|\.route-(progress|bar)|\.store-(panel|menu|toggle))/.test(sel) && /\b(transition|animation|scroll-behavior)\s*:/.test(body));
     // Every such rule must sit under no-preference, or be covered by the blanket switch-off above.
     const covered = /\*\s*\{[^}]*transition:\s*none\s*!important/.test(reduceCss) && /\*\s*\{[^}]*animation:\s*none\s*!important/.test(reduceCss);
     expect(covered || moving.length === 0, 'blanket rule under prefers-reduced-motion: reduce').toBe(true);
@@ -333,8 +333,6 @@ describe('TC-01.5.d: contrast of the new text and background pairs (at least 4.5
   const token = tokens();
   const hex = (name) => token(name);
   it.each([
-    ['.plan-savings', '.plan-savings', 'color', 'background'],
-    ['.savings-badge', '.savings-badge', 'color', 'background'],
     ['.store-link-scan', '.store-link-scan', 'color', 'background-color'],
     ['.advisor-fab-label', '.advisor-fab-label', 'color', 'background'],
   ])('%s: white text on blue', (_n, selector, fg, bg) => {
@@ -343,14 +341,6 @@ describe('TC-01.5.d: contrast of the new text and background pairs (at least 4.5
     expect(fgToken, `${selector} ${fg}`).toBe('--color-white');
     expect(bgToken, `${selector} ${bg}`).toBe('--color-blue');
     expect(ratio(hex(fgToken), hex(bgToken))).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it('.savings-note has white text on the blue block', () => {
-    const own = declOf('.savings-note', 'color');
-    const inherited = declOf('.plan-savings p', 'color');
-    const fg = tokenIn(own || inherited);
-    expect(fg).toBe('--color-white');
-    expect(ratio(hex(fg), hex('--color-blue'))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('the current level in the comparison: blue text on light blue (--color-blue-10)', () => {

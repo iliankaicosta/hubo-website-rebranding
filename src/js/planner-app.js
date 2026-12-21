@@ -41,7 +41,7 @@ export function createAppScreen(document, { room, state, data, check, allowedSte
   };
 
   const amount = el('strong');
-  const price = el('p', { className: 'planner-price' }, amount, el('small', {}, 'voorbeeldprijs'));
+  const price = el('p', { className: 'planner-price' }, amount, el('small', {}, 'richtprijs'));
 
   const view = el('div', { className: 'planner-view', role: 'group' });
   view.setAttribute('aria-label', 'Weergave');

@@ -113,7 +113,7 @@ export function createStoreLocator({ document, stores, partners, L, mineId: star
   // The info card on a marker: the essentials and the two actions. Built when the popup opens.
   function popupFor(store) {
     const status = openStatus(store, new Date());
-    const pick = button('store-pick btn-primary', 'Kies deze winkel', () => {
+    const pick = button('store-pick btn-secondary', 'Kies deze winkel', () => {
       markers.get(store.id)?.closePopup?.();
       select(store.id, { scroll: true, choose: true });
     });
@@ -142,7 +142,7 @@ export function createStoreLocator({ document, stores, partners, L, mineId: star
   }
 
   const siteLink = (partner) => {
-    const a = el('a', {}, 'Bekijk website (voorbeeld)');
+    const a = el('a', {}, 'Bekijk website');
     a.setAttribute('href', `klusser.html?id=${partner.id}`);
     return a;
   };
@@ -153,14 +153,13 @@ export function createStoreLocator({ document, stores, partners, L, mineId: star
     el('p', {}, `${partner.trade} in ${partner.city}`),
     el('p', {}, `Bij deze lokale zaak: ${(partner.offers ?? []).join(', ')}`),
     el('p', {}, `Materieel: ${(partner.tools ?? []).join(', ')}`),
-    el('p', { className: 'partner-example' }, 'Voorbeeld, geen echte zaak.'),
     siteLink(partner));
 
   const legendItem = (kind, text) => el('li', {}, el('span', { className: `legend-mark ${kind}` }), text);
   const legend = el('ul', { className: 'map-legend' },
     legendItem('store-marker', 'HUBO-winkel'),
     legendItem('store-marker is-selected', 'Jouw gekozen winkel'),
-    legendItem('partner-marker', 'Lokale kluspartner (voorbeeld): advies, materiaal, uitlenen of uitvoeren'));
+    legendItem('partner-marker', 'Lokale kluspartner: advies, materiaal, uitlenen of uitvoeren'));
 
   const mapElement = el('div', { id: 'store-map-leaflet' });
   mapElement.setAttribute('role', 'region');
@@ -202,7 +201,7 @@ export function createStoreLocator({ document, stores, partners, L, mineId: star
         list)),
     card,
     el('p', { className: 'store-source' },
-      'Kaart: © OpenStreetMap-bijdragers. Kluspartners: voorbeeldgegevens.'));
+      'Kaart: © OpenStreetMap-bijdragers.'));
 
   return {
     section,

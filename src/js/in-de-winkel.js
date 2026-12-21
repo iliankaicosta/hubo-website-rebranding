@@ -233,7 +233,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
     }
     const storeMap = el('figure', { className: 'store-map-figure' },
       renderStoreMap(document, { stops: route, done: Math.min(index, route.length), current: line ? index : -1 }),
-      el('p', { className: 'store-map-note' }, 'Demo: je plek op de plattegrond is gesimuleerd, er is geen echte plaatsbepaling.'));
+      el('p', { className: 'store-map-note' }, 'De kaart volgt je lijst, niet waar je echt staat.'));
     return [
       el('h1', { tabIndex: -1 }, 'Jouw route'),
       progress,

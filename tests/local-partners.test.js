@@ -42,7 +42,7 @@ describe('the map legend', () => {
   it('names the three kinds of marker', async () => {
     const { w } = await open();
     const items = [...w.document.querySelectorAll('.map-legend li')].map((li) => flat(li.textContent));
-    expect(items).toEqual(['HUBO-winkel', 'Jouw gekozen winkel', 'Lokale kluspartner (voorbeeld): advies, materiaal, uitlenen of uitvoeren']);
+    expect(items).toEqual(['HUBO-winkel', 'Jouw gekozen winkel', 'Lokale kluspartner: advies, materiaal, uitlenen of uitvoeren']);
   });
 });
 

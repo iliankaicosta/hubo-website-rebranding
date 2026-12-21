@@ -2,7 +2,7 @@
 import { growFrom } from './grow-from.js';
 import { findProfile, getStoredProfileId, setStoredProfileId } from './profile.js';
 
-const LOGGED_OUT = 'Niet ingelogd (demo)';
+const LOGGED_OUT = 'Niet ingelogd';
 
 export function initProfileMenu(document, storage, data) {
   const toggle = document.querySelector('.profile-toggle');

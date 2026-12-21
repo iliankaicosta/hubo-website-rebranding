@@ -61,7 +61,7 @@ export async function initInspiratiePage({ document, data, search = '', roomLoad
         el('summary', {}, `Bekijk de ${project.steps.length} stappen`),
         el('ol', {}, ...project.steps.map((step) => el('li', {}, step.title)))
       ),
-      el('a', { className: 'btn-primary', href: `klusplanner.html?project=${project.id}` }, 'Start deze klus')
+      el('a', { className: 'btn-secondary', href: `klusplanner.html?project=${project.id}` }, 'Start deze klus')
     );
     item.dataset.project = project.id;
     return item;

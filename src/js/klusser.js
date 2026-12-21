@@ -17,11 +17,11 @@ export async function initKlusserPage({ document, data, partners = [], search = 
     main.replaceChildren(el('h1', {}, 'Deze zaak is niet gevonden'), el('p', {}, back));
     return;
   }
-  document.title = `${business.name} | voorbeeld`;
+  document.title = business.name;
   main.replaceChildren(
     el('h1', {}, business.name),
     el('p', {}, `${business.specialty ?? business.trade} in ${business.city}`),
-    el('p', { className: 'klusser-note' }, 'Voorbeeldwebsite voor de demo: deze zaak is verzonnen. Je kunt hier niets bestellen of boeken.'),
+    el('p', { className: 'klusser-note' }, 'Deze zaak is verzonnen. Je kunt hier niets bestellen of boeken.'),
     ...list('Waarmee we helpen', business.skills),
     ...list('Bij ons kun je terecht voor', business.offers),
     ...list('Materieel', business.tools),

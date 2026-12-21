@@ -70,7 +70,8 @@ export async function initProjectsPage({ document, data, storage }) {
     ];
   }
 
-  function card(item) {
+  // One red button on the page: the first running job; the others get the quiet button.
+  function card(item, primary) {
     const id = item.projectId;
     const job = data.projects.find((p) => p.id === id);
     const answers = item.draft ?? item.plan;
@@ -95,15 +96,13 @@ export async function initProjectsPage({ document, data, storage }) {
     const title = item.title ?? shortName(job.name);
     const progress = progressOf(item);
     const bar = progressBar(document, 'project-bar', `Voortgang ${title}`, progress);
-    const photo = el('img', { className: 'project-photo', src: item.photo ?? job.image.src, alt: `Voorbeeldfoto: ${title}, ${shortName(job.name).toLowerCase()}` });
+    const photo = el('img', { className: 'project-photo', src: item.photo ?? job.image.src, alt: `${title}, ${shortName(job.name).toLowerCase()}` });
     for (const [name, value] of [['loading', 'lazy'], ['width', '640'], ['height', '480']]) photo.setAttribute(name, value);
-    const badge = el('span', { className: 'project-badge' }, 'Voorbeeldfoto');
-    badge.setAttribute('aria-hidden', 'true');
     const fact = (className, name, value) => el('div', { className }, el('dt', {}, name), el('dd', {}, value));
     const node = el(
       'article',
       { className: 'project-card' },
-      el('div', { className: 'project-photo-wrap' }, el('a', { className: 'project-photo-link', href, tabIndex: -1 }, photo), badge),
+      el('div', { className: 'project-photo-wrap' }, el('a', { className: 'project-photo-link', href, tabIndex: -1 }, photo)),
       el('h3', {}, title),
       el('p', { className: 'project-meta' }, `${shortName(job.name)}, ${area} m²`),
       el('p', { className: 'project-status' }, statusText),
@@ -111,9 +110,9 @@ export async function initProjectsPage({ document, data, storage }) {
       ...extra,
       el('div', { className: 'project-progress-line' }, el('span', {}, 'Voortgang'), el('strong', { className: 'project-progress-value' }, `${progress}%`)),
       bar,
-      el('dl', { className: 'project-facts' }, fact('project-cost', 'Totale kost', totalCost(item, data)), fact('project-leftover', 'Overschot', leftoverText(item))),
+      el('dl', { className: 'project-facts' }, fact('project-cost', 'Totale kost', totalCost(item, data, storage)), fact('project-leftover', 'Overschot', leftoverText(item))),
       ...(item.status === 'vastgelopen' ? [el('p', { className: 'project-stuck-reason' }, item.stuckReason), el('a', { href: 'winkel.html', className: 'project-help' }, 'Vraag hulp van een expert')] : []),
-      el('div', { className: 'project-actions' }, el('a', { href, className: 'btn-primary' }, label), ...actions(item))
+      el('div', { className: 'project-actions' }, el('a', { href, className: primary ? 'btn-primary' : 'btn-secondary' }, label), ...actions(item))
     );
     node.dataset.status = key;
     node.dataset.project = id;
@@ -125,7 +124,7 @@ export async function initProjectsPage({ document, data, storage }) {
       'section',
       { className: `projects-section ${className}` },
       el('h2', {}, title),
-      el('div', { className: 'projects-grid' }, ...items.map(card), ...rest)
+      el('div', { className: 'projects-grid' }, ...items.map((item, i) => card(item, className === 'projects-running' && i === 0)), ...rest)
     );
   }
 
@@ -139,7 +138,7 @@ export async function initProjectsPage({ document, data, storage }) {
       'section',
       { className: 'projects-section projects-choose' },
       el('h2', {}, 'Wie klust er vandaag?'),
-      el('p', {}, 'Kies een profiel (demo) om de klussen van Emma, Jeroen of Karim te zien.'),
+      el('p', {}, 'Kies een profiel om de klussen van Emma, Jeroen of Karim te zien.'),
       el('div', { className: 'projects-profiles' }, ...buttons)
     );
   }

@@ -27,7 +27,7 @@ export async function initProductenPage({ document, data }) {
       { className: 'product-card' },
       productPhoto(document, product.id),
       el('h2', {}, product.name),
-      el('p', { className: 'product-price' }, `€ ${product.price.toFixed(2).replace('.', ',')}`, el('small', {}, ' voorbeeldprijs')),
+      el('p', { className: 'product-price' }, `€ ${product.price.toFixed(2).replace('.', ',')}`),
       el('p', {}, product.stock > 0 ? `${product.stock} op voorraad` : 'Niet op voorraad'),
       el('p', {}, `Gang ${product.aisle}, rek ${product.shelf}`)
     );

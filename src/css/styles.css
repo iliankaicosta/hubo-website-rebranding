@@ -107,7 +107,7 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); font-weight: 900; }
 .btn-start {
   margin-left: auto;
   padding: 12px 20px;
-  background: var(--color-accent);
+  background: var(--color-blue);
   color: var(--color-white);
   font-family: var(--font-heading);
   font-size: 1.125rem;
@@ -319,7 +319,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .store-link-route, .store-link-expert { min-height: 44px; padding-block: 4px; }
 @media (min-width: 64em) { .store-link-scan { display: none; } }
 .store-title { margin: 0 0 2px; font-size: 1.125rem; font-weight: 700; color: var(--color-blue); }
-.store-note { margin: 0; font-size: 0.875rem; }
 
 /* Size rows in step 2: label with the typed value on top, slider below. No box around the row. */
 .size-row { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
@@ -621,18 +620,15 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .plan-actions { display: flex; flex-direction: column; gap: 12px; }
 .plan-actions > * { cursor: pointer; }
 .plan-section .btn-primary { font-size: 1.25rem; }
-.plan-notice:not(:empty) { margin: 12px 0 0; padding: 12px; background: var(--color-blue-10); border-left: 4px solid var(--color-blue); }
 .plan-step, .plan-steps-short { margin-bottom: 8px; border: 1px solid var(--color-blue-20); border-radius: 4px; }
 .plan-steps summary { box-sizing: border-box; min-height: 48px; padding: 12px; background: var(--color-blue-10); color: var(--color-blue); font-weight: 700; cursor: pointer; }
 .plan-steps summary:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .plan-steps details > p, .plan-steps details > ol { margin: 12px; }
 .plan-steps details > ol li { margin-bottom: 8px; }
-.plan-video { padding: 24px 12px; text-align: center; border: 1px dashed var(--color-blue); border-radius: 4px; }
 .plan-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .plan-card { padding: 16px; border: 2px solid var(--color-blue); border-radius: 4px; }
 .plan-card h3 { margin: 8px 0; color: var(--color-blue); }
 .plan-card img { display: block; width: 96px; height: 96px; border-radius: 50%; background: var(--color-blue-10); }
-.plan-placeholder { background: var(--color-placeholder); border-style: dashed; }
 .plan-store h3 { margin: 0 0 8px; color: var(--color-blue); }
 .plan-store p { margin: 0 0 4px; }
 @media (min-width: 48em) {
@@ -649,7 +645,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .project-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; overflow-wrap: anywhere; }
 .project-photo-wrap { position: relative; width: 100%; }
 .project-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
-.project-badge { position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; font-size: 0.75rem; font-weight: 700; color: var(--color-white); background: var(--color-blue); border-radius: 999px; }
 .project-card h3 { margin: 0; color: var(--color-blue); }
 .project-card p { margin: 0; }
 .project-meta { font-size: 0.875rem; }
@@ -673,7 +668,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .project-stuck-form { display: flex; flex-direction: column; gap: 4px; width: 100%; }
 .project-stuck-form input { min-height: 44px; padding: 0 12px; font: inherit; border: 2px solid var(--color-blue); border-radius: 4px; }
 .project-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: auto; padding-top: 4px; }
-.project-actions button, .project-actions .btn-primary { cursor: pointer; }
+.project-actions button, .project-actions a { cursor: pointer; }
 .project-new { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-height: 120px; padding: 16px; color: var(--color-blue); text-align: center; text-decoration: none; border: 2px dashed var(--color-blue); border-radius: 4px; }
 .project-new strong { font-family: var(--font-heading); font-weight: 900; font-size: 1.125rem; }
 .projects-profiles { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -708,7 +703,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .js .menu, .js .menu.is-open { transform-origin: top left; box-sizing: border-box; max-height: calc(100dvh - 64px); overflow-y: auto; padding: 4px 16px 16px; background: var(--layer-bg); backdrop-filter: var(--layer-blur); border-radius: 0 0 12px 12px; box-shadow: var(--layer-edge), 0 12px 24px color-mix(in srgb, var(--color-blue) 18%, transparent);  opacity: 0; transform: scale(.94); filter: blur(6px); pointer-events: none; transition: opacity .2s ease-out, transform .2s ease-out, filter .2s ease-out, display .2s allow-discrete; }
   .js .menu.is-open { opacity: 1; transform: none; filter: none; pointer-events: auto; }
   @starting-style { .js .menu.is-open { opacity: 0; transform: scale(.96); filter: blur(6px); } }
-  .js .menu .menu-start a { margin-top: 8px; padding: 14px 16px; background: var(--color-accent); color: var(--color-white); font-family: var(--font-heading); font-size: 1.25rem; font-weight: 900; text-align: center; border-radius: 4px; }
+  .js .menu .menu-start a { margin-top: 8px; padding: 14px 16px; background: var(--color-blue); color: var(--color-white); font-family: var(--font-heading); font-size: 1.25rem; font-weight: 900; text-align: center; border-radius: 4px; }
   .js .profile-menu { grid-area: profile; justify-self: end; }
   .js .store-menu { grid-area: store; justify-self: end; }
   .js .store-panel { left: auto; right: 8px; width: min(20rem, calc(100% - 16px)); }
@@ -859,7 +854,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .advisor-card h3 { margin: 0; color: var(--color-blue); }
 .winkel-section .advisor-card p { margin: 0; }
 .winkel-section .advisor-card .advisor-badge { padding: 6px 12px; color: var(--color-blue); font-weight: 700; background: var(--color-blue-10); border: 1px solid var(--color-blue-20); border-radius: 999px; }
-.advisor-card .btn-primary { margin-top: auto; font-size: 1.25rem; cursor: pointer; }
+.advisor-card .btn-secondary { margin-top: auto; font-size: 1.25rem; cursor: pointer; }
 .winkel-section .specialists { margin-top: 32px; }
 .specialists h3 { margin: 0 0 8px; color: var(--color-blue); }
 .specialist-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 24px; align-items: end; margin-bottom: 12px; padding: 12px 16px; background: var(--color-paper); border: 1px solid var(--color-blue-20); border-radius: 12px; }
@@ -995,8 +990,7 @@ body.has-appointment { overflow: hidden; }
 .inspire-steps summary:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .inspire-steps ol { margin: 12px; padding-left: 1.5em; }
 .inspire-steps li + li { margin-top: 8px; }
-/* White on brand red needs large bold text to be readable. */
-.inspire-card .btn-primary { display: block; font-size: 1.25rem; }
+.inspire-card .btn-secondary { display: block; font-size: 1.25rem; }
 @media (min-width: 48em) {
   .inspire-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -1217,8 +1211,6 @@ body.has-appointment { overflow: hidden; }
 .home-app .home-project { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--color-blue-10); border-radius: 14px; }
 .home-app .home-project img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 .home-app .home-project-body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 20px 22px 24px; }
-.home-app .home-project blockquote { margin: 0; font-family: var(--font-heading); font-size: 1.25rem; line-height: 1.25; color: var(--color-blue); }
-.home-app .home-project-by { margin: 0; font-size: 0.875rem; }
 .home-app .home-project-meta { margin: 0; font-size: 0.9375rem; font-weight: 700; }
 .home-app .home-project .btn-secondary { align-self: flex-start; margin-top: auto; }
 .home-app .home-advice { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 24px; margin: clamp(48px, 7vw, 104px) 12px 12px; padding: clamp(28px, 4.5vw, 64px) clamp(20px, 4.5vw, 64px); background: var(--color-blue-10); border-radius: 16px; }
@@ -1280,7 +1272,6 @@ body.has-appointment { overflow: hidden; }
 .plan-app .btn-primary { font-size: 1.1875rem; color: var(--color-white); }
 .plan-app .btn-secondary { font-size: 1.0625rem; }
 .plan-app .plan-actions { flex-direction: column; flex-wrap: nowrap; gap: 10px; }
-.plan-app .plan-notice:not(:empty) { margin: 0; border-radius: 8px; }
 .plan-app .plan-side .planner-advisor { flex-direction: row; align-items: center; margin-top: 16px; }
 .plan-app .plan-side .planner-advisor img { align-self: center; width: 80px; height: 80px; border-radius: 10px; }
 .plan-app .plan-side .advisor-bubble::before { left: -8px; top: 50%; margin: -8px 0 0; border: 8px solid transparent; border-left: 0; border-right-color: var(--color-blue-10); }
@@ -1288,9 +1279,7 @@ body.has-appointment { overflow: hidden; }
 .plan-app .plan-section h2 { margin-top: 0; font-size: 1.75rem; line-height: 1.08; letter-spacing: -0.02em; }
 .plan-app :is(.plan-step, .plan-steps-short) { overflow: hidden; border: 0; border-radius: 10px; }
 .plan-app .plan-steps summary { background: var(--color-paper); }
-.plan-app .plan-video { border-radius: 10px; }
 .plan-app .plan-card { border: 1px solid var(--color-blue-20); border-radius: 14px; }
-.plan-app .plan-card.plan-placeholder { border-style: dashed; }
 .plan-app .plan-card img { border-radius: 10px; }
 .plan-app .plan-qr { border-radius: 8px; }
 @media (min-width: 48em) {
@@ -1333,7 +1322,7 @@ body.has-appointment { overflow: hidden; }
 .site-app .projects-done .project-card { border: 0; }
 .site-app .project-card img { border-radius: 10px; }
 .site-app .project-status { border: 0; border-radius: 8px; }
-.site-app .project-badge, .site-app .project-bar, .site-app .project-bar span { border-radius: 999px; }
+.site-app .project-bar, .site-app .project-bar span { border-radius: 999px; }
 .site-app .project-new { background: var(--color-paper); border: 0; border-radius: 14px; transition: background-color .2s; }
 @media (hover: hover) { .site-app .project-new:hover { background: var(--color-blue-10); } }
 
@@ -1445,7 +1434,6 @@ body.has-dialog { overflow: hidden; }
 .level-compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 6px; margin: 12px 0; padding: 0; list-style: none; font-size: 0.875rem; }
 .level-compare li { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px; background: var(--color-white); border: 2px solid var(--color-blue-20); border-radius: 4px; overflow-wrap: anywhere; }
 .level-compare li.is-current { background: var(--color-blue-10); border-color: var(--color-blue); }
-.savings-badge { justify-self: start; padding: 2px 10px; font-size: 0.8125rem; font-weight: 700; color: var(--color-white); background: var(--color-blue); border: 2px solid var(--color-white); border-radius: 999px; }
 @media (max-width: 47.99em) { .level-compare { grid-template-columns: minmax(0, 1fr); } }
 .level-compare li { position: relative; padding-left: 52px; }
 .level-compare li::before { content: attr(data-step); position: absolute; top: 8px; left: 8px; display: grid; place-items: center; width: 32px; height: 32px; color: var(--color-white); background: var(--color-blue); border-radius: 50%; font-family: var(--font-heading); font-weight: 900; }
@@ -1461,35 +1449,6 @@ body.has-dialog { overflow: hidden; }
 }
 .level-compare strong, .project-summary .meta strong { color: var(--color-blue); font-weight: 700; }
 .level-compare .level-time { font-weight: 700; }
-
-/* Savings card at the end of Mijn klusplan (US-03.16): blue card, big percentage, bar, small disclaimer. */
-.plan-savings { box-sizing: border-box; display: grid; gap: 16px; margin: 24px 0; padding: 24px 16px; color: var(--color-white); background: var(--color-blue); border-radius: 14px; }
-.plan-savings h2, .plan-savings p { margin: 0; color: var(--color-white); }
-.savings-percent { font-size: 3.5rem; font-weight: 700; line-height: 1; color: var(--color-white); }
-.savings-label { font-size: 1.125rem; font-weight: 700; }
-.savings-lines { display: grid; gap: 12px; }
-.savings-money, .savings-time { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; align-items: center; }
-.savings-money::before, .savings-time::before { content: ""; width: 24px; height: 24px; background-color: var(--color-white); mask: center / 24px no-repeat; }
-.savings-money::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 7a7 7 0 1 0 0 10M4 10h10M4 14h10'/%3E%3C/svg%3E"); }
-.savings-time::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
-.savings-bar { height: 12px; overflow: hidden; border: 2px solid var(--color-blue-20); border-radius: 8px; box-sizing: border-box; position: relative; }
-.savings-bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--percent, 0%); background: var(--color-blue-10); }
-.savings-note { font-size: 0.875rem; line-height: 1.4; }
-@media (min-width: 48rem) {
-  .plan-savings { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 32px; padding: 32px; }
-  .plan-savings h2, .savings-badge, .savings-bar, .savings-note { grid-column: 1 / -1; }
-}
-
-/* US-03.25: compact savings card, one low row */
-.plan-savings.is-compact { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 12px 0; padding: 12px 16px; font-size: 0.9375rem; border-radius: 12px; }
-.plan-savings.is-compact h2 { flex: 1 1 auto; font-size: 1rem; }
-.plan-savings.is-compact .savings-percent { font-size: 1.5rem; }
-.plan-savings.is-compact .savings-label { font-size: 0.9375rem; }
-.plan-savings.is-compact .savings-lines { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.plan-savings.is-compact .savings-money, .plan-savings.is-compact .savings-time { grid-template-columns: 20px minmax(0, 1fr); column-gap: 8px; }
-.plan-savings.is-compact .savings-money::before, .plan-savings.is-compact .savings-time::before { width: 20px; height: 20px; mask-size: 20px; }
-.plan-savings.is-compact .savings-bar { flex: 1 0 100%; height: 6px; border-width: 1px; }
-.plan-savings.is-compact .savings-note { flex: 1 0 100%; margin: 0; font-size: 0.8125rem; }
 
 /* US-03.19: own answer under "Iets anders" */
 .choice-other-field { display: grid; gap: 0.25rem; margin: 0.5rem 0 0 2rem; }
@@ -1708,7 +1667,6 @@ body.has-dialog { overflow: hidden; }
 .map-legend li { display: flex; align-items: center; gap: 8px; }
 .map-legend .legend-mark { display: inline-block; flex: none; width: 16px; height: 16px; }
 .partner-popup p { margin: 4px 0; }
-.partner-example { font-size: 0.75rem; }
 .winkel-pros .pro-skills { grid-column: 1 / -1; margin: 4px 0 0; padding-left: 1.25rem; font-size: 0.9375rem; }
 .winkel-pros .pro-list .pro-skills li { display: list-item; padding: 0; border: 0; }
 /* Handymen list: fixed columns, place and website lined up on the right. */
@@ -1807,3 +1765,36 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
 @media (prefers-reduced-motion: reduce) { .icon-swap > svg { transition: none; } }
 @keyframes poster-unveil { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 @media (prefers-reduced-motion: no-preference) { .home-app .hero-poster img { animation: poster-unveil .8s cubic-bezier(.22, 1, .36, 1) both; } }
+
+/* Honest and clear (21 Dec). Where you are: the brand's red line under the current page. */
+.menu a[aria-current="page"] { font-weight: 700; text-decoration: underline 3px var(--color-accent); text-underline-offset: 7px; }
+.footer-note { max-width: 72rem; margin: 4px auto 0; font-size: 0.875rem; }
+.home-app .home-project-facts { margin: 0; color: var(--color-blue); }
+
+/* The calculation behind the plan. */
+.plan-reason { box-sizing: border-box; margin: 12px 0; padding: 14px 16px; background: var(--color-blue-10); border-radius: 12px; }
+.plan-reason h2 { margin: 0 0 2px; font-size: 1.125rem; color: var(--color-blue); }
+.plan-subtotal > * { padding-bottom: 4px; border-bottom: 0; font-weight: 400; color: var(--color-text); }
+.plan-reason p { margin: 0; text-wrap: pretty; }
+.plan-saved { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 0.875rem; }
+.plan-saved::before { content: ""; width: 18px; height: 18px; background-color: var(--color-blue); mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center / contain no-repeat; }
+.plan-need { display: block; white-space: nowrap; }
+
+/* On a phone there is nothing to scan with: the walking route replaces the QR code. */
+.plan-app .plan-route-link { display: none; margin-bottom: 12px; }
+@media (max-width: 47.99em) {
+  .plan-app .plan-qr-row { display: none; }
+  .plan-app .plan-route-link { display: flex; }
+}
+
+/* Planner on a phone: the advisor sits in the top bar, so the photo never covers an answer. */
+@media (max-width: 899px) {
+  .planner-app .advisor-fab { top: 0; right: 8px; bottom: auto; display: flex; align-items: center; gap: 8px; width: auto; height: 48px; padding: 0 4px; color: var(--color-blue); background: none; border: 0; border-radius: 8px; box-shadow: none; }
+  .planner-app .advisor-fab img { width: 36px; height: 36px; background: var(--color-blue-10); }
+  .planner-app .advisor-fab-label { position: static; padding: 0; font-size: 0.9375rem; color: var(--color-blue); background: none; border: 0; transform: none; }
+  .planner-app .advisor-fab[data-new]::after { top: 4px; left: 30px; right: auto; }
+}
+/* Very narrow phones: only the photo fits next to the other buttons; the name stays readable for screen readers. */
+@media (max-width: 349px) {
+  .planner-app .advisor-fab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}

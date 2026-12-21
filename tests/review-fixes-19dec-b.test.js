@@ -67,13 +67,12 @@ describe('projects page accessibility', () => {
     const w = await open();
     expect(w.document.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('100');
   });
-  it('photos are lazy with dimensions and the badge is hidden from assistive tech', async () => {
+  it('photos are lazy with dimensions', async () => {
     const w = await open();
     const img = w.document.querySelector('.project-photo');
     expect(img.getAttribute('loading')).toBe('lazy');
     expect(img.getAttribute('width')).toBe('640');
     expect(img.getAttribute('height')).toBe('480');
-    expect(w.document.querySelector('.project-badge').getAttribute('aria-hidden')).toBe('true');
   });
   it('keeps focus inside the card after an action', async () => {
     const w = await open();

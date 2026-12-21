@@ -63,8 +63,9 @@ describe('store menu in the header', () => {
     expect(links.slice(1).some((a) => a.classList.contains('store-link-scan'))).toBe(false);
   });
 
-  it('says it is a demo', () => {
-    expect(flat(dom('index.html').document.getElementById('store-panel').textContent)).toMatch(/demo|voorbeeld/i);
+  // Changed 21 Dec (optimalisaties, ronde 1): the footer says it once.
+  it('the page says in the footer that it shows examples', () => {
+    expect(flat(dom('index.html').document.querySelector('.footer-note').textContent)).toMatch(/voorbeeld/i);
   });
 });
 

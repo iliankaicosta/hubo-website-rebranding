@@ -99,13 +99,14 @@ const onlyMine = (w) => $$(w, 'main input[type="checkbox"]').find((c) => /alleen
 const change = (w, node) => node.dispatchEvent(new w.Event('change', { bubbles: true }));
 
 describe('the specialists on the store page', () => {
-  it('shows cards with name, trade and where to find them, marked as example', async () => {
+  it('shows cards with name, trade and where to find them', async () => {
     const w = await open();
     expect(cards(w).length).toBeGreaterThanOrEqual(12);
     const first = cards(w)[0];
     expect(flat(first.textContent)).toMatch(/Te vinden in: \S+/);
     expect(first.querySelector('h3, h4')).not.toBeNull();
-    expect(flat($(w, '.winkel-advisors').textContent)).toMatch(/voorbeeld/i);
+    // Changed 21 Dec (optimalisaties, ronde 1): the footer says once that people are examples.
+    expect(flat($(w, '.footer-note').textContent)).toMatch(/personen.*voorbeelden/i);
   });
   it('filters on trade with a labelled select', async () => {
     const w = await open();

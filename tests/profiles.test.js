@@ -8,9 +8,9 @@
 // - src/js/profile-menu.js exports initProfileMenu(document, storage, data). Main.js calls it.
 // - Header of every page contains <div class="profile-menu"> with:
 //     <button type="button" class="profile-toggle" aria-expanded="false" aria-controls="..."> (label text:
-//       "Niet ingelogd (demo)" or the profile name),
+//       "Niet ingelogd" or the profile name),
 //     a panel (id = aria-controls) with a link "Mijn projecten" and an element [role="group"] with
-//       aria-label "Wissel profiel (demo)" holding three <button type="button" data-profile="emma|jeroen|karim">
+//       aria-label "Wissel profiel" holding three <button type="button" data-profile="emma|jeroen|karim">
 //       (text Emma, Jeroen, Karim), plus text saying the login is simulated ("nagebootst").
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -134,11 +134,11 @@ describe('US-03.7 profile menu in the header', () => {
     const toggle = menu.querySelector('button.profile-toggle');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(menu.querySelector('#' + toggle.getAttribute('aria-controls'))).not.toBeNull();
-    expect(toggle.textContent).toContain('Niet ingelogd (demo)');
+    expect(toggle.textContent).toContain('Niet ingelogd');
     const link = [...menu.querySelectorAll('a')].find((a) => a.textContent.trim() === 'Mijn projecten');
     expect(link).toBeTruthy();
     const group = menu.querySelector('[role="group"]');
-    expect(group.getAttribute('aria-label')).toBe('Wissel profiel (demo)');
+    expect(group.getAttribute('aria-label')).toBe('Wissel profiel');
     const buttons = [...group.querySelectorAll('button[type="button"][data-profile]')];
     expect(buttons.map((b) => [b.dataset.profile, b.textContent.trim()])).toEqual([['emma', 'Emma'], ['jeroen', 'Jeroen'], ['karim', 'Karim']]);
     expect(menu.textContent).toMatch(/nagebootst/i);
@@ -179,7 +179,7 @@ describe('US-03.7 profile menu in the header', () => {
 
   it('falls back to not logged in when the stored profile is unknown', async () => {
     const d = await open(memoryStorage({ 'hubo-profile': 'piet' }));
-    expect(d.querySelector('.profile-toggle').textContent).toContain('Niet ingelogd (demo)');
+    expect(d.querySelector('.profile-toggle').textContent).toContain('Niet ingelogd');
   });
 
   it('profile buttons are real buttons reachable by keyboard (no negative tabindex)', async () => {
@@ -195,14 +195,14 @@ describe('US-03.7 profile menu in the header', () => {
 });
 
 describe('US-03.7 review: visible label for the profile group', () => {
-  it.each(htmlFiles)('%s shows "Wissel profiel (demo)" as visible text that labels the group', (file) => {
+  it.each(htmlFiles)('%s shows "Wissel profiel" as visible text that labels the group', (file) => {
     const doc = load(file).window.document;
     const group = doc.querySelector('.profile-menu [role="group"]');
     const labelId = group.getAttribute('aria-labelledby');
     expect(labelId, 'aria-labelledby').toBeTruthy();
     const label = doc.getElementById(labelId);
     expect(label).not.toBeNull();
-    expect(label.textContent.trim()).toBe('Wissel profiel (demo)');
+    expect(label.textContent.trim()).toBe('Wissel profiel');
     expect(label.hasAttribute('hidden')).toBe(false);
     expect(label.closest('.profile-panel')).not.toBeNull();
   });

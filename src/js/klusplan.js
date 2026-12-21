@@ -1,5 +1,5 @@
 // Page "Mijn klusplan" (US-03.5): summary of the answers and the material list.
-import { buildMaterials, levelPlan, planSavings, formatMeters } from './planner-logic.js';
+import { buildMaterials, levelPlan, materialReason, formatMeters } from './planner-logic.js';
 import { loadPlan } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { createRoomPanel } from './panel.js';
@@ -13,7 +13,7 @@ import { stockAt } from './store-stock.js';
 import { openStatus } from './store-locator.js';
 import { actionIcon, swapIcon } from './action-icons.js';
 import { loadCart, saveCart } from './cart-store.js';
-import { cartContents, cartTools as toolsInCart } from './cart-contents.js';
+import { cartTools as toolsInCart, planMaterials } from './cart-contents.js';
 import { confirmButton } from './confirm-button.js';
 import { STATUS, loadProjects, totalCost, leftoverText, progressOf, progressBar } from './project-state.js';
 import { springKeyframes, SPRING_MS } from './spring.js';
@@ -61,7 +61,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       {},
       el('td', {}, productPhoto(document, line.id), el('span', { className: 'plan-product-name' }, line.name)),
       el('td', { className: 'plan-stock' }, String(Math.max(0, stock))),
-      el('td', {}, `${line.quantity}×`),
+      el('td', {}, `${line.quantity}×`, ...(line.quantity === line.need ? [] : [' ', el('small', { className: 'plan-need' }, `plan: ${line.need}`)])),
       el('td', {}, `Gang ${line.aisle}, ${line.shelf}`),
       el('td', {}, euro(line.lineTotal))
     );
@@ -153,15 +153,12 @@ export async function initKlusplan({ document, data, storage, search = '', store
       ...[...stores].sort((x, y) => x.name.localeCompare(y.name, 'nl')).map((st) => el('option', { value: st.id }, `HUBO ${st.name}`)));
     select.value = myStore()?.id ?? '';
     select.addEventListener('change', () => setMyStore(storage, select.value, document));
-    return [el('p', { className: 'plan-store-pick' }, el('label', { htmlFor: 'plan-store-select' }, 'Winkel: '), el('span', { className: 'select-wrap' }, select), el('span', { className: 'plan-store-note' }, ' De voorraad hieronder is die van deze winkel (voorbeeldgegevens).'))];
+    return [el('p', { className: 'plan-store-pick' }, el('label', { htmlFor: 'plan-store-select' }, 'Winkel: '), el('span', { className: 'select-wrap' }, select), el('span', { className: 'plan-store-note' }, ' De voorraad hieronder is die van deze winkel.'))];
   }
 
   // Demo: nothing is really ordered; the button shows what would happen.
   // The order is the cart: amounts the visitor changed there count here too.
-  function orderBlock(planAmount) {
-    // An example project is not in the cart: it orders what is on the screen.
-    const amount = examplePlan() ? planAmount : cartContents(storage, data, loadPlan(storage)).total;
-    const changed = Math.abs(amount - planAmount) > 0.004;
+  function orderBlock(amount, changed) {
     const status = el('p', { className: 'plan-order-status', role: 'status' });
     const button = el('button', { type: 'button', className: 'plan-order btn-primary' }, 'Ik ga bestellen');
     button.disabled = amount === 0;
@@ -174,10 +171,19 @@ export async function initKlusplan({ document, data, storage, search = '', store
     return el('div', { className: 'plan-order-block' }, ...note, button, status);
   }
 
-  function materialsSection(lines, total) {
+  // What the visitor pays now, the same everywhere on the page: amounts changed in the cart and the tools count too.
+  // An example project is not in the cart, so it keeps the amounts of its plan.
+  function currentPrice() {
+    const lines = examplePlan() ? view.lines.map((line) => ({ ...line, need: line.quantity })) : planMaterials(storage, data, view.plan);
+    const sum = (items) => Math.round(items.reduce((total, { lineTotal }) => total + lineTotal, 0) * 100) / 100;
+    const [materials, tools] = [sum(lines), sum(cartTools())];
+    return { lines, materials, tools, total: sum([{ lineTotal: materials }, { lineTotal: tools }]) };
+  }
+
+  function materialsSection({ lines, materials, tools: toolsTotal, total }) {
+    const subtotal = (name, amount) => el('tr', { className: 'plan-subtotal' }, el('th', { scope: 'row', colSpan: 4 }, name), el('td', {}, euro(amount)));
     const storeId = myStore()?.id;
     const tools = cartTools();
-    const toolsTotal = tools.reduce((sum, { lineTotal }) => sum + lineTotal, 0);
     return el(
       'section',
       { className: 'plan-section plan-materials-section' },
@@ -188,6 +194,8 @@ export async function initKlusplan({ document, data, storage, search = '', store
         el('img', { className: 'plan-qr', src: `assets/images/qr-${getStoredProfileId(storage) ?? 'gast'}.svg`, alt: 'QR-code van je klusplan' }),
         el('p', {}, 'Scan met je gsm en neem je klusplan mee naar de winkel.')
       ),
+      // On a phone there is nothing to scan: the route opens right here. The route is that of your own plan.
+      ...(examplePlan() ? [] : [el('a', { className: 'plan-route-link btn-secondary', href: 'in-de-winkel.html#route' }, 'Start mijn looproute')]),
       ...storeChoice(),
       ...(tools.some((x) => x.rent) ? [el('p', { className: 'plan-rent-note' }, 'Een huurprijs telt één keer (voor één periode) mee in het totaal.')] : []),
       el(
@@ -195,9 +203,9 @@ export async function initKlusplan({ document, data, storage, search = '', store
         { className: 'plan-materials' },
         el('thead', {}, el('tr', {}, ...COLUMNS.map((name) => el('th', { scope: 'col' }, name)))),
         el('tbody', {}, ...lines.map((line) => materialRow(line, storeId))),
-        el('tfoot', {}, el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 4 }, tools.length ? 'Totaal (materiaal en gereedschap)' : 'Totaal'), el('td', {}, euro(total + toolsTotal))))
+        el('tfoot', {}, ...(tools.length ? [subtotal('Materiaal', materials), subtotal('Gereedschap', toolsTotal)] : []), el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 4 }, tools.length ? 'Totaal (materiaal en gereedschap)' : 'Totaal'), el('td', {}, euro(total))))
       ),
-      orderBlock(total + toolsTotal)
+      orderBlock(total, lines.some((line) => line.quantity !== line.need))
     );
   }
 
@@ -323,11 +331,12 @@ export async function initKlusplan({ document, data, storage, search = '', store
   }
 
   // Status of the job, from the same data and storage as "Mijn projecten".
-  function statusSection(plan) {
+  function statusSection(plan, price) {
     const item = loadProjects(data, storage).find((p) => p.projectId === plan.project);
     if (!item) return null;
     const [key, label] = STATUS[item.status] ?? STATUS.lopend;
     const progress = progressOf(item);
+    const paid = typeof item.cost === 'number'; // a finished job keeps what it really cost
     const cell = (className, name, ...value) => el('div', { className: `plan-status-cell ${className}` }, el('span', { className: 'plan-status-name' }, name), ...value);
     const node = el(
       'section',
@@ -338,7 +347,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
         { className: 'plan-status-grid' },
         cell('plan-status-state', 'Status', el('strong', { className: 'plan-status-value' }, label)),
         cell('plan-status-progress', 'Voortgang', el('strong', {}, `${progress}%`), progressBar(document, 'project-bar', 'Voortgang van deze klus', progress)),
-        cell('project-cost', 'Totale kost', el('strong', {}, totalCost(item, data))),
+        cell('project-cost', 'Totale kost', el('strong', {}, paid ? totalCost(item, data) : euro(price.total))),
         cell('project-leftover', 'Overschot', el('strong', {}, leftoverText(item)))
       ),
       ...(item.status === 'vastgelopen'
@@ -346,6 +355,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
         : [])
     );
     node.dataset.status = key;
+    node.toggleAttribute('data-paid', paid);
     return node;
   }
 
@@ -375,27 +385,22 @@ export async function initKlusplan({ document, data, storage, search = '', store
     return el('div', { className: 'plan-visual' }, angles, panel.element);
   }
 
-  function side(total, advisor) {
-    const notice = el('p', { className: 'plan-notice', role: 'status' });
-    const action = (label, message) => {
-      const button = el('button', { type: 'button', className: 'btn-secondary' }, label);
-      button.addEventListener('click', () => (notice.textContent = message));
-      return button;
-    };
+  const priceNote = (price) => (price.tools ? `Materiaal ${euro(price.materials)} · gereedschap ${euro(price.tools)}` : 'Al het materiaal, zonder gereedschap');
+
+  function side(price, advisor) {
     return el(
       'aside',
       { className: 'plan-side' },
-      el('p', { className: 'plan-price' }, el('span', {}, 'Richtprijs: '), el('strong', {}, euro(total))),
-      el('p', { className: 'plan-price-note' }, 'Voorbeeldprijzen.'),
-      el('a', { className: 'plan-instore btn-primary', href: 'in-de-winkel.html' }, 'Toon in de winkel'),
+      el('p', { className: 'plan-price' }, el('span', {}, 'Richtprijs: '), el('strong', {}, euro(price.total))),
+      el('p', { className: 'plan-price-note' }, priceNote(price)),
+      // An example job is not saved, only your own plan is.
+      ...(examplePlan() ? [] : [el('p', { className: 'plan-saved' }, 'Bewaard op dit toestel')]),
       el(
         'div',
         { className: 'plan-actions' },
-        action('Reserveer mijn klusbox', 'Dit is een concept: er wordt niets gereserveerd en je betaalt niets. Later haal je je klusbox af met de QR-code van je plan.'),
-        action('Bewaar mijn plan', 'Dit is een concept: je maakt geen account. Later open je je plan opnieuw met de QR-code.'),
+        el('a', { className: 'plan-instore btn-secondary', href: 'in-de-winkel.html' }, 'Toon in de winkel'),
         el('a', { href: 'winkel.html', className: 'btn-secondary' }, 'Vraag advies of vakman')
       ),
-      notice,
       el(
         'div',
         { className: 'planner-advisor' },
@@ -407,7 +412,6 @@ export async function initKlusplan({ document, data, storage, search = '', store
 
   function stepsSection(steps, level, advisor) {
     const block = (className, summary, ...body) => el('details', { className }, el('summary', {}, summary), ...body);
-    const video = () => el('p', { className: 'plan-video' }, 'Hier komt een korte video met ondertiteling (voorbeeld).');
     const content =
       level === 'Gevorderd'
         ? [block('plan-steps-short', 'Alle stappen op een rij', el('ol', {}, ...steps.map((s) => el('li', {}, s.title))))]
@@ -417,8 +421,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
               `Stap ${i + 1}: ${s.title}`,
               ...(level === 'Gemiddeld'
                 ? [el('p', {}, s.short)]
-                : [el('p', {}, s.explanation), el('p', { className: 'plan-tip' }, el('strong', {}, `Tip van ${advisor.name}: `), s.tip)]),
-              video()
+                : [el('p', {}, s.explanation), el('p', { className: 'plan-tip' }, el('strong', {}, `Tip van ${advisor.name}: `), s.tip)])
             )
           );
     return el('section', { className: 'plan-section plan-steps' }, el('h2', {}, '2. Zo pak je het aan'), ...content);
@@ -438,13 +441,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
           el('img', { src: advisor.image.src, alt: advisor.image.alt }),
           el('h3', {}, `Praat met ${advisor.name}`),
           el('p', {}, `${advisor.expertise}, in jouw winkel.`),
-          el('a', { href: 'winkel.html', className: 'btn-primary' }, 'Plan een afspraak')
-        ),
-        el(
-          'div',
-          { className: 'plan-card plan-placeholder' },
-          el('h3', {}, 'HUBO Vision'),
-          el('p', {}, 'Beeld, uitleg en prijs nog aan te leveren.')
+          el('a', { href: 'winkel.html', className: 'btn-secondary' }, 'Plan een afspraak')
         )
       )
     );
@@ -464,55 +461,40 @@ export async function initKlusplan({ document, data, storage, search = '', store
   function refreshParts() {
     if (!view) return;
     toolShows.forEach((show) => show());
+    const price = currentPrice();
     const hadFocus = document.activeElement?.classList?.contains('plan-store-select');
-    main.querySelector('.plan-materials-section')?.replaceWith(materialsSection(view.lines, view.total));
+    main.querySelector('.plan-materials-section')?.replaceWith(materialsSection(price));
+    main.querySelector('.plan-price strong').textContent = euro(price.total);
+    main.querySelector('.plan-price-note').textContent = priceNote(price);
+    const cost = main.querySelector('.plan-status:not([data-paid]) .project-cost strong');
+    if (cost) cost.textContent = euro(price.total);
     main.querySelector('.plan-store')?.replaceWith(storeSection(view.store));
     main.querySelector('.plan-tray')?.replaceWith(trayBlock());
     if (hadFocus) main.querySelector('.plan-store-select')?.focus();
   }
 
-  function savingsSection(level, total) {
-    const s = planSavings(level, total);
-    const h = Math.floor(s.savedMinutes / 60);
-    const m = s.savedMinutes % 60;
-    const time = h ? `${h} u${m ? ` ${m} min` : ''}` : `${m} min`;
-    const bar = el('div', { className: 'savings-bar' });
-    bar.setAttribute('role', 'img');
-    bar.setAttribute('aria-label', `${s.percent} procent minder uitgeven (voorbeeld)`);
-    bar.style.setProperty('--percent', `${s.percent}%`);
-    return el('section', { className: 'plan-savings is-compact' },
-      el('span', { className: 'savings-badge' }, 'Voorbeeld'),
-      el('h2', {}, 'Dit bespaar je met je klusplan'),
-      el('span', { className: 'savings-main' },
-        el('span', { className: 'savings-percent' }, `${s.percent}%`),
-        ' ',
-        el('span', { className: 'savings-label' }, 'minder uitgeven')
-      ),
-      el('div', { className: 'savings-lines' },
-        el('p', { className: 'savings-money' }, `${euro(s.savedEuro)} minder materiaal dan zonder plan`),
-        el('p', { className: 'savings-time' }, `± ${time} minder tijd kwijt aan extra winkelritten`)
-      ),
-      bar,
-      el('p', { className: 'savings-note' }, `Voorbeeldberekening: we gaan uit van ${s.overbuyPercent}% overkoop en ${s.extraTrips} extra winkelritten zonder plan.`)
-    );
+  // Why this many: the calculation behind the main material.
+  function reasonSection(plan) {
+    return el('section', { className: 'plan-reason' }, el('h2', {}, 'Berekend op jouw maten'), el('p', {}, materialReason(plan)));
   }
 
   function planContent(plan, editHref) {
     const project = data.projects.find((p) => p.id === plan.project);
     const advisor = data.advisors.find((a) => a.id === project.advisorId);
     const store = data.stores.find((s) => s.id === advisor.storeId);
-    const { lines, total, areaM2 } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level);
-    view = { lines, total, store };
+    const { lines, areaM2 } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level);
+    view = { plan, lines, store };
+    const price = currentPrice();
     const level = plan.level || 'Beginner';
     const chips = [`${areaM2.toFixed(1).replace('.', ',')} m²`, plan.answer3, plan.answer4, level, plan.level && levelPlan(plan.project, plan.level).time].filter(Boolean);
     return [
       el('h1', {}, `Jouw klusplan: ${project.name.replace(/^Een /, '').toLowerCase()}`),
       el('ul', { className: 'plan-chips' }, ...chips.map((chip) => el('li', {}, chip))),
       el('p', { className: 'plan-edit' }, el('a', { href: editHref }, 'Wijzig mijn antwoorden')),
-      ...[statusSection(plan)].filter(Boolean),
-      savingsSection(plan.level, total),
-      el('div', { className: 'plan-overview' }, visual(plan), side(total, advisor)),
-      materialsSection(lines, total),
+      ...[statusSection(plan, price)].filter(Boolean),
+      reasonSection(plan),
+      el('div', { className: 'plan-overview' }, visual(plan), side(price, advisor)),
+      materialsSection(price),
       toolsSection(plan, level),
       stepsSection(project.steps, level, advisor),
       helpSection(advisor),

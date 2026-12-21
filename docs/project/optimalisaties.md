@@ -1,6 +1,6 @@
 # Optimalisaties: intuïtiever, rustiger, echter
 
-Nagekeken op 2026-12-21: alle pagina's op desktop (1280 px) en de belangrijkste op gsm (375 px), in de browser. Niet nagekeken: een echte iPhone, Safari, en de planner stap 2 tot 4. Nog niets hiervan is gebouwd.
+Nagekeken op 2026-12-21: alle pagina's op desktop (1280 px) en de belangrijkste op gsm (375 px), in de browser. Niet nagekeken: een echte iPhone, Safari, en de planner stap 2 tot 4. Ronde 1 is gebouwd op 21 dec; ronde 2 en 3 nog niet.
 Omvang: S = klein, M = halve ronde, L = eigen ronde.
 
 ## A. Wat nu nep of onaf aanvoelt (eerst doen)
@@ -46,6 +46,6 @@ Omvang: S = klein, M = halve ronde, L = eigen ronde.
 Winkelmandje, looproute, de 3D-kamer in de planner, de kop en het tekstvak op de home, en de footer. Geen enkele pagina scrolt zijwaarts op gsm.
 
 ## Voorgestelde volgorde
-1. **Ronde 1, vóór de review van 27 dec:** A2, A3, A5, A6, A7, B1, B5, B8, B9, C1. Allemaal klein, samen het grootste verschil.
+1. **Ronde 1 (gebouwd 21 dec):** A2, A3, A5, A6, A7, B1, B5, B8, B9, C1. Bij C1 werd "Start een project" in de header blauw.
 2. **Ronde 2:** A1, B2, B7, C2, C3 (zoeken en een rustig klusplan).
 3. **Ronde 3:** A4, B3, B4, B6, C5 en de rest.

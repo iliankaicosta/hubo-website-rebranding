@@ -292,7 +292,7 @@ describe('scanning the room (TC-03.12.c, TC-03.12.e)', () => {
     });
     return w;
   }
-  const scan = (w) => btn(w, 'Scan mijn kamer (demo)').click();
+  const scan = (w) => btn(w, 'Scan mijn kamer').click();
   const figure = (w) => get(w, 'figure.room-panel');
   const wait = (ms) => vi.advanceTimersByTimeAsync(ms);
   const sizes = (w, second = 'hoogte') => [$(w, '#breedte').value, $(w, `#${second}`).value];
@@ -301,7 +301,7 @@ describe('scanning the room (TC-03.12.c, TC-03.12.e)', () => {
     const w = await start();
     scan(w);
     expect(figure(w).hasAttribute('data-scanning')).toBe(true);
-    expect(btn(w, 'Scan mijn kamer (demo)').disabled).toBe(true);
+    expect(btn(w, 'Scan mijn kamer').disabled).toBe(true);
   });
 
   it('the progress is announced in a status message', async () => {
@@ -363,7 +363,7 @@ describe('scanning the room (TC-03.12.c, TC-03.12.e)', () => {
     comeBack(w);
     expect(sizes(w)).toEqual(['4,00', '3,00']);
     expect(figure(w).hasAttribute('data-scanning')).toBe(false);
-    expect(btn(w, 'Scan mijn kamer (demo)').disabled).toBe(false);
+    expect(btn(w, 'Scan mijn kamer').disabled).toBe(false);
   });
 });
 

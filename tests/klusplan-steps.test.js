@@ -88,13 +88,6 @@ describe('steps for a beginner', () => {
       expect(tips[i]).toContain(advisorOf(badkamerPlan).name);
     });
   });
-
-  it('every step has a place for a subtitled video', async () => {
-    const w = await open(muurPlan);
-    const blocks = $$(w, 'section.plan-steps details.plan-step');
-    expect(blocks).toHaveLength(stepsOf(muurPlan).length);
-    for (const d of blocks) expect(d.querySelector('.plan-video')?.textContent).toMatch(/ondertit/i);
-  });
 });
 
 describe('steps for an intermediate DIYer', () => {
@@ -109,13 +102,6 @@ describe('steps for an intermediate DIYer', () => {
       expect(blocks[i].open).toBe(false);
       expect(flat(blocks[i].textContent)).toContain(flat(s.short));
     });
-  });
-
-  it('every step has a place for a subtitled video', async () => {
-    const w = await open(plan);
-    const blocks = $$(w, 'section.plan-steps details.plan-step');
-    expect(blocks).toHaveLength(stepsOf(plan).length);
-    for (const d of blocks) expect(d.querySelector('.plan-video')?.textContent).toMatch(/ondertit/i);
   });
 
   it('there is no long explanation and no tip', async () => {
@@ -202,15 +188,9 @@ describe('changing the answers', () => {
 });
 
 describe('price and actions', () => {
-  it.each(['Reserveer mijn klusbox', 'Bewaar mijn plan'])('"%s" shows a concept notice and no form or payment fields (TC-03.5.c)', async (label) => {
+  // Changed 21 Dec (optimalisaties, ronde 1): the two concept buttons are gone, see honest-and-clear.test.js.
+  it('has no form or payment fields (TC-03.5.c)', async () => {
     const w = await open(muurPlan);
-    const button = $$(w, '.plan-actions button').find((b) => flat(b.textContent) === label);
-    expect(button, label).toBeDefined();
-    const notice = () => flat($$(w, 'main#inhoud [role="status"]').map((n) => n.textContent).join(' '));
-    expect($(w, 'main#inhoud [role="status"]'), 'live region exists before the click').not.toBeNull();
-    expect(notice()).not.toMatch(/voorbeeld|concept/i);
-    button.click();
-    expect(notice()).toMatch(/voorbeeld|concept/i);
     expect($$(w, 'main#inhoud form, main#inhoud input:not(.tool-item input[type=checkbox]), main#inhoud select, main#inhoud textarea, main#inhoud iframe')).toEqual([]);
   });
 
@@ -255,14 +235,6 @@ describe('"Doe het niet alleen"', () => {
     const w = await open(muurPlan);
     const link = $$(w, 'section.plan-help a').find((a) => flat(a.textContent) === 'Plan een afspraak');
     expect(link?.getAttribute('href')).toBe('winkel.html');
-  });
-
-  it('HUBO Vision is a placeholder without invented prices or numbers', async () => {
-    const w = await open(muurPlan);
-    const text = flat($(w, 'section.plan-help .plan-placeholder')?.textContent);
-    expect(text).toContain('HUBO Vision');
-    expect(text).toMatch(/nog aan te leveren/i);
-    expect(text).not.toMatch(/[€\d]/);
   });
 });
 

@@ -2,6 +2,7 @@
 import { findProfile, getStoredProfileId } from './profile.js';
 import { loadDraft, loadPlan } from './plan-store.js';
 import { buildMaterials } from './planner-logic.js';
+import { cartContents } from './cart-contents.js';
 
 export const STATUS = { lopend: ['bezig', 'Bezig'], vastgelopen: ['vastgelopen', 'Vastgelopen'], afgerond: ['afgerond', 'Afgerond'] };
 export const euro = (n) => `€ ${n.toFixed(2).replace('.', ',')}`;
@@ -34,10 +35,12 @@ export function loadProjects(data, storage) {
   return [...byId.values()].map((p) => ({ ...p, ...changes[p.projectId] }));
 }
 
-export function totalCost(item, data) {
+// Your own plan costs what is in the cart: the amounts you chose and the tools count too.
+export function totalCost(item, data, storage) {
   if (typeof item.cost === 'number') return euro(item.cost);
   const answers = item.draft ?? item.plan;
   if (!item.plan || !answers.level) return 'Nog niet berekend';
+  if (item.own && !item.draft) return euro(cartContents(storage, data, item.plan).total);
   return euro(buildMaterials(item.projectId, answers.width, answers.height, data, answers.level).total);
 }
 

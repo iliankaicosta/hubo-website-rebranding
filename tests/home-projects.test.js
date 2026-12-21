@@ -21,20 +21,15 @@ const cards = () => {
 };
 
 describe('home example projects', () => {
-  it('has a projects section with an example-projects heading', () => {
+  it('has a projects section with a heading', () => {
     const h = doc().querySelector('section.home-block.home-projects h2');
-    expect(h?.textContent).toContain('Voorbeeldproject');
+    expect(h?.textContent).toBe('Drie klussen, helemaal uitgerekend');
   });
 
   it('no longer has the colour section or its heading', () => {
     const d = doc();
     expect(d.querySelector('.home-colors, .home-colors-grid')).toBeNull();
     expect(d.body.textContent).not.toContain('Begin bij een kleur');
-  });
-
-  it('shows three cards for Emma, Jeroen and Karim', () => {
-    const c = cards();
-    EXPECTED.forEach((e, i) => expect(c[i].textContent).toContain(e.name));
   });
 
   it('each card has a photo with alt text, size and lazy loading, and the file exists', () => {
@@ -56,14 +51,7 @@ describe('home example projects', () => {
     });
   });
 
-  it('each card has a short quote', () => {
-    cards().forEach((c) => expect(c.querySelector('blockquote')?.textContent.trim().length).toBeGreaterThan(20));
-  });
-
-  it('each card says it is an example project of that person', () => {
-    cards().forEach((c, i) => expect(c.querySelector('p.home-project-by')?.textContent).toContain(`Voorbeeldproject van ${EXPECTED[i].name}`));
-  });
-
+  // Changed 21 Dec (optimalisaties, ronde 1): facts instead of invented quotes, see honest-and-clear.test.js.
   it('each card shows the time and level of its project from the data', () => {
     cards().forEach((c, i) => {
       const p = data.projects.find((x) => x.id === EXPECTED[i].id);

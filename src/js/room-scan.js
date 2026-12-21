@@ -9,7 +9,7 @@ const STEPS = [
   ['Raam en deur gevonden', 40],
   ['Maten berekend', START_YAW],
 ];
-const LABEL = 'Scan mijn kamer (demo)';
+const LABEL = 'Scan mijn kamer';
 
 export function createScan(document, { figure, room, onDone }) {
   const win = document.defaultView;

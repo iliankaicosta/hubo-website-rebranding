@@ -45,19 +45,21 @@ const button = (el, text) => [...el.querySelectorAll('button')].find((b) => flat
 afterEach(() => vi.resetModules());
 
 describe('TC-03.22.a: a project card shows photo, status, progress, cost and leftover', () => {
-  it('shows a photo of the room, marked as "Voorbeeldfoto"', async () => {
+  it('shows a photo of the room', async () => {
     const c = card(await open(), 'muur-schilderen');
     const img = c.querySelector('img.project-photo');
     expect(img?.getAttribute('src')).toBe('assets/images/projects/slaapkamer.jpg');
     expect(img.getAttribute('alt')).toMatch(/\S/);
-    expect(flat(c.textContent)).toContain('Voorbeeldfoto');
+    // Changed 21 Dec (optimalisaties, ronde 1): the footer says it once.
+    expect(flat(c.textContent)).not.toContain('Voorbeeldfoto');
   });
 
-  it('without its own photo the card still shows the existing placeholder image, marked as example', async () => {
+  it('without its own photo the card still shows the existing placeholder image', async () => {
     const c = card(await open(), 'badkamer-betegelen');
     const img = c.querySelector('img.project-photo');
     expect(img?.getAttribute('src')).toBe(realData.projects.find((p) => p.id === 'badkamer-betegelen').image.src);
-    expect(flat(c.textContent)).toContain('Voorbeeldfoto');
+    // Changed 21 Dec (optimalisaties, ronde 1): the footer says it once.
+    expect(flat(c.textContent)).not.toContain('Voorbeeldfoto');
   });
 
   it.each([

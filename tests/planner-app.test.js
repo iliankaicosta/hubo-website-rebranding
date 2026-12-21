@@ -140,12 +140,12 @@ describe('TC-03.13.c: the total price', () => {
     expect($(w, '.planner-stage .planner-price')?.hidden).toBe(true);
   });
 
-  it('shows the total of the material list, marked as example price', async () => {
+  it('shows the total of the material list, marked as guide price', async () => {
     const w = await atStep(2);
     const price = $(w, '.planner-stage .planner-price');
     expect(price?.hidden).toBe(false);
     expect(price.textContent).toContain(await total(400, 300));
-    expect(price.textContent.toLowerCase()).toContain('voorbeeldprijs');
+    expect(price.textContent.toLowerCase()).toContain('richtprijs');
   });
 
   it('changes while a size is typed', async () => {

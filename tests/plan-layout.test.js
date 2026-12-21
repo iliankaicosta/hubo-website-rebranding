@@ -1,6 +1,6 @@
 // Ronde 6 (T5), US-03.25: a calmer klusplan with the status on top.
-// Agreed names: section.plan-status before section.plan-savings; the status block has div.plan-status-grid with
-// status, progress, cost and leftover; section.plan-savings.is-compact; rentable tools in
+// Agreed names: section.plan-status before section.plan-reason; the status block has div.plan-status-grid with
+// status, progress, cost and leftover; rentable tools in
 // ul.tool-list[data-group="huren"] under the h3 "Huren of lenen".
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -26,15 +26,15 @@ async function planPage(profile, id) {
   return w;
 }
 
-describe('TC-03.25.a: the status block comes before the savings block', () => {
-  it('puts section.plan-status before section.plan-savings, after the title and chips', async () => {
+describe('TC-03.25.a: the status block comes before the calculation', () => {
+  it('puts section.plan-status before section.plan-reason, after the title and chips', async () => {
     const w = await planPage('karim', 'badkamer-betegelen');
     const status = $(w, 'main#inhoud section.plan-status');
-    const savings = $(w, 'main#inhoud section.plan-savings');
+    const reason = $(w, 'main#inhoud section.plan-reason');
     expect(status, 'section.plan-status').not.toBeNull();
-    expect(savings, 'section.plan-savings').not.toBeNull();
+    expect(reason, 'section.plan-reason').not.toBeNull();
     const pos = (a, b) => a.compareDocumentPosition(b);
-    expect(pos(status, savings) & w.Node.DOCUMENT_POSITION_FOLLOWING, 'status before savings').toBeTruthy();
+    expect(pos(status, reason) & w.Node.DOCUMENT_POSITION_FOLLOWING, 'status before reason').toBeTruthy();
     expect(pos($(w, 'main#inhoud h1'), status) & w.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(pos($(w, 'main#inhoud ul.plan-chips'), status) & w.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -63,31 +63,6 @@ describe('TC-03.25.a: the status block comes before the savings block', () => {
 
   it('lays the row out in columns on wide screens (css)', () => {
     expect(css).toMatch(/\.plan-status-grid\s*\{[^}]*display:\s*(grid|flex)/);
-  });
-});
-
-describe('TC-03.25.b: the savings block is compact', () => {
-  it('has the compact class and keeps percent, money and time in it', async () => {
-    const w = await planPage('jeroen', 'laminaat-leggen');
-    const s = $(w, 'section.plan-savings');
-    expect(s.classList.contains('is-compact')).toBe(true);
-    expect(s.textContent).toMatch(/\d+%/);
-    expect(s.querySelector('.savings-money')).not.toBeNull();
-    expect(s.querySelector('.savings-time')).not.toBeNull();
-  });
-
-  it('shows the percentage inline (a span, no separate big block)', async () => {
-    const w = await planPage('jeroen', 'laminaat-leggen');
-    const main = $(w, 'section.plan-savings .savings-main');
-    expect(main, '.savings-main').not.toBeNull();
-    expect(main.tagName).toBe('SPAN');
-  });
-
-  it('is one low row with a smaller font (css)', () => {
-    const rule = css.match(/\.plan-savings\.is-compact\s*\{[^}]*\}/)?.[0] ?? '';
-    expect(rule, '.plan-savings.is-compact rule').not.toBe('');
-    expect(rule).toMatch(/display:\s*(flex|grid)/);
-    expect(rule).toMatch(/font-size/);
   });
 });
 

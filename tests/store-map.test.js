@@ -120,9 +120,9 @@ describe('the store map on Jouw route', () => {
     expect(all(w, '.map-stop[aria-current="step"]')).toHaveLength(0);
   });
 
-  it('TC-05.7.c: shows a visible demo notice near the map', async () => {
+  it('TC-05.7.c: says near the map that it does not follow your real place', async () => {
     const w = await route();
-    const notice = [...w.document.querySelectorAll('main .instore p, main .instore small')].find((n) => /demo/i.test(n.textContent) && !n.closest('[hidden]'));
+    const notice = [...w.document.querySelectorAll('main .instore p, main .instore small')].find((n) => /niet waar je echt staat/i.test(n.textContent) && !n.closest('[hidden]'));
     expect(notice).toBeDefined();
     expect(notice.closest('svg')).toBeNull();
   });

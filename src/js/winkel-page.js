@@ -128,7 +128,7 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
   }
 
   function advisorCard(advisor, recommended) {
-    const open = button('btn-primary', 'Maak een afspraak', () => openAppointment(advisor, open));
+    const open = button('btn-secondary', 'Maak een afspraak', () => openAppointment(advisor, open));
     // The photo does the same as the button; the button stays the keyboard stop.
     const photo = button('advisor-photo', '', () => openAppointment(advisor, photo, open));
     photo.tabIndex = -1;
@@ -148,7 +148,7 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
   }
 
   function siteLink(pro) {
-    const a = el('a', { className: 'pro-site' }, 'Bekijk website (voorbeeld)');
+    const a = el('a', { className: 'pro-site' }, 'Bekijk website');
     a.setAttribute('href', `klusser.html?id=${pro.id}`);
     a.setAttribute('aria-label', `Bekijk de website van ${pro.name}`);
     return a;
@@ -159,7 +159,7 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
       'section',
       { className: 'winkel-section winkel-pros' },
       el('h2', {}, 'Lokale klussers in de buurt'),
-      el('p', {}, 'Lukt het zelf niet, of wil je hulp bij een deel van de klus? Dit zijn voorbeelden voor de demo: de namen en afstanden zijn verzonnen.'),
+      el('p', {}, 'Lukt het zelf niet, of wil je hulp bij een deel van de klus?'),
       el('ul', { className: 'pro-list' }, ...data.professionals.map((pro) => el(
         'li', {},
         el('strong', {}, pro.name),
@@ -205,7 +205,7 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
     const today = new Date();
     const row = weekHours(store).find((r) => r.index === today.getDay());
     const status = openStatus(store, today);
-    const pick = button('store-pick btn-primary', 'Kies deze winkel', () => onPick(store));
+    const pick = button('store-pick btn-secondary', 'Kies deze winkel', () => onPick(store));
     return el('div', { className: 'specialist-store-option' },
       el('strong', { className: 'specialist-store-name' }, `HUBO ${store.name}`),
       el('span', {}, `${store.street}, ${store.postalCode} ${store.city}`),
@@ -282,7 +282,6 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
       'div',
       { className: 'specialists' },
       el('h3', {}, 'Specialisten per vakgebied'),
-      el('p', { className: 'specialist-note' }, 'Dit zijn voorbeeldgegevens voor de demo: de namen en de winkels waar je hen vindt zijn verzonnen.'),
       status,
       filters,
       grid

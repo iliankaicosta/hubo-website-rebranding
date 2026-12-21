@@ -325,18 +325,19 @@ export function advisorTipCards(projectId, { level, color, width, height } = {},
   return cards;
 }
 
-// Example calculation (US-03.16): what a visitor saves with a plan, assuming overbuying and extra shop trips without one.
-const SAVINGS_ASSUMPTIONS = {
-  Beginner: { overbuyPercent: 30, extraTrips: 3 },
-  Gemiddeld: { overbuyPercent: 20, extraTrips: 2 },
-  Gevorderd: { overbuyPercent: 10, extraTrips: 1 },
+// Why the plan asks this many of the main material, with the numbers of MATERIAL_RULES.
+const decimal = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const REASONS = {
+  'muur-schilderen': (n, area) => `${count(n, 'pot', 'potten')} muurverf: met 10 L verf je tot 50 m², jouw muur is ${decimal(area)} m².`,
+  'laminaat-leggen': (n, area) => `${count(n, 'pak', 'pakken')} laminaat: ${decimal(area)} m² plus 10% zaagverlies is ${decimal(area * 1.1)} m², en in een pak zit 2,2 m².`,
+  'rek-ophangen': (n, area, width) => `${count(n, 'wandrek', 'wandrekken')}: een rek is 80 cm breed, jouw muur ${formatMeters(width)} m.`,
+  'badkamer-betegelen': (n, area) => `${n} m² tegels: ${decimal(area)} m² plus 10% snijverlies, naar boven afgerond.`,
 };
-const MINUTES_PER_TRIP = 40;
-
-export function planSavings(level, total) {
-  const { overbuyPercent, extraTrips } = SAVINGS_ASSUMPTIONS[level] ?? SAVINGS_ASSUMPTIONS.Gemiddeld;
-  const withoutPlan = Math.round(total * (100 + overbuyPercent)) / 100;
-  const savedEuro = Math.round((withoutPlan - total) * 100) / 100;
-  const percent = withoutPlan ? Math.round((savedEuro / withoutPlan) * 100) : 0;
-  return { withoutPlan, withPlan: total, savedEuro, percent, savedMinutes: extraTrips * MINUTES_PER_TRIP, overbuyPercent, extraTrips };
+export function materialReason({ project, width, height, level }) {
+  const [id, rule] = Object.entries(MATERIAL_RULES[project])[0];
+  const area = (width * height) / 10000;
+  const spare = LEVEL_MATERIALS[project][level]?.extra?.[id] ?? 0;
+  const reason = REASONS[project](rule({ widthCm: width, heightCm: height, area }) + spare, area, width);
+  return spare ? `${reason} Eén pak is reserve.` : reason;
 }

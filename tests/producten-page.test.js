@@ -93,7 +93,7 @@ describe('the product cards', () => {
   it('a product in stock shows how many there are', async () => {
     const w = await open();
     for (const p of data.products.filter((p) => p.stock > 0)) {
-      expect(card(w, p.id), p.id).toMatch(new RegExp(`(^|\\D)${p.stock} op voorraad`));
+      expect(card(w, p.id), p.id).toContain(`€ ${p.price.toFixed(2).replace('.', ',')}${p.stock} op voorraad`);
     }
   });
 
@@ -108,9 +108,8 @@ describe('the product cards', () => {
 
   it('TC-02.5.d: the page says that prices and stock are examples', async () => {
     const w = await open();
-    const text = flat($(w, 'main').textContent);
-    expect(text).toMatch(/voorbeeldprijs/i);
-    expect(text).toMatch(/prijzen en (de )?voorraad zijn voorbeelden/i);
+    // Changed 21 Dec (optimalisaties, ronde 1): one sentence in the footer, not a label per product.
+    expect(flat($(w, '.footer-note').textContent)).toMatch(/prijzen, voorraad.*zijn voorbeelden/i);
   });
 });
 
