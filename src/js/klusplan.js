@@ -57,7 +57,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       'tr',
       {},
       el('td', {}, productPhoto(document, line.id), el('span', { className: 'plan-product-name' }, line.name)),
-      el('td', { className: 'plan-stock' }, stock > 0 ? `${stock} op voorraad` : 'Niet op voorraad'),
+      el('td', { className: 'plan-stock' }, String(Math.max(0, stock))),
       el('td', {}, `${line.quantity}×`),
       el('td', {}, `Gang ${line.aisle}, ${line.shelf}`),
       el('td', {}, euro(line.lineTotal))
@@ -75,7 +75,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       'tr',
       { className: 'plan-tool-row' },
       el('td', {}, el('span', { className: 'plan-product-name' }, tool.name), el('span', { className: 'plan-tool-kind' }, rent ? 'Gereedschap: huren' : 'Gereedschap: kopen')),
-      el('td', { className: 'plan-stock' }, stock > 0 ? `${stock} op voorraad` : 'Niet op voorraad'),
+      el('td', { className: 'plan-stock' }, String(Math.max(0, stock))),
       el('td', {}, '1×'),
       el('td', {}, rent ? 'Balie' : 'Gang 7'),
       el('td', {}, rent ? euroPer(tool.rent) : euro(tool.price))

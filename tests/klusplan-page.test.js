@@ -89,9 +89,9 @@ describe('Mijn klusplan with a saved plan', () => {
     expect(roller).toContain('€ 13,90');
   });
 
-  it('a product without stock says "Niet op voorraad"', async () => {
+  it('a product without stock shows 0 (Ilian, 21 dec: only the number)', async () => {
     const grout = rows(await open(karimPlan)).find((r) => r.includes('Voegmortel'));
-    expect(grout).toContain('Niet op voorraad');
+    expect(grout).toContain('grijs 5 kg 0 1×');
     expect(grout).not.toContain('0 op voorraad');
   });
 

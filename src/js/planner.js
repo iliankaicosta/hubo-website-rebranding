@@ -527,7 +527,7 @@ export function initPlanner({ document, data, search = '', container }) {
         });
         levelSet.append(el('div', { className: 'choice' }, radio, el('label', { htmlFor: id }, level)));
       });
-      const field = el('div', { className: 'field', hidden: !pickProject }, el('label', { htmlFor: 'project' }, 'Mijn project'), select);
+      const field = el('div', { className: 'field', hidden: !pickProject }, el('label', { htmlFor: 'project' }, 'Mijn project'), el('span', { className: 'select-wrap' }, select));
       body = [field, levelSet, summary];
       if (!pickProject) {
         const other = button('Toch een andere klus?', () => {

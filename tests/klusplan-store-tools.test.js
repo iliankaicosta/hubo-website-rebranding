@@ -36,12 +36,12 @@ describe('the material table', () => {
     const cell = productRows(w)[0].children[0];
     expect(cell.querySelector('img.product-photo')).not.toBeNull();
     expect(flat(cell.textContent)).toBe('Muurverf mat wit 10 L');
-    expect(flat(productRows(w)[0].children[1].textContent)).toMatch(/op voorraad/);
+    expect(flat(productRows(w)[0].children[1].textContent)).toMatch(/^\d+$/); // the column title already says what it is
   });
   it('shows Wilrijk as the store and the stock of the product data there', async () => {
     const w = await open();
     expect($(w, 'select.plan-store-select').value).toBe('wilrijk');
-    expect(stockOf(w, 0)).toBe(`${data.products.find((p) => p.id === 'p01').stock} op voorraad`);
+    expect(stockOf(w, 0)).toBe(String(data.products.find((p) => p.id === 'p01').stock));
   });
   it('choosing another store saves it, changes the stock and the store block, and tells the page', async () => {
     const w = await open();
@@ -163,5 +163,15 @@ describe('feedback 20 dec (second round): cross and order button', () => {
     expect(text).toContain('€ 128,65');
     expect(text).toMatch(/demo/i);
     expect($(w, '.plan-order-status').getAttribute('role')).toBe('status');
+  });
+});
+
+describe('consistent drop-downs and filters (feedback 21 dec)', () => {
+  const css = read('css/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  it('the store drop-down uses the same style as the one on Winkels en advies', () => {
+    expect(css).toMatch(/\.specialist-field select,\s*\.select-wrap select\s*\{[^}]*appearance:\s*none/);
+  });
+  it('the "Alleen in mijn winkel" box lines up with the other filters', () => {
+    expect(css).toMatch(/\.specialist-filters \.choice[^{]*\{[^}]*margin-bottom:\s*0/);
   });
 });
