@@ -1,6 +1,6 @@
 // Shared state of a job (US-03.8, US-03.24): "Mijn projecten" and "Mijn klusplan" read and change the same data.
 import { findProfile, getStoredProfileId } from './profile.js';
-import { loadDraft, loadPlan } from './plan-store.js';
+import { loadDraft, loadPlan, savePlan } from './plan-store.js';
 import { buildMaterials } from './planner-logic.js';
 import { cartContents, jobTools } from './cart-contents.js';
 
@@ -22,6 +22,15 @@ export function saveChange(storage, id, values) {
   const changes = loadChanges(storage);
   changes[id] = { ...changes[id], ...values };
   try { storage.setItem(changesKey(storage), JSON.stringify(changes)); } catch { /* storage blocked: the change lasts until the page reloads */ }
+}
+
+// A plan with other answers is a new job: it does not take over "finished" or the cost of the one before.
+export function saveNewPlan(storage, plan) {
+  const { [plan.project]: change, ...others } = loadChanges(storage);
+  if (change?.status === 'afgerond' && JSON.stringify(loadPlan(storage)) !== JSON.stringify(plan)) {
+    try { storage.setItem(changesKey(storage), JSON.stringify(others)); } catch { /* storage blocked: the plan is not kept either */ }
+  }
+  return savePlan(storage, plan);
 }
 
 // Own work replaces the example of the same job; a draft is newer than a plan.

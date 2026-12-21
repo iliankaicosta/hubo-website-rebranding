@@ -260,6 +260,35 @@ describe('the cost of a finished job stays as it was', () => {
   });
 });
 
+describe('a new plan for a job you finished', () => {
+  const laminate = { ...floor, answer3: 'Kale betonvloer', answer4: 'Recht, evenwijdig aan de muur' };
+  async function planAgain(draft) {
+    const w = new JSDOM(read('klusplanner.html'), { url: 'http://localhost/klusplanner.html', pretendToBeVisual: true }).window;
+    w.localStorage.setItem('hubo-plan:gast', JSON.stringify(laminate));
+    w.localStorage.setItem('hubo-draft:gast', JSON.stringify({ ...laminate, ...draft, step: 4 }));
+    const { saveChange, loadProjects, totalCost } = await load('project-state.js');
+    saveChange(w.localStorage, floor.project, { status: 'afgerond', progress: 100, finalCost: 10 });
+    await (await load('planner.js')).initPlanner({ document: w.document, data, storage: w.localStorage, search: `?hervat=${floor.project}` });
+    for (let i = 0; i < 3; i++) $$(w, 'button').find((b) => flat(b.textContent) === 'Volgende')?.click();
+    const link = $$(w, 'a[href="klusplan.html"]').find((a) => flat(a.textContent) === 'Bekijk mijn klusplan');
+    link.addEventListener('click', (event) => event.preventDefault());
+    link.click();
+    const item = loadProjects(data, w.localStorage).find((p) => p.projectId === floor.project);
+    return { item, cost: totalCost(item, data, w.localStorage) };
+  }
+  it('starts as a running job with its own cost', async () => {
+    const { item, cost } = await planAgain({ width: 800 });
+    expect(item.plan.width).toBe(800);
+    expect(item.status).toBe('lopend');
+    expect(cost).not.toBe('€ 10,00');
+  });
+  it('looking at the same plan again changes nothing', async () => {
+    const { item, cost } = await planAgain({});
+    expect(item.status).toBe('afgerond');
+    expect(cost).toBe('€ 10,00');
+  });
+});
+
 describe('short and clear above the materials', () => {
   it('says only that it is calculated on your sizes, without a QR code', async () => {
     const w = await open();

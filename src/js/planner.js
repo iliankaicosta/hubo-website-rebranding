@@ -3,7 +3,8 @@ import { matchProjects } from './match-projects.js';
 import { createRoomPanel } from './panel.js';
 import { attachWebglRoom } from './room-attach.js';
 import { createAppScreen } from './planner-app.js';
-import { savePlan, loadPlan, saveDraft, loadDraft, clearDraft } from './plan-store.js';
+import { loadPlan, saveDraft, loadDraft, clearDraft } from './plan-store.js';
+import { saveNewPlan } from './project-state.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { isPaintColor } from './paint-colors.js';
 import { tipIcon } from './tip-icons.js';
@@ -450,7 +451,7 @@ export function initPlanner({ document, data, search = '', container }) {
 
   function saveAnswers() {
     try {
-      savePlan(win.localStorage, answers());
+      saveNewPlan(win.localStorage, answers());
       if (loadDraft(win.localStorage)?.project === state.project) clearDraft(win.localStorage);
     } catch {
       /* storage blocked: the klusplan page shows its empty state */
