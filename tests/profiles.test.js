@@ -288,7 +288,7 @@ describe('US-03.7 review: no dead button when the script does not load', () => {
 describe('US-03.7 review: example projects show honest placeholders', () => {
   it('every project with a placeholder image says "Plaatshouder" and promises no photo', () => {
     const placeholders = data.projects.filter((p) => /placeholder/i.test(p.image?.src ?? ''));
-    expect(placeholders.length).toBeGreaterThan(0);
+    // Since 21 dec (Ilian: no template visuals) every project has a photo; the rule stays for any new placeholder.
     for (const p of placeholders) {
       expect(p.image.alt, p.id).toMatch(/^Plaatshouder/);
       expect(p.image.alt.toLowerCase(), p.id).not.toMatch(/foto/);

@@ -17,8 +17,8 @@
         "living"
       ],
       "image": {
-        "src": "assets/images/hero-placeholder.svg",
-        "alt": "Plaatshouder voor een beeld van een witte muur met een verfroller en een blik verf"
+        "src": "assets/images/photos/klus-muur-schilderen.jpg",
+        "alt": "Foto van een muur die met een verfroller blauw wordt geschilderd"
       },
       "materials": [
         {
@@ -98,8 +98,8 @@
         "slaapkamer"
       ],
       "image": {
-        "src": "assets/images/hero-placeholder.svg",
-        "alt": "Plaatshouder voor een beeld van laminaatplanken die in een living worden gelegd"
+        "src": "assets/images/photos/klus-laminaat-leggen.jpg",
+        "alt": "Foto van houten vloerplanken naast elkaar"
       },
       "materials": [
         {
@@ -165,8 +165,8 @@
         "slaapkamer"
       ],
       "image": {
-        "src": "assets/images/hero-placeholder.svg",
-        "alt": "Plaatshouder voor een beeld van een houten wandrek aan een witte muur"
+        "src": "assets/images/projects/hal-rek.jpg",
+        "alt": "Foto van een houten wandrek met boeken en een plant aan een witte muur"
       },
       "materials": [
         {
@@ -227,8 +227,8 @@
         "badkamer"
       ],
       "image": {
-        "src": "assets/images/hero-placeholder.svg",
-        "alt": "Plaatshouder voor een beeld van witte wandtegels op een badkamermuur"
+        "src": "assets/images/photos/klus-badkamer-betegelen.jpg",
+        "alt": "Foto van een betegelde inloopdouche"
       },
       "materials": [
         {
