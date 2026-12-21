@@ -76,9 +76,8 @@ describe('Mijn klusplan with a saved plan', () => {
   it.each([
     ['name', 'Muurverf mat wit 10 L'],
     ['quantity', '1×'],
-    ['place in the shop', 'Gang 3, B2'],
     ['price', '€ 54,95'],
-    ['stock', 'wit 10 L 24 1×'], // only the number (Ilian, 21 dec)
+    ['stock', '24 op voorraad'], // Changed: round 2, C3: under the name, so in words
   ])('a material row shows the %s (TC-03.5.a)', async (_what, text) => {
     expect(rows(await open(emmaPlan))[0]).toContain(text);
   });
@@ -89,10 +88,9 @@ describe('Mijn klusplan with a saved plan', () => {
     expect(roller).toContain('€ 13,90');
   });
 
-  it('a product without stock shows 0 (Ilian, 21 dec: only the number)', async () => {
+  it('a product without stock says so (Changed: round 2, C3: in words, there is no stock column any more)', async () => {
     const grout = rows(await open(karimPlan)).find((r) => r.includes('Voegmortel'));
-    expect(grout).toContain('grijs 5 kg 0 1×');
-    expect(grout).not.toContain('0 op voorraad');
+    expect(grout).toContain('Niet op voorraad');
   });
 
   it.each([

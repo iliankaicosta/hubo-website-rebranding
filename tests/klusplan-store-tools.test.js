@@ -27,32 +27,32 @@ const table = (w) => $(w, 'table.plan-materials');
 const productRows = (w) => $$(w, 'table.plan-materials tbody tr');
 // Tools are tiles in their own block above the table (Ilian, 21 dec).
 const toolRows = (w) => $$(w, '.plan-tools .plan-tool-tile');
-const stockOf = (w, i) => flat(productRows(w)[i].children[1].textContent);
+const stockOf = (w, i) => flat(productRows(w)[i].querySelector('.plan-stock').textContent);
 const change = (w, sel, value) => { const s = $(w, sel); s.value = value; s.dispatchEvent(new w.Event('change', { bubbles: true })); };
 
 describe('the material table', () => {
-  it('has a separate Voorraad column; the product cell holds the photo and the name only', async () => {
+  it('the product cell holds the photo, the name and the stock (Changed: round 2, C3: no column for the stock and the aisle)', async () => {
     const w = await open();
-    expect($$(w, 'table.plan-materials thead th').map((th) => flat(th.textContent))).toEqual(['Product', 'Voorraad', 'Aantal', 'Waar in de winkel', 'Prijs']);
+    expect($$(w, 'table.plan-materials thead th').map((th) => flat(th.textContent))).toEqual(['Product', 'Aantal', 'Prijs']);
     const cell = productRows(w)[0].children[0];
     expect(cell.querySelector('img.product-photo')).not.toBeNull();
-    expect(flat(cell.textContent)).toBe('Muurverf mat wit 10 L');
-    expect(flat(productRows(w)[0].children[1].textContent)).toMatch(/^\d+$/); // the column title already says what it is
+    expect(flat(cell.querySelector('.plan-product-name').textContent)).toBe('Muurverf mat wit 10 L');
+    expect(stockOf(w, 0)).toMatch(/^\d+ op voorraad$/);
   });
   it('shows Wilrijk as the store and the stock of the product data there', async () => {
     const w = await open();
     expect($(w, 'select.plan-store-select').value).toBe('wilrijk');
-    expect(stockOf(w, 0)).toBe(String(data.products.find((p) => p.id === 'p01').stock));
+    expect(stockOf(w, 0)).toBe(`${data.products.find((p) => p.id === 'p01').stock} op voorraad`);
   });
   it('choosing another store saves it, changes the stock and the store block, and tells the page', async () => {
     const w = await open();
     let heard = 0;
     w.document.addEventListener('hubo-store-changed', () => { heard += 1; });
-    const before = productRows(w).map((r) => flat(r.children[1].textContent));
+    const before = productRows(w).map((_r, i) => stockOf(w, i));
     change(w, 'select.plan-store-select', 'mechelen');
     expect(w.localStorage.getItem('hubo-winkel:gast')).toBe('mechelen');
     expect(heard).toBe(1);
-    expect(productRows(w).map((r) => flat(r.children[1].textContent))).not.toEqual(before);
+    expect(productRows(w).map((_r, i) => stockOf(w, i))).not.toEqual(before);
     expect(flat($(w, '.plan-store h3').textContent)).toBe('HUBO Mechelen');
     expect($(w, 'select.plan-store-select').value).toBe('mechelen');
   });

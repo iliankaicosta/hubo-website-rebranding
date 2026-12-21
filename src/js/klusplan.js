@@ -20,7 +20,7 @@ import { springKeyframes, SPRING_MS } from './spring.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 const ADD_LABEL = 'Voeg toe aan winkelmandje';
-const COLUMNS = ['Product', 'Voorraad', 'Aantal', 'Waar in de winkel', 'Prijs'];
+const COLUMNS = ['Product', 'Aantal', 'Prijs'];
 const TOOL_STOCK = 12; // example stock of a tool in the default store
 // Viewing angles of the finished room; without a yaw the room is seen from above.
 const ANGLES = [
@@ -59,10 +59,9 @@ export async function initKlusplan({ document, data, storage, search = '', store
     return el(
       'tr',
       {},
-      el('td', {}, productPhoto(document, line.id), el('span', { className: 'plan-product-name' }, line.name)),
-      el('td', { className: 'plan-stock' }, String(Math.max(0, stock))),
+      el('td', {}, el('div', { className: 'plan-product' }, productPhoto(document, line.id),
+        el('span', {}, el('span', { className: 'plan-product-name' }, line.name), el('span', { className: 'plan-stock' }, stock > 0 ? `${stock} op voorraad` : 'Niet op voorraad')))),
       el('td', {}, `${line.quantity}×`, ...(line.quantity === line.need ? [] : [' ', el('small', { className: 'plan-need' }, `plan: ${line.need}`)])),
-      el('td', {}, `Gang ${line.aisle}, ${line.shelf}`),
       el('td', {}, euro(line.lineTotal))
     );
   }
@@ -184,7 +183,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
   }
 
   function materialsSection({ lines, materials, tools: toolsTotal, total }) {
-    const subtotal = (name, amount) => el('tr', { className: 'plan-subtotal' }, el('th', { scope: 'row', colSpan: 4 }, name), el('td', {}, euro(amount)));
+    const subtotal = (name, amount) => el('tr', { className: 'plan-subtotal' }, el('th', { scope: 'row', colSpan: 2 }, name), el('td', {}, euro(amount)));
     const storeId = myStore()?.id;
     const tools = orderTools();
     return el(
@@ -206,7 +205,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
         { className: 'plan-materials' },
         el('thead', {}, el('tr', {}, ...COLUMNS.map((name) => el('th', { scope: 'col' }, name)))),
         el('tbody', {}, ...lines.map((line) => materialRow(line, storeId))),
-        el('tfoot', {}, ...(tools.length ? [subtotal('Materiaal', materials), subtotal('Gereedschap', toolsTotal)] : []), el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 4 }, tools.length ? 'Totaal (materiaal en gereedschap)' : 'Totaal'), el('td', {}, euro(total))))
+        el('tfoot', {}, ...(tools.length ? [subtotal('Materiaal', materials), subtotal('Gereedschap', toolsTotal)] : []), el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 2 }, tools.length ? 'Totaal (materiaal en gereedschap)' : 'Totaal'), el('td', {}, euro(total))))
       ),
       orderBlock(total, lines.some((line) => line.quantity !== line.need))
     );
