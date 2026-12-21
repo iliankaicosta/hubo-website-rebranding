@@ -5,7 +5,6 @@ export const FRICTION = 0.998; // per millisecond, like a scroll view
 const WINDOW_MS = 100; // only the last moves tell how fast the finger was going
 const STOP_SPEED = 20; // px per second: slower than this counts as stopped
 const START_SPEED = 60; // a slower release does not roll at all
-const EDGE = 20; // degrees before the tilt limit where the room starts to slow down
 
 // Samples are { t (ms), x, y }. Returns px per second. A finger that rested before letting go gives zero.
 export function releaseVelocity(samples, releasedAt) {
@@ -28,13 +27,15 @@ export function stepMomentum({ vx, vy }, dtMs) {
   return { dx: vx * travelled, dy: vy * travelled, ...next, done: Math.hypot(next.vx, next.vy) < STOP_SPEED };
 }
 
-// Tilt change that slows down on the way to the limit (-90..90) instead of hitting it: a soft edge.
-export function softTilt(tilt, delta, limit = 90) {
-  const toward = Math.sign(delta) === Math.sign(tilt) || tilt === 0;
-  if (!toward) return delta;
-  const room = Math.max(0, limit - Math.abs(tilt));
-  const eased = room >= EDGE ? delta : delta * Math.max(0.12, room / EDGE);
-  return Math.sign(delta) * Math.min(Math.abs(eased), room);
+// Past the tilt limit (-90..90) the room gives way like a rubber band: the further you pull, the less it follows.
+const STRETCH_MAX = 12; // degrees the room can ever show past its limit
+export const rubberBand = (over) => Math.sign(over) * STRETCH_MAX * (1 - 1 / ((Math.abs(over) * 0.55) / STRETCH_MAX + 1));
+
+// Adds a turn to a tilt that may already be stretched. `stretch` is how far was pulled past the limit.
+export function pullPastEdge({ tilt, stretch }, delta, limit = 90) {
+  const asked = tilt + stretch + delta;
+  const kept = Math.max(-limit, Math.min(limit, asked));
+  return { tilt: kept, stretch: asked - kept };
 }
 
 // A frame loop that calls onMove(dx, dy) while the room rolls. stop() ends it at once (a new grab takes over).

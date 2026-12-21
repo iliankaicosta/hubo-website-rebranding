@@ -7,7 +7,7 @@ import { pieceOf, shapeOf, noRoomMessage, openings, addPiece, moveTo, moveOnWall
 import { loadFurniture, saveFurniture } from './furniture-store.js';
 import { createPieceFan } from './room-fan.js';
 import { createFurniturePanel, createFurnishButton } from './room-furniture-ui.js';
-import { createCoaster, releaseVelocity, softTilt } from './momentum.js';
+import { createCoaster, releaseVelocity, rubberBand, pullPastEdge } from './momentum.js';
 import { roomDimensions, surfacesFor, plankRects, hiddenFaces, dragAngles, keyAngles, orientation, clampTilt, clampZoom, START_ZOOM, ZOOM_STEP, swipeZoomFactor, wheelZoomFactor, keyZoomFactor } from './room-scene.js';
 
 const DEFAULT_SIZE = { width: 420, second: 260, isFloor: false };
@@ -468,10 +468,15 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   const tiltTurn = new THREE.Quaternion();
   const X_AXIS = new THREE.Vector3(1, 0, 0);
   const Y_AXIS = new THREE.Vector3(0, 1, 0);
+  let stretch = 0; // degrees pulled past the tilt limit; springs back once nobody holds the room
+  let held = false;
+  const lessMotion = () => !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const turnBy = (angles, { now = false, keepRolling = false } = {}) => {
     if (!keepRolling) coaster.stop(); // buttons and keys take over from a rolling room
     asked.yaw += angles.yaw;
-    asked.tilt = clampTilt(asked.tilt + angles.tilt);
+    // A finger or a rolling room may pull a little past the limit; buttons and keys stop at it.
+    if (now && !lessMotion()) ({ tilt: asked.tilt, stretch } = pullPastEdge({ tilt: asked.tilt, stretch }, angles.tilt));
+    else asked.tilt = clampTilt(asked.tilt + angles.tilt);
     if (now) Object.assign(shown, asked);
     request();
   };
@@ -793,6 +798,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     shown.yaw += (asked.yaw - shown.yaw) * 0.25;
     shown.tilt += (asked.tilt - shown.tilt) * 0.25;
     zoom.shown += (zoom.asked - zoom.shown) * 0.25;
+    if (!held) stretch = Math.abs(stretch) < 0.1 ? 0 : stretch * 0.82;
     const settled = Math.abs(asked.yaw - shown.yaw) < 0.05 && Math.abs(asked.tilt - shown.tilt) < 0.05 && Math.abs(zoom.asked - zoom.shown) < 0.002;
     if (settled) {
       Object.assign(shown, asked);
@@ -801,7 +807,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     placeCamera();
     // First the yaw around the room's vertical, then the tilt around the screen's x axis: never a roll.
     yawTurn.setFromAxisAngle(Y_AXIS, totalYaw() * DEG);
-    tiltTurn.setFromAxisAngle(X_AXIS, shown.tilt * DEG);
+    tiltTurn.setFromAxisAngle(X_AXIS, (shown.tilt + rubberBand(stretch)) * DEG);
     pivot.quaternion.copy(tiltTurn).multiply(yawTurn);
     hideNearFaces();
     renderer.render(scene, camera);
@@ -810,7 +816,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     frameTimes.push(now ?? win.performance.now());
     while (frameTimes.length && frameTimes[frameTimes.length - 1] - frameTimes[0] > 1000) frameTimes.shift();
     if (frameTimes.length > 10) stage.dataset.fps = String(Math.round((frameTimes.length - 1) / ((frameTimes.at(-1) - frameTimes[0]) / 1000)));
-    if (shownYaw !== target || !settled) request();
+    if (shownYaw !== target || !settled || (stretch && !held)) request();
   }
   const request = () => {
     if (!frameRequest) frameRequest = win.requestAnimationFrame(draw);
@@ -844,10 +850,10 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     requestFrame: (fn) => win.requestAnimationFrame(fn),
     cancelFrame: (handle) => win.cancelAnimationFrame(handle),
     now: () => win.performance.now(),
-    reduced: () => !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    reduced: lessMotion,
     onMove: (dx, dy) => {
       const a = dragAngles(dx, dy);
-      turnBy({ yaw: a.yaw, tilt: softTilt(asked.tilt, a.tilt) }, { now: true, keepRolling: true });
+      turnBy({ yaw: a.yaw, tilt: a.tilt }, { now: true, keepRolling: true });
     },
     onEnd: () => { if (pointers.size === 0) stage.removeAttribute('data-dragging'); },
   });
@@ -864,6 +870,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.size === 2) {
       drag = null;
+      held = false;
       carry = null;
       tap = null;
       pinch = twoFingers();
@@ -886,6 +893,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
         if (uid !== selected) setLayout(layout, uid);
       } else {
         drag = { x: event.clientX, y: event.clientY };
+        held = true;
       }
       stage.setAttribute('data-dragging', '');
     }
@@ -928,6 +936,8 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     if (pointers.size < 2) pinch = null;
     // Lifting one of two fingers does not start a turn: that would make the room jump.
     drag = null;
+    held = false;
+    if (stretch) request();
     const rolling = wasTurning && pointers.size === 0 && coaster.start(releaseVelocity(samples, event.timeStamp));
     samples = [];
     if (pointers.size === 0 && !rolling) stage.removeAttribute('data-dragging');

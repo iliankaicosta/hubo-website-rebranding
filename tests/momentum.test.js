@@ -54,23 +54,22 @@ describe('rolling out', () => {
   });
 });
 
-describe('softTilt', () => {
-  it('passes small moves through far from the limit', async () => {
-    const { softTilt } = await load();
-    expect(softTilt(0, 5)).toBe(5);
-    expect(softTilt(0, -5)).toBe(-5);
+describe('rubberBand', () => {
+  it('stretches less and less past the edge, and never more than its limit', async () => {
+    const { rubberBand } = await load();
+    expect(rubberBand(0)).toBe(0);
+    expect(rubberBand(5)).toBeGreaterThan(1);
+    expect(rubberBand(5)).toBeLessThan(5);
+    expect(rubberBand(20) - rubberBand(15)).toBeLessThan(rubberBand(10) - rubberBand(5));
+    expect(rubberBand(1000)).toBeLessThan(12);
+    expect(rubberBand(-5)).toBeCloseTo(-rubberBand(5));
   });
-  it('slows down near the limit and never goes past it', async () => {
-    const { softTilt } = await load();
-    const near = softTilt(85, 5);
-    expect(near).toBeGreaterThan(0);
-    expect(near).toBeLessThan(5);
-    expect(85 + softTilt(89.9, 5)).toBeLessThanOrEqual(90);
-    expect(-85 + softTilt(-89.9, -5)).toBeGreaterThanOrEqual(-90);
-  });
-  it('lets you move away from the limit freely', async () => {
-    const { softTilt } = await load();
-    expect(softTilt(88, -4)).toBe(-4);
+  it('pulls past the limit, first gives that back when you turn around', async () => {
+    const { pullPastEdge } = await load();
+    const past = pullPastEdge({ tilt: 88, stretch: 0 }, 6);
+    expect(past).toEqual({ tilt: 90, stretch: 4 });
+    expect(pullPastEdge(past, -3)).toEqual({ tilt: 90, stretch: 1 });
+    expect(pullPastEdge(past, -10)).toEqual({ tilt: 84, stretch: 0 });
   });
 });
 
