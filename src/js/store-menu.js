@@ -5,6 +5,7 @@ import { buildMaterials } from './planner-logic.js';
 import { parseToolCartId } from './tools-list.js';
 import { resolveMyStore, STORE_CHANGED } from './my-store.js';
 import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
+import { growFrom } from './grow-from.js';
 
 const TOOL_PREFIX = 'tool:';
 const euro = (n) => n.toFixed(2).replace('.', ',');
@@ -97,6 +98,7 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
     toggle.setAttribute('aria-expanded', String(open));
     if (open === wasOpen) return;
     if (open) {
+      growFrom(panel, toggle);
       const removeScrim = showScrim(document);
       // Also after a tap on a link: on the in-store page only the hash changes, so the page would stay covered.
       const stopOutside = closeOnOutsideClick({ panel, opener: toggle, onClose: () => setOpen(false) });

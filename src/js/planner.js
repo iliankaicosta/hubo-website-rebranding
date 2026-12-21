@@ -8,6 +8,7 @@ import { findProfile, getStoredProfileId } from './profile.js';
 import { isPaintColor } from './paint-colors.js';
 import { tipIcon } from './tip-icons.js';
 import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
+import { growFrom } from './grow-from.js';
 import { advisorTips, advisorTipCards, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 
 const TOTAL_STEPS = 4;
@@ -304,7 +305,15 @@ export function initPlanner({ document, data, search = '', container }) {
   function closePopup(moveFocus = true) {
     if (!popup) return;
     stopDismiss();
-    popup.remove();
+    // A copy fades out along the opening path; it cannot be reached by mouse, keyboard or screen reader.
+    const ghost = popup.cloneNode(true);
+    ghost.className = 'advisor-popup-leaving';
+    ghost.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    ghost.removeAttribute('aria-labelledby');
+    ghost.setAttribute('inert', '');
+    ghost.setAttribute('aria-hidden', 'true');
+    popup.replaceWith(ghost);
+    setTimeout(() => ghost.remove(), 300);
     popup = null;
     fab.setAttribute('aria-expanded', 'false');
     if (moveFocus) fab.focus();
@@ -328,6 +337,7 @@ export function initPlanner({ document, data, search = '', container }) {
     fillPopup();
     const removeScrim = showScrim(document);
     document.body.append(popup);
+    growFrom(popup, fab);
     const stopOutside = closeOnOutsideClick({ panel: popup, opener: fab, onClose: () => closePopup(false) });
     stopDismiss = () => { stopOutside(); removeScrim(); };
     fab.setAttribute('aria-expanded', 'true');

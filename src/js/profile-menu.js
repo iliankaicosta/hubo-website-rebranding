@@ -1,4 +1,5 @@
 // Profile menu in the header: toggle the panel and switch between the demo profiles.
+import { growFrom } from './grow-from.js';
 import { findProfile, getStoredProfileId, setStoredProfileId } from './profile.js';
 
 const LOGGED_OUT = 'Niet ingelogd (demo)';
@@ -38,6 +39,7 @@ export function initProfileMenu(document, storage, data) {
   const setOpen = (open) => {
     panel.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
+    if (open) growFrom(panel, toggle);
   };
   toggle.addEventListener('click', () => setOpen(!panel.classList.contains('is-open')));
   document.addEventListener('keydown', (e) => {
