@@ -153,9 +153,9 @@ describe('feedback 20 dec (second round): cross and order button', () => {
     const path = [...$(w, 'button.tool-have svg').querySelectorAll('path')].map((p) => p.getAttribute('d')).join(' ');
     expect(path).toBe('M6 6l12 12M18 6L6 18');
   });
-  it('has a "Bestelling afronden" button under the list that confirms the demo order for the chosen store', async () => {
+  it('has a "Ik ga bestellen" button under the list that confirms the demo order for the chosen store', async () => {
     const w = await open({ cart: ['tool:verfroller'] });
-    const button = $$(w, '.plan-materials-section button').find((b) => flat(b.textContent) === 'Bestelling afronden');
+    const button = $$(w, '.plan-materials-section button').find((b) => flat(b.textContent) === 'Ik ga bestellen');
     expect(button).toBeTruthy();
     expect(flat($(w, '.plan-order-status').textContent)).toBe(''); // a live region that is still empty
     button.click();

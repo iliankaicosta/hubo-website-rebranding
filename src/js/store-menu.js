@@ -1,8 +1,7 @@
 // Cart button in the header: opens a small panel with links to the in-store screens.
 import { loadCart } from './cart-store.js';
 import { loadPlan } from './plan-store.js';
-import { buildMaterials } from './planner-logic.js';
-import { parseToolCartId } from './tools-list.js';
+import { cartContents } from './cart-contents.js';
 import { resolveMyStore, STORE_CHANGED } from './my-store.js';
 import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
 import { growFrom } from './grow-from.js';
@@ -33,7 +32,10 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
     toggle.setAttribute('aria-label', ids.length ? `${baseLabel}, ${text}` : baseLabel);
   };
   showCart();
-  document.addEventListener('hubo-cart-changed', showCart);
+  document.addEventListener('hubo-cart-changed', () => {
+    showCart();
+    if (panel.classList.contains('is-open')) showList();
+  });
   // Another tab changed the stored cart.
   document.defaultView?.addEventListener('storage', showCart);
   // A profile switch changes whose cart this is.
@@ -70,9 +72,8 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
       return li;
     };
     // Tools in the cart ("tool:<id>" to buy, "tool:<id>:rent" to rent) join the list with their price.
-    const tools = loadCart(storage).ids.map(parseToolCartId).filter(Boolean);
-    const toolItems = tools.map(({ tool, rent }) => item(rent ? `${tool.name} (huren)` : tool.name, '1×', rent ? `€ ${euro(tool.rent.price)} per ${tool.rent.per}` : `€ ${euro(tool.price)}`, 'store-tool-item'));
-    const toolsTotal = tools.reduce((sum, { tool, rent }) => sum + (rent ? tool.rent.price : tool.price), 0);
+    const { materials, tools, total } = cartContents(storage, data, data.products ? plan : null);
+    const toolItems = tools.map(({ tool, rent, quantity, lineTotal }) => item(rent ? `${tool.name} (huren)` : tool.name, `${quantity}×`, `€ ${euro(lineTotal)}${rent ? ` per ${tool.rent.per}` : ''}`, 'store-tool-item'));
     const showEmpty = () => {
       const empty = el('div', 'store-empty');
       const link = el('a', 'store-empty-link', 'Start een project');
@@ -80,15 +81,14 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
       empty.append(el('p', '', 'Je hebt nog geen lijst. Maak eerst een klusplan, dan staat je materiaallijst hier.'), link);
       return empty;
     };
-    const lines = plan && data.products ? buildMaterials(plan.project, plan.width, plan.height, data, plan.level) : null;
     if (plan && !data.products) { listBox.replaceChildren(); return; } // no product data: no list
-    if (!lines && !toolItems.length) { listBox.replaceChildren(showEmpty()); return; }
+    if (!plan && !toolItems.length) { listBox.replaceChildren(showEmpty()); return; }
     const list = el('div', 'store-list');
     const items = el('ul', 'store-list-items');
-    for (const line of lines?.lines ?? []) items.append(item(line.name, `${line.quantity}×`, `€ ${euro(line.lineTotal)}`));
+    for (const line of materials.filter((m) => m.quantity > 0)) items.append(item(line.name, `${line.quantity}×`, `€ ${euro(line.lineTotal)}`));
     items.append(...toolItems);
-    list.append(el('p', 'store-list-title', 'Jouw lijst'), items, ...(tools.some((x) => x.rent) ? [el('p', 'store-rent-note', 'Een huurprijs telt één keer mee in het totaal.')] : []), el('p', 'store-list-total', `Totaal € ${euro((lines?.total ?? 0) + toolsTotal)}`));
-    listBox.replaceChildren(...(lines ? [] : [showEmpty()]), list);
+    list.append(el('p', 'store-list-title', 'Jouw lijst'), items, ...(tools.some((x) => x.rent) ? [el('p', 'store-rent-note', 'Een huurprijs telt één keer mee in het totaal.')] : []), el('p', 'store-list-total', `Totaal € ${euro(total)}`));
+    listBox.replaceChildren(...(plan ? [] : [showEmpty()]), list);
   };
 
   let stopDismiss = () => {};

@@ -1,11 +1,12 @@
 // Page "In de winkel" (US-05.1, US-05.2, US-05.4): show the plan to an expert, walk the route and check a product with a simulated scan.
-import { buildMaterials, formatMeters, secondSizeName } from './planner-logic.js';
+import { formatMeters, secondSizeName } from './planner-logic.js';
 import { loadPlan } from './plan-store.js';
 import { findProfile, getStoredProfileId, setStoredProfileId } from './profile.js';
 import { productPhoto } from './product-photo.js';
 import { findProductByBarcode } from './scan-logic.js';
 import { renderStoreMap } from './store-map.js';
 import { loadCart, saveCart, clearCart } from './cart-store.js';
+import { planToOrder } from './cart-contents.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 const natural = (a, b) => String(a).localeCompare(String(b), 'nl', { numeric: true });
@@ -97,7 +98,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
       productPhoto(document, line.id),
       el('h2', {}, line.name),
       el('p', { className: 'route-place' }, `Gang ${line.aisle}, rek ${line.shelf}`),
-      el('p', {}, `${line.quantity}× nodig · `, line.stock > 0 ? `${line.stock} op voorraad` : el('strong', {}, 'Niet op voorraad. Vraag hulp aan een medewerker.')));
+      el('p', {}, `${line.quantity}× ${line.need && line.need !== line.quantity ? 'meenemen' : 'nodig'} · `, line.stock > 0 ? `${line.stock} op voorraad` : el('strong', {}, 'Niet op voorraad. Vraag hulp aan een medewerker.')));
   }
 
   function scanButton(action, className, text, onClick) {
@@ -257,7 +258,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
         link('klusplanner.html', 'btn-primary', 'Maak je klusplan'));
       return;
     }
-    const { lines, total } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level);
+    const { lines, total } = planToOrder(storage, data, plan);
     root.replaceChildren(...(['#route', '#scan'].includes(window.location.hash) ? routeScreen(lines) : expertScreen(plan, lines, total)));
   }
 

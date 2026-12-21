@@ -1,12 +1,17 @@
 // Page "Winkelmandje" (feedback 21 dec): everything you are going to buy, recommended tools, one (demo) order button.
-import { buildMaterials } from './planner-logic.js';
 import { loadPlan } from './plan-store.js';
 import { loadCart, saveCart } from './cart-store.js';
 import { getStoredProfileId } from './profile.js';
-import { toolsFor, toolCartId, parseToolCartId } from './tools-list.js';
+import { toolsFor, toolCartId } from './tools-list.js';
+import { cartContents } from './cart-contents.js';
+import { setMaterialAmount, setToolAmount, MAX_AMOUNT } from './cart-amounts.js';
+import { actionIcon } from './action-icons.js';
+import { confirmButton, resetButton } from './confirm-button.js';
 import { productPhoto, toolPhoto, TOOL_PHOTO_CREDIT } from './product-photo.js';
 import { resolveMyStore, STORE_CHANGED } from './my-store.js';
 
+const ORDER = 'Ik ga bestellen';
+const FIRST_TIPS = 3; // fewer choices first; the rest behind "Toon meer"
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 
 // One set of page listeners per document, also when the page is started again.
@@ -36,28 +41,133 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     }
   }
 
+  const changed = () => document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
+
   function setCart(ids) {
     saveCart(storage, { ids, total: loadCart(storage).total });
-    document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
+    changed();
     // The clicked button is gone after the redraw: keep the keyboard at the list.
     const heading = main.querySelector('.cart-items h2') ?? main.querySelector('h1');
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
   }
 
-  function line(photo, name, detail, price, action) {
-    return el('li', { className: 'cart-line' },
-      el('span', { className: 'cart-thumb' }, ...(photo ? [photo] : [])),
-      el('span', { className: 'cart-name' }, el('strong', {}, name), el('span', {}, detail)),
-      el('strong', { className: 'cart-price' }, price),
-      ...(action ? [action] : []));
+  const labelled = (node, label) => {
+    node.setAttribute('aria-label', label);
+    return node;
+  };
+
+  // Minus, number, plus. It calls onChange with a whole number from 1 to 99.
+  function stepper(name, onChange) {
+    let value = 1;
+    const input = labelled(el('input', { type: 'number', className: 'amount-input', inputMode: 'numeric', min: '1', max: String(MAX_AMOUNT) }), `Aantal ${name}`);
+    const button = (className, text, label, step) => {
+      const b = labelled(el('button', { type: 'button', className }, text), label);
+      b.addEventListener('click', () => set(value + step));
+      return b;
+    };
+    const minus = button('amount-minus', '−', `Eén ${name} minder`, -1);
+    const plus = button('amount-plus', '+', `Eén ${name} meer`, 1);
+    const show = (n) => {
+      value = n;
+      input.value = String(n);
+      minus.disabled = n <= 1;
+      plus.disabled = n >= MAX_AMOUNT;
+    };
+    function set(n) {
+      const next = Math.min(MAX_AMOUNT, Math.max(1, n));
+      if (next === value) return show(value);
+      onChange(next);
+      // The last step disables its own button: keep the keyboard at the number.
+      if (document.activeElement === document.body || document.activeElement?.disabled) input.focus({ preventScroll: true });
+    }
+    input.addEventListener('change', () => set(/^\d+$/.test(input.value) ? Number(input.value) : value));
+    return { node: el('span', { className: 'amount' }, minus, input, plus), show };
   }
 
-  function toolLine({ tool, rent }) {
-    const remove = el('button', { type: 'button', className: 'cart-remove btn-secondary' }, 'Verwijder');
-    remove.setAttribute('aria-label', `Verwijder ${tool.name} uit je mandje`);
-    remove.addEventListener('click', () => setCart(loadCart(storage).ids.filter((id) => id !== toolCartId(tool.id, rent))));
-    return line(toolPhoto(document, tool.id), tool.name, rent ? el('span', {}, el('span', { className: 'cart-rent-badge' }, 'Huur'), ` 1 ${tool.rent.per}, ophalen aan de balie`) : '1× gereedschap, kopen', rent ? `${euro(tool.rent.price)} per ${tool.rent.per}` : euro(tool.price), remove);
+  const photos = new Map(); // a photo is kept when the list is rebuilt, so it does not flicker
+  const photoOnce = (key, make) => {
+    if (!photos.has(key)) photos.set(key, make());
+    return photos.get(key);
+  };
+
+  const NOTE_ICON = { enough: 'check', less: 'less', more: 'more' };
+  function needNote({ quantity, need }) {
+    if (quantity === need) return ['enough', 'Genoeg voor je klus'];
+    if (quantity < need) return ['less', `${need - quantity} te weinig, je plan vraagt er ${need}`];
+    return ['more', `${quantity - need} meer dan nodig`];
+  }
+
+  // One line of the list. `update` shows new amounts in place, so buttons and focus stay where they are.
+  function lineView({ photo, name, detail, price, controls = [], remove, update, className = '' }) {
+    const cost = el('strong', { className: 'cart-price' }, price ?? '');
+    const node = el('li', { className: `cart-line ${className}`.trim() },
+      el('span', { className: 'cart-thumb' }, ...(photo ? [photo] : [])),
+      el('span', { className: 'cart-name' }, el('strong', {}, name), ...(detail ? [detail] : [])),
+      ...(remove ? [remove] : []),
+      ...(controls.length ? [el('div', { className: 'cart-controls' }, ...controls)] : []),
+      cost);
+    return { node, update: (item) => { if (update) { cost.textContent = euro(item.lineTotal); update(item); } } };
+  }
+
+  function removeButton(name, onClick) {
+    const remove = labelled(el('button', { type: 'button', className: 'cart-remove', title: 'Verwijder' }, actionIcon(document, 'cross')), `Verwijder ${name} uit je mandje`);
+    remove.addEventListener('click', onClick);
+    return remove;
+  }
+
+  function materialLine(material, project) {
+    const { id, name, need } = material;
+    const setAmount = (n) => {
+      setMaterialAmount(storage, project, id, n, need);
+      changed();
+    };
+    const find = (selector) => main.querySelector(`.cart-line[data-id="${id}"] ${selector}`);
+    const reset = labelled(el('button', { type: 'button', className: 'cart-reset' }, 'Zet terug naar plan'), `Zet ${name} terug naar plan`);
+    reset.addEventListener('click', () => {
+      setAmount(need);
+      find('.amount-input')?.focus({ preventScroll: true });
+    });
+    const photo = photoOnce(id, () => productPhoto(document, id));
+    let view;
+    if (material.quantity === 0) {
+      view = lineView({ photo, name, className: 'is-out', detail: el('span', {}, `Niet in je bestelling, je plan vraagt er ${need}`), controls: [reset] });
+    } else {
+      const amount = stepper(name, setAmount);
+      const note = el('p', { className: 'cart-need' });
+      note.setAttribute('aria-live', 'polite');
+      view = lineView({
+        photo, name,
+        controls: [amount.node, note, reset],
+        remove: removeButton(name, () => {
+          setAmount(0);
+          find('.cart-reset')?.focus({ preventScroll: true });
+        }),
+        update: (item) => {
+          const [state, text] = needNote(item);
+          amount.show(item.quantity);
+          reset.hidden = state === 'enough';
+          if (note.textContent === text) return;
+          note.dataset.state = state;
+          note.replaceChildren(actionIcon(document, NOTE_ICON[state]), text);
+        },
+      });
+    }
+    view.node.dataset.id = id;
+    return view;
+  }
+
+  function toolLine({ tool, rent, id }) {
+    const photo = photoOnce(id, () => toolPhoto(document, tool.id));
+    const remove = removeButton(tool.name, () => setCart(loadCart(storage).ids.filter((other) => other !== id)));
+    if (rent) {
+      return lineView({ photo, name: tool.name, detail: el('span', {}, el('span', { className: 'cart-rent-badge' }, 'Huur'), ` 1 ${tool.rent.per}, ophalen aan de balie`), price: `${euro(tool.rent.price)} per ${tool.rent.per}`, remove });
+    }
+    const amount = stepper(tool.name, (n) => {
+      setToolAmount(storage, id, n);
+      changed();
+    });
+    return lineView({ photo, name: tool.name, controls: [amount.node], remove, update: (item) => amount.show(item.quantity) });
   }
 
   function tipCard(tool) {
@@ -82,58 +192,111 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     ...(note ? [el('p', { className: 'cart-group-note' }, note)] : []),
     el('ul', { className: 'cart-lines' }, ...lines))] : []);
 
+  let moreTips = false;
+  let shown = null; // the page as it is drawn now: { signature, update }
+
+  // Draws the page again only when something came or went; a changed amount is updated in place.
   function render() {
     const plan = loadPlan(storage);
-    const materials = plan ? buildMaterials(plan.project, plan.width, plan.height, data, plan.level) : { lines: [], total: 0 };
-    const tools = loadCart(storage).ids.map(parseToolCartId).filter(Boolean);
+    const contents = cartContents(storage, data, plan);
     const store = stores.length ? resolveMyStore(storage, data, stores) : null;
-    const heading = el('h1', {}, 'Je winkelmandje');
+    const owned = plan ? ownedTools(plan.project) : new Set();
+    const signature = JSON.stringify([plan?.project, plan?.level, store?.id, moreTips, contents.materials.map((m) => [m.id, m.need, m.quantity > 0]), contents.tools.map((t) => t.id), [...owned]]);
+    if (shown?.signature !== signature) shown = { signature, update: draw(plan, contents, store, owned) };
+    shown.update(contents);
+  }
 
-    if (!materials.lines.length && !tools.length) {
+  function orderButton(className, orders, statuses, current, store) {
+    const order = el('button', { type: 'button', className: `${className} btn-primary` }, ORDER);
+    order.addEventListener('click', () => {
+      for (const button of orders) confirmButton(button, 'Besteld');
+      for (const status of statuses) status.textContent = `Je bestelling van ${euro(current())} staat klaar om af te halen${store ? ` in HUBO ${store.name}` : ' in de winkel'}. Dit is een demo: er wordt niets echt besteld of betaald.`;
+    });
+    return order;
+  }
+
+  // Builds the page and returns a function that shows new amounts in it.
+  function draw(plan, { materials, tools, bought, rented }, store, owned) {
+    const heading = el('h1', {}, 'Je winkelmandje');
+    if (!materials.length && !tools.length) {
       main.replaceChildren(heading,
         el('p', {}, 'Je winkelmandje is leeg. Maak een klusplan, dan staat alles wat je nodig hebt hier klaar.'),
         el('p', {}, link('klusplanner.html', 'btn-primary', 'Start een project')));
-      return;
+      return () => {};
     }
 
-    const bought = tools.filter((t) => !t.rent);
-    const rented = tools.filter((t) => t.rent);
-    const boughtTotal = bought.reduce((sum, { tool }) => sum + tool.price, 0);
-    const rentedTotal = rented.reduce((sum, { tool }) => sum + tool.rent.price, 0);
-    const total = materials.total + boughtTotal + rentedTotal;
-    const sums = [['Materiaal', materials.total, materials.lines.length], ['Gereedschap kopen', boughtTotal, bought.length], ['Huren (1 dag)', rentedTotal, rented.length]]
-      .filter(([, , count]) => count);
     const inCart = new Set(tools.map(({ tool }) => tool.id));
-    const owned = plan ? ownedTools(plan.project) : new Set();
     const tips = plan ? toolsFor(plan.project, plan.level || 'Beginner').filter((t) => !inCart.has(t.id) && !owned.has(t.id)) : [];
-
-    const status = el('p', { className: 'cart-order-status', role: 'status' });
-    const order = el('button', { type: 'button', className: 'cart-order btn-primary' }, 'Bestelling afronden');
-    order.addEventListener('click', () => {
-      status.textContent = `Je bestelling van ${euro(total)} staat klaar om af te halen${store ? ` in HUBO ${store.name}` : ' in de winkel'}. Dit is een demo: er wordt niets echt besteld of betaald.`;
+    const tipCards = tips.map(tipCard);
+    const more = el('button', { type: 'button', className: 'cart-more btn-secondary' }, `Toon meer (${tips.length - FIRST_TIPS})`);
+    const showTips = () => tipCards.forEach((card, i) => { card.hidden = !moreTips && i >= FIRST_TIPS; });
+    showTips();
+    more.addEventListener('click', () => {
+      moreTips = true;
+      showTips();
+      tipCards[FIRST_TIPS].querySelector('button').focus({ preventScroll: true });
+      more.remove();
     });
+
+    const views = {
+      materials: materials.map((m) => materialLine(m, plan.project)),
+      bought: bought.map(toolLine),
+      rented: rented.map(toolLine),
+    };
+    const nodes = (list) => list.map(({ node }) => node);
+    let total = 0;
+    const status = el('p', { className: 'cart-order-status', role: 'status' });
+    const barStatus = el('p', { className: 'cart-bar-status', role: 'status' });
+    const orders = [];
+    for (const className of ['cart-order', 'cart-bar-order']) orders.push(orderButton(className, orders, [status, barStatus], () => total, store));
+    const totalText = el('strong');
+    const barTotal = el('strong');
+    const sums = [['Materiaal', 'materials'], ['Gereedschap kopen', 'bought'], ['Huren (1 dag)', 'rented']]
+      .filter(([, key]) => views[key].length)
+      .map(([name, key]) => ({ key, name, amount: el('span') }));
 
     main.replaceChildren(
       heading,
       el('div', { className: 'cart-layout' },
         el('section', { className: 'cart-items' },
           el('h2', {}, 'Dit ga je kopen'),
-          ...group('materials', 'Materiaal voor je klus', materials.lines.map((m) => line(productPhoto(document, m.id), m.name, `${m.quantity}× · gang ${m.aisle}, ${m.shelf}`, euro(m.lineTotal)))),
-          ...group('buy', 'Gereedschap dat je koopt', bought.map(toolLine), 'Dit koop je extra en neem je mee naar huis.'),
-          ...group('rent', 'Gereedschap dat je huurt', rented.map(toolLine), 'Na gebruik terugbrengen aan de balie. De prijs is voor één dag.')),
+          ...group('materials', 'Materiaal voor je klus', nodes(views.materials)),
+          ...group('buy', 'Gereedschap dat je koopt', nodes(views.bought), 'Dit koop je extra en neem je mee naar huis.'),
+          ...group('rent', 'Gereedschap dat je huurt', nodes(views.rented), 'Na gebruik terugbrengen aan de balie. De prijs is voor één dag.')),
         el('aside', { className: 'cart-summary' },
           el('h2', {}, 'Overzicht'),
           el('p', { className: 'cart-store' }, store ? `Afhalen in HUBO ${store.name}. ` : '', link('winkel.html', 'cart-change', 'Andere winkel kiezen')),
-          el('ul', { className: 'cart-sums' }, ...sums.map(([name, amount]) => el('li', { className: 'cart-sum' }, el('span', {}, `${name} `), el('span', {}, euro(amount))))),
-          el('p', { className: 'cart-total' }, el('span', {}, 'Totaal '), el('strong', {}, euro(total))),
-          order,
+          el('ul', { className: 'cart-sums' }, ...sums.map(({ name, amount }) => el('li', { className: 'cart-sum' }, el('span', {}, `${name} `), amount))),
+          el('p', { className: 'cart-total' }, el('span', {}, 'Totaal '), totalText),
+          orders[0],
           status,
           link('klusplan.html', 'cart-back', 'Terug naar je klusplan'))),
       ...(tips.length ? [el('section', { className: 'cart-tips' },
         el('h2', {}, 'Aangeraden gereedschap'),
-        el('ul', { className: 'cart-tip-grid' }, ...tips.map(tipCard)))] : []),
-      el('p', { className: 'photo-credit' }, TOOL_PHOTO_CREDIT)
+        el('ul', { className: 'cart-tip-grid' }, ...tipCards),
+        ...(!moreTips && tips.length > FIRST_TIPS ? [more] : []))] : []),
+      el('p', { className: 'photo-credit' }, TOOL_PHOTO_CREDIT),
+      // On a phone the summary sits below the list: this bar keeps the total and the button in reach.
+      el('div', { className: 'cart-bar' },
+        barStatus,
+        el('p', { className: 'cart-bar-total' }, el('span', {}, 'Totaal '), barTotal),
+        orders[1])
     );
+
+    return (contents) => {
+      for (const [key, items] of Object.entries({ materials: contents.materials, bought: contents.bought, rented: contents.rented })) {
+        views[key].forEach((view, i) => view.update(items[i]));
+      }
+      for (const { key, amount } of sums) amount.textContent = euro(contents.totals[key]);
+      if (contents.total !== total) {
+        // An earlier confirmation was for another amount.
+        for (const order of orders) resetButton(order, ORDER);
+        status.textContent = barStatus.textContent = '';
+      }
+      total = contents.total;
+      totalText.textContent = barTotal.textContent = euro(total);
+      for (const order of orders) order.disabled = total === 0;
+    };
   }
 
   render();

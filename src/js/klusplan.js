@@ -7,12 +7,14 @@ import { attachWebglRoom } from './room-attach.js';
 import { keepOnly } from './room-lifecycle.js';
 import { START_YAW } from './room3d.js';
 import { productPhoto, toolPhoto, TOOL_PHOTO_CREDIT } from './product-photo.js';
-import { toolsFor, toolCartId, parseToolCartId } from './tools-list.js';
+import { toolsFor, toolCartId } from './tools-list.js';
 import { resolveMyStore, setMyStore, STORE_CHANGED } from './my-store.js';
 import { stockAt } from './store-stock.js';
 import { openStatus } from './store-locator.js';
-import { actionIcon } from './action-icons.js';
+import { actionIcon, swapIcon } from './action-icons.js';
 import { loadCart, saveCart } from './cart-store.js';
+import { cartContents, cartTools as toolsInCart } from './cart-contents.js';
+import { confirmButton } from './confirm-button.js';
 import { STATUS, loadProjects, totalCost, leftoverText, progressOf, progressBar } from './project-state.js';
 import { springKeyframes, SPRING_MS } from './spring.js';
 
@@ -67,13 +69,13 @@ export async function initKlusplan({ document, data, storage, search = '', store
 
   // Tools the visitor put in the cart, with the way they chose: buy or rent.
   function cartTools() {
-    return loadCart(storage).ids.map(parseToolCartId).filter(Boolean);
+    return toolsInCart(storage);
   }
 
   // The tool buttons further down show what is in the cart; refreshed when a tile is removed.
   let toolShows = [];
 
-  function toolTile({ tool, rent }, storeId) {
+  function toolTile({ tool, rent, quantity, lineTotal }, storeId) {
     const id = toolCartId(tool.id, rent);
     const remove = el('button', { type: 'button', className: 'plan-tool-remove', title: 'Verwijder' }, '×');
     remove.setAttribute('aria-label', `Verwijder ${tool.name} uit je mandje`);
@@ -91,8 +93,8 @@ export async function initKlusplan({ document, data, storage, search = '', store
       { className: `plan-tool-tile${rent ? ' is-rent' : ''}` },
       toolPhoto(document, tool.id),
       el('strong', { className: 'plan-product-name' }, tool.name),
-      el('span', { className: 'plan-tool-kind' }, rent ? 'Gereedschap: huren' : 'Gereedschap: kopen'),
-      el('strong', { className: 'plan-tool-cost' }, rent ? euroPer(tool.rent) : euro(tool.price)),
+      el('span', { className: 'plan-tool-kind' }, rent ? 'Gereedschap: huren' : `Gereedschap: kopen${quantity > 1 ? ` (${quantity}×)` : ''}`),
+      el('strong', { className: 'plan-tool-cost' }, rent ? euroPer(tool.rent) : euro(lineTotal)),
       el('span', { className: 'plan-tool-where' }, `${rent ? 'Balie' : 'Gang 7'} · voorraad ${Math.max(0, stockAt(TOOL_STOCK, tool.id, storeId))}`),
       remove
     );
@@ -105,7 +107,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
   function trayBlock() {
     const tools = cartTools();
     const storeId = myStore()?.id;
-    const sum = tools.reduce((total, { tool, rent }) => total + (rent ? tool.rent.price : tool.price), 0);
+    const sum = tools.reduce((total, { lineTotal }) => total + lineTotal, 0);
     const overview = el('a', { className: 'plan-tray-link' }, 'Naar je winkelmandje');
     trayCounter = { before: trayCounter.now, now: `${tools.length} · ${euro(sum)}` };
     overview.setAttribute('href', 'winkelmandje.html');
@@ -155,20 +157,26 @@ export async function initKlusplan({ document, data, storage, search = '', store
   }
 
   // Demo: nothing is really ordered; the button shows what would happen.
-  function orderBlock(amount) {
+  // The order is the cart: amounts the visitor changed there count here too.
+  function orderBlock(planAmount) {
+    const amount = cartContents(storage, data, loadPlan(storage)).total;
+    const changed = Math.abs(amount - planAmount) > 0.004;
     const status = el('p', { className: 'plan-order-status', role: 'status' });
-    const button = el('button', { type: 'button', className: 'plan-order btn-primary' }, 'Bestelling afronden');
+    const button = el('button', { type: 'button', className: 'plan-order btn-primary' }, 'Ik ga bestellen');
+    button.disabled = amount === 0;
     button.addEventListener('click', () => {
+      confirmButton(button, 'Besteld');
       const store = myStore();
       status.textContent = `Je bestelling van ${euro(amount)} staat klaar om af te halen${store ? ` in HUBO ${store.name}` : ' in de winkel'}. Dit is een demo: er wordt niets echt besteld of betaald.`;
     });
-    return el('div', { className: 'plan-order-block' }, button, status);
+    const note = changed ? [el('p', { className: 'plan-order-note' }, `Je paste aantallen aan in je winkelmandje. Je bestelt voor ${euro(amount)}.`)] : [];
+    return el('div', { className: 'plan-order-block' }, ...note, button, status);
   }
 
   function materialsSection(lines, total) {
     const storeId = myStore()?.id;
     const tools = cartTools();
-    const toolsTotal = tools.reduce((sum, { tool, rent }) => sum + (rent ? tool.rent.price : tool.price), 0);
+    const toolsTotal = tools.reduce((sum, { lineTotal }) => sum + lineTotal, 0);
     return el(
       'section',
       { className: 'plan-section plan-materials-section' },
@@ -210,7 +218,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
     const iconButton = (className, icon, title) => {
       const b = el('button', { type: 'button', className: `tool-action ${className}`, title });
       b.setAttribute('aria-label', title);
-      b.append(actionIcon(document, icon));
+      b.append(icon === 'cart' ? swapIcon(document, 'cart', 'check') : actionIcon(document, icon));
       return b;
     };
     const have = iconButton('tool-have', 'cross', 'Heb ik al');
@@ -246,6 +254,8 @@ export async function initKlusplan({ document, data, storage, search = '', store
         const added = ids.includes(id);
         const from = added ? button.closest('li').getBoundingClientRect() : null;
         document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
+        // One pulse says: it is in.
+        button.classList.toggle('is-confirmed', added);
         if (added) flyTo(from, id);
       });
       shows.push(show);
