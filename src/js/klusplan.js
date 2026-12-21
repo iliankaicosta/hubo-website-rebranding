@@ -6,7 +6,7 @@ import { createRoomPanel } from './panel.js';
 import { attachWebglRoom } from './room-attach.js';
 import { keepOnly } from './room-lifecycle.js';
 import { START_YAW } from './room3d.js';
-import { productPhoto, toolPhoto } from './product-photo.js';
+import { productPhoto, toolPhoto, TOOL_PHOTO_CREDIT } from './product-photo.js';
 import { toolsFor, toolCartId, parseToolCartId } from './tools-list.js';
 import { resolveMyStore, setMyStore, STORE_CHANGED } from './my-store.js';
 import { stockAt } from './store-stock.js';
@@ -289,6 +289,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       ...group(tools.filter((t) => t.rentable), 'Huren of lenen', 'huren'),
       ...group(buy.filter((t) => t.priority === 'essentieel'), 'Essentieel'),
       ...group(buy.filter((t) => t.priority === 'nice'), 'Nice to have'),
+      el('p', { className: 'photo-credit' }, TOOL_PHOTO_CREDIT),
       trayBlock()
     );
   }

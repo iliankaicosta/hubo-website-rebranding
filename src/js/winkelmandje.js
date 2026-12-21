@@ -4,7 +4,7 @@ import { loadPlan } from './plan-store.js';
 import { loadCart, saveCart } from './cart-store.js';
 import { getStoredProfileId } from './profile.js';
 import { toolsFor, toolCartId, parseToolCartId } from './tools-list.js';
-import { productPhoto, toolPhoto } from './product-photo.js';
+import { productPhoto, toolPhoto, TOOL_PHOTO_CREDIT } from './product-photo.js';
 import { resolveMyStore, STORE_CHANGED } from './my-store.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
@@ -131,7 +131,8 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
           link('klusplan.html', 'cart-back', 'Terug naar je klusplan'))),
       ...(tips.length ? [el('section', { className: 'cart-tips' },
         el('h2', {}, 'Aangeraden gereedschap'),
-        el('ul', { className: 'cart-tip-grid' }, ...tips.map(tipCard)))] : [])
+        el('ul', { className: 'cart-tip-grid' }, ...tips.map(tipCard)))] : []),
+      el('p', { className: 'photo-credit' }, TOOL_PHOTO_CREDIT)
     );
   }
 

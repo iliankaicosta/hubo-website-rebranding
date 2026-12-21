@@ -1644,6 +1644,14 @@ body.has-dialog { overflow: hidden; }
   .tool-item > .tool-photo { width: 88px; height: 88px; }
   .tool-item > .tool-actions { grid-column: 3; grid-row: 1; }
 }
+/* Phone: one swipeable row, so the tray leaves room for the tools themselves. */
+@media (max-width: 40em) {
+  .plan-cart-tools { padding: 8px; }
+  .plan-tray-head h3 { font-size: 1rem; }
+  .plan-tool-tiles { flex-wrap: nowrap; overflow-x: auto; }
+  .plan-tool-tile { flex: none; width: 15rem; }
+  .plan-tool-tile .plan-tool-kind, .plan-tool-tile:not(.is-rent) .plan-tool-where { display: none; }
+}
 /* Cart page: materials, tools to buy and tools to rent apart. */
 .cart-group + .cart-group { margin-top: 24px; }
 .cart-group h3 { margin: 0; color: var(--color-blue); }
