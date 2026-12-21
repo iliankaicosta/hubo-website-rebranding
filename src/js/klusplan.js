@@ -294,7 +294,6 @@ export async function initKlusplan({ document, data, storage, search = '', store
       toolPhoto(document, t.id),
       el('div', { className: 'tool-text' },
         el('strong', { className: 'tool-name' }, t.name),
-        ...(t.big ? [el('span', { className: 'tool-badge' }, 'Groot gereedschap: huren of lenen')] : []),
         el('p', { className: 'tool-why' }, t.why),
         el('p', { className: 'tool-price' }, t.big ? `Kopen ${euro(t.price)} · Huren ${euroPer(t.rent)}` : euro(t.price))),
       el('div', { className: 'tool-actions' }, ...(rentButton ? [rentButton] : []), cartButton, have),
@@ -342,7 +341,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
         el('strong', { className: 'plan-status-value' }, label), ' ',
         progressBar(document, 'project-bar', 'Voortgang van deze klus', progress),
         el('span', {}, `${progress}%`), ' ',
-        el('a', { href: 'mijn-projecten.html' }, 'Bekijk in Mijn projecten')),
+        el('a', { href: 'mijn-projecten.html' }, 'Mijn projecten')),
       ...(item.status === 'vastgelopen'
         ? [el('p', { className: 'plan-stuck-reason' }, item.stuckReason), el('a', { href: 'winkel.html', className: 'project-help' }, 'Vraag hulp van een expert')]
         : [])

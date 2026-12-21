@@ -34,7 +34,7 @@ describe('B2: your plan and price come first', () => {
   it('the status is one line: state, progress and a link to the rest on Mijn projecten', async () => {
     const w = await open(example);
     const line = $(w, '.plan-status .plan-status-line');
-    expect(flat(line.textContent)).toBe('Vastgelopen 45% Bekijk in Mijn projecten');
+    expect(flat(line.textContent)).toBe('Vastgelopen 45% Mijn projecten');
     expect(line.querySelector('a').getAttribute('href')).toBe('mijn-projecten.html');
     expect($(w, '.plan-status').getAttribute('aria-label')).toBe('Status van deze klus');
     expect(text(w, '.plan-status')).not.toMatch(/Totale kost|Overschot/);

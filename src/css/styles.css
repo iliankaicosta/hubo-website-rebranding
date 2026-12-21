@@ -50,6 +50,10 @@
   --color-room-pot: #f7f3ec;
   --color-room-plant: #6f8f6a;
 
+  /* One card style for the whole site: a white surface on a light page, without a border. */
+  --card-bg: var(--color-white);
+  --card-radius: 14px;
+
   /* Layers that float over the page: solid here, see-through below where the browser and the visitor allow it. */
   --layer-bg: var(--color-white);
   --layer-blur: none;
@@ -588,7 +592,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .plan-materials th, .plan-materials td { padding: 12px 4px; text-align: left; vertical-align: top; overflow-wrap: break-word; hyphens: auto; border-bottom: 1px solid var(--color-blue-20); }
 .plan-materials th:first-child, .plan-materials td:first-child { padding-left: 0; }
 .plan-materials th:last-child, .plan-materials td:last-child { padding-right: 0; text-align: right; white-space: nowrap; }
-.plan-materials thead th { padding-block: 0 8px; color: var(--color-blue); font-size: 0.875rem; vertical-align: bottom; }
+.plan-materials thead th { padding-block: 0 8px; hyphens: none; overflow-wrap: normal; color: var(--color-blue); font-size: 0.875rem; vertical-align: bottom; }
 .plan-product { display: flex; align-items: center; gap: 12px; }
 .plan-product-name { font-weight: 700; }
 .plan-stock { display: block; font-size: 0.875rem; }
@@ -624,7 +628,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .plan-steps details > p, .plan-steps details > ol { margin: 12px; }
 .plan-steps details > ol li { margin-bottom: 8px; }
 .plan-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.plan-card { padding: 16px; border: 2px solid var(--color-blue); border-radius: 4px; }
+
 .plan-card h3 { margin: 8px 0; color: var(--color-blue); }
 .plan-card img { display: block; width: 96px; height: 96px; border-radius: 50%; background: var(--color-blue-10); }
 .plan-store h3 { margin: 0 0 8px; color: var(--color-blue); }
@@ -638,9 +642,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .projects-section { box-sizing: border-box; max-width: 72em; padding: 8px 16px 16px; }
 .projects-section h2 { margin: 8px 0 12px; color: var(--color-blue); }
 .projects-section p { margin: 0 0 12px; }
-.projects-done { background: var(--color-blue-10); border-radius: 4px; }
+
 .projects-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.project-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; overflow-wrap: anywhere; }
+.project-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 12px; overflow-wrap: anywhere; }
 .project-photo-wrap { position: relative; width: 100%; }
 .project-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
 .project-card h3 { margin: 0; color: var(--color-blue); }
@@ -826,7 +830,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .winkel-section { box-sizing: border-box; max-width: 72em; padding: 8px 16px 24px; }
 .winkel-section h2 { margin: 8px 0 12px; color: var(--color-blue); }
 .winkel-section p { margin: 0 0 12px; }
-.winkel-advisors { background: var(--color-blue-10); border-radius: 4px; }
+
 .locator-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .locator-columns > * { min-width: 0; }
 #store-map-leaflet { height: 320px; border-radius: 14px; border: 1px solid var(--color-blue-20); z-index: 0; }
@@ -857,12 +861,11 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .map-legend .legend-mark.partner-marker { position: relative; }
 .winkel-store fieldset, .appointment fieldset { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
 .winkel-store legend, .appointment legend { margin-bottom: 8px; padding: 0; font-weight: 700; }
-.store-card { padding: 16px; border: 2px solid var(--color-blue); border-radius: 4px; }
+.store-card { padding: 16px; }
 .store-card h3 { margin: 0 0 8px; color: var(--color-blue); }
 .store-card p { margin: 4px 0 0; }
 .advisor-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.advisor-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; overflow-wrap: anywhere; }
-.advisor-card.is-recommended { border-width: 4px; }
+.advisor-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 12px; overflow-wrap: anywhere; }
 .advisor-card img { display: block; width: 96px; height: 96px; border-radius: 50%; background: var(--color-blue-10); }
 .advisor-card h3 { margin: 0; color: var(--color-blue); }
 .winkel-section .advisor-card p { margin: 0; }
@@ -870,7 +873,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .advisor-card .btn-secondary { margin-top: auto; font-size: 1.25rem; cursor: pointer; }
 .winkel-section .specialists { margin-top: 32px; }
 .specialists h3 { margin: 0 0 8px; color: var(--color-blue); }
-.specialist-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 24px; align-items: end; margin-bottom: 12px; padding: 12px 16px; background: var(--color-paper); border: 1px solid var(--color-blue-20); border-radius: 12px; }
+.specialist-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 24px; align-items: end; margin-bottom: 12px; }
 .specialist-field.specialist-chosen { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 44px; }
 .specialist-change { box-sizing: border-box; min-height: 44px; padding: 6px 16px; font-size: 1rem; cursor: pointer; }
 .specialist-store { font-weight: 700; color: var(--color-blue); }
@@ -885,7 +888,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .select-wrap::after { content: ''; position: absolute; top: 50%; right: 16px; width: 14px; height: 14px; margin-top: -7px; background: var(--color-blue); pointer-events: none; -webkit-mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNCAxNCI+PHBhdGggZD0iTTIgNC41bDUgNSA1LTUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+") center / contain no-repeat; mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNCAxNCI+PHBhdGggZD0iTTIgNC41bDUgNSA1LTUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+") center / contain no-repeat; }
 .specialist-field select, .select-wrap select { box-sizing: border-box; appearance: none; -webkit-appearance: none; width: 100%; height: 44px; min-height: 44px; padding: 6px 2.75rem 6px 12px; font: inherit; cursor: pointer; color: var(--color-text); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 8px; }
 .specialist-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.specialist-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; overflow-wrap: anywhere; }
+.specialist-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 12px; overflow-wrap: anywhere; }
 .specialist-card h3 { margin: 4px 0 0; font-size: 1.125rem; }
 .specialist-open { padding: 0; font: inherit; color: var(--color-blue); text-align: left; background: none; border: 0; cursor: pointer; }
 .specialist-open::after { content: ''; position: absolute; inset: 0; }
@@ -895,14 +898,14 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .specialist-open[aria-expanded="true"] { text-decoration: underline; text-decoration-thickness: 2px; }
 .specialist-card:has([aria-expanded="true"]) { background: var(--color-blue-10); }
 .specialist-more { margin-top: 4px; font-size: 0.875rem; font-weight: 700; color: var(--color-blue); }
-.specialist-stores-panel { margin-bottom: 16px; padding: 16px; background: var(--color-paper); border: 2px solid var(--color-blue); border-radius: 12px; }
+.specialist-stores-panel { margin-bottom: 16px; padding: 16px; }
 .specialist-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .specialist-panel-head h4 { margin: 0; color: var(--color-blue); font-size: 1.125rem; }
 .specialist-panel-head h4:focus { outline: none; }
 .specialist-panel-close { flex: none; width: 44px; height: 44px; padding: 0; font-size: 1.5rem; line-height: 1; color: var(--color-blue); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 50%; cursor: pointer; }
 @media (hover: hover) { .specialist-panel-close:hover { color: var(--color-accent); border-color: var(--color-accent); } }
 .specialist-stores-panel { display: grid; gap: 12px; }
-.specialist-store-option { display: grid; align-content: start; justify-items: start; gap: 6px; padding: 12px 16px; background: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: 8px; }
+.specialist-store-option { display: grid; align-content: start; justify-items: start; gap: 6px; }
 .specialist-store-name { color: var(--color-blue); font-size: 1.0625rem; }
 .specialist-store-hours { font-size: 0.9375rem; }
 .specialist-store-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 6px; }
@@ -944,7 +947,7 @@ body.has-appointment { overflow: hidden; }
 .product-filters button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .product-status { margin: 16px 0 12px; }
 .product-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.product-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; overflow-wrap: anywhere; }
+.product-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; overflow-wrap: anywhere; }
 .product-card[hidden] { display: none; }
 .product-card h2 { margin: 0; font-size: 1.25rem; color: var(--color-blue); }
 .product-card p { margin: 0; }
@@ -991,7 +994,7 @@ body.has-appointment { overflow: hidden; }
 /* Inspiratie en uitleg (US-02.2): one card per example job, with the finished 3D room as a still image. */
 .inspire-content { box-sizing: border-box; max-width: 64em; padding: 8px 16px 24px; }
 .inspire-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; margin: 0; padding: 0; list-style: none; }
-.inspire-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; overflow-wrap: anywhere; }
+.inspire-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 12px; overflow-wrap: anywhere; }
 .inspire-card h2 { margin: 0; font-size: 1.25rem; color: var(--color-blue); }
 .inspire-card p { margin: 0; }
 .inspire-meta { color: var(--color-blue); font-weight: 700; }
@@ -1168,8 +1171,8 @@ body.has-appointment { overflow: hidden; }
 @media (min-width: 64em) {
   .hero-grid { grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); }
 }
-.home-app .search { background: var(--color-white); padding-top: 10px; padding-bottom: 0; }
-.home-app .search input { min-height: 50px; padding: 0 18px; background: var(--color-paper); border-radius: 8px 0 0 8px; }
+.home-app .search { background: none; padding-top: 10px; padding-bottom: 0; }
+.home-app .search input { min-height: 50px; padding: 0 18px; background: var(--color-white); border-radius: 8px 0 0 8px; }
 .home-app .search button { min-height: 50px; border-radius: 0 8px 8px 0; }
 .home-app .search input:focus-visible { outline: 2px solid var(--color-blue); outline-offset: -2px; }
 .home-app .hero { padding: 12px; }
@@ -1221,7 +1224,7 @@ body.has-appointment { overflow: hidden; }
 .home-app .job-arrow { display: grid; place-items: center; width: 48px; height: 48px; flex: none; color: var(--color-blue); background: var(--color-white); border-radius: 6px; transition: transform .35s cubic-bezier(.16, 1, .3, 1); }
 @media (hover: hover) { .home-app .home-jobs-grid a:hover .job-arrow { transform: translateX(6px); } }
 .home-app .home-projects-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }
-.home-app .home-project { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--color-blue-10); border-radius: 14px; }
+.home-app .home-project { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
 .home-app .home-project img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 .home-app .home-project-body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 20px 22px 24px; }
 .home-app .home-project-meta { margin: 0; font-size: 0.9375rem; font-weight: 700; }
@@ -1267,10 +1270,10 @@ body.has-appointment { overflow: hidden; }
 .plan-app .plan-overview > * { min-width: 0; }
 .plan-app .plan-visual { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .plan-app .plan-angles { order: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-content: start; }
-.plan-app .plan-angles button { box-sizing: border-box; min-width: 0; min-height: 48px; padding: 8px 2px; font: inherit; font-size: 0.8125rem; color: var(--color-blue); background: var(--color-paper); border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
+.plan-app .plan-angles button { box-sizing: border-box; min-width: 0; min-height: 48px; padding: 8px 2px; font: inherit; font-size: 0.8125rem; color: var(--color-blue); background: var(--color-white); border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
 @media (hover: hover) { .plan-app .plan-angles button:hover { background: var(--color-blue-10); } }
 .plan-app .plan-angles button[aria-pressed="true"] { border-color: var(--color-blue); font-weight: 700; }
-.plan-app .plan-visual .room-panel { position: relative; order: 0; box-sizing: border-box; width: 100%; aspect-ratio: 1; max-height: 74svh; margin: 0; padding: 0; overflow: hidden; background: var(--color-paper); border: 0; border-radius: 16px; }
+.plan-app .plan-visual .room-panel { position: relative; order: 0; box-sizing: border-box; width: 100%; aspect-ratio: 1; max-height: 74svh; margin: 0; padding: 0; overflow: hidden; background: var(--color-white); border: 0; border-radius: 16px; }
 .plan-app .plan-visual .room-stage { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; aspect-ratio: auto; background: none; border-radius: 0; }
 .plan-app .plan-visual .room-caption { display: none; }
 .plan-app .plan-visual .room-panel[data-top] .room-world { transform: rotateX(-90deg); }
@@ -1288,11 +1291,10 @@ body.has-appointment { overflow: hidden; }
 .plan-app .plan-side .planner-advisor { flex-direction: row; align-items: center; margin-top: 16px; }
 .plan-app .plan-side .planner-advisor img { align-self: center; width: 80px; height: 80px; border-radius: 10px; }
 .plan-app .plan-side .advisor-bubble::before { left: -8px; top: 50%; margin: -8px 0 0; border: 8px solid transparent; border-left: 0; border-right-color: var(--color-blue-10); }
-.plan-app .plan-section { box-sizing: border-box; max-width: none; margin-top: 16px; padding: 20px 16px; border: 1px solid var(--color-blue-20); border-radius: 14px; }
+.plan-app .plan-section { box-sizing: border-box; max-width: none; margin-top: 16px; padding: 20px 16px; }
 .plan-app .plan-section h2 { margin-top: 0; font-size: 1.75rem; line-height: 1.08; letter-spacing: -0.02em; }
 .plan-app :is(.plan-step, .plan-steps-short) { overflow: hidden; border: 0; border-radius: 10px; }
 .plan-app .plan-steps summary { background: var(--color-paper); }
-.plan-app .plan-card { border: 1px solid var(--color-blue-20); border-radius: 14px; }
 .plan-app .plan-card img { border-radius: 10px; }
 .plan-app .plan-qr { border-radius: 8px; }
 @media (min-width: 48em) {
@@ -1307,6 +1309,10 @@ body.has-appointment { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .home-app *, .plan-app * { transition: none !important; }
 }
+
+/* Cards (round 2, C2): the look is only written down here; each card adds its own layout. */
+:is(.plan-section, .project-card, .inspire-card, .product-card, .store-card, .advisor-card, .specialist-card, .specialist-stores-panel, .klusser-note, .home-project) { background: var(--card-bg); border: 0; border-radius: var(--card-radius); }
+.has-cards { background: var(--color-paper); }
 
 /* One design for the whole site (US-02.7). Everything is scoped to body.site-app; the klusplanner keeps its own design. */
 .site-app .site-header { border-bottom: 1px solid var(--color-blue-10); }
@@ -1330,19 +1336,17 @@ body.has-appointment { overflow: hidden; }
 /* Mijn projecten */
 .site-app .projects-section { max-width: none; padding: 12px 0 20px; }
 .site-app .projects-section h2, .site-app .winkel-section h2 { font-size: clamp(1.5rem, 2.6vw, 2.25rem); line-height: 1.08; letter-spacing: -0.02em; }
-.site-app .projects-done { margin-top: 16px; padding: 20px 16px; background: var(--color-paper); border-radius: 16px; }
-.site-app .project-card { padding: 16px; border: 1px solid var(--color-blue-20); border-radius: 14px; }
-.site-app .projects-done .project-card { border: 0; }
+.site-app .project-card { padding: 16px; }
 .site-app .project-card img { border-radius: 10px; }
 .site-app .project-status { border: 0; border-radius: 8px; }
 .site-app .project-bar, .site-app .project-bar span { border-radius: 999px; }
-.site-app .project-new { background: var(--color-paper); border: 0; border-radius: 14px; transition: background-color .2s; }
-@media (hover: hover) { .site-app .project-new:hover { background: var(--color-blue-10); } }
+.site-app .project-new { background: var(--color-blue-10); border: 0; border-radius: 14px; transition: background-color .2s; }
+@media (hover: hover) { .site-app .project-new:hover { background: var(--color-blue-20); } }
 
 /* Inspiratie */
 .site-app .inspire-content { max-width: none; padding: 0; }
 .site-app .inspire-grid { gap: 20px; }
-.site-app .inspire-card { padding: 16px; border: 1px solid var(--color-blue-20); border-radius: 14px; }
+.site-app .inspire-card { padding: 16px; }
 .site-app .inspire-image .room-stage { border-radius: 10px; }
 .site-app .inspire-steps { overflow: hidden; border: 0; border-radius: 10px; }
 .site-app .inspire-steps summary { background: var(--color-paper); }
@@ -1353,17 +1357,13 @@ body.has-appointment { overflow: hidden; }
 .site-app .product-filters button { border: 1px solid var(--color-blue); border-radius: 8px; transition: background-color .2s, border-color .2s, color .2s, scale .1s ease-out; }
 @media (hover: hover) { .site-app .product-filters button:hover { border-color: var(--color-blue); } }
 .site-app .product-filters button[aria-pressed="true"] { border-color: var(--color-blue); }
-.site-app .product-card { padding: 20px 16px; background: var(--color-paper); border: 0; border-radius: 14px; }
+.site-app .product-card { padding: 20px 16px; }
 
 /* Winkels en advies */
 .site-app .winkel-section { max-width: none; padding: 12px 0 28px; }
-.site-app .store-card { background: var(--color-paper); border: 0; border-radius: 14px; }
-.site-app .winkel-advisors { margin-bottom: 16px; padding: 20px 16px; background: var(--color-paper); border-radius: 16px; }
-.site-app .advisor-card { padding: 16px; border: 0; border-radius: 14px; }
-.site-app .advisor-card.is-recommended { background: var(--color-blue-10); }
+.site-app .advisor-card { padding: 16px; }
 .site-app .advisor-card img { border-radius: 14px; background: var(--color-blue-10); }
-.site-app .advisor-card.is-recommended img { background: var(--color-white); }
-.site-app .winkel-section .advisor-card .advisor-badge { background: var(--color-white); border: 0; border-radius: 8px; }
+.site-app .winkel-section .advisor-card .advisor-badge { background: var(--color-blue-10); border: 0; border-radius: 8px; }
 .site-app .pro-list { border-top: 1px solid var(--color-blue-20); }
 .site-app .appointment { border-radius: 16px; }
 
@@ -1400,7 +1400,6 @@ body.has-appointment { overflow: hidden; }
 .site-app.plan-app main { max-width: 72rem; padding-bottom: 64px; }
 
 @media (min-width: 48em) {
-  .site-app .projects-done, .site-app .winkel-advisors { padding: 28px 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-app * { transition: none !important; }
@@ -1560,7 +1559,7 @@ body.has-dialog { overflow: hidden; }
 .plan-status { margin: 0 0 12px; }
 .plan-status-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin: 0; font-variant-numeric: tabular-nums; }
 .plan-status-line a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-blue); }
-.plan-status .project-bar { width: 96px; margin: 0; }
+.plan-status .project-bar { width: 64px; margin: 0; }
 .plan-status-value { color: var(--color-blue); }
 .plan-status[data-status="vastgelopen"] .project-bar span { background: var(--color-red); }
 .plan-status .plan-stuck-reason { margin: 4px 0 8px; padding: 8px 12px; border-left: 4px solid var(--color-red); background: var(--color-paper); }
@@ -1576,13 +1575,12 @@ body.has-dialog { overflow: hidden; }
 
 /* Mijn klusplan: tools and work material (US-03.23) */
 .plan-tools h3 { margin: 16px 0 8px; color: var(--color-blue); }
-.tool-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.tool-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 12px; padding: 12px 16px; background: var(--color-paper); border: 1px solid var(--color-blue-20); border-left: 6px solid var(--color-blue-20); border-radius: 8px; }
-.tool-item.is-big { border-left-color: var(--color-red); }
+.tool-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.tool-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 12px; padding: 16px 0; }
+.tool-item + .tool-item { border-top: 1px solid var(--color-blue-20); }
 .tool-name { color: var(--color-blue); font-size: 1.0625rem; }
-.tool-badge { display: inline-block; margin-left: 8px; padding: 2px 10px; font-size: 0.8125rem; font-weight: 700; color: var(--color-white); background: var(--color-blue); border-radius: 999px; }
 .tool-why { margin: 4px 0 0; }
-.tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .tool-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; min-height: 44px; padding: 0 14px; font: inherit; font-weight: 700; color: var(--color-blue); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 8px; cursor: pointer; }
 .tool-action[aria-pressed="true"] { color: var(--color-white); background: var(--color-blue); }
 .tool-action:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -1590,7 +1588,7 @@ body.has-dialog { overflow: hidden; }
 .tool-have svg { display: none; width: 20px; height: 20px; }
 .tool-have[aria-pressed="true"] { font-weight: 700; text-decoration: none; }
 .tool-have[aria-pressed="true"] svg { display: block; }
-.tool-buttons { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 0 20px; }
+.tool-buttons { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0 20px; }
 .tool-buttons a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-blue); text-underline-offset: 3px; }
 
 /* Footer: my store (US-04.6) */
@@ -1631,13 +1629,12 @@ body.has-dialog { overflow: hidden; }
 .plan-tray { position: sticky; bottom: 0; z-index: 5; padding-bottom: env(safe-area-inset-bottom); }
 .plan-tray-count { display: inline-block; font-variant-numeric: tabular-nums; }
 .plan-tray.is-empty { display: none; }
-.plan-cart-tools { margin-top: 16px; padding: 12px; background: var(--layer-bg); backdrop-filter: var(--layer-blur); border: 2px solid var(--color-blue); border-radius: 14px; box-shadow: var(--layer-edge), 0 -4px 16px color-mix(in srgb, var(--color-black) 14%, transparent); }
+.plan-cart-tools { margin-top: 16px; padding: 12px; background: var(--layer-bg); backdrop-filter: var(--layer-blur); border-radius: 14px; box-shadow: var(--layer-edge), 0 -4px 16px color-mix(in srgb, var(--color-black) 14%, transparent); }
 .plan-tray-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 8px; color: var(--color-blue); }
 .plan-tray-head h3 { margin: 0; color: var(--color-blue); }
 .plan-tray-link { margin-left: auto; }
 .plan-tool-tiles { display: flex; flex-wrap: wrap; gap: 8px; max-height: 30vh; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
-.plan-tool-tile { box-sizing: border-box; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; column-gap: 10px; align-content: start; width: 17rem; max-width: 100%; padding: 8px; background: var(--color-paper); border: 1px solid var(--color-blue-20); border-radius: 10px; font-size: 0.875rem; }
-.plan-tool-tile.is-rent { border: 2px solid var(--color-accent); }
+.plan-tool-tile { box-sizing: border-box; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; column-gap: 10px; align-content: start; width: 17rem; max-width: 100%; padding: 8px; background: var(--color-paper); border-radius: 10px; font-size: 0.875rem; }
 .plan-tool-tile .tool-photo { grid-column: 1; grid-row: 1 / span 4; width: 56px; height: 56px; }
 .plan-tool-tile > :not(.tool-photo, .plan-tool-remove) { grid-column: 2; }
 .plan-tool-remove { grid-column: 3; grid-row: 1 / span 2; align-self: start; width: 44px; height: 44px; padding: 0; background: none; border: 0; color: var(--color-blue); font-size: 1.5rem; cursor: pointer; }
@@ -1650,7 +1647,7 @@ body.has-dialog { overflow: hidden; }
 @media (min-width: 40em) {
   .tool-item { grid-template-columns: 88px minmax(0, 1fr) auto; }
   .tool-item > .tool-photo { width: 88px; height: 88px; }
-  .tool-item > .tool-actions { grid-column: 3; grid-row: 1; flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+  .tool-item > .tool-actions { grid-column: 3; grid-row: 1 / span 2; flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
   .tool-item .tool-have { justify-content: center; }
 }
 /* Phone: one swipeable row, so the tray leaves room for the tools themselves. */
@@ -1690,7 +1687,7 @@ body.has-dialog { overflow: hidden; }
 }
 .winkel-pros .pro-site { display: inline-flex; align-items: center; min-height: 44px; }
 main[data-page="klusser"] { box-sizing: border-box; max-width: 48rem; margin: 0 auto; padding: 16px; }
-.klusser-note { padding: 12px 16px; background: var(--color-paper); border: 2px solid var(--color-blue); border-radius: 10px; }
+.klusser-note { padding: 12px 16px; }
 /* Page Winkelmandje and its button in the cart panel (feedback 21 dec). */
 .store-cart-link { display: block; margin: 8px 0; text-align: center; }
 main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margin: 0 auto; padding: 16px; }
