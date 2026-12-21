@@ -27,7 +27,7 @@ function nextDays() {
 // One profile listener per document, also when the page is started again.
 const listeners = new WeakMap();
 
-export async function initWinkelPage({ document, data, storage, stores = [], partners = [], specialists = [], L }) {
+export async function initWinkelPage({ document, data, storage, stores = [], partners = [], specialists = [], L, search = '' }) {
   const main = document.getElementById('inhoud');
   const root = main.querySelector('.winkel-content');
 
@@ -303,6 +303,11 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
     })
     : null;
 
+  // From the search bar: "?winkel=aalst" opens that store once, "?zoek=aalst" fills in the search field.
+  const params = new URLSearchParams(search);
+  let linked = stores.find((store) => store.id === params.get('winkel'))?.id ?? null;
+  if (params.get('zoek')) locator?.searchFor(params.get('zoek'));
+
   function render() {
     const id = findProfile(data, getStoredProfileId(storage))?.advisorId;
     const advisors = [...data.advisors].sort((a, b) => (b.id === id) - (a.id === id));
@@ -318,15 +323,16 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
       professionals()
     );
     if (locator) {
-      const first = resolveMyStore(storage, data, stores)?.id ?? data.stores[0].id;
+      const first = linked ?? resolveMyStore(storage, data, stores)?.id ?? data.stores[0].id;
       locator.setMine(getMyStore(storage));
       view.storeId = first;
       view.update?.();
       // A map that cannot start must not take the rest of the page with it.
       try {
         locator.start();
-        locator.select(first);
+        locator.select(first, { scroll: Boolean(linked) });
         locator.refresh();
+        linked = null;
       } catch { /* the list of stores still works */ }
     }
   }
@@ -354,7 +360,7 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
     return response.json();
   });
   Promise.all([load('data/mockdata.json'), load('data/stores.json'), load('data/partners.json').catch(() => []), load('data/specialists.json').catch(() => [])])
-    .then(([data, stores, partners, specialists]) => initWinkelPage({ document, data, storage, stores, partners, specialists, L: window.L }))
+    .then(([data, stores, partners, specialists]) => initWinkelPage({ document, data, storage, stores, partners, specialists, L: window.L, search: window.location.search }))
     .catch(() => {
       document.getElementById('inhoud').append(
         Object.assign(document.createElement('p'), { role: 'status', textContent: 'De winkels en adviseurs kunnen nu niet laden. Probeer het later opnieuw.' })

@@ -736,6 +736,21 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .search button { display: grid; place-items: center; place-content: center; width: 52px; padding: 0; font-size: 0; border-radius: 0 6px 6px 0; }
 .search button::before { content: ""; width: 24px; height: 24px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat; }
 .search-status:not(:empty) { padding-top: 8px; font-size: 0.875rem; }
+/* The results lie over the page, so nothing below the search bar moves. */
+.search { position: relative; z-index: 6; }
+.search-results { position: absolute; top: 100%; left: max(12px, calc((100% - 40rem) / 2)); right: max(12px, calc((100% - 40rem) / 2)); box-sizing: border-box; max-height: min(32rem, 60dvh); margin-top: 8px; padding: 8px; overflow-y: auto; overscroll-behavior: contain; background: var(--color-white); border-radius: 14px; box-shadow: 0 12px 32px color-mix(in srgb, var(--color-blue) 22%, transparent); }
+.search-results[hidden] { display: none; }
+.search-results section + section { margin-top: 8px; }
+.search-results h2 { margin: 0; padding: 8px 8px 4px; color: var(--color-blue); font-size: 0.875rem; }
+.search-results ul { margin: 0; padding: 0; list-style: none; }
+.search-result { display: flex; align-items: center; gap: 12px; min-height: 56px; box-sizing: border-box; padding: 6px 8px; color: var(--color-text); text-decoration: none; border-radius: 10px; }
+.search-result .product-photo { flex: none; width: 56px; height: 44px; object-fit: contain; border-radius: 6px; }
+.search-result-text { display: flex; flex-direction: column; min-width: 0; font-size: 0.875rem; }
+.search-result-text strong { color: var(--color-blue); font-size: 1rem; }
+.search-more { display: flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--color-blue); font-weight: 700; }
+.search-results a:focus-visible { outline: 2px solid var(--color-blue); outline-offset: -2px; }
+@media (hover: hover) { .search-result:hover { background: var(--color-blue-10); } }
+.product-card.is-found { outline: 2px solid var(--color-blue); }
 
 .hero h1 > span { display: block; }
 

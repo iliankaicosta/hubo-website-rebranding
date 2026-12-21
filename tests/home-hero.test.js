@@ -12,7 +12,7 @@
 // - Hero image: <img> inside .hero with a non-empty alt (placeholder in round 1).
 // - klusplanner.html and winkel.html exist in src/ and contain the main nav (5 items)
 //   and footer.site-footer.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
@@ -81,7 +81,7 @@ describe('US-02.1 home met hero en ingangen', () => {
     expect(input).not.toBeNull();
   });
 
-  it('TC-02.1.d: typing text and pressing Enter shows a message that searching is still an example', () => {
+  it('TC-02.1.d: when the search cannot load, pressing Enter says so (Changed: round 2, A1: searching is real now)', async () => {
     const window = load('index.html');
     const { document } = window;
     const form = document.querySelector('form.search');
@@ -90,7 +90,7 @@ describe('US-02.1 home met hero en ingangen', () => {
     submit(window, form);
     const status = document.querySelector('[role="status"]');
     expect(status).not.toBeNull();
-    expect(status.textContent).toMatch(/voorbeeld/i);
+    await vi.waitFor(() => expect(status.textContent).toBe('Zoeken lukt nu niet. Probeer het later opnieuw.'));
   });
 
   it('TC-02.1.d: the search submit does not navigate away from the page', () => {

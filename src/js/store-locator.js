@@ -2,7 +2,8 @@
 const DAYS = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
 const DAY_NAMES = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
 
-const normalize = (text) => String(text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+// Without capitals and accents, so "Liège" and "liege" are the same.
+export const normalize = (text) => String(text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 // "18:00" -> "18u00", "09:00" -> "9u00"
 const formatTime = (time) => {

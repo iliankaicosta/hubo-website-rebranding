@@ -41,6 +41,21 @@ async function initStore() {
   }
 }
 
+// True when the search bar works; the results come from site-search.js.
+async function initSearch() {
+  try {
+    const { initSiteSearch } = await import('./site-search.js');
+    if (typeof initSiteSearch !== 'function') return false;
+    const data = await loadData();
+    if (!data.products) return false;
+    const stores = await fetch('data/stores.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    initSiteSearch({ document, data, stores });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function initFooter() {
   try {
     const { initFooterStore } = await import('./footer-store.js');
@@ -65,11 +80,12 @@ document.addEventListener('DOMContentLoaded', () => {
   initFooter();
   const search = document.querySelector('form.search');
   if (search) {
-    search.addEventListener('submit', (event) => {
+    const ready = initSearch();
+    search.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const status = search.querySelector('[role="status"]');
+      if (await ready) return;
       const hasText = search.querySelector('input[type="search"]').value.trim() !== '';
-      status.textContent = hasText ? 'Zoeken is nog een voorbeeld. Er worden nog geen resultaten getoond.' : '';
+      search.querySelector('[role="status"]').textContent = hasText ? 'Zoeken lukt nu niet. Probeer het later opnieuw.' : '';
     });
   }
 

@@ -32,6 +32,7 @@ export async function initProductenPage({ document, data }) {
       el('p', {}, `Gang ${product.aisle}, rek ${product.shelf}`)
     );
     card.dataset.product = product.id;
+    card.id = product.id;
     return card;
   }
 
@@ -61,6 +62,14 @@ export async function initProductenPage({ document, data }) {
   filters.setAttribute('aria-label', 'Filter per klus');
   root.replaceChildren(filters, status, el('ul', { className: 'product-grid' }, ...cards));
   show(null, buttons[0]);
+
+  // A result of the search bar links to one product: producten.html#p03.
+  const wanted = cards.find((card) => card.id === document.location.hash.slice(1));
+  if (!wanted) return;
+  wanted.classList.add('is-found');
+  wanted.tabIndex = -1;
+  wanted.scrollIntoView?.({ block: 'center' });
+  wanted.focus({ preventScroll: true });
 }
 
 if (typeof document !== 'undefined' && typeof fetch === 'function' && document.querySelector('main#inhoud[data-page="producten"]')) {

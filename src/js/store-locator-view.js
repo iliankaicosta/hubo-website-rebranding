@@ -207,6 +207,8 @@ export function createStoreLocator({ document, stores, partners, L, mineId: star
     section,
     select,
     start,
+    // A search from the home page continues here.
+    searchFor(query) { search.value = query; showList(searchStores(stores, query)); },
     refresh: () => map?.invalidateSize(),
     // The chosen store changed elsewhere (another profile): update the card.
     setMine(id) { mineId = id; if (selectedId) showCard(byId.get(selectedId)); },
