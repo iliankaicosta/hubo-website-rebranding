@@ -942,6 +942,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     // Lifting one of two fingers does not start a turn: that would make the room jump.
     drag = null;
     held = false;
+    lastDraw = win.performance.now();
     if (stretch) request();
     const rolling = wasTurning && pointers.size === 0 && coaster.start(releaseVelocity(samples, event.timeStamp));
     samples = [];

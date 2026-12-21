@@ -59,7 +59,9 @@ describe('amounts in the cart', () => {
   });
   it('minus stops at 1; the cross takes the item out', async () => {
     const w = await open();
-    expect(line(w, PAINT).querySelector('.amount-minus').disabled).toBe(true);
+    expect(line(w, PAINT).querySelector('.amount-minus').getAttribute('aria-disabled')).toBe('true');
+    line(w, PAINT).querySelector('.amount-minus').click();
+    expect(amount(line(w, PAINT))).toBe('1');
     line(w, PAINT).querySelector('.cart-remove').click();
     const gone = line(w, PAINT);
     expect(gone.classList.contains('is-out')).toBe(true);

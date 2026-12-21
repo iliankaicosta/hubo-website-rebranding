@@ -63,12 +63,7 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     const input = labelled(el('input', { type: 'number', className: 'amount-input', inputMode: 'numeric', min: '1', max: String(max) }), `Aantal ${name}`);
     const button = (className, text, label, step) => {
       const b = labelled(el('button', { type: 'button', className }, text), label);
-      b.addEventListener('click', () => {
-        const hadFocus = document.activeElement === b;
-        set(value + step);
-        // The last step disables its own button: hand the keyboard to the other one.
-        if (hadFocus && b.disabled) (b === minus ? plus : minus).focus({ preventScroll: true });
-      });
+      b.addEventListener('click', () => set(value + step));
       return b;
     };
     const minus = button('amount-minus', '−', `Eén ${name} minder`, -1);
@@ -76,8 +71,9 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     const show = (n) => {
       value = n;
       input.value = String(n);
-      minus.disabled = n <= 1;
-      plus.disabled = n >= max;
+      // aria-disabled instead of disabled: at the last step the keyboard stays on the button.
+      minus.setAttribute('aria-disabled', String(n <= 1));
+      plus.setAttribute('aria-disabled', String(n >= max));
     };
     function set(n) {
       const next = Math.min(max, Math.max(1, n));
@@ -134,7 +130,7 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     const reset = labelled(el('button', { type: 'button', className: 'cart-reset' }, 'Zet terug naar plan'), `Zet ${name} terug naar plan`);
     reset.addEventListener('click', () => {
       setAmount(need);
-      find('.amount-input')?.focus({ preventScroll: true });
+      find('.amount-plus')?.focus({ preventScroll: true });
     });
     const photo = photoOnce(id, () => productPhoto(document, id));
     let view;

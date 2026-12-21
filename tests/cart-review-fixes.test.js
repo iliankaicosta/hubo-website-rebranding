@@ -51,12 +51,19 @@ describe('focus around the amount buttons', () => {
     input.dispatchEvent(new w.Event('change', { bubbles: true }));
     expect(doc.activeElement).toBe(doc.body);
   });
-  it('with the keyboard, the last minus hands the focus to plus', async () => {
+  it('with the keyboard, the last minus keeps the focus, so holding Enter never turns around', async () => {
     const { doc, li } = await cart();
     li(PAINT_ID).querySelector('.amount-plus').click();
     const minus = li(PAINT_ID).querySelector('.amount-minus');
     minus.focus();
     minus.click();
+    minus.click();
+    expect(doc.activeElement).toBe(minus);
+  });
+  it('"Zet terug naar plan" hands the focus to plus, not to the number field', async () => {
+    const { doc, li } = await cart();
+    li(PAINT_ID).querySelector('.amount-plus').click();
+    li(PAINT_ID).querySelector('.cart-reset').click();
     expect(doc.activeElement).toBe(li(PAINT_ID).querySelector('.amount-plus'));
   });
 });
