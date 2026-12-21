@@ -78,7 +78,7 @@ describe('Mijn klusplan with a saved plan', () => {
     ['quantity', '1×'],
     ['place in the shop', 'Gang 3, B2'],
     ['price', '€ 54,95'],
-    ['stock', '24 op voorraad'],
+    ['stock', 'wit 10 L 24 1×'], // only the number (Ilian, 21 dec)
   ])('a material row shows the %s (TC-03.5.a)', async (_what, text) => {
     expect(rows(await open(emmaPlan))[0]).toContain(text);
   });
