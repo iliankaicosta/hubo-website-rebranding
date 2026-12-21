@@ -14,6 +14,7 @@ import { openStatus } from './store-locator.js';
 import { actionIcon } from './action-icons.js';
 import { loadCart, saveCart } from './cart-store.js';
 import { STATUS, loadProjects, totalCost, leftoverText, progressOf, progressBar } from './project-state.js';
+import { springKeyframes, SPRING_MS } from './spring.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 const ADD_LABEL = 'Voeg toe aan winkelmandje';
@@ -99,16 +100,18 @@ export async function initKlusplan({ document, data, storage, search = '', store
     return tile;
   }
 
+  let trayCounter = { before: '', now: '' }; // the counter text before and after the last change
   // The tray sticks to the bottom of the screen while you pick tools, so the page never jumps.
   function trayBlock() {
     const tools = cartTools();
     const storeId = myStore()?.id;
     const sum = tools.reduce((total, { tool, rent }) => total + (rent ? tool.rent.price : tool.price), 0);
     const overview = el('a', { className: 'plan-tray-link' }, 'Naar je winkelmandje');
+    trayCounter = { before: trayCounter.now, now: `${tools.length} · ${euro(sum)}` };
     overview.setAttribute('href', 'winkelmandje.html');
     return el('div', { className: `plan-tray${tools.length ? '' : ' is-empty'}` },
       ...(tools.length ? [el('div', { className: 'plan-cart-tools' },
-        el('div', { className: 'plan-tray-head' }, el('h3', {}, 'Gereedschap in je mandje'), el('span', {}, `${tools.length} · ${euro(sum)}`), overview),
+        el('div', { className: 'plan-tray-head' }, el('h3', {}, 'Gereedschap in je mandje'), el('span', { className: 'plan-tray-count' }, trayCounter.now), overview),
         el('ul', { className: 'plan-tool-tiles' }, ...tools.map((entry) => toolTile(entry, storeId))))] : []));
   }
 
@@ -128,9 +131,18 @@ export async function initKlusplan({ document, data, storage, search = '', store
     ghost.setAttribute('aria-hidden', 'true');
     Object.assign(ghost.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px` });
     document.body.append(ghost);
-    const flight = ghost.animate?.([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(1.05)`, opacity: 0.9 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
-    if (flight?.finished) flight.finished.finally(() => ghost.remove());
-    else ghost.remove();
+    // A critically damped spring: no overshoot. The counter keeps its old number until the tile lands, then pulses.
+    const flight = ghost.animate?.(springKeyframes({ dx: from.left - to.left, dy: from.top - to.top }), { duration: SPRING_MS, easing: 'linear' });
+    if (!flight?.finished) return ghost.remove();
+    const counter = main.querySelector('.plan-tray .plan-tray-count');
+    if (counter && trayCounter.before) counter.textContent = trayCounter.before;
+    flight.finished.finally(() => {
+      ghost.remove();
+      const landed = main.querySelector('.plan-tray .plan-tray-count');
+      if (!landed) return;
+      landed.textContent = trayCounter.now;
+      landed.animate?.(springKeyframes({ dx: 0, dy: 0, scale: 1.18 }), { duration: SPRING_MS, easing: 'linear' });
+    });
   }
 
   function storeChoice() {

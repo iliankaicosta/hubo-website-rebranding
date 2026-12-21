@@ -68,7 +68,11 @@
 @media (prefers-reduced-motion: no-preference) {
   :is(button:not(:disabled), [role="button"], a.btn-primary, a.btn-secondary, a.btn-start, a.home-btn, .hero-chips a, .choice, a.product-card, button.specialist-card, .plan-tool-tile, a.klus-card, a.project-card, a.inspire-card):active { transform: scale(.97); }
 }
-body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); }
+body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); font-optical-sizing: auto; }
+/* viewport-fit=cover: keep content clear of the notch and rounded corners in landscape. */
+@supports (padding: max(0px)) {
+  body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+}
 h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); font-weight: 900; }
 .site-header {
   position: sticky;
@@ -116,7 +120,7 @@ main > h1 { margin: 0; padding: 24px 16px 8px; color: var(--color-blue); }
 main > p, main > .hero-actions { padding: 0 16px; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .on-dark a:focus-visible { outline-color: var(--color-white); }
-.site-footer { padding: 48px 16px 24px; }
+.site-footer { padding: 48px 16px max(24px, env(safe-area-inset-bottom)); }
 .site-footer img { display: block; height: 40px; width: auto; }
 .footer-grid { display: grid; gap: 32px; max-width: 72rem; margin: 0 auto; }
 .footer-grid h2 { margin: 0 0 8px; font-size: 1rem; color: inherit; }
@@ -1026,7 +1030,7 @@ body.has-appointment { overflow: hidden; }
 .planner-app .planner fieldset:has(input[name="niveau"]) legend { grid-column: 1 / -1; }
 .planner-app .planner fieldset:has(input[name="niveau"]) .choice { flex-direction: column; justify-content: center; gap: 4px; min-height: 72px; padding: 8px 4px; text-align: center; }
 .planner-app .planner fieldset:has(input[name="niveau"]) .choice label { justify-content: center; padding: 0; font-size: 0.9375rem; }
-.planner-app .choice { position: relative; box-sizing: border-box; gap: 12px; min-height: 56px; padding: 0 14px; background: var(--color-white); border: 2px solid var(--color-blue-20); border-radius: 10px; transition: background-color .2s, border-color .2s; }
+.planner-app .choice { position: relative; box-sizing: border-box; gap: 12px; min-height: 56px; padding: 0 14px; background: var(--color-white); border: 2px solid var(--color-blue-20); border-radius: 10px; transition: background-color .2s, border-color .2s, transform .1s ease-out; }
 @media (hover: hover) { .planner-app .choice:hover { border-color: var(--color-blue); } }
 .planner-app .choice:has(input:checked) { background: var(--color-blue-10); border-color: var(--color-blue); }
 .planner-app .choice:has(input:focus-visible) { outline: 3px solid var(--color-blue); outline-offset: 2px; }
@@ -1325,7 +1329,7 @@ body.has-appointment { overflow: hidden; }
 
 /* Producten */
 .site-app .producten-content { max-width: none; padding: 0 0 24px; }
-.site-app .product-filters button { border: 1px solid var(--color-blue); border-radius: 8px; transition: background-color .2s, border-color .2s; }
+.site-app .product-filters button { border: 1px solid var(--color-blue); border-radius: 8px; transition: background-color .2s, border-color .2s, color .2s, transform .1s ease-out; }
 @media (hover: hover) { .site-app .product-filters button:hover { border-color: var(--color-blue); } }
 .site-app .product-filters button[aria-pressed="true"] { border-color: var(--color-blue); }
 .site-app .product-card { padding: 20px 16px; background: var(--color-paper); border: 0; border-radius: 14px; }
@@ -1640,7 +1644,8 @@ body.has-dialog { overflow: hidden; }
 @keyframes baseline-draw { from { background-size: 0 0.12em; } to { background-size: 100% 0.12em; } }
 @media (prefers-reduced-motion: no-preference) { .home-app .baseline-mark { animation: baseline-draw 0.9s 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; } }
 /* Tools in the cart: a tray at the bottom of the tools section (feedback 21 dec). */
-.plan-tray { position: sticky; bottom: 0; z-index: 5; }
+.plan-tray { position: sticky; bottom: 0; z-index: 5; padding-bottom: env(safe-area-inset-bottom); }
+.plan-tray-count { display: inline-block; font-variant-numeric: tabular-nums; }
 .plan-tray.is-empty { display: none; }
 .plan-cart-tools { margin-top: 16px; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 14px; box-shadow: 0 -4px 16px color-mix(in srgb, var(--color-black) 14%, transparent); }
 .plan-tray-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 8px; color: var(--color-blue); }
