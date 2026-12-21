@@ -1,6 +1,6 @@
 // Ronde 6 (T5), US-03.26: icon buttons per tool on "Mijn klusplan".
-// Agreed form: button.tool-have (aria-pressed, svg, aria-label "Heb ik al") and button.tool-cart (svg, aria-label
-// "Voeg toe aan winkelmandje", after adding "In mandje"). Cart ids for tools: `tool:<id>` in the cart of cart-store.js.
+// Changed: round 2, B7: words instead of icons. button.tool-have (aria-pressed, text "Heb ik al") and button.tool-cart
+// (text "In mandje", after adding "Zit in mandje"). Cart ids for tools: `tool:<id>` in the cart of cart-store.js.
 // "Heb ik al" keeps its storage (hubo-tools:<profile>:<job>). The old checkbox is gone.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -31,7 +31,7 @@ const firstTool = async (w) => {
   return { t, li };
 };
 
-describe('TC-03.26.a: every tool has two icon buttons', () => {
+describe('TC-03.26.a: every tool has two buttons', () => {
   it('has button.tool-have (aria-pressed) and button.tool-cart, each with an svg and an aria-label, and no checkbox', async () => {
     const w = await open();
     const items = $$(w, 'li.tool-item');
@@ -45,10 +45,10 @@ describe('TC-03.26.a: every tool has two icon buttons', () => {
       for (const b of [have, cart]) {
         expect(b.querySelector('svg'), 'svg').not.toBeNull();
         expect(b.getAttribute('aria-label')?.length).toBeGreaterThan(3);
-        expect(flat(b.textContent).length, 'no long text next to the icon').toBeLessThanOrEqual(2);
+        expect(b.getAttribute('aria-label').startsWith(flat(b.textContent)), 'the label starts with the words you see').toBe(true);
       }
       expect(have.getAttribute('aria-label')).toContain('Heb ik al');
-      expect(cart.getAttribute('aria-label')).toContain('Voeg toe aan winkelmandje');
+      expect(cart.getAttribute('aria-label')).toMatch(/in mandje/i);
       expect(li.querySelector('input[type="checkbox"]')).toBeNull();
     }
   });
@@ -71,17 +71,17 @@ describe('TC-03.26.a: every tool has two icon buttons', () => {
 });
 
 describe('TC-03.26.b: "Voeg toe aan winkelmandje" puts the tool in the cart', () => {
-  it('adds "tool:<id>" to the cart, changes to "In mandje", and stays after a reload', async () => {
+  it('adds "tool:<id>" to the cart, changes to "Zit in mandje", and stays after a reload', async () => {
     const { loadCart } = await load('cart-store.js');
     const w = await open();
     const { t, li } = await firstTool(w);
     li.querySelector('button.tool-cart').click();
     expect(loadCart(w.localStorage).ids).toContain(`tool:${t.id}`);
-    expect(li.querySelector('button.tool-cart').getAttribute('aria-label')).toContain('In mandje');
+    expect(li.querySelector('button.tool-cart').getAttribute('aria-label')).toContain('Zit in mandje');
     expect(li.querySelector('button.tool-cart').getAttribute('aria-pressed')).toBe('true');
     await open(w);
     const again = (await firstTool(w)).li.querySelector('button.tool-cart');
-    expect(again.getAttribute('aria-label')).toContain('In mandje');
+    expect(again.getAttribute('aria-label')).toContain('Zit in mandje');
     expect(loadCart(w.localStorage).ids).toContain(`tool:${t.id}`);
   });
 
@@ -92,7 +92,7 @@ describe('TC-03.26.b: "Voeg toe aan winkelmandje" puts the tool in the cart', ()
     li.querySelector('button.tool-cart').click();
     li.querySelector('button.tool-cart').click();
     expect(loadCart(w.localStorage).ids).not.toContain(`tool:${t.id}`);
-    expect(li.querySelector('button.tool-cart').getAttribute('aria-label')).toContain('Voeg toe aan winkelmandje');
+    expect(li.querySelector('button.tool-cart').getAttribute('aria-label')).not.toContain('Zit');
   });
 
   it('does not touch the products already in the cart', async () => {

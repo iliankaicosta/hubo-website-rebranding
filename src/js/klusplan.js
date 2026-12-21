@@ -19,7 +19,7 @@ import { STATUS, loadProjects, totalCost, leftoverText, progressOf, progressBar 
 import { springKeyframes, SPRING_MS } from './spring.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
-const ADD_LABEL = 'Voeg toe aan winkelmandje';
+const IN_CART = 'Zit in mandje';
 const COLUMNS = ['Product', 'Aantal', 'Prijs'];
 const TOOL_STOCK = 12; // example stock of a tool in the default store
 // Viewing angles of the finished room; without a yaw the room is seen from above.
@@ -226,33 +226,28 @@ export async function initKlusplan({ document, data, storage, search = '', store
   }
 
   function toolItem(job, t, owned) {
-    const iconButton = (className, icon, title) => {
-      const b = el('button', { type: 'button', className: `tool-action ${className}`, title });
-      b.setAttribute('aria-label', title);
-      b.append(icon === 'cart' ? swapIcon(document, 'cart', 'check') : actionIcon(document, icon));
-      return b;
-    };
-    const have = iconButton('tool-have', 'cross', 'Heb ik al');
-    // A small tool is bought; a big one can be bought or rented, each with its own cart button.
-    const cartButton = iconButton('tool-cart', 'cart', ADD_LABEL);
-    const rentButton = t.big ? iconButton('tool-cart-rent', 'cart', 'Voeg huur toe aan winkelmandje') : null;
-    rentButton?.append(el('span', { className: 'tool-rent-word' }, 'Huur'));
+    const actionButton = (className) => el('button', { type: 'button', className: `tool-action ${className}` }, swapIcon(document, 'cart', 'check'), el('span', { className: 'tool-action-text' }));
+    const have = el('button', { type: 'button', className: 'tool-have' }, actionIcon(document, 'check'), 'Heb ik al');
+    have.setAttribute('aria-label', `Heb ik al: ${t.name}`);
+    // A small tool is bought; a big one can be rented or bought, each with its own cart button.
+    const cartButton = actionButton('tool-cart');
+    const rentButton = t.big ? actionButton('tool-cart-rent') : null;
     const showHave = () => {
       const on = owned.has(t.id);
       have.setAttribute('aria-pressed', String(on));
-      have.title = on ? 'Heb ik al (aangevinkt)' : 'Heb ik al';
-      have.setAttribute('aria-label', have.title);
       cartButton.disabled = on;
       if (rentButton) rentButton.disabled = on;
     };
     const shows = [];
     const showAll = () => shows.forEach((f) => f());
-    const cartToggle = (button, rent, addLabel, removeLabel) => {
+    const cartToggle = (button, rent, addLabel) => {
       const show = () => {
         const on = loadCart(storage).ids.includes(toolCartId(t.id, rent));
         button.setAttribute('aria-pressed', String(on));
-        button.title = on ? removeLabel : addLabel;
-        button.setAttribute('aria-label', button.title);
+        const label = on ? IN_CART : addLabel;
+        button.querySelector('.tool-action-text').textContent = label;
+        button.setAttribute('aria-label', `${label}: ${t.name}`);
+        button.title = on ? 'Klik om uit je mandje te halen' : '';
       };
       button.addEventListener('click', () => {
         const cart = loadCart(storage);
@@ -273,8 +268,8 @@ export async function initKlusplan({ document, data, storage, search = '', store
       toolShows.push(show);
       show();
     };
-    cartToggle(cartButton, false, ADD_LABEL, 'In mandje (tik om te verwijderen)');
-    if (rentButton) cartToggle(rentButton, true, 'Voeg huur toe aan winkelmandje', 'Huur in mandje (tik om te verwijderen)');
+    cartToggle(cartButton, false, t.big ? 'Koop in mandje' : 'In mandje');
+    if (rentButton) cartToggle(rentButton, true, 'Huur in mandje');
     have.addEventListener('click', () => {
       if (owned.has(t.id)) owned.delete(t.id);
       else owned.add(t.id);
@@ -283,7 +278,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
     });
     showHave();
     const link = (className, href, text, label) => {
-      const a = el('a', { className: `${className} btn-secondary`, href }, text);
+      const a = el('a', { className, href }, text);
       if (label) {
         a.target = '_blank';
         a.rel = 'noopener';
@@ -300,7 +295,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
         ...(t.big ? [el('span', { className: 'tool-badge' }, 'Groot gereedschap: huren of lenen')] : []),
         el('p', { className: 'tool-why' }, t.why),
         el('p', { className: 'tool-price' }, t.big ? `Kopen ${euro(t.price)} · Huren ${euroPer(t.rent)}` : euro(t.price))),
-      el('div', { className: 'tool-actions' }, have, cartButton, ...(rentButton ? [rentButton] : [])),
+      el('div', { className: 'tool-actions' }, ...(rentButton ? [rentButton] : []), cartButton, have),
       ...(t.big
         ? [el('div', { className: 'tool-buttons' },
             link('tool-rent', 'https://www.hubo.be/nl/diensten/diensten-in-de-winkel/verhuurservice/', 'Huur bij HUBO', `Huur ${t.name} bij HUBO (opent in nieuw tabblad)`),
@@ -323,7 +318,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       'section',
       { className: 'plan-section plan-tools' },
       el('h2', {}, 'Gereedschap en werkmateriaal'),
-      el('p', {}, `Dit heb je nodig om de klus goed uit te voeren, voor niveau ${level.toLowerCase()}. Klik op het kruisje bij wat je al hebt; grote machines huur of leen je voor een dag.`),
+      el('p', {}, `Dit heb je nodig om de klus goed uit te voeren, voor niveau ${level.toLowerCase()}. Leg in je mandje wat je nog niet hebt; grote machines huur of leen je voor een dag.`),
       ...group(tools.filter((t) => t.rentable), 'Huren of lenen', 'huren'),
       ...group(buy.filter((t) => t.priority === 'essentieel'), 'Essentieel'),
       ...group(buy.filter((t) => t.priority === 'nice'), 'Nice to have'),

@@ -141,17 +141,16 @@ describe('review points: buy or rent, and a clear total', () => {
     const w2 = await open({ cart: ['tool:verfroller'] });
     expect($(w2, '.plan-rent-note')).toBeNull();
   });
-  it('the rent button shows a word next to the icon', async () => {
+  it('the rent button says that it rents (Changed: round 2, B7)', async () => {
     const w = await open();
-    expect(flat($$(w, 'li.tool-item.is-big')[0].querySelector('button.tool-cart-rent').textContent)).toBe('Huur');
+    expect(flat($$(w, 'li.tool-item.is-big')[0].querySelector('button.tool-cart-rent').textContent)).toBe('Huur in mandje');
   });
 });
 
-describe('feedback 20 dec (second round): cross and order button', () => {
-  it('"Heb ik al" is a cross, not a tick (you say: I do not need this)', async () => {
+describe('feedback 20 dec (second round): order button', () => {
+  it('"Heb ik al" is a text link, not a cross (Changed: round 2, B7: a cross reads as "remove")', async () => {
     const w = await open();
-    const path = [...$(w, 'button.tool-have svg').querySelectorAll('path')].map((p) => p.getAttribute('d')).join(' ');
-    expect(path).toBe('M6 6l12 12M18 6L6 18');
+    expect(flat($(w, 'button.tool-have').textContent)).toBe('Heb ik al');
   });
   it('has a "Ik ga bestellen" button under the list that confirms the demo order for the chosen store', async () => {
     const w = await open({ cart: ['tool:verfroller'] });
