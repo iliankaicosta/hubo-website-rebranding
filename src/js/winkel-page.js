@@ -150,13 +150,14 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
     return el(
       'section',
       { className: 'winkel-section winkel-pros' },
-      el('h2', {}, 'Lukt het zelf niet? Vakmensen in de buurt'),
-      el('p', {}, 'Dit zijn voorbeelden voor de demo: de namen en afstanden zijn verzonnen.'),
+      el('h2', {}, 'Lokale klussers in de buurt'),
+      el('p', {}, 'Lukt het zelf niet, of wil je hulp bij een deel van de klus? Dit zijn voorbeelden voor de demo: de namen en afstanden zijn verzonnen.'),
       el('ul', { className: 'pro-list' }, ...data.professionals.map((pro) => el(
         'li', {},
         el('strong', {}, pro.name),
         el('span', {}, pro.specialty),
-        el('span', { className: 'pro-distance' }, `${String(pro.distanceKm).replace('.', ',')} km`)
+        el('span', { className: 'pro-distance' }, `${pro.city}, ${String(pro.distanceKm).replace('.', ',')} km`),
+        el('ul', { className: 'pro-skills' }, ...(pro.skills ?? []).map((skill) => el('li', {}, skill)))
       )))
     );
   }

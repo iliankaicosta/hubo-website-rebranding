@@ -300,11 +300,11 @@ describe('making an appointment', () => {
 });
 
 describe('the professionals nearby', () => {
-  it('TC-04.1.g: shows the 3 professionals from the mockdata, each with specialty and distance in km', async () => {
-    expect(data.professionals).toHaveLength(3);
+  it('TC-04.1.g: shows the local handymen from the mockdata, each with specialty and distance in km', async () => {
+    expect(data.professionals).toHaveLength(6); // six since 21 dec (Ilian: develop the local handymen further)
     const w = await open();
-    const items = $$(w, 'main .pro-list :is(li, tbody tr)');
-    expect(items).toHaveLength(3);
+    const items = $$(w, 'main .pro-list > li');
+    expect(items).toHaveLength(6);
     data.professionals.forEach((pro, i) => {
       const text = flat(items[i].textContent);
       expect(text).toContain(pro.name);

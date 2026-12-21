@@ -1625,6 +1625,14 @@ body.has-dialog { overflow: hidden; }
 .plan-tool-cost { color: var(--color-blue); font-size: 1.125rem; }
 .plan-tool-where { font-size: 0.875rem; }
 .plan-tool-remove { margin-top: auto; }
+/* Map legend and local handymen (feedback 21 dec). */
+.map-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 0.875rem; }
+.map-legend li { display: flex; align-items: center; gap: 8px; }
+.map-legend .legend-mark { display: inline-block; flex: none; width: 16px; height: 16px; }
+.partner-popup p { margin: 4px 0; }
+.partner-example { font-size: 0.75rem; }
+.winkel-pros .pro-skills { grid-column: 1 / -1; margin: 4px 0 0; padding-left: 1.25rem; font-size: 0.9375rem; }
+.winkel-pros .pro-list .pro-skills li { display: list-item; padding: 0; border: 0; }
 /* Page Winkelmandje and its button in the cart panel (feedback 21 dec). */
 .store-cart-link { display: block; margin: 8px 0; text-align: center; }
 main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margin: 0 auto; padding: 16px; }

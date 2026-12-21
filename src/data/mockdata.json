@@ -601,19 +601,49 @@
       "id": "v1",
       "name": "Schildersbedrijf Voorbeeld",
       "specialty": "Schilderwerk binnen",
-      "distanceKm": 3
+      "distanceKm": 3,
+      "city": "Wilrijk",
+      "skills": ["Muren en plafonds schilderen", "Kleuradvies aan huis", "Voorstrijk en plamuurwerk"]
     },
     {
       "id": "v2",
       "name": "Vloeren Demo & Zoon",
       "specialty": "Laminaat en parket",
-      "distanceKm": 5.5
+      "distanceKm": 5.5,
+      "city": "Edegem",
+      "skills": ["Laminaat en parket leggen", "Ondervloer en plinten", "Vloer egaliseren"]
     },
     {
       "id": "v3",
       "name": "Tegelzetter Proefmans",
       "specialty": "Tegelwerk en badkamers",
-      "distanceKm": 8
+      "distanceKm": 8,
+      "city": "Kontich",
+      "skills": ["Wand- en vloertegels", "Waterdicht afwerken", "Voegen vernieuwen"]
+    },
+    {
+      "id": "v4",
+      "name": "Klusser Sam Voorbeeld",
+      "specialty": "Kleine klussen in huis",
+      "distanceKm": 9,
+      "city": "Mortsel",
+      "skills": ["Rekken en kasten ophangen", "Meubels monteren", "Kleine herstellingen"]
+    },
+    {
+      "id": "v5",
+      "name": "Sanitair Demo Peeters",
+      "specialty": "Loodgieterij",
+      "distanceKm": 11,
+      "city": "Aartselaar",
+      "skills": ["Kranen en lavabo's plaatsen", "Lekken opsporen", "Douche en bad aansluiten"]
+    },
+    {
+      "id": "v6",
+      "name": "Schrijnwerk Proef Maes",
+      "specialty": "Hout en maatwerk",
+      "distanceKm": 14,
+      "city": "Hoboken",
+      "skills": ["Kasten op maat", "Deuren afhangen", "Trappen opfrissen"]
     }
   ]
 }

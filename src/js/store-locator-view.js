@@ -141,6 +141,20 @@ export function createStoreLocator({ document, stores, partners, L, mineId: star
     onSelect(store, { chosen: choose });
   }
 
+  // What a local partner knows and what you can get there.
+  const partnerPopup = (partner) => el('div', { className: 'partner-popup' },
+    el('strong', {}, partner.name),
+    el('p', {}, `${partner.trade} in ${partner.city}`),
+    el('p', {}, `Bij deze lokale zaak: ${(partner.offers ?? []).join(', ')}`),
+    el('p', {}, `Materieel: ${(partner.tools ?? []).join(', ')}`),
+    el('p', { className: 'partner-example' }, 'Voorbeeld, geen echte zaak.'));
+
+  const legendItem = (kind, text) => el('li', {}, el('span', { className: `legend-mark ${kind}` }), text);
+  const legend = el('ul', { className: 'map-legend' },
+    legendItem('store-marker', 'HUBO-winkel'),
+    legendItem('store-marker is-selected', 'Jouw gekozen winkel'),
+    legendItem('partner-marker', 'Lokale kluspartner (voorbeeld): advies, materiaal of uitlenen'));
+
   const mapElement = el('div', { id: 'store-map-leaflet' });
   mapElement.setAttribute('role', 'region');
   mapElement.setAttribute('aria-label', 'Kaart van alle HUBO-winkels in België. Kies een winkel met de lijst naast of onder de kaart.');
@@ -162,7 +176,8 @@ export function createStoreLocator({ document, stores, partners, L, mineId: star
     partnerLayer = L.layerGroup();
     for (const partner of partners) {
       partnerLayer.addLayer(L.marker([partner.lat, partner.lon], { icon: icon('partner', false), keyboard: false })
-        .bindTooltip(tooltip(`${partner.name}, ${partner.trade} in ${partner.city} (voorbeeld)`)));
+        .bindTooltip(tooltip(`${partner.name}, ${partner.trade} in ${partner.city} (voorbeeld)`))
+        .bindPopup(() => partnerPopup(partner)));
     }
     showPartners();
     if (selectedId) select(selectedId);
@@ -171,7 +186,7 @@ export function createStoreLocator({ document, stores, partners, L, mineId: star
   const section = el('section', { id: 'kluspartners', className: 'winkel-section winkel-locator' },
     el('h2', {}, 'Vind jouw winkel'),
     el('div', { className: 'locator-columns' },
-      el('div', { className: 'locator-map' }, mapElement),
+      el('div', { className: 'locator-map' }, mapElement, legend),
       el('div', { className: 'locator-side' },
         el('label', { htmlFor: 'store-search' }, 'Zoek op naam of postcode'),
         search,
