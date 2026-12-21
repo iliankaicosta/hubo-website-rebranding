@@ -7,15 +7,15 @@ const MAX_STORES = 5;
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 
 export function searchSite({ data, stores = [] }, query) {
-  // People type "Hubo Wilrijk"; every store is a HUBO, so that word finds nothing.
-  const text = normalize(query).replace(/^hubo\s+/, '');
+  const text = normalize(query);
   if (text.length < MIN_LETTERS) return { jobs: [], products: [], stores: [] };
   const words = text.split(/\s+/);
   const has = (...fields) => {
     const haystack = normalize(fields.join(' '));
     return words.every((word) => haystack.includes(word));
   };
-  const starts = (store) => normalize(store.name).startsWith(text);
+  const town = text.replace(/^hubo\s+/, ''); // people type "Hubo Wilrijk"
+  const starts = (store) => normalize(store.name).startsWith(town);
   return {
     jobs: data.projects.filter((job) => has(job.name, job.description, ...(job.keywords ?? []))),
     products: data.products.filter((product) => has(product.name)),
@@ -91,5 +91,6 @@ export function initSiteSearch({ document, data, stores = [] }) {
   // Out of the search bar with the mouse or the keyboard: the results go away.
   document.addEventListener('click', (event) => { if (!form.contains(event.target)) close(); });
   form.addEventListener('focusout', (event) => { if (event.relatedTarget && !form.contains(event.relatedTarget)) close(); });
-  if (document.activeElement === input && input.value) show(); // typed before the data was there
+  // Typed or asked before the data was there.
+  if (input.value && (document.activeElement === input || 'asked' in form.dataset)) show();
 }

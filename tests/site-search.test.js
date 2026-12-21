@@ -13,8 +13,10 @@ const load = (file) => import(/* @vite-ignore */ resolve(root, 'src/js', file));
 const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
 const find = async (query) => (await load('site-search.js')).searchSite({ data, stores }, query);
 
-async function home() {
+async function home({ typed = '', before = () => {} } = {}) {
   const w = new JSDOM(read('index.html'), { url: 'http://localhost/index.html' }).window;
+  if (typed) w.document.querySelector('form.search input').value = typed;
+  before(w);
   (await load('site-search.js')).initSiteSearch({ document: w.document, data, stores });
   const form = w.document.querySelector('form.search');
   const input = form.querySelector('input');
@@ -80,6 +82,32 @@ describe('the search bar on the home page', () => {
     expect(storeLinks).toHaveLength(5);
     const all = [...s.box().querySelectorAll('a')].find((a) => a.getAttribute('href') === 'winkel.html?zoek=laan');
     expect(flat(all.textContent)).toMatch(/^Alle \d+ winkels$/);
+  });
+  it('"Alle winkels" finds the same stores when you type HUBO in front', async () => {
+    const s = await home();
+    s.type('hubo laan');
+    const all = [...s.box().querySelectorAll('a.search-more')][0];
+    const { searchStores } = await load('store-locator.js');
+    const query = new URL(all.getAttribute('href'), 'http://localhost/').searchParams.get('zoek');
+    expect(flat(all.textContent)).toBe(`Alle ${searchStores(stores, query).length} winkels`);
+    expect(searchStores(stores, query).length).toBe(searchStores(stores, 'laan').length);
+  });
+  it('"hubo" alone shows the stores, not an empty answer', async () => {
+    const s = await home();
+    s.type('hubo');
+    expect(flat(s.box().querySelector('.search-more').textContent)).toBe(`Alle ${stores.length} winkels`);
+    expect([...s.box().querySelectorAll('h2')].map((h) => flat(h.textContent))).toEqual(['Winkels']);
+  });
+  it('shows the results of a search from before the data was there', async () => {
+    const s = await home({ typed: 'muurverf', before: (w) => { w.document.querySelector('form.search').dataset.asked = ''; } });
+    expect(s.box().hidden).toBe(false);
+    expect(read('js/main.js')).toContain("search.dataset.asked = ''");
+  });
+  it('closes when the keyboard leaves the search bar', async () => {
+    const s = await home();
+    s.type('muurverf');
+    s.input.dispatchEvent(new s.w.FocusEvent('focusout', { bubbles: true, relatedTarget: s.w.document.querySelector('.hero a') }));
+    expect(s.box().hidden).toBe(true);
   });
   it('never builds HTML from what you type', async () => {
     const s = await home();

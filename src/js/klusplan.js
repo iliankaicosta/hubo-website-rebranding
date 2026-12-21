@@ -242,11 +242,11 @@ export async function initKlusplan({ document, data, storage, search = '', store
     };
     const shows = [];
     const showAll = () => shows.forEach((f) => f());
-    const cartToggle = (button, rent, addLabel) => {
+    const cartToggle = (button, rent, addLabel, inLabel = IN_CART) => {
       const show = () => {
         const on = loadCart(storage).ids.includes(toolCartId(t.id, rent));
         button.setAttribute('aria-pressed', String(on));
-        const label = on ? IN_CART : addLabel;
+        const label = on ? inLabel : addLabel;
         button.querySelector('.tool-action-text').textContent = label;
         button.setAttribute('aria-label', `${label}: ${t.name}`);
         button.title = on ? 'Klik om uit je mandje te halen' : '';
@@ -271,7 +271,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       show();
     };
     cartToggle(cartButton, false, t.big ? 'Koop in mandje' : 'In mandje');
-    if (rentButton) cartToggle(rentButton, true, 'Huur in mandje');
+    if (rentButton) cartToggle(rentButton, true, 'Huur in mandje', 'Huur zit in mandje');
     have.addEventListener('click', () => {
       if (owned.has(t.id)) owned.delete(t.id);
       else owned.add(t.id);

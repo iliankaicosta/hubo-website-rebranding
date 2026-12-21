@@ -25,7 +25,7 @@ export function searchStores(stores, query) {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   if (!words.length) return stores;
   return stores.filter((store) => {
-    const haystack = normalize(`${store.name} ${store.street} ${store.postalCode} ${store.city}`);
+    const haystack = normalize(`HUBO ${store.name} ${store.street} ${store.postalCode} ${store.city}`);
     return words.every((word) => haystack.includes(word));
   });
 }

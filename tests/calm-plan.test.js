@@ -78,7 +78,7 @@ describe('B7: one button with words per tool, and a quiet "Heb ik al"', () => {
     const labels = () => [...li.querySelectorAll('.tool-actions button')].map((b) => flat(b.textContent));
     expect(labels()).toEqual(['Huur in mandje', 'Koop in mandje', 'Heb ik al']);
     li.querySelector('.tool-cart-rent').click();
-    expect(labels()).toEqual(['Zit in mandje', 'Koop in mandje', 'Heb ik al']);
+    expect(labels()).toEqual(['Huur zit in mandje', 'Koop in mandje', 'Heb ik al']);
     for (const a of li.querySelectorAll('.tool-buttons a')) expect(a.classList.contains('btn-secondary')).toBe(false);
   });
   it('the text above no longer speaks of a cross', async () => {

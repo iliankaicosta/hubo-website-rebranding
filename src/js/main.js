@@ -83,6 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ready = initSearch();
     search.addEventListener('submit', async (event) => {
       event.preventDefault();
+      search.dataset.asked = '';
       if (await ready) return;
       const hasText = search.querySelector('input[type="search"]').value.trim() !== '';
       search.querySelector('[role="status"]').textContent = hasText ? 'Zoeken lukt nu niet. Probeer het later opnieuw.' : '';
