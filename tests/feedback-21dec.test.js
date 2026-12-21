@@ -13,6 +13,15 @@ const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
 const home = () => new JSDOM(read('index.html')).window.document;
 const css = () => read('css/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
+describe('clickable photos for screen readers', () => {
+  it('the photo link is hidden next to the real button', () => {
+    const html = readFileSync(resolve(process.cwd(), 'src/index.html'), 'utf8');
+    const links = html.match(/<a[^>]*class="photo-link"[^>]*>/g);
+    expect(links.length).toBeGreaterThan(0);
+    for (const a of links) expect(a).toContain('aria-hidden="true"');
+  });
+});
+
 describe('the baseline stands out on the home page', () => {
   it('sits large above the hero box, not inside it, and the highlighted part is marked', () => {
     const d = home();

@@ -42,7 +42,7 @@ describe('the map legend', () => {
   it('names the three kinds of marker', async () => {
     const { w } = await open();
     const items = [...w.document.querySelectorAll('.map-legend li')].map((li) => flat(li.textContent));
-    expect(items).toEqual(['HUBO-winkel', 'Jouw gekozen winkel', 'Lokale kluspartner (voorbeeld): advies, materiaal of uitlenen']);
+    expect(items).toEqual(['HUBO-winkel', 'Jouw gekozen winkel', 'Lokale kluspartner (voorbeeld): advies, materiaal, uitlenen of uitvoeren']);
   });
 });
 
@@ -52,6 +52,9 @@ describe('local partners', () => {
       expect(p.offers?.length, p.name).toBeGreaterThan(0);
       for (const offer of p.offers) expect(['Advies', 'Materiaal', 'Uitlenen', 'Uitvoeren']).toContain(offer);
     }
+  });
+  it('partner markers can be reached with the keyboard', () => {
+    expect(read('js/store-locator-view.js')).toMatch(/icon\('partner', false\), keyboard: true/);
   });
   it('a click on a partner marker shows the expertise and what you can get there', async () => {
     const { w, fake } = await open();

@@ -80,6 +80,10 @@ export async function initKlusplan({ document, data, storage, search = '', store
       const cart = loadCart(storage);
       saveCart(storage, { ids: cart.ids.filter((x) => x !== id), total: cart.total });
       document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
+      // The tile is gone: keep the keyboard at its section.
+      const heading = main.querySelector('.plan-materials-section h2');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
     });
     const tile = el(
       'li',

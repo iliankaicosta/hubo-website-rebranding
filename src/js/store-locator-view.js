@@ -153,7 +153,7 @@ export function createStoreLocator({ document, stores, partners, L, mineId: star
   const legend = el('ul', { className: 'map-legend' },
     legendItem('store-marker', 'HUBO-winkel'),
     legendItem('store-marker is-selected', 'Jouw gekozen winkel'),
-    legendItem('partner-marker', 'Lokale kluspartner (voorbeeld): advies, materiaal of uitlenen'));
+    legendItem('partner-marker', 'Lokale kluspartner (voorbeeld): advies, materiaal, uitlenen of uitvoeren'));
 
   const mapElement = el('div', { id: 'store-map-leaflet' });
   mapElement.setAttribute('role', 'region');
@@ -175,7 +175,7 @@ export function createStoreLocator({ document, stores, partners, L, mineId: star
     storeLayer.addTo(map);
     partnerLayer = L.layerGroup();
     for (const partner of partners) {
-      partnerLayer.addLayer(L.marker([partner.lat, partner.lon], { icon: icon('partner', false), keyboard: false })
+      partnerLayer.addLayer(L.marker([partner.lat, partner.lon], { icon: icon('partner', false), keyboard: true })
         .bindTooltip(tooltip(`${partner.name}, ${partner.trade} in ${partner.city} (voorbeeld)`))
         .bindPopup(() => partnerPopup(partner)));
     }

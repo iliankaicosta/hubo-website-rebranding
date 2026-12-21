@@ -57,6 +57,13 @@ describe('the cart page', () => {
     expect(lines(w)).toHaveLength(5);
     expect(total(w)).toBe('€ 121,70');
   });
+  it('keeps the keyboard focus in the list after removing or adding', async () => {
+    const w = await open({ cart: ['tool:verfroller'] });
+    $(w, '.cart-line button.cart-remove').click();
+    expect(w.document.activeElement.textContent).toBe('Dit ga je kopen');
+    $(w, '.cart-tip button.cart-add').click();
+    expect(w.document.activeElement.textContent).toBe('Dit ga je kopen');
+  });
   it('the order button confirms the demo order for the chosen store', async () => {
     const w = await open();
     $(w, 'button.cart-order').click();

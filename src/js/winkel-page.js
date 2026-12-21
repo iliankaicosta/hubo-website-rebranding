@@ -50,7 +50,7 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
     return el('label', { className: 'choice' }, input, el('span', {}, value));
   };
 
-  function openAppointment(advisor, opener) {
+  function openAppointment(advisor, opener, focusBack = opener) {
     const store = data.stores.find((s) => s.id === advisor.storeId);
     const days = nextDays();
     const answers = { dag: days[0], uur: HOURS[0], delen: NO_SHARE };
@@ -68,7 +68,7 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
       document.removeEventListener('keydown', onKeydown);
       background.forEach((node) => { node.inert = false; });
       document.body.classList.remove('has-appointment');
-      opener.focus();
+      focusBack.focus();
     }
 
     function show(title, ...content) {
@@ -130,8 +130,9 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
   function advisorCard(advisor, recommended) {
     const open = button('btn-primary', 'Maak een afspraak', () => openAppointment(advisor, open));
     // The photo does the same as the button; the button stays the keyboard stop.
-    const photo = button('advisor-photo', '', () => openAppointment(advisor, photo));
+    const photo = button('advisor-photo', '', () => openAppointment(advisor, photo, open));
     photo.tabIndex = -1;
+    photo.setAttribute('aria-hidden', 'true');
     photo.replaceChildren(el('img', { src: advisor.image.src, alt: advisor.image.alt }));
     const card = el(
       'article',

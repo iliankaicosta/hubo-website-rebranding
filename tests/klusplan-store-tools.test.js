@@ -194,6 +194,11 @@ describe('tools as tiles in their own block (feedback 21 dec)', () => {
     const item = $$(w, 'li.tool-item').find((li) => flat(li.textContent).includes('Hoekkwast'));
     expect(item.querySelector('button.tool-cart').getAttribute('aria-pressed')).toBe('false');
   });
+  it('keeps the keyboard focus in the block after removing a tile', async () => {
+    const w = await open({ cart: ['tool:hoekkwast'] });
+    $(w, '.plan-tool-tile button.plan-tool-remove').click();
+    expect(flat(w.document.activeElement.textContent)).toBe('1. Dit heb je nodig');
+  });
   it('adding a tool makes its new tile move there; removing does not animate', async () => {
     const w = await open();
     const moved = [];

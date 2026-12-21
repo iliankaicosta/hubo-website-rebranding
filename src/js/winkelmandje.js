@@ -39,6 +39,10 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
   function setCart(ids) {
     saveCart(storage, { ids, total: loadCart(storage).total });
     document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
+    // The clicked button is gone after the redraw: keep the keyboard at the list.
+    const heading = main.querySelector('.cart-items h2') ?? main.querySelector('h1');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
   }
 
   function line(photo, name, detail, price, action) {
