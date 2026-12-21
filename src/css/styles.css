@@ -60,7 +60,13 @@
 /* Links in the house style (US-01.10). In a layer, so every class-based colour (buttons, menus, footer) still wins. */
 @layer base {
   a, a:visited { color: var(--color-blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  a:hover { color: var(--color-red); text-decoration-thickness: 2px; }
+  @media (hover: hover) { a:hover { color: var(--color-red); text-decoration-thickness: 2px; } }
+}
+/* Press feedback (Apple design): the control answers a tap at once, and touch screens get no sticky hover. */
+:where(a, button, label, summary, [role="button"], input, select, textarea) { touch-action: manipulation; }
+:where(button, [role="button"], .btn-start, .choice, .product-card, .specialist-card, .plan-tool-tile, .klus-card, .project-card, .inspire-card) { transition: transform .1s ease-out; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(button:not(:disabled), [role="button"], a.btn-primary, a.btn-secondary, a.btn-start, a.home-btn, .hero-chips a, .choice, a.product-card, button.specialist-card, .plan-tool-tile, a.klus-card, a.project-card, a.inspire-card):active { transform: scale(.97); }
 }
 body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); }
 h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); font-weight: 900; }
@@ -202,7 +208,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .your-steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; }
 .your-steps li { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; min-height: 48px; padding: 4px 0 6px; text-align: center; font-size: 0.75rem; color: var(--color-text); border-bottom: 4px solid transparent; border-radius: 4px; }
 .step-button { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-width: 0; min-height: 48px; padding: 0; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
-.step-button:hover .step-label, .step-button:hover .step-value { text-decoration: underline; }
+@media (hover: hover) { .step-button:hover .step-label, .step-button:hover .step-value { text-decoration: underline; } }
 .step-number { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; font-size: 0.8125rem; font-weight: 700; background: var(--color-blue-20); color: var(--color-blue); }
 .step-label { max-width: 100%; overflow-wrap: break-word; font-size: 0.8125rem; font-weight: 700; color: var(--color-blue); }
 .step-value { max-width: 100%; overflow-wrap: anywhere; font-size: 0.75rem; color: var(--color-text); }
@@ -271,9 +277,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .store-link-route::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z'/%3E%3Ccircle cx='12' cy='11' r='2'/%3E%3C/svg%3E"); }
 .store-link-expert::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E"); }
 .store-link::after { content: attr(data-hint); grid-area: hint; font-size: 0.875rem; font-weight: 400; line-height: 1.3; }
-.store-link:hover { background-color: var(--color-blue-10); }
+@media (hover: hover) { .store-link:hover { background-color: var(--color-blue-10); } }
 .store-link:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
-.store-link-scan:hover { background-color: var(--color-blue); filter: brightness(1.15); }
+@media (hover: hover) { .store-link-scan:hover { background-color: var(--color-blue); filter: brightness(1.15); } }
 .store-link-scan { min-height: 80px; color: var(--color-white); background-color: var(--color-blue); }
 .store-link-scan::before { background-color: var(--color-white); }
 .store-list-title { margin: 0 0 4px; font-weight: 700; color: var(--color-blue); }
@@ -499,19 +505,19 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .advisor-tip-title { display: block; color: var(--color-blue); font-weight: 700; }
 .advisor-tip p { margin: 2px 0 0; }
 .advisor-close { box-sizing: border-box; min-height: 48px; font: inherit; font-weight: 700; color: var(--color-blue); background: transparent; border: 0; border-radius: 8px; text-decoration: underline; cursor: pointer; }
-.advisor-close:hover { background: var(--color-blue-10); }
+@media (hover: hover) { .advisor-close:hover { background: var(--color-blue-10); } }
 .planner-app .planner-columns { padding-bottom: 120px; }
 @media (max-width: 47.99em) {
   .advisor-popup { position: fixed; right: 0; bottom: 0; left: 0; width: 100%; max-height: 80dvh; padding-bottom: max(16px, env(safe-area-inset-bottom)); overflow-y: auto; border-radius: 16px 16px 0 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .advisor-fab { transition: transform 0.15s ease; }
-  .advisor-fab:hover { transform: scale(1.05); }
+  @media (hover: hover) { .advisor-fab:hover { transform: scale(1.05); } }
 }
 
 .paint-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
 .paint-more { box-sizing: border-box; min-height: 44px; padding: 0 12px; font: inherit; font-size: 0.875rem; font-weight: 700; color: var(--color-blue); background: transparent; border: 0; border-radius: 6px; text-decoration: underline; cursor: pointer; }
-.paint-more:hover { background: var(--color-blue-10); }
+@media (hover: hover) { .paint-more:hover { background: var(--color-blue-10); } }
 .paint-backdrop { position: fixed; z-index: 40; inset: 0; background: color-mix(in srgb, var(--color-blue) 55%, transparent); }
 .paint-dialog { position: fixed; z-index: 41; top: 50%; left: 50%; display: flex; flex-direction: column; box-sizing: border-box; width: min(28rem, calc(100vw - 32px)); max-height: 80dvh; transform: translate(-50%, -50%); background: var(--color-white); color: var(--color-blue); border-radius: 16px; box-shadow: 0 12px 32px color-mix(in srgb, var(--color-blue) 30%, transparent); }
 .paint-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 8px; }
@@ -519,7 +525,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .paint-close { min-height: 44px; padding: 0 12px; font: inherit; font-weight: 700; color: var(--color-blue); background: var(--color-blue-10); border: 0; border-radius: 8px; cursor: pointer; }
 .paint-dialog .paint-list { flex: 1 1 auto; margin: 0; padding: 0 8px 12px; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
 .paint-list button { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 48px; padding: 6px 8px; font: inherit; text-align: left; color: var(--color-blue); background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
-.paint-list button:hover { background: var(--color-blue-10); }
+@media (hover: hover) { .paint-list button:hover { background: var(--color-blue-10); } }
 .paint-list button[aria-pressed="true"] { background: var(--color-blue-10); font-weight: 700; }
 .paint-list button[aria-pressed="true"]::after { content: "\2713"; margin-left: 4px; }
 .paint-chip { flex: none; box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--color-white); outline: 1px solid color-mix(in srgb, var(--color-blue) 30%, transparent); }
@@ -840,7 +846,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .specialist-open::after { content: ''; position: absolute; inset: 0; }
 .specialist-open:focus-visible { outline: none; }
 .specialist-card:has(.specialist-open:focus-visible) { outline: 3px solid var(--color-blue); outline-offset: 2px; }
-.specialist-card:hover { border-color: var(--color-accent); }
+@media (hover: hover) { .specialist-card:hover { border-color: var(--color-accent); } }
 .specialist-open[aria-expanded="true"] { text-decoration: underline; text-decoration-thickness: 2px; }
 .specialist-card:has([aria-expanded="true"]) { background: var(--color-blue-10); }
 .specialist-more { margin-top: 4px; font-size: 0.875rem; font-weight: 700; color: var(--color-blue); }
@@ -849,7 +855,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .specialist-panel-head h4 { margin: 0; color: var(--color-blue); font-size: 1.125rem; }
 .specialist-panel-head h4:focus { outline: none; }
 .specialist-panel-close { flex: none; width: 44px; height: 44px; padding: 0; font-size: 1.5rem; line-height: 1; color: var(--color-blue); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 50%; cursor: pointer; }
-.specialist-panel-close:hover { color: var(--color-accent); border-color: var(--color-accent); }
+@media (hover: hover) { .specialist-panel-close:hover { color: var(--color-accent); border-color: var(--color-accent); } }
 .specialist-stores-panel { display: grid; gap: 12px; }
 .specialist-store-option { display: grid; align-content: start; justify-items: start; gap: 6px; padding: 12px 16px; background: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: 8px; }
 .specialist-store-name { color: var(--color-blue); font-size: 1.0625rem; }
@@ -1008,7 +1014,7 @@ body.has-appointment { overflow: hidden; }
 .planner-app .planner fieldset:has(input[name="niveau"]) .choice { flex-direction: column; justify-content: center; gap: 4px; min-height: 72px; padding: 8px 4px; text-align: center; }
 .planner-app .planner fieldset:has(input[name="niveau"]) .choice label { justify-content: center; padding: 0; font-size: 0.9375rem; }
 .planner-app .choice { position: relative; box-sizing: border-box; gap: 12px; min-height: 56px; padding: 0 14px; background: var(--color-white); border: 2px solid var(--color-blue-20); border-radius: 10px; transition: background-color .2s, border-color .2s; }
-.planner-app .choice:hover { border-color: var(--color-blue); }
+@media (hover: hover) { .planner-app .choice:hover { border-color: var(--color-blue); } }
 .planner-app .choice:has(input:checked) { background: var(--color-blue-10); border-color: var(--color-blue); }
 .planner-app .choice:has(input:focus-visible) { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .planner-app .choice input { flex: none; width: 22px; height: 22px; margin: 0; }
@@ -1046,10 +1052,10 @@ body.has-appointment { overflow: hidden; }
 .planner-app .planner-view { left: 16px; }
 .planner-app .planner-stage .room-turns { left: 138px; }
 .planner-app .planner-view button, .planner-app .planner-stage .room-turn { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; color: var(--color-blue); background: var(--color-white); border: 0; border-radius: 6px; cursor: pointer; }
-.planner-app .planner-view button:hover, .planner-app .planner-stage .room-turn:hover { background: var(--color-blue-10); }
+@media (hover: hover) { .planner-app .planner-view button:hover, .planner-app .planner-stage .room-turn:hover { background: var(--color-blue-10); } }
 .planner-app .planner-view button[aria-pressed="true"] { color: var(--color-white); background: var(--color-blue); }
 .planner-app .planner-save { position: absolute; z-index: 2; left: 260px; bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 60px; height: 60px; padding: 0 16px; color: var(--color-blue); background: var(--color-white); border: 0; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; }
-.planner-app .planner-save:hover { background: var(--color-blue-10); }
+@media (hover: hover) { .planner-app .planner-save:hover { background: var(--color-blue-10); } }
 .planner-app .planner-saved { position: absolute; z-index: 4; left: 16px; top: 144px; max-width: calc(100% - 32px); box-sizing: border-box; margin: 0; color: var(--color-white); background: var(--color-blue); border-radius: 8px; }
 .planner-app .planner-saved:not(:empty) { padding: 10px 16px; }
 .planner-app .app-icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -1057,7 +1063,7 @@ body.has-appointment { overflow: hidden; }
 /* Rail with the steps. */
 .planner-app .planner-rail { position: fixed; z-index: 2; top: 0; right: 0; bottom: 0; box-sizing: border-box; width: 104px; display: flex; flex-direction: column; gap: 6px; padding: 16px 8px; overflow-y: auto; background: var(--color-white); border-left: 1px solid var(--color-blue-10); }
 .planner-app .planner-rail button { display: flex; flex-direction: column; align-items: center; gap: 6px; box-sizing: border-box; min-width: 0; min-height: 64px; padding: 12px 2px; font: inherit; font-size: 0.8125rem; line-height: 1.2; color: var(--color-blue); background: none; border: 2px solid transparent; border-radius: 10px; overflow-wrap: anywhere; cursor: pointer; }
-.planner-app .planner-rail button:hover:not(:disabled) { background: var(--color-paper); }
+@media (hover: hover) { .planner-app .planner-rail button:hover:not(:disabled) { background: var(--color-paper); } }
 .planner-app .planner-rail button[aria-current="step"] { background: var(--color-blue-10); border-color: var(--color-blue); font-weight: 700; }
 .planner-app .planner-rail button:disabled { opacity: 0.4; cursor: default; }
 
@@ -1136,7 +1142,7 @@ body.has-appointment { overflow: hidden; }
 .home-app .hero-planner button { display: block; min-height: 48px; padding: 10px 24px; font-size: 1.1875rem; border-width: 2px; border-radius: 8px; }
 .home-app .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .home-app .hero-chips a { box-sizing: border-box; display: flex; align-items: center; min-height: 44px; padding: 8px 16px; color: var(--color-white); text-decoration: none; border: 1px solid color-mix(in srgb, var(--color-white) 35%, transparent); border-radius: 8px; transition: background-color .2s, color .2s; }
-.home-app .hero-chips a:hover { color: var(--color-blue); background: var(--color-white); }
+@media (hover: hover) { .home-app .hero-chips a:hover { color: var(--color-blue); background: var(--color-white); } }
 .home-app .hero-text a:focus-visible { outline-color: var(--color-white); }
 .home-app .hero-room { position: relative; min-width: 0; min-height: 340px; overflow: hidden; border-radius: 16px; background: color-mix(in srgb, var(--color-product-paint) 28%, var(--color-white)); transition: background-color .6s; }
 .home-app .hero-room .room-panel { position: absolute; inset: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
@@ -1147,7 +1153,7 @@ body.has-appointment { overflow: hidden; }
 .home-app .hero-room .room-face[data-measured] { box-shadow: none; }
 .home-app .hero-paints { position: absolute; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 6px; padding: 8px; background: var(--color-white); border-radius: 8px; }
 .home-app .hero-paints button { box-sizing: border-box; width: 44px; height: 44px; padding: 0; background-color: var(--color-product-paint); border: 3px solid var(--color-white); border-radius: 6px; outline: 1px solid color-mix(in srgb, var(--color-blue) 20%, transparent); cursor: pointer; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
-.home-app .hero-paints button:hover { transform: scale(1.12); }
+@media (hover: hover) { .home-app .hero-paints button:hover { transform: scale(1.12); } }
 .home-app .hero-paints button[aria-pressed="true"] { outline: 2.5px solid var(--color-blue); }
 .home-app .hero-paints button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .home-app .home-usps { display: flex; flex-direction: column; align-items: flex-start; width: fit-content; gap: 12px 40px; margin: 0 auto; padding: 14px 16px 0; list-style: none; color: var(--color-blue); }
@@ -1169,7 +1175,7 @@ body.has-appointment { overflow: hidden; }
 .home-app .home-jobs-grid h3 { margin: 0; font-size: clamp(1.5rem, 2.2vw, 2.1rem); line-height: 1.04; letter-spacing: -0.02em; }
 .home-app .job-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .home-app .job-arrow { display: grid; place-items: center; width: 48px; height: 48px; flex: none; color: var(--color-blue); background: var(--color-white); border-radius: 6px; transition: transform .35s cubic-bezier(.16, 1, .3, 1); }
-.home-app .home-jobs-grid a:hover .job-arrow { transform: translateX(6px); }
+@media (hover: hover) { .home-app .home-jobs-grid a:hover .job-arrow { transform: translateX(6px); } }
 .home-app .home-projects-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }
 .home-app .home-project { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--color-blue-10); border-radius: 14px; }
 .home-app .home-project img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
@@ -1181,7 +1187,7 @@ body.has-appointment { overflow: hidden; }
 .home-app .home-advice { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 24px; margin: clamp(48px, 7vw, 104px) 12px 12px; padding: clamp(28px, 4.5vw, 64px) clamp(20px, 4.5vw, 64px); background: var(--color-blue-10); border-radius: 16px; }
 .home-app .home-advice p { margin: 14px 0 26px; max-width: 34rem; font-size: 1.125rem; }
 .home-app .home-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 24px; color: var(--color-white); background: var(--color-blue); font-family: var(--font-heading); font-weight: 900; font-size: 1.0625rem; text-decoration: none; border-radius: 8px; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
-.home-app .home-btn:hover { transform: translateY(-2px); }
+@media (hover: hover) { .home-app .home-btn:hover { transform: translateY(-2px); } }
 .home-app .home-advice { align-items: start; }
 .home-app .home-experts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .home-app .home-experts li { display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 14px; align-items: center; padding: 12px; background: var(--color-white); border-radius: 14px; }
@@ -1221,7 +1227,7 @@ body.has-appointment { overflow: hidden; }
 .plan-app .plan-visual { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .plan-app .plan-angles { order: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-content: start; }
 .plan-app .plan-angles button { box-sizing: border-box; min-width: 0; min-height: 48px; padding: 8px 2px; font: inherit; font-size: 0.8125rem; color: var(--color-blue); background: var(--color-paper); border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
-.plan-app .plan-angles button:hover { background: var(--color-blue-10); }
+@media (hover: hover) { .plan-app .plan-angles button:hover { background: var(--color-blue-10); } }
 .plan-app .plan-angles button[aria-pressed="true"] { border-color: var(--color-blue); font-weight: 700; }
 .plan-app .plan-visual .room-panel { position: relative; order: 0; box-sizing: border-box; width: 100%; aspect-ratio: 1; max-height: 74svh; margin: 0; padding: 0; overflow: hidden; background: var(--color-paper); border: 0; border-radius: 16px; }
 .plan-app .plan-visual .room-stage { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; aspect-ratio: auto; background: none; border-radius: 0; }
@@ -1293,7 +1299,7 @@ body.has-appointment { overflow: hidden; }
 .site-app .project-status { border: 0; border-radius: 8px; }
 .site-app .project-badge, .site-app .project-bar, .site-app .project-bar span { border-radius: 999px; }
 .site-app .project-new { background: var(--color-paper); border: 0; border-radius: 14px; transition: background-color .2s; }
-.site-app .project-new:hover { background: var(--color-blue-10); }
+@media (hover: hover) { .site-app .project-new:hover { background: var(--color-blue-10); } }
 
 /* Inspiratie */
 .site-app .inspire-content { max-width: none; padding: 0; }
@@ -1307,7 +1313,7 @@ body.has-appointment { overflow: hidden; }
 /* Producten */
 .site-app .producten-content { max-width: none; padding: 0 0 24px; }
 .site-app .product-filters button { border: 1px solid var(--color-blue); border-radius: 8px; transition: background-color .2s, border-color .2s; }
-.site-app .product-filters button:hover { border-color: var(--color-blue); }
+@media (hover: hover) { .site-app .product-filters button:hover { border-color: var(--color-blue); } }
 .site-app .product-filters button[aria-pressed="true"] { border-color: var(--color-blue); }
 .site-app .product-card { padding: 20px 16px; background: var(--color-paper); border: 0; border-radius: 14px; }
 
@@ -1493,13 +1499,13 @@ body.has-dialog { overflow: hidden; }
 .room-axes { position: absolute; z-index: 2; right: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; padding: 4px; background: var(--color-white); border-radius: 8px; box-shadow: 0 1px 4px color-mix(in srgb, var(--color-black) 12%, transparent); }
 .room-axes .room-turn { width: 44px; height: 44px; border-radius: 6px; }
 .room-axes .room-turn svg { border: 0; background: none; }
-.room-axes .room-turn:hover { background: var(--color-blue-10); }
+@media (hover: hover) { .room-axes .room-turn:hover { background: var(--color-blue-10); } }
 /* Option fan around the chosen piece in the WebGL room (feedback 20 dec): round buttons on an arc above it,
    and a row of options (walls, sizes, colours) above the arc. JS sets --fan-x and --fan-y per button. */
 .piece-fan { position: absolute; z-index: 4; width: 0; height: 0; }
 .piece-fan[hidden] { display: none; }
 .fan-main { position: absolute; left: 0; top: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; padding: 0; font: inherit; font-size: .72rem; font-weight: 700; color: var(--color-blue); background: var(--color-white); border: 0; border-radius: 50%; box-shadow: 0 2px 8px color-mix(in srgb, var(--color-black) 20%, transparent); cursor: pointer; transform: translate(var(--fan-x), var(--fan-y)); animation: fan-in .2s ease-out both; }
-.fan-main:hover { background: var(--color-blue-10); }
+@media (hover: hover) { .fan-main:hover { background: var(--color-blue-10); } }
 .fan-main[aria-expanded="true"] { color: var(--color-white); background: var(--color-blue); }
 .fan-main.fan-close { color: var(--color-text); }
 @keyframes fan-in { from { opacity: 0; transform: translate(0, 0) scale(.4); } }
@@ -1512,7 +1518,7 @@ body.has-dialog { overflow: hidden; }
 
 /* "Richt je kamer in": the way from the room to the furniture part (feedback 20 dec). */
 .room-furnish { position: absolute; z-index: 2; left: 16px; top: 84px; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px 0 12px; font: inherit; font-weight: 700; color: var(--color-white); background: var(--color-blue); border: 0; border-radius: 24px; box-shadow: 0 2px 8px color-mix(in srgb, var(--color-black) 20%, transparent); cursor: pointer; }
-.room-furnish:hover { background: color-mix(in srgb, var(--color-blue) 85%, var(--color-black)); }
+@media (hover: hover) { .room-furnish:hover { background: color-mix(in srgb, var(--color-blue) 85%, var(--color-black)); } }
 .room-furnish svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Furniture part of the WebGL room (step 3), in the right-hand planner panel (feedback 20 dec). */
@@ -1532,7 +1538,7 @@ body.has-dialog { overflow: hidden; }
 .furniture-add { min-height: 44px; padding: 0 14px; font: inherit; font-size: .9rem; color: var(--color-blue); background: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: 22px; cursor: pointer; }
 .furniture-add::before { content: "+ "; font-weight: 700; }
 .furniture-item { width: 100%; min-height: 44px; padding: 6px 12px; font: inherit; text-align: left; color: inherit; background: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: 6px; cursor: pointer; }
-.furniture-add:hover, .furniture-item:hover { background: var(--color-blue-10); }
+@media (hover: hover) { .furniture-add:hover, .furniture-item:hover { background: var(--color-blue-10); } }
 .furniture-item[aria-pressed="true"] { border-color: var(--color-blue); box-shadow: inset 0 0 0 1px var(--color-blue); }
 .furniture-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .furniture-action { min-height: 44px; padding: 0 12px; font: inherit; font-size: .85rem; color: var(--color-blue); background: var(--color-blue-10); border: 0; border-radius: 6px; cursor: pointer; }
@@ -1573,9 +1579,9 @@ body.has-dialog { overflow: hidden; }
 .tool-why { margin: 4px 0 0; }
 .tool-actions { display: flex; align-items: center; gap: 8px; }
 .tool-action { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 44px; height: 44px; padding: 0; color: var(--color-blue); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 50%; cursor: pointer; }
-.tool-action:hover:not(:disabled) { color: var(--color-accent); border-color: var(--color-accent); }
+@media (hover: hover) { .tool-action:hover:not(:disabled) { color: var(--color-accent); border-color: var(--color-accent); } }
 .tool-action[aria-pressed="true"] { color: var(--color-white); background: var(--color-blue); }
-.tool-action[aria-pressed="true"]:hover:not(:disabled) { color: var(--color-white); border-color: var(--color-accent); }
+@media (hover: hover) { .tool-action[aria-pressed="true"]:hover:not(:disabled) { color: var(--color-white); border-color: var(--color-accent); } }
 .tool-action:disabled { opacity: 0.4; cursor: not-allowed; }
 .tool-buttons { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
 .tool-buttons a { font-size: 1rem; }
@@ -1588,10 +1594,10 @@ body.has-dialog { overflow: hidden; }
 
 /* Route button: secondary HUBO style as a pill with an icon (US-04.6) */
 .btn-route { display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; min-height: 44px; padding: 8px 18px; font-family: var(--font-heading); font-weight: 900; font-size: 1rem; color: var(--color-blue); text-decoration: none; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 999px; }
-.btn-route:hover { color: var(--color-accent); border-color: var(--color-accent); text-decoration: none; }
+@media (hover: hover) { .btn-route:hover { color: var(--color-accent); border-color: var(--color-accent); text-decoration: none; } }
 .btn-route svg { flex: none; }
 .leaflet-container a.btn-route, .leaflet-container a.btn-route:visited { color: var(--color-blue); text-decoration: none; }
-.leaflet-container a.btn-route:hover { color: var(--color-accent); }
+@media (hover: hover) { .leaflet-container a.btn-route:hover { color: var(--color-accent); } }
 .leaflet-container a.store-popup-phone { color: var(--color-blue); }
 .store-mine { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-weight: 700; color: var(--color-blue); background: var(--color-blue-10); border-radius: 999px; }
 .store-card .store-pick, .specialist-store-option .store-pick { min-height: 44px; padding: 8px 18px; font-size: 1rem; border-radius: 999px; }
@@ -1602,7 +1608,7 @@ body.has-dialog { overflow: hidden; }
 
 /* Plain links inside the store page (phone number): brand blue, never browser blue */
 .winkel-content a:not([class]) { color: var(--color-blue); }
-.winkel-content a:not([class]):hover { color: var(--color-red); }
+@media (hover: hover) { .winkel-content a:not([class]):hover { color: var(--color-red); } }
 
 .plan-rent-note, .store-rent-note { margin: 0 0 8px; font-size: 0.875rem; }
 .tool-rent-word { margin-left: 6px; font-size: 0.875rem; font-weight: 700; }
