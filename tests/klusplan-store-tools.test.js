@@ -26,7 +26,7 @@ async function open({ cart } = {}) {
 const table = (w) => $(w, 'table.plan-materials');
 const productRows = (w) => $$(w, 'table.plan-materials tbody tr');
 // Tools are tiles in their own block above the table (Ilian, 21 dec).
-const toolRows = (w) => $$(w, '.plan-materials-section .plan-tool-tile');
+const toolRows = (w) => $$(w, '.plan-tools .plan-tool-tile');
 const stockOf = (w, i) => flat(productRows(w)[i].children[1].textContent);
 const change = (w, sel, value) => { const s = $(w, sel); s.value = value; s.dispatchEvent(new w.Event('change', { bubbles: true })); };
 
@@ -178,11 +178,12 @@ describe('consistent drop-downs and filters (feedback 21 dec)', () => {
 });
 
 describe('tools as tiles in their own block (feedback 21 dec)', () => {
-  it('the block sits above the table with a heading, and the table holds materials only', async () => {
+  it('the block sits at the bottom of the tools section, and the table holds materials only', async () => {
     const w = await open({ cart: ['tool:verfroller'] });
     const block = $(w, '.plan-cart-tools');
     expect(flat(block.querySelector('h3').textContent)).toBe('Gereedschap in je mandje');
-    expect(block.compareDocumentPosition(table(w)) & 4).toBeTruthy();
+    expect($(w, '.plan-tools').lastElementChild.contains(block)).toBe(true);
+    expect(block.querySelector('a[href="winkelmandje.html"]')).not.toBeNull();
     expect(flat(table(w).textContent)).not.toContain('Verfroller met rolsteel');
     expect(flat($(w, 'tr.plan-total th').textContent)).toMatch(/materiaal en gereedschap/i);
   });
@@ -197,7 +198,15 @@ describe('tools as tiles in their own block (feedback 21 dec)', () => {
   it('keeps the keyboard focus in the block after removing a tile', async () => {
     const w = await open({ cart: ['tool:hoekkwast'] });
     $(w, '.plan-tool-tile button.plan-tool-remove').click();
-    expect(flat(w.document.activeElement.textContent)).toBe('1. Dit heb je nodig');
+    expect(flat(w.document.activeElement.textContent)).toBe('Gereedschap en werkmateriaal');
+  });
+  it('adding does not scroll the page away from where you are', async () => {
+    const w = await open();
+    let scrolled = 0;
+    w.HTMLElement.prototype.scrollIntoView = () => { scrolled += 1; };
+    $$(w, 'li.tool-item').find((li) => flat(li.textContent).includes('Hoekkwast')).querySelector('button.tool-cart').click();
+    expect(scrolled).toBe(0);
+    expect(read('css/styles.css')).toMatch(/\.plan-tray[^{]*\{[^}]*position:\s*sticky/);
   });
   it('adding a tool makes its new tile move there; removing does not animate', async () => {
     const w = await open();
@@ -207,7 +216,7 @@ describe('tools as tiles in their own block (feedback 21 dec)', () => {
     const button = () => $$(w, 'li.tool-item').find((li) => flat(li.textContent).includes('Hoekkwast')).querySelector('button.tool-cart');
     button().click();
     expect(moved).toHaveLength(1);
-    expect(moved[0].node.classList.contains('plan-tool-tile')).toBe(true);
+    expect(moved[0].node.classList.contains('plan-tool-ghost')).toBe(true);
     button().click();
     expect(moved).toHaveLength(1);
   });

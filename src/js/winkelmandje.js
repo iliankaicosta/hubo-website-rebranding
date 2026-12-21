@@ -4,7 +4,7 @@ import { loadPlan } from './plan-store.js';
 import { loadCart, saveCart } from './cart-store.js';
 import { getStoredProfileId } from './profile.js';
 import { toolsFor, toolCartId, parseToolCartId } from './tools-list.js';
-import { productPhoto } from './product-photo.js';
+import { productPhoto, toolPhoto } from './product-photo.js';
 import { resolveMyStore, STORE_CHANGED } from './my-store.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
@@ -57,19 +57,30 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
     const remove = el('button', { type: 'button', className: 'cart-remove btn-secondary' }, 'Verwijder');
     remove.setAttribute('aria-label', `Verwijder ${tool.name} uit je mandje`);
     remove.addEventListener('click', () => setCart(loadCart(storage).ids.filter((id) => id !== toolCartId(tool.id, rent))));
-    return line(null, tool.name, rent ? '1× gereedschap, huren' : '1× gereedschap, kopen', rent ? `${euro(tool.rent.price)} per ${tool.rent.per}` : euro(tool.price), remove);
+    return line(toolPhoto(document, tool.id), tool.name, rent ? el('span', {}, el('span', { className: 'cart-rent-badge' }, 'Huur'), ' 1 dag, ophalen aan de balie') : '1× gereedschap, kopen', rent ? `${euro(tool.rent.price)} per ${tool.rent.per}` : euro(tool.price), remove);
   }
 
   function tipCard(tool) {
-    const add = el('button', { type: 'button', className: 'cart-add btn-secondary' }, 'Voeg toe');
-    add.setAttribute('aria-label', `Voeg ${tool.name} toe aan je mandje`);
-    add.addEventListener('click', () => setCart([...loadCart(storage).ids, toolCartId(tool.id)]));
+    const addButton = (className, text, label, rent) => {
+      const add = el('button', { type: 'button', className: `${className} btn-secondary` }, text);
+      add.setAttribute('aria-label', label);
+      add.addEventListener('click', () => setCart([...loadCart(storage).ids, toolCartId(tool.id, rent)]));
+      return add;
+    };
     return el('li', { className: 'cart-tip' },
+      toolPhoto(document, tool.id),
       el('strong', {}, tool.name),
       el('span', {}, tool.why),
       el('strong', { className: 'cart-price' }, euro(tool.price)),
-      add);
+      el('span', { className: 'cart-tip-buttons' },
+        addButton('cart-add', 'Voeg toe', `Voeg ${tool.name} toe aan je mandje`, false),
+        ...(tool.big ? [addButton('cart-add-rent', `Huur ${euro(tool.rent.price)} per ${tool.rent.per}`, `Huur ${tool.name} voor ${euro(tool.rent.price)} per ${tool.rent.per}`, true)] : [])));
   }
+
+  const group = (kind, title, lines, note) => (lines.length ? [el('div', { className: `cart-group cart-group-${kind}` },
+    el('h3', {}, title),
+    ...(note ? [el('p', { className: 'cart-group-note' }, note)] : []),
+    el('ul', { className: 'cart-lines' }, ...lines))] : []);
 
   function render() {
     const plan = loadPlan(storage);
@@ -85,7 +96,13 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
       return;
     }
 
-    const total = materials.total + tools.reduce((sum, { tool, rent }) => sum + (rent ? tool.rent.price : tool.price), 0);
+    const bought = tools.filter((t) => !t.rent);
+    const rented = tools.filter((t) => t.rent);
+    const boughtTotal = bought.reduce((sum, { tool }) => sum + tool.price, 0);
+    const rentedTotal = rented.reduce((sum, { tool }) => sum + tool.rent.price, 0);
+    const total = materials.total + boughtTotal + rentedTotal;
+    const sums = [['Materiaal', materials.total, materials.lines.length], ['Gereedschap kopen', boughtTotal, bought.length], ['Huren (1 dag)', rentedTotal, rented.length]]
+      .filter(([, , count]) => count);
     const inCart = new Set(tools.map(({ tool }) => tool.id));
     const owned = plan ? ownedTools(plan.project) : new Set();
     const tips = plan ? toolsFor(plan.project, plan.level || 'Beginner').filter((t) => !inCart.has(t.id) && !owned.has(t.id)) : [];
@@ -101,14 +118,14 @@ export async function initCartPage({ document, data, storage, stores = [] }) {
       el('div', { className: 'cart-layout' },
         el('section', { className: 'cart-items' },
           el('h2', {}, 'Dit ga je kopen'),
-          el('ul', { className: 'cart-lines' },
-            ...materials.lines.map((m) => line(productPhoto(document, m.id), m.name, `${m.quantity}× · gang ${m.aisle}, ${m.shelf}`, euro(m.lineTotal))),
-            ...tools.map(toolLine))),
+          ...group('materials', 'Materiaal voor je klus', materials.lines.map((m) => line(productPhoto(document, m.id), m.name, `${m.quantity}× · gang ${m.aisle}, ${m.shelf}`, euro(m.lineTotal)))),
+          ...group('buy', 'Gereedschap dat je koopt', bought.map(toolLine), 'Dit koop je extra en neem je mee naar huis.'),
+          ...group('rent', 'Gereedschap dat je huurt', rented.map(toolLine), 'Na gebruik terugbrengen aan de balie. De prijs is voor één dag.')),
         el('aside', { className: 'cart-summary' },
           el('h2', {}, 'Overzicht'),
           el('p', { className: 'cart-store' }, store ? `Afhalen in HUBO ${store.name}. ` : '', link('winkel.html', 'cart-change', 'Andere winkel kiezen')),
+          el('ul', { className: 'cart-sums' }, ...sums.map(([name, amount]) => el('li', { className: 'cart-sum' }, el('span', {}, `${name} `), el('span', {}, euro(amount))))),
           el('p', { className: 'cart-total' }, el('span', {}, 'Totaal '), el('strong', {}, euro(total))),
-          ...(tools.some((t) => t.rent) ? [el('p', { className: 'cart-rent-note' }, 'Een huurprijs telt één keer mee in het totaal.')] : []),
           order,
           status,
           link('klusplan.html', 'cart-back', 'Terug naar je klusplan'))),

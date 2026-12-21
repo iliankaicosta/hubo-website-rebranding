@@ -1617,14 +1617,41 @@ body.has-dialog { overflow: hidden; }
 .baseline-mark { display: inline-block; background: linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 100% 0.12em no-repeat; padding-bottom: 0.04em; }
 @keyframes baseline-draw { from { background-size: 0 0.12em; } to { background-size: 100% 0.12em; } }
 @media (prefers-reduced-motion: no-preference) { .home-app .baseline-mark { animation: baseline-draw 0.9s 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; } }
-/* Tools in the cart, as tiles above the material table (feedback 21 dec). */
-.plan-cart-tools { margin: 0 0 16px; }
-.plan-cart-tools h3 { margin: 0 0 8px; color: var(--color-blue); }
-.plan-tool-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.plan-tool-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; background: var(--color-paper); border: 2px solid var(--color-blue); border-radius: 10px; }
-.plan-tool-cost { color: var(--color-blue); font-size: 1.125rem; }
-.plan-tool-where { font-size: 0.875rem; }
-.plan-tool-remove { margin-top: auto; }
+/* Tools in the cart: a tray at the bottom of the tools section (feedback 21 dec). */
+.plan-tray { position: sticky; bottom: 0; z-index: 5; }
+.plan-tray.is-empty { display: none; }
+.plan-cart-tools { margin-top: 16px; padding: 12px; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 14px; box-shadow: 0 -4px 16px color-mix(in srgb, var(--color-black) 14%, transparent); }
+.plan-tray-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 8px; color: var(--color-blue); }
+.plan-tray-head h3 { margin: 0; color: var(--color-blue); }
+.plan-tray-link { margin-left: auto; }
+.plan-tool-tiles { display: flex; flex-wrap: wrap; gap: 8px; max-height: 30vh; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.plan-tool-tile { box-sizing: border-box; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; column-gap: 10px; align-content: start; width: 17rem; max-width: 100%; padding: 8px; background: var(--color-paper); border: 1px solid var(--color-blue-20); border-radius: 10px; font-size: 0.875rem; }
+.plan-tool-tile.is-rent { border: 2px solid var(--color-accent); }
+.plan-tool-tile .tool-photo { grid-column: 1; grid-row: 1 / span 4; width: 56px; height: 56px; }
+.plan-tool-tile > :not(.tool-photo, .plan-tool-remove) { grid-column: 2; }
+.plan-tool-remove { grid-column: 3; grid-row: 1 / span 2; align-self: start; width: 44px; height: 44px; padding: 0; background: none; border: 0; color: var(--color-blue); font-size: 1.5rem; cursor: pointer; }
+.plan-tool-cost { color: var(--color-blue); }
+.plan-tool-ghost { position: fixed; z-index: 50; margin: 0; pointer-events: none; list-style: none; }
+.tool-photo { object-fit: contain; background: var(--color-white); border-radius: 8px; }
+.tool-item { grid-template-columns: 72px minmax(0, 1fr); }
+.tool-item > .tool-photo { width: 72px; height: 72px; }
+.tool-item > .tool-actions { grid-column: 2; }
+@media (min-width: 40em) {
+  .tool-item { grid-template-columns: 88px minmax(0, 1fr) auto; }
+  .tool-item > .tool-photo { width: 88px; height: 88px; }
+  .tool-item > .tool-actions { grid-column: 3; grid-row: 1; }
+}
+/* Cart page: materials, tools to buy and tools to rent apart. */
+.cart-group + .cart-group { margin-top: 24px; }
+.cart-group h3 { margin: 0; color: var(--color-blue); }
+.cart-group-note { margin: 4px 0 0; font-size: 0.9375rem; }
+.cart-group-rent { padding: 12px 16px; border: 2px solid var(--color-accent); border-radius: 14px; }
+.cart-rent-badge { display: inline-block; padding: 0 8px; background: var(--color-blue); color: var(--color-white); border-radius: 999px; font-weight: 700; font-size: 0.8125rem; }
+.cart-sums { margin: 0; padding: 0; list-style: none; }
+.cart-sum { display: flex; justify-content: space-between; gap: 12px; }
+.cart-thumb .tool-photo { width: 72px; height: 54px; }
+.cart-tip > .tool-photo { align-self: center; width: 100%; height: 120px; }
+.cart-tip-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 /* Map legend and local handymen (feedback 21 dec). */
 .map-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 0.875rem; }
 .map-legend li { display: flex; align-items: center; gap: 8px; }

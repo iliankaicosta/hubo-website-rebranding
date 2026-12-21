@@ -6,7 +6,7 @@ import { createRoomPanel } from './panel.js';
 import { attachWebglRoom } from './room-attach.js';
 import { keepOnly } from './room-lifecycle.js';
 import { START_YAW } from './room3d.js';
-import { productPhoto } from './product-photo.js';
+import { productPhoto, toolPhoto } from './product-photo.js';
 import { toolsFor, toolCartId, parseToolCartId } from './tools-list.js';
 import { resolveMyStore, setMyStore, STORE_CHANGED } from './my-store.js';
 import { stockAt } from './store-stock.js';
@@ -74,20 +74,21 @@ export async function initKlusplan({ document, data, storage, search = '', store
 
   function toolTile({ tool, rent }, storeId) {
     const id = toolCartId(tool.id, rent);
-    const remove = el('button', { type: 'button', className: 'plan-tool-remove btn-secondary' }, 'Verwijder');
+    const remove = el('button', { type: 'button', className: 'plan-tool-remove', title: 'Verwijder' }, '×');
     remove.setAttribute('aria-label', `Verwijder ${tool.name} uit je mandje`);
     remove.addEventListener('click', () => {
       const cart = loadCart(storage);
       saveCart(storage, { ids: cart.ids.filter((x) => x !== id), total: cart.total });
       document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
       // The tile is gone: keep the keyboard at its section.
-      const heading = main.querySelector('.plan-materials-section h2');
+      const heading = main.querySelector('.plan-tools h2');
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     });
     const tile = el(
       'li',
-      { className: 'plan-tool-tile' },
+      { className: `plan-tool-tile${rent ? ' is-rent' : ''}` },
+      toolPhoto(document, tool.id),
       el('strong', { className: 'plan-product-name' }, tool.name),
       el('span', { className: 'plan-tool-kind' }, rent ? 'Gereedschap: huren' : 'Gereedschap: kopen'),
       el('strong', { className: 'plan-tool-cost' }, rent ? euroPer(tool.rent) : euro(tool.price)),
@@ -98,25 +99,33 @@ export async function initKlusplan({ document, data, storage, search = '', store
     return tile;
   }
 
-  function cartToolsBlock(tools, storeId) {
-    if (!tools.length) return [];
-    return [el('div', { className: 'plan-cart-tools' },
-      el('h3', {}, 'Gereedschap in je mandje'),
-      el('ul', { className: 'plan-tool-tiles' }, ...tools.map((entry) => toolTile(entry, storeId))))];
+  // The tray sticks to the bottom of the screen while you pick tools, so the page never jumps.
+  function trayBlock() {
+    const tools = cartTools();
+    const storeId = myStore()?.id;
+    const sum = tools.reduce((total, { tool, rent }) => total + (rent ? tool.rent.price : tool.price), 0);
+    const overview = el('a', { className: 'plan-tray-link' }, 'Naar je winkelmandje');
+    overview.setAttribute('href', 'winkelmandje.html');
+    return el('div', { className: `plan-tray${tools.length ? '' : ' is-empty'}` },
+      ...(tools.length ? [el('div', { className: 'plan-cart-tools' },
+        el('div', { className: 'plan-tray-head' }, el('h3', {}, 'Gereedschap in je mandje'), el('span', {}, `${tools.length} · ${euro(sum)}`), overview),
+        el('ul', { className: 'plan-tool-tiles' }, ...tools.map((entry) => toolTile(entry, storeId))))] : []));
   }
 
-  // The new tile travels from the tool you clicked to its place in the list.
+  // A copy of the new tile travels from the tool you clicked to its place in the tray.
   function flyTo(from, id) {
     const tile = [...main.querySelectorAll('.plan-tool-tile')].find((node) => node.dataset.cartId === id);
-    if (!tile) return;
     const win = document.defaultView;
-    const calm = Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    if (!tile || win.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const to = tile.getBoundingClientRect();
-    // Both rectangles are taken before scrolling, so the distance holds while the page scrolls along.
-    const dx = from.left - to.left;
-    const dy = from.top - to.top;
-    tile.scrollIntoView?.({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
-    if (!calm) tile.animate?.([{ transform: `translate(${dx}px, ${dy}px) scale(1.1)`, opacity: 0.6 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    const ghost = tile.cloneNode(true);
+    ghost.classList.add('plan-tool-ghost');
+    ghost.setAttribute('aria-hidden', 'true');
+    Object.assign(ghost.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px` });
+    document.body.append(ghost);
+    const flight = ghost.animate?.([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(1.05)`, opacity: 0.9 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    if (flight?.finished) flight.finished.finally(() => ghost.remove());
+    else ghost.remove();
   }
 
   function storeChoice() {
@@ -155,7 +164,6 @@ export async function initKlusplan({ document, data, storage, search = '', store
       ),
       ...storeChoice(),
       ...(tools.some((x) => x.rent) ? [el('p', { className: 'plan-rent-note' }, 'Een huurprijs telt één keer (voor één periode) mee in het totaal.')] : []),
-      ...cartToolsBlock(tools, storeId),
       el(
         'table',
         { className: 'plan-materials' },
@@ -248,6 +256,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
     return el(
       'li',
       { className: `tool-item${t.big ? ' is-big' : ''}` },
+      toolPhoto(document, t.id),
       el('div', { className: 'tool-text' },
         el('strong', { className: 'tool-name' }, t.name),
         ...(t.big ? [el('span', { className: 'tool-badge' }, 'Groot gereedschap: huren of lenen')] : []),
@@ -279,7 +288,8 @@ export async function initKlusplan({ document, data, storage, search = '', store
       el('p', {}, `Dit heb je nodig om de klus goed uit te voeren, voor niveau ${level.toLowerCase()}. Klik op het kruisje bij wat je al hebt; grote machines huur of leen je voor een dag.`),
       ...group(tools.filter((t) => t.rentable), 'Huren of lenen', 'huren'),
       ...group(buy.filter((t) => t.priority === 'essentieel'), 'Essentieel'),
-      ...group(buy.filter((t) => t.priority === 'nice'), 'Nice to have')
+      ...group(buy.filter((t) => t.priority === 'nice'), 'Nice to have'),
+      trayBlock()
     );
   }
 
@@ -428,6 +438,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
     const hadFocus = document.activeElement?.classList?.contains('plan-store-select');
     main.querySelector('.plan-materials-section')?.replaceWith(materialsSection(view.lines, view.total));
     main.querySelector('.plan-store')?.replaceWith(storeSection(view.store));
+    main.querySelector('.plan-tray')?.replaceWith(trayBlock());
     if (hadFocus) main.querySelector('.plan-store-select')?.focus();
   }
 

@@ -64,6 +64,30 @@ describe('the cart page', () => {
     $(w, '.cart-tip button.cart-add').click();
     expect(w.document.activeElement.textContent).toBe('Dit ga je kopen');
   });
+  it('shows materials, tools to buy and tools to rent as separate groups', async () => {
+    const w = await open({ cart: ['tool:verfroller', 'tool:schuurmachine:rent'] });
+    expect($$(w, '.cart-group h3').map((h) => flat(h.textContent))).toEqual(['Materiaal voor je klus', 'Gereedschap dat je koopt', 'Gereedschap dat je huurt']);
+    const rent = $(w, '.cart-group-rent');
+    expect(flat(rent.textContent)).toContain('Excentrische schuurmachine');
+    expect(flat(rent.querySelector('.cart-rent-badge').textContent)).toBe('Huur');
+    expect(flat(rent.textContent)).toMatch(/terugbrengen/i);
+    const sums = $$(w, '.cart-sum').map((li) => flat(li.textContent));
+    expect(sums).toEqual(['Materiaal € 121,70', 'Gereedschap kopen € 6,95', 'Huren (1 dag) € 24,95']);
+    expect(total(w)).toBe('€ 153,60');
+  });
+  it('every tool line and tip has a photo', async () => {
+    const w = await open({ cart: ['tool:verfroller'] });
+    expect($(w, '.cart-group-buy .cart-line img').getAttribute('src')).toBe('assets/images/tools/verfroller.jpg');
+    for (const tip of $$(w, '.cart-tip')) expect(tip.querySelector('img')).not.toBeNull();
+  });
+  it('a big tool can be rented straight from the tips', async () => {
+    const w = await open();
+    const tip = $$(w, '.cart-tip').find((li) => flat(li.textContent).includes('schuurmachine'));
+    const button = tip.querySelector('button.cart-add-rent');
+    expect(flat(button.textContent)).toBe('Huur € 24,95 per dag');
+    button.click();
+    expect(flat($(w, '.cart-group-rent').textContent)).toContain('Excentrische schuurmachine');
+  });
   it('the order button confirms the demo order for the chosen store', async () => {
     const w = await open();
     $(w, 'button.cart-order').click();
