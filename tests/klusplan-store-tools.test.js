@@ -24,8 +24,9 @@ async function open({ cart } = {}) {
   return w;
 }
 const table = (w) => $(w, 'table.plan-materials');
-const productRows = (w) => $$(w, 'table.plan-materials tbody tr:not(.plan-tool-row)');
-const toolRows = (w) => $$(w, 'table.plan-materials tbody tr.plan-tool-row');
+const productRows = (w) => $$(w, 'table.plan-materials tbody tr');
+// Tools are tiles in their own block above the table (Ilian, 21 dec).
+const toolRows = (w) => $$(w, '.plan-materials-section .plan-tool-tile');
 const stockOf = (w, i) => flat(productRows(w)[i].children[1].textContent);
 const change = (w, sel, value) => { const s = $(w, sel); s.value = value; s.dispatchEvent(new w.Event('change', { bubbles: true })); };
 
@@ -173,5 +174,36 @@ describe('consistent drop-downs and filters (feedback 21 dec)', () => {
   });
   it('the "Alleen in mijn winkel" box lines up with the other filters', () => {
     expect(css).toMatch(/\.specialist-filters \.choice[^{]*\{[^}]*margin-bottom:\s*0/);
+  });
+});
+
+describe('tools as tiles in their own block (feedback 21 dec)', () => {
+  it('the block sits above the table with a heading, and the table holds materials only', async () => {
+    const w = await open({ cart: ['tool:verfroller'] });
+    const block = $(w, '.plan-cart-tools');
+    expect(flat(block.querySelector('h3').textContent)).toBe('Gereedschap in je mandje');
+    expect(block.compareDocumentPosition(table(w)) & 4).toBeTruthy();
+    expect(flat(table(w).textContent)).not.toContain('Verfroller met rolsteel');
+    expect(flat($(w, 'tr.plan-total th').textContent)).toMatch(/materiaal en gereedschap/i);
+  });
+  it('a tile has a remove button that takes the tool out of the cart and updates the list button', async () => {
+    const w = await open({ cart: ['tool:hoekkwast'] });
+    $(w, '.plan-tool-tile button.plan-tool-remove').click();
+    expect(toolRows(w)).toHaveLength(0);
+    expect(JSON.parse(w.localStorage.getItem('hubo-kar:gast')).ids).toEqual([]);
+    const item = $$(w, 'li.tool-item').find((li) => flat(li.textContent).includes('Hoekkwast'));
+    expect(item.querySelector('button.tool-cart').getAttribute('aria-pressed')).toBe('false');
+  });
+  it('adding a tool makes its new tile move there; removing does not animate', async () => {
+    const w = await open();
+    const moved = [];
+    w.HTMLElement.prototype.animate = function animate(frames) { moved.push({ node: this, frames }); return {}; };
+    w.HTMLElement.prototype.scrollIntoView = () => {};
+    const button = () => $$(w, 'li.tool-item').find((li) => flat(li.textContent).includes('Hoekkwast')).querySelector('button.tool-cart');
+    button().click();
+    expect(moved).toHaveLength(1);
+    expect(moved[0].node.classList.contains('plan-tool-tile')).toBe(true);
+    button().click();
+    expect(moved).toHaveLength(1);
   });
 });

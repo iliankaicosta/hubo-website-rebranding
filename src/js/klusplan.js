@@ -69,17 +69,50 @@ export async function initKlusplan({ document, data, storage, search = '', store
     return loadCart(storage).ids.map(parseToolCartId).filter(Boolean);
   }
 
-  function toolRow({ tool, rent }, storeId) {
-    const stock = stockAt(TOOL_STOCK, tool.id, storeId);
-    return el(
-      'tr',
-      { className: 'plan-tool-row' },
-      el('td', {}, el('span', { className: 'plan-product-name' }, tool.name), el('span', { className: 'plan-tool-kind' }, rent ? 'Gereedschap: huren' : 'Gereedschap: kopen')),
-      el('td', { className: 'plan-stock' }, String(Math.max(0, stock))),
-      el('td', {}, '1×'),
-      el('td', {}, rent ? 'Balie' : 'Gang 7'),
-      el('td', {}, rent ? euroPer(tool.rent) : euro(tool.price))
+  // The tool buttons further down show what is in the cart; refreshed when a tile is removed.
+  let toolShows = [];
+
+  function toolTile({ tool, rent }, storeId) {
+    const id = toolCartId(tool.id, rent);
+    const remove = el('button', { type: 'button', className: 'plan-tool-remove btn-secondary' }, 'Verwijder');
+    remove.setAttribute('aria-label', `Verwijder ${tool.name} uit je mandje`);
+    remove.addEventListener('click', () => {
+      const cart = loadCart(storage);
+      saveCart(storage, { ids: cart.ids.filter((x) => x !== id), total: cart.total });
+      document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
+    });
+    const tile = el(
+      'li',
+      { className: 'plan-tool-tile' },
+      el('strong', { className: 'plan-product-name' }, tool.name),
+      el('span', { className: 'plan-tool-kind' }, rent ? 'Gereedschap: huren' : 'Gereedschap: kopen'),
+      el('strong', { className: 'plan-tool-cost' }, rent ? euroPer(tool.rent) : euro(tool.price)),
+      el('span', { className: 'plan-tool-where' }, `${rent ? 'Balie' : 'Gang 7'} · voorraad ${Math.max(0, stockAt(TOOL_STOCK, tool.id, storeId))}`),
+      remove
     );
+    tile.dataset.cartId = id;
+    return tile;
+  }
+
+  function cartToolsBlock(tools, storeId) {
+    if (!tools.length) return [];
+    return [el('div', { className: 'plan-cart-tools' },
+      el('h3', {}, 'Gereedschap in je mandje'),
+      el('ul', { className: 'plan-tool-tiles' }, ...tools.map((entry) => toolTile(entry, storeId))))];
+  }
+
+  // The new tile travels from the tool you clicked to its place in the list.
+  function flyTo(from, id) {
+    const tile = [...main.querySelectorAll('.plan-tool-tile')].find((node) => node.dataset.cartId === id);
+    if (!tile) return;
+    const win = document.defaultView;
+    const calm = Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    const to = tile.getBoundingClientRect();
+    // Both rectangles are taken before scrolling, so the distance holds while the page scrolls along.
+    const dx = from.left - to.left;
+    const dy = from.top - to.top;
+    tile.scrollIntoView?.({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+    if (!calm) tile.animate?.([{ transform: `translate(${dx}px, ${dy}px) scale(1.1)`, opacity: 0.6 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
   }
 
   function storeChoice() {
@@ -118,12 +151,13 @@ export async function initKlusplan({ document, data, storage, search = '', store
       ),
       ...storeChoice(),
       ...(tools.some((x) => x.rent) ? [el('p', { className: 'plan-rent-note' }, 'Een huurprijs telt één keer (voor één periode) mee in het totaal.')] : []),
+      ...cartToolsBlock(tools, storeId),
       el(
         'table',
         { className: 'plan-materials' },
         el('thead', {}, el('tr', {}, ...COLUMNS.map((name) => el('th', { scope: 'col' }, name)))),
-        el('tbody', {}, ...lines.map((line) => materialRow(line, storeId)), ...tools.map((entry) => toolRow(entry, storeId))),
-        el('tfoot', {}, el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 4 }, 'Totaal'), el('td', {}, euro(total + toolsTotal))))
+        el('tbody', {}, ...lines.map((line) => materialRow(line, storeId))),
+        el('tfoot', {}, el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 4 }, tools.length ? 'Totaal (materiaal en gereedschap)' : 'Totaal'), el('td', {}, euro(total + toolsTotal))))
       ),
       orderBlock(total + toolsTotal)
     );
@@ -180,9 +214,13 @@ export async function initKlusplan({ document, data, storage, search = '', store
         const ids = cart.ids.includes(id) ? cart.ids.filter((x) => x !== id) : [...cart.ids.filter((x) => x !== other), id];
         saveCart(storage, { ids, total: cart.total });
         showAll();
+        const added = ids.includes(id);
+        const from = added ? button.closest('li').getBoundingClientRect() : null;
         document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
+        if (added) flyTo(from, id);
       });
       shows.push(show);
+      toolShows.push(show);
       show();
     };
     cartToggle(cartButton, false, ADD_LABEL, 'In mandje (tik om te verwijderen)');
@@ -234,7 +272,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       'section',
       { className: 'plan-section plan-tools' },
       el('h2', {}, 'Gereedschap en werkmateriaal'),
-      el('p', {}, `Dit heb je nodig om de klus goed uit te voeren, voor niveau ${level.toLowerCase()}. Vink aan wat je al hebt; grote machines huur of leen je voor een dag.`),
+      el('p', {}, `Dit heb je nodig om de klus goed uit te voeren, voor niveau ${level.toLowerCase()}. Klik op het kruisje bij wat je al hebt; grote machines huur of leen je voor een dag.`),
       ...group(tools.filter((t) => t.rentable), 'Huren of lenen', 'huren'),
       ...group(buy.filter((t) => t.priority === 'essentieel'), 'Essentieel'),
       ...group(buy.filter((t) => t.priority === 'nice'), 'Nice to have')
@@ -382,6 +420,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
   let view = null;
   function refreshParts() {
     if (!view) return;
+    toolShows.forEach((show) => show());
     const hadFocus = document.activeElement?.classList?.contains('plan-store-select');
     main.querySelector('.plan-materials-section')?.replaceWith(materialsSection(view.lines, view.total));
     main.querySelector('.plan-store')?.replaceWith(storeSection(view.store));
@@ -442,6 +481,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
     const example = examplePlan();
     const plan = example ?? loadPlan(storage);
     view = null;
+    toolShows = [];
     pendingRoom = null;
     keepOnly(null); // a room of an earlier start (a profile switch) is cleaned up
     main.replaceChildren(
