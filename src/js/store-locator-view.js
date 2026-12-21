@@ -141,13 +141,20 @@ export function createStoreLocator({ document, stores, partners, L, mineId: star
     onSelect(store, { chosen: choose });
   }
 
+  const siteLink = (partner) => {
+    const a = el('a', {}, 'Bekijk website (voorbeeld)');
+    a.setAttribute('href', `klusser.html?id=${partner.id}`);
+    return a;
+  };
+
   // What a local partner knows and what you can get there.
   const partnerPopup = (partner) => el('div', { className: 'partner-popup' },
     el('strong', {}, partner.name),
     el('p', {}, `${partner.trade} in ${partner.city}`),
     el('p', {}, `Bij deze lokale zaak: ${(partner.offers ?? []).join(', ')}`),
     el('p', {}, `Materieel: ${(partner.tools ?? []).join(', ')}`),
-    el('p', { className: 'partner-example' }, 'Voorbeeld, geen echte zaak.'));
+    el('p', { className: 'partner-example' }, 'Voorbeeld, geen echte zaak.'),
+    siteLink(partner));
 
   const legendItem = (kind, text) => el('li', {}, el('span', { className: `legend-mark ${kind}` }), text);
   const legend = el('ul', { className: 'map-legend' },

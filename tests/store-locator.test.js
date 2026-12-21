@@ -155,10 +155,10 @@ describe('route link', () => {
 });
 
 describe('local partners data', () => {
-  it('has about ten example partners with place and tools', () => {
+  // Changed 21 dec (Ilian): many more local businesses, to fill the gaps without a HUBO store.
+  it('has many example partners with place and tools', () => {
     const list = loadPartners();
-    expect(list.length).toBeGreaterThanOrEqual(8);
-    expect(list.length).toBeLessThanOrEqual(14);
+    expect(list.length).toBeGreaterThanOrEqual(100);
     for (const p of list) {
       expect(p.id && p.name && p.trade && p.city, p.id).toBeTruthy();
       expect(typeof p.lat).toBe('number');

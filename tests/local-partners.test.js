@@ -80,3 +80,46 @@ describe('local handymen under the HUBO experts', () => {
     });
   });
 });
+
+const km = (a, b) => Math.hypot((a.lat - b.lat) * 111, (a.lon - b.lon) * 70);
+const near = (lat, lon, radius) => partners.filter((p) => km(p, { lat, lon }) <= radius);
+
+describe('many local partners, above all in the cities (feedback 21 dec)', () => {
+  it('there are at least 100, each with its own id and name, marked as example', () => {
+    expect(partners.length).toBeGreaterThanOrEqual(100);
+    expect(new Set(partners.map((p) => p.id)).size).toBe(partners.length);
+    expect(new Set(partners.map((p) => p.name)).size).toBe(partners.length);
+    expect(partners.every((p) => p.example === true)).toBe(true);
+  });
+  it('the big cities have several close by', () => {
+    for (const [name, lat, lon] of [['Antwerpen', 51.2194, 4.4025], ['Brussel', 50.8503, 4.3517], ['Gent', 51.0543, 3.7174], ['Luik', 50.6326, 5.5797], ['Charleroi', 50.4108, 4.4446]]) {
+      expect(near(lat, lon, 6).length, name).toBeGreaterThanOrEqual(6);
+    }
+  });
+  it('the marker on the map is a diamond, exactly like in the legend', () => {
+    const css = read('css/styles.css');
+    expect(css).toMatch(/\.partner-marker::before\s*\{[^}]*rotate\(45deg\)/);
+    expect(css).not.toMatch(/\.partner-marker\s*\{[^}]*rotate\(/);
+  });
+});
+
+describe('a website for every local business', () => {
+  const site = async (id) => {
+    const w = new JSDOM(read('klusser.html'), { url: `http://localhost/klusser.html?id=${id}` }).window;
+    await (await load('klusser.js')).initKlusserPage({ document: w.document, data, partners, search: w.location.search });
+    return flat(w.document.querySelector('main').textContent);
+  };
+  it('each handyman in the list links to its own page', async () => {
+    const { w } = await open();
+    const links = [...w.document.querySelectorAll('.winkel-pros .pro-list > li a.pro-site')];
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(data.professionals.map((p) => `klusser.html?id=${p.id}`));
+  });
+  it('the page shows the business and says it is a fictitious example', async () => {
+    const text = await site('v1');
+    expect(text).toContain(data.professionals[0].name);
+    expect(text).toContain(data.professionals[0].skills[0]);
+    expect(text).toMatch(/verzonnen/i);
+    expect(await site(partners[20].id)).toContain(partners[20].name);
+    expect(await site('nope')).toContain('niet gevonden');
+  });
+});

@@ -800,7 +800,10 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .store-marker, .partner-marker { box-sizing: border-box; border: 3px solid var(--color-white); box-shadow: 0 1px 4px color-mix(in srgb, var(--color-black) 45%, transparent); }
 .store-marker { background: var(--color-blue); border-radius: 50%; }
 .store-marker.is-selected { background: var(--color-accent); }
-.partner-marker { background: var(--color-map-partner); border-radius: 4px; transform: rotate(45deg); }
+.partner-marker { background: none; border: 0; box-shadow: none; }
+/* Leaflet sets `transform` on the marker itself, so the diamond is drawn by a child that keeps its rotation. */
+.partner-marker::before { content: ''; position: absolute; inset: 2px; box-sizing: border-box; background: var(--color-map-partner); border: 3px solid var(--color-white); border-radius: 3px; box-shadow: 0 1px 4px color-mix(in srgb, var(--color-black) 45%, transparent); transform: rotate(45deg); }
+.map-legend .legend-mark.partner-marker { position: relative; }
 .winkel-store fieldset, .appointment fieldset { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
 .winkel-store legend, .appointment legend { margin-bottom: 8px; padding: 0; font-weight: 700; }
 .store-card { padding: 16px; border: 2px solid var(--color-blue); border-radius: 4px; }
@@ -1660,6 +1663,18 @@ body.has-dialog { overflow: hidden; }
 .partner-example { font-size: 0.75rem; }
 .winkel-pros .pro-skills { grid-column: 1 / -1; margin: 4px 0 0; padding-left: 1.25rem; font-size: 0.9375rem; }
 .winkel-pros .pro-list .pro-skills li { display: list-item; padding: 0; border: 0; }
+/* Handymen list: fixed columns, place and website lined up on the right. */
+@media (min-width: 48em) {
+  .winkel-pros .pro-list > li { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 14rem; grid-template-rows: auto auto 1fr; column-gap: 24px; align-items: start; }
+  .winkel-pros .pro-list > li > strong { grid-column: 1; grid-row: 1; }
+  .winkel-pros .pro-list > li > span:not(.pro-distance) { grid-column: 2; grid-row: 1; }
+  .winkel-pros .pro-distance { grid-column: 3; grid-row: 1; justify-self: end; text-align: right; }
+  .winkel-pros .pro-site { grid-column: 3; grid-row: 2; justify-self: end; }
+  .winkel-pros .pro-skills { grid-column: 1; grid-row: 2 / span 2; }
+}
+.winkel-pros .pro-site { display: inline-flex; align-items: center; min-height: 44px; }
+main[data-page="klusser"] { box-sizing: border-box; max-width: 48rem; margin: 0 auto; padding: 16px; }
+.klusser-note { padding: 12px 16px; background: var(--color-paper); border: 2px solid var(--color-blue); border-radius: 10px; }
 /* Page Winkelmandje and its button in the cart panel (feedback 21 dec). */
 .store-cart-link { display: block; margin: 8px 0; text-align: center; }
 main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margin: 0 auto; padding: 16px; }

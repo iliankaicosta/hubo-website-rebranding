@@ -147,6 +147,13 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
     return card;
   }
 
+  function siteLink(pro) {
+    const a = el('a', { className: 'pro-site' }, 'Bekijk website');
+    a.setAttribute('href', `klusser.html?id=${pro.id}`);
+    a.setAttribute('aria-label', `Bekijk de website van ${pro.name}`);
+    return a;
+  }
+
   function professionals() {
     return el(
       'section',
@@ -158,6 +165,7 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
         el('strong', {}, pro.name),
         el('span', {}, pro.specialty),
         el('span', { className: 'pro-distance' }, `${pro.city}, ${String(pro.distanceKm).replace('.', ',')} km`),
+        siteLink(pro),
         el('ul', { className: 'pro-skills' }, ...(pro.skills ?? []).map((skill) => el('li', {}, skill)))
       )))
     );
