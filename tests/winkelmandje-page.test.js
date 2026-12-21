@@ -1,0 +1,85 @@
+// Feedback 21 dec (5): a cart page like a web shop: everything you are going to buy, recommended tools, one order button.
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { JSDOM } from 'jsdom';
+
+const root = process.cwd();
+const read = (f) => readFileSync(resolve(root, 'src', f), 'utf8');
+const data = JSON.parse(read('data/mockdata.json'));
+const stores = JSON.parse(read('data/stores.json'));
+const load = (file) => import(/* @vite-ignore */ resolve(root, 'src/js', file));
+const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
+const $ = (w, sel) => w.document.querySelector(sel);
+const $$ = (w, sel) => [...w.document.querySelectorAll(sel)];
+const plan = { project: 'muur-schilderen', width: 400, height: 300, answer3: '', answer4: '', level: 'Beginner' };
+
+async function open({ withPlan = true, cart = [] } = {}) {
+  const w = new JSDOM(read('winkelmandje.html'), { url: 'http://localhost/winkelmandje.html' }).window;
+  if (withPlan) w.localStorage.setItem('hubo-plan:gast', JSON.stringify(plan));
+  w.localStorage.setItem('hubo-kar:gast', JSON.stringify({ ids: cart, total: 0 }));
+  await (await load('winkelmandje.js')).initCartPage({ document: w.document, data, storage: w.localStorage, stores });
+  return w;
+}
+const lines = (w) => $$(w, '.cart-line').map((li) => flat(li.textContent));
+const total = (w) => flat($(w, '.cart-total strong').textContent);
+
+describe('the cart page', () => {
+  it('lists the materials and the tools in the cart with their prices, and one total', async () => {
+    const w = await open({ cart: ['tool:verfroller'] });
+    expect(lines(w)).toHaveLength(6);
+    expect(lines(w)[0]).toContain('Muurverf mat wit 10 L');
+    expect(lines(w)[5]).toContain('Verfroller met rolsteel');
+    expect(total(w)).toBe('€ 128,65');
+    expect(flat($(w, '.cart-store').textContent)).toContain('HUBO Wilrijk');
+  });
+  it('recommends the tools of this job that are not in the cart yet, and adds them', async () => {
+    const w = await open({ cart: ['tool:verfroller'] });
+    const tips = () => $$(w, '.cart-tip').map((li) => flat(li.textContent));
+    expect(tips().join(' ')).toContain('Hoekkwast');
+    expect(tips().join(' ')).not.toContain('Verfroller met rolsteel');
+    const tip = $$(w, '.cart-tip').find((li) => flat(li.textContent).includes('Hoekkwast'));
+    tip.querySelector('button.cart-add').click();
+    expect(lines(w).join(' ')).toContain('Hoekkwast');
+    expect(tips().join(' ')).not.toContain('Hoekkwast');
+    expect(total(w)).toBe('€ 133,60');
+  });
+  it('does not recommend a tool you already have', async () => {
+    const w = new JSDOM(read('winkelmandje.html'), { url: 'http://localhost/winkelmandje.html' }).window;
+    w.localStorage.setItem('hubo-plan:gast', JSON.stringify(plan));
+    w.localStorage.setItem('hubo-tools:gast:muur-schilderen', JSON.stringify(['hoekkwast']));
+    await (await load('winkelmandje.js')).initCartPage({ document: w.document, data, storage: w.localStorage, stores });
+    expect($$(w, '.cart-tip').map((li) => flat(li.textContent)).join(' ')).not.toContain('Hoekkwast');
+  });
+  it('a tool can be removed again', async () => {
+    const w = await open({ cart: ['tool:verfroller'] });
+    $(w, '.cart-line button.cart-remove').click();
+    expect(lines(w)).toHaveLength(5);
+    expect(total(w)).toBe('€ 121,70');
+  });
+  it('the order button confirms the demo order for the chosen store', async () => {
+    const w = await open();
+    $(w, 'button.cart-order').click();
+    const text = flat($(w, '.cart-order-status').textContent);
+    expect(text).toContain('HUBO Wilrijk');
+    expect(text).toMatch(/demo/i);
+  });
+  it('without a plan and tools it says the cart is empty and points to the planner', async () => {
+    const w = await open({ withPlan: false });
+    expect(flat($(w, 'main').textContent)).toContain('Je winkelmandje is leeg');
+    expect($(w, 'main a[href="klusplanner.html"]')).not.toBeNull();
+    expect($(w, 'button.cart-order')).toBeNull();
+  });
+});
+
+describe('the cart panel leads to the cart page', () => {
+  it('has a clear button "Bekijk winkelmandje" above the other links', async () => {
+    const w = new JSDOM(read('index.html'), { url: 'http://localhost/index.html' }).window;
+    (await load('store-menu.js')).initStoreMenu(w.document, w.localStorage, data, stores);
+    $(w, '.store-toggle').click();
+    const link = $(w, '#store-panel a.store-cart-link');
+    expect(link.getAttribute('href')).toBe('winkelmandje.html');
+    expect(flat(link.textContent)).toBe('Bekijk winkelmandje');
+    expect(link.compareDocumentPosition($(w, '#store-panel a.store-link-scan')) & 4).toBeTruthy();
+  });
+});

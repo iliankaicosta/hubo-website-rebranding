@@ -54,7 +54,10 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
 
   // The visitor's saved list, shown above the links (rebuilt on every open).
   const listBox = Object.assign(document.createElement('div'), { className: 'store-list-box' });
-  panel.querySelector('a.store-link')?.before(storeLine, listBox);
+  // The clear way to the full overview, above the in-store screens.
+  const cartLink = Object.assign(document.createElement('a'), { className: 'store-cart-link btn-primary', textContent: 'Bekijk winkelmandje' });
+  cartLink.setAttribute('href', 'winkelmandje.html');
+  panel.querySelector('a.store-link')?.before(storeLine, listBox, cartLink);
   const showList = () => {
     if (!data) return;
     showStore();

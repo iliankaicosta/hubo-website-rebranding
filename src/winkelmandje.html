@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Winkelmandje | HUBO</title>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="https://use.typekit.net/okf7pkx.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="plan-app site-app">
+  <a href="#inhoud" class="skip-link">Naar de inhoud</a>
+  <header class="site-header">
+    <a href="./" class="logo-link"><img src="assets/images/logo-hubo.svg" alt="HUBO"></a>
+    <a href="klusplanner.html" class="btn-start">Start een project</a>
+    <div class="store-menu">
+      <button type="button" class="store-toggle" aria-label="Mee naar de winkel" aria-expanded="false" aria-controls="store-panel"></button>
+      <div id="store-panel" class="store-panel">
+        <p class="store-title">Mee naar de winkel</p>
+        <a href="in-de-winkel.html#scan" class="store-link store-link-scan" data-hint="Richt op de barcode en check of het klopt met je plan">Scan een product</a>
+        <a href="in-de-winkel.html#route" class="store-link store-link-route" data-hint="Je producten op volgorde van gang en rek">Mijn looproute</a>
+        <a href="in-de-winkel.html" class="store-link store-link-expert" data-hint="Laat je klusplan zien aan een medewerker">Toon je plan aan een expert</a>
+        <p class="store-note">Dit is een demo: er is nog geen echte winkelverbinding.</p>
+      </div>
+    </div>
+    <div class="profile-menu">
+      <button type="button" class="profile-toggle" aria-expanded="false" aria-controls="profile-panel">Niet ingelogd (demo)</button>
+      <div id="profile-panel" class="profile-panel">
+        <a href="mijn-projecten.html">Mijn projecten</a>
+        <p id="profile-switch-label" class="profile-switch-label">Wissel profiel (demo)</p>
+        <div role="group" aria-label="Wissel profiel (demo)" aria-labelledby="profile-switch-label" class="profile-switch">
+          <button type="button" data-profile="emma">Emma</button>
+          <button type="button" data-profile="jeroen">Jeroen</button>
+          <button type="button" data-profile="karim">Karim</button>
+        </div>
+        <p class="profile-note">Inloggen is nagebootst: dit is een demo.</p>
+      </div>
+    </div>
+    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-menu">Menu</button>
+    <nav aria-label="Hoofdmenu">
+      <ul id="main-menu" class="menu">
+        <li><a href="./">Home</a></li>
+        <li><a href="mijn-projecten.html">Mijn projecten</a></li>
+        <li><a href="inspiratie.html">Inspiratie en uitleg</a></li>
+        <li><a href="producten.html">Producten</a></li>
+        <li><a href="winkel.html">Winkels en advies</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="inhoud" data-page="winkelmandje">
+    <h1>Je winkelmandje</h1>
+    <p><a href="klusplanner.html">Start een project</a></p>
+  </main>
+  <footer class="site-footer on-dark">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="assets/images/logo-hubo-white.svg" alt="HUBO">
+        <p class="footer-baseline">Doe-het-zelf, maar niet alleen.</p>
+      </div>
+      <nav aria-labelledby="footer-klussen">
+        <h2 id="footer-klussen">Klussen</h2>
+        <ul>
+          <li><a href="klusplanner.html">Start een project</a></li>
+          <li><a href="mijn-projecten.html">Mijn projecten</a></li>
+          <li><a href="inspiratie.html">Inspiratie en uitleg</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-winkel">
+        <h2 id="footer-winkel">Winkelen</h2>
+        <ul>
+          <li><a href="producten.html">Producten</a></li>
+          <li><a href="winkel.html">Winkels en advies</a></li>
+        </ul>
+      </nav>
+      <div class="footer-store-box">
+        <h2>Jouw winkel</h2>
+        <p class="footer-store"><a href="winkel.html">Vind jouw HUBO-winkel</a></p>
+      </div>
+    </div>
+    <p class="footer-legal">&copy; HUBO. Alle rechten voorbehouden.</p>
+  </footer>
+  <script src="js/main.js"></script>
+  <script type="module" src="js/winkelmandje.js"></script>
+</body>
+</html>

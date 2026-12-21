@@ -1625,6 +1625,25 @@ body.has-dialog { overflow: hidden; }
 .plan-tool-cost { color: var(--color-blue); font-size: 1.125rem; }
 .plan-tool-where { font-size: 0.875rem; }
 .plan-tool-remove { margin-top: auto; }
+/* Page Winkelmandje and its button in the cart panel (feedback 21 dec). */
+.store-cart-link { display: block; margin: 8px 0; text-align: center; }
+main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margin: 0 auto; padding: 16px; }
+.cart-layout { display: grid; gap: 24px; align-items: start; }
+@media (min-width: 60em) { .cart-layout { grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); } }
+.cart-lines, .cart-tip-grid { margin: 0; padding: 0; list-style: none; }
+.cart-line { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--color-blue-20); }
+.cart-thumb .product-photo { width: 72px; height: 54px; }
+.cart-name { display: flex; flex-direction: column; }
+.cart-line .cart-remove { grid-column: 2 / -1; justify-self: start; }
+.cart-price { color: var(--color-blue); white-space: nowrap; }
+.cart-summary { padding: 16px 20px; background: var(--color-paper); border: 2px solid var(--color-blue); border-radius: 14px; }
+.cart-summary h2 { margin-top: 0; }
+.cart-total { display: flex; justify-content: space-between; color: var(--color-blue); font-family: var(--font-heading); font-weight: 900; font-size: 1.5rem; }
+.cart-order { width: 100%; }
+.cart-back { display: inline-block; margin-top: 12px; }
+.cart-tip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 12px; }
+.cart-tip { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; background: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: 10px; }
+.cart-tip button { margin-top: auto; }
 /* Photos that belong to a button. */
 .photo-link { display: block; }
 .advisor-photo { display: block; width: fit-content; padding: 0; background: none; border: 0; cursor: pointer; }
