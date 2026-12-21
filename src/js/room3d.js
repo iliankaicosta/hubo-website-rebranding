@@ -1,4 +1,5 @@
 // The illustrated 3D room (US-03.12): CSS 3D faces, fitted in the stage, turned with --room-yaw.
+import { createCoaster, releaseVelocity } from './momentum.js';
 import { WALL_JOB, FLOOR_JOB, hiddenWalls } from './room-scene.js';
 
 export const START_YAW = -24;
@@ -139,18 +140,37 @@ export function createRoom3d(document, stage) {
   // Turning by dragging over the stage, and with two buttons for the keyboard.
   function makeTurnable() {
     let drag = null;
+    let samples = [];
+    const win = document.defaultView;
+    // After you let go the room keeps turning and slows down; a new grab takes over at once.
+    const coaster = createCoaster({
+      requestFrame: (fn) => win.requestAnimationFrame(fn),
+      cancelFrame: (handle) => win.cancelAnimationFrame(handle),
+      now: () => win.performance.now(),
+      reduced: () => !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+      onMove: (dx) => turnTo(yaw + dx * DRAG_DEG_PER_PX),
+      onEnd: () => { if (!drag) stage.removeAttribute('data-dragging'); },
+    });
     stage.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || event.target.closest?.('button')) return;
+      coaster.stop();
+      samples = [];
       drag = { x: event.clientX, yaw };
       stage.setPointerCapture?.(event.pointerId);
       stage.setAttribute('data-dragging', '');
     });
     stage.addEventListener('pointermove', (event) => {
-      if (drag) turnTo(drag.yaw + (event.clientX - drag.x) * DRAG_DEG_PER_PX);
+      if (!drag) return;
+      turnTo(drag.yaw + (event.clientX - drag.x) * DRAG_DEG_PER_PX);
+      samples.push({ t: event.timeStamp, x: event.clientX, y: 0 });
+      if (samples.length > 8) samples.shift();
     });
-    const release = () => {
+    const release = (event) => {
+      const wasTurning = !!drag && event.type === 'pointerup';
       drag = null;
-      stage.removeAttribute('data-dragging');
+      const rolling = wasTurning && coaster.start({ ...releaseVelocity(samples, event.timeStamp), vy: 0 });
+      samples = [];
+      if (!rolling) stage.removeAttribute('data-dragging');
     };
     stage.addEventListener('keydown', (event) => {
       const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];

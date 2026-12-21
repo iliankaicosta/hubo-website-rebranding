@@ -7,6 +7,7 @@ import { pieceOf, shapeOf, noRoomMessage, openings, addPiece, moveTo, moveOnWall
 import { loadFurniture, saveFurniture } from './furniture-store.js';
 import { createPieceFan } from './room-fan.js';
 import { createFurniturePanel, createFurnishButton } from './room-furniture-ui.js';
+import { createCoaster, releaseVelocity, softTilt } from './momentum.js';
 import { roomDimensions, surfacesFor, plankRects, hiddenFaces, dragAngles, keyAngles, orientation, clampTilt, clampZoom, START_ZOOM, ZOOM_STEP, swipeZoomFactor, wheelZoomFactor, keyZoomFactor } from './room-scene.js';
 
 const DEFAULT_SIZE = { width: 420, second: 260, isFloor: false };
@@ -836,6 +837,19 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   let pinch = null;
   let carry = null; // a piece of furniture you are dragging along the walls
   let tap = null; // where a press started, to tell a tap from a drag
+  // After you let go the room rolls on and slows down; a new grab takes over at once (Apple-style).
+  let samples = [];
+  const coaster = createCoaster({
+    requestFrame: (fn) => win.requestAnimationFrame(fn),
+    cancelFrame: (handle) => win.cancelAnimationFrame(handle),
+    now: () => win.performance.now(),
+    reduced: () => !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    onMove: (dx, dy) => {
+      const a = dragAngles(dx, dy);
+      turnBy({ yaw: a.yaw, tilt: softTilt(asked.tilt, a.tilt) }, { now: true });
+    },
+    onEnd: () => { if (pointers.size === 0) stage.removeAttribute('data-dragging'); },
+  });
   const twoFingers = () => {
     const [a, b] = [...pointers.values()];
     return { y: (a.y + b.y) / 2, gap: Math.hypot(a.x - b.x, a.y - b.y) || 1 };
@@ -843,6 +857,8 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   canvas.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
     event.stopPropagation();
+    coaster.stop();
+    samples = [];
     canvas.setPointerCapture?.(event.pointerId);
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.size === 2) {
@@ -897,18 +913,23 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     } else if (drag) {
       turnBy(dragAngles(event.clientX - drag.x, event.clientY - drag.y), { now: true });
       drag = { x: event.clientX, y: event.clientY };
+      samples.push({ t: event.timeStamp, x: event.clientX, y: event.clientY });
+      if (samples.length > 8) samples.shift();
     }
   });
   const release = (event) => {
     // A tap on an empty spot lets go of the chosen piece.
     if (event.type === 'pointerup' && drag && tap && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 5 && selected) setLayout(layout, null);
+    const wasTurning = !!drag && event.type === 'pointerup';
     carry = null;
     tap = null;
     pointers.delete(event.pointerId);
     if (pointers.size < 2) pinch = null;
     // Lifting one of two fingers does not start a turn: that would make the room jump.
     drag = null;
-    if (pointers.size === 0) stage.removeAttribute('data-dragging');
+    const rolling = wasTurning && pointers.size === 0 && coaster.start(releaseVelocity(samples, event.timeStamp));
+    samples = [];
+    if (pointers.size === 0 && !rolling) stage.removeAttribute('data-dragging');
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
@@ -1024,6 +1045,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   function dispose() {
     if (disposed) return;
     disposed = true;
+    coaster.stop();
     if (frameRequest) win.cancelAnimationFrame(frameRequest);
     frameRequest = -1; // never draw again
     resizeObserver?.disconnect();
