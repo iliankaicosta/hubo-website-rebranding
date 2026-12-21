@@ -614,7 +614,9 @@ export function initPlanner({ document, data, search = '', container }) {
         })
       );
     }
-    const help = el('p', { className: 'planner-help' }, ...helpPrefix, el('a', { href: 'winkel.html' }, helpText));
+    const help = el('p', { className: 'planner-help' }, ...helpPrefix, el('a', { href: 'winkel.html' }, helpText),
+      // The footer with the general note is hidden here.
+      el('small', { className: 'planner-note' }, 'Schoolproject: de prijzen en de kamerscan zijn voorbeelden.'));
     return { title, body, alert, nav, help };
   }
 

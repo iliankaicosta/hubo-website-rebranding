@@ -171,19 +171,22 @@ export async function initKlusplan({ document, data, storage, search = '', store
     return el('div', { className: 'plan-order-block' }, ...note, button, status);
   }
 
+  // The tools in the cart belong to your own plan, not to an example project.
+  const orderTools = () => (examplePlan() ? [] : cartTools());
+
   // What the visitor pays now, the same everywhere on the page: amounts changed in the cart and the tools count too.
   // An example project is not in the cart, so it keeps the amounts of its plan.
   function currentPrice() {
     const lines = examplePlan() ? view.lines.map((line) => ({ ...line, need: line.quantity })) : planMaterials(storage, data, view.plan);
     const sum = (items) => Math.round(items.reduce((total, { lineTotal }) => total + lineTotal, 0) * 100) / 100;
-    const [materials, tools] = [sum(lines), sum(cartTools())];
+    const [materials, tools] = [sum(lines), sum(orderTools())];
     return { lines, materials, tools, total: sum([{ lineTotal: materials }, { lineTotal: tools }]) };
   }
 
   function materialsSection({ lines, materials, tools: toolsTotal, total }) {
     const subtotal = (name, amount) => el('tr', { className: 'plan-subtotal' }, el('th', { scope: 'row', colSpan: 4 }, name), el('td', {}, euro(amount)));
     const storeId = myStore()?.id;
-    const tools = cartTools();
+    const tools = orderTools();
     return el(
       'section',
       { className: 'plan-section plan-materials-section' },
@@ -385,7 +388,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
     return el('div', { className: 'plan-visual' }, angles, panel.element);
   }
 
-  const priceNote = (price) => (price.tools ? `Materiaal ${euro(price.materials)} · gereedschap ${euro(price.tools)}` : 'Al het materiaal, zonder gereedschap');
+  const priceNote = (price) => (price.tools ? `Materiaal ${euro(price.materials)} · gereedschap ${euro(price.tools)}` : 'Materiaal, zonder gereedschap');
 
   function side(price, advisor) {
     return el(

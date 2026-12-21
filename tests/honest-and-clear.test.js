@@ -150,6 +150,29 @@ describe('one price (B1)', () => {
   });
 });
 
+describe('review of round 1', () => {
+  it('an example project does not count tools you picked for another job, the same as on Mijn projecten', async () => {
+    const w = await klusplan({ plan: null, extra: { 'hubo-profile': 'karim', 'hubo-kar:karim': JSON.stringify({ ids: ['tool:meetlint'], total: 0 }) }, search: '?voorbeeld=muur-schilderen' });
+    const { totalCost, loadProjects } = await load('project-state.js');
+    const cost = totalCost(loadProjects(data, w.localStorage).find((p) => p.projectId === 'muur-schilderen'), data, w.localStorage);
+    expect([text(w, '.plan-price strong'), text(w, '.plan-total td'), text(w, '.plan-status .project-cost strong')]).toEqual([cost, cost, cost]);
+    w.document.querySelector('.plan-order').click();
+    expect(text(w, '.plan-order-status')).toContain(cost);
+  });
+  it('the note under the price is also true when you took materials out', async () => {
+    expect(text(await klusplan(), '.plan-price-note')).toBe('Materiaal, zonder gereedschap');
+  });
+  it('the calculation never contradicts itself by rounding', () => {
+    expect(materialReason({ project: 'laminaat-leggen', width: 51, height: 393, level: 'Gemiddeld' })).toContain('is 2,21 m²');
+    expect(materialReason({ project: 'muur-schilderen', width: 516, height: 969, level: 'Gemiddeld' })).toContain('is 50,01 m²');
+  });
+  it('the planner hides the footer, so it says itself that prices and the room scan are examples', async () => {
+    const w = new JSDOM(read('klusplanner.html'), { url: 'http://localhost/klusplanner.html' }).window;
+    await (await load('planner.js')).initPlanner({ document: w.document, data, storage: w.localStorage, search: '' });
+    expect(text(w, '.planner .planner-note')).toBe('Schoolproject: de prijzen en de kamerscan zijn voorbeelden.');
+  });
+});
+
 describe('you see where you are (B5)', () => {
   it('underlines the current page in the menu in brand red', () => {
     expect(css).toMatch(/\.menu a\[aria-current="page"\] \{[^}]*underline 3px var\(--color-accent\)/);

@@ -326,7 +326,8 @@ export function advisorTipCards(projectId, { level, color, width, height } = {},
 }
 
 // Why the plan asks this many of the main material, with the numbers of MATERIAL_RULES.
-const decimal = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
+// Rounded up like the amounts, so "more than fits in 1" never reads as "exactly 1".
+const decimal = (n) => String(Math.ceil(n * 100 - 1e-6) / 100).replace('.', ',');
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const REASONS = {
   'muur-schilderen': (n, area) => `${count(n, 'pot', 'potten')} muurverf: met 10 L verf je tot 50 m², jouw muur is ${decimal(area)} m².`,

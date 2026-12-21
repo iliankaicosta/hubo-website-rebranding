@@ -55,9 +55,6 @@
   --layer-blur: none;
   --layer-edge: 0 0 transparent;
 
-  /* Marks content that is still to be delivered; not a brand color. */
-  --color-placeholder: #fff3b0;
-
   /* Adobe Fonts kit: loaded in index.html (use.typekit.net/okf7pkx.css). */
   --font-heading: "clother", system-ui, sans-serif;
   --font-body: "evert-pe-variable", "Evert PE Variable", system-ui, sans-serif;
@@ -1790,6 +1787,7 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
 /* Planner on a phone: the advisor sits in the top bar, so the photo never covers an answer. */
 @media (max-width: 899px) {
   .planner-app .advisor-fab { top: 0; right: 8px; bottom: auto; display: flex; align-items: center; gap: 8px; width: auto; height: 48px; padding: 0 4px; color: var(--color-blue); background: none; border: 0; border-radius: 8px; box-shadow: none; }
+  .planner-app .advisor-fab:focus-visible { outline-offset: -3px; }
   .planner-app .advisor-fab img { width: 36px; height: 36px; background: var(--color-blue-10); }
   .planner-app .advisor-fab-label { position: static; padding: 0; font-size: 0.9375rem; color: var(--color-blue); background: none; border: 0; transform: none; }
   .planner-app .advisor-fab[data-new]::after { top: 4px; left: 30px; right: auto; }
@@ -1798,3 +1796,4 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
 @media (max-width: 349px) {
   .planner-app .advisor-fab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
+.planner-note { display: block; margin-top: 8px; font-size: 0.875rem; }
