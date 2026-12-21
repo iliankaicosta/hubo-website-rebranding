@@ -35,16 +35,24 @@ export function loadProjects(data, storage) {
   return [...byId.values()].map((p) => ({ ...p, ...changes[p.projectId] }));
 }
 
+// The cost as a number, or null when it is not known yet. A finished job keeps the cost it had (`finalCost`).
 // Your own plan costs what is in the cart: the amounts you chose and the tools count too.
-export function totalCost(item, data, storage) {
-  if (typeof item.cost === 'number') return euro(item.cost);
+export function costOf(item, data, storage) {
+  if (typeof item.finalCost === 'number') return item.finalCost;
+  if (typeof item.cost === 'number') return item.cost;
   const answers = item.draft ?? item.plan;
-  if (!item.plan || !answers.level) return 'Nog niet berekend';
-  if (item.own && !item.draft) return euro(cartContents(storage, data, item.plan).total);
+  if (!item.plan || !answers.level) return null;
+  if (item.own && !item.draft) return cartContents(storage, data, item.plan).total;
   const materials = buildMaterials(item.projectId, answers.width, answers.height, data, answers.level).total;
-  // An example job counts the tools you chose for it, the same as on its plan page. A draft has no tools yet.
-  const tools = item.draft ? [] : jobTools(storage, { project: item.projectId, level: answers.level });
-  return euro(tools.reduce((sum, { lineTotal }) => sum + lineTotal, materials));
+  // An example job counts the tools you chose for it, the same as on its plan page. A draft has no tools yet,
+  // and a finished example no longer changes with what you pick now.
+  const tools = item.draft || item.status === 'afgerond' ? [] : jobTools(storage, { project: item.projectId, level: answers.level });
+  return tools.reduce((sum, { lineTotal }) => sum + lineTotal, materials);
+}
+
+export function totalCost(item, data, storage) {
+  const cost = costOf(item, data, storage);
+  return cost === null ? 'Nog niet berekend' : euro(cost);
 }
 
 export function leftoverText(item) {

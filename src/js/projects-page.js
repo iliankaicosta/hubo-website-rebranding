@@ -1,6 +1,6 @@
 // Page "Mijn projecten" (US-03.8): running and finished jobs of the active profile, plus the visitor's own work.
 import { getStoredProfileId, setStoredProfileId } from './profile.js';
-import { STATUS, loadProjects, saveChange, totalCost, leftoverText, progressOf, progressBar } from './project-state.js';
+import { STATUS, loadProjects, saveChange, costOf, totalCost, leftoverText, progressOf, progressBar } from './project-state.js';
 
 const TOTAL_STEPS = 4;
 const shortName = (name) => name.replace(/^Een /, '').replace(/^./, (c) => c.toUpperCase());
@@ -61,11 +61,11 @@ export async function initProjectsPage({ document, data, storage }) {
       button.addEventListener('click', onClick);
       return button;
     };
-    if (item.status === 'afgerond') return [act('Heropen', 'btn-secondary project-reopen', () => change(id, { status: 'lopend', progress: 90 }))];
+    if (item.status === 'afgerond') return [act('Heropen', 'btn-secondary project-reopen', () => change(id, { status: 'lopend', progress: 90, finalCost: undefined }))];
     if (item.status === 'vastgelopen') return [act('Toch weer verder', 'btn-secondary', () => change(id, { status: 'lopend', stuckReason: null }))];
     if (asking === id) return stuckForm(id);
     return [
-      act('Markeer als afgerond', 'btn-secondary project-finish', () => change(id, { status: 'afgerond', progress: 100 })),
+      act('Markeer als afgerond', 'btn-secondary project-finish', () => change(id, { status: 'afgerond', progress: 100, finalCost: costOf(item, data, storage) })),
       act('Meld vastgelopen', 'btn-secondary', () => { asking = id; render(); main.querySelector(`#reden-${id}`)?.focus(); }),
     ];
   }

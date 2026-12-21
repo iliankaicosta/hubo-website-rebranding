@@ -139,12 +139,12 @@ describe('one price (B1)', () => {
 
 describe('review of round 1', () => {
   it('an example project counts only the tools it needs, the same as on Mijn projecten (Changed 22 Dec: its order button stands under the cart)', async () => {
-    const w = await klusplan({ plan: null, extra: { 'hubo-profile': 'karim', 'hubo-kar:karim': JSON.stringify({ ids: ['tool:vloerzaag', 'tool:verfroller'], total: 0 }) }, search: '?voorbeeld=muur-schilderen' });
+    const w = await klusplan({ plan: null, extra: { 'hubo-profile': 'jeroen', 'hubo-kar:jeroen': JSON.stringify({ ids: ['tool:vloerzaag', 'tool:verfroller'], total: 0 }) }, search: '?voorbeeld=laminaat-leggen' });
     const { totalCost, loadProjects } = await load('project-state.js');
-    const cost = totalCost(loadProjects(data, w.localStorage).find((p) => p.projectId === 'muur-schilderen'), data, w.localStorage);
+    const cost = totalCost(loadProjects(data, w.localStorage).find((p) => p.projectId === 'laminaat-leggen'), data, w.localStorage);
     expect([text(w, '.plan-price strong'), text(w, '.plan-total td')]).toEqual([cost, cost]);
-    expect(text(w, '.plan-tool-tiles')).toContain('Verfroller met');
-    expect(text(w, '.plan-tool-tiles')).not.toContain('Vloerzaag');
+    expect(text(w, '.plan-tool-tiles')).toContain('Vloerzaag');
+    expect(text(w, '.plan-tool-tiles')).not.toContain('Verfroller');
     w.document.querySelector('.plan-order').click();
     w.document.querySelector('.check-anyway').click();
     expect(text(w, '.plan-order-status')).toContain(cost);

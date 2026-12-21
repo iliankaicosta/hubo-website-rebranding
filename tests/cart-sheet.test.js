@@ -215,7 +215,7 @@ describe('an example project is one order too', () => {
     expect($(w, '.plan-tray-link')).toBeNull(); // the cart page shows your own plan
   });
   it('counts the tools you pick for this job, also on Mijn projecten, and checks the essentials', async () => {
-    const w = await open(example);
+    const w = await open({ profile: 'jeroen', search: '?voorbeeld=laminaat-leggen', plan: null });
     const before = flat($(w, '.plan-total td').textContent);
     $(w, '.tool-essentials .tool-cart').click();
     const total = flat($(w, '.plan-total td').textContent);
@@ -223,9 +223,40 @@ describe('an example project is one order too', () => {
     expect(flat($(w, '.plan-tray-count').textContent)).toContain(total);
     expect(flat($(w, '.essentials-count').textContent)).toMatch(/^1 van/);
     const { totalCost, loadProjects } = await load('project-state.js');
-    expect(totalCost(loadProjects(data, w.localStorage).find((p) => p.projectId === 'muur-schilderen'), data, w.localStorage)).toBe(total);
+    expect(totalCost(loadProjects(data, w.localStorage).find((p) => p.projectId === 'laminaat-leggen'), data, w.localStorage)).toBe(total);
     $(w, '.plan-order').click();
     expect($(w, 'dialog.order-check')).not.toBeNull();
+  });
+});
+
+describe('the cost of a finished job stays as it was', () => {
+  async function projects({ profile, plan, cart = [] }) {
+    const w = new JSDOM(read('mijn-projecten.html'), { url: 'http://localhost/mijn-projecten.html' }).window;
+    const who = profile ?? 'gast';
+    if (profile) w.localStorage.setItem('hubo-profile', profile);
+    if (plan) w.localStorage.setItem(`hubo-plan:${who}`, JSON.stringify(plan));
+    const { totalCost, loadProjects } = await load('project-state.js');
+    const setCart = (ids) => w.localStorage.setItem(`hubo-kar:${who}`, JSON.stringify({ ids, total: 0 }));
+    setCart(cart);
+    const cost = (id) => totalCost(loadProjects(data, w.localStorage).find((p) => p.projectId === id), data, w.localStorage);
+    return { w, setCart, cost };
+  }
+  it('an example that is finished does not count tools you pick now', async () => {
+    const { setCart, cost } = await projects({ profile: 'karim' });
+    const before = cost('muur-schilderen');
+    setCart(['tool:verfroller']);
+    expect(cost('muur-schilderen')).toBe(before);
+  });
+  it('your own job keeps the cost it had when you finished it, and follows the cart again when you reopen it', async () => {
+    const { w, setCart, cost } = await projects({ plan: floor, cart: ['tool:meetlint'] });
+    (await load('projects-page.js')).initProjectsPage({ document: w.document, data, storage: w.localStorage });
+    const before = cost(floor.project);
+    $(w, '.project-finish').click();
+    setCart(['tool:meetlint', 'tool:hobbymes']);
+    expect(cost(floor.project)).toBe(before);
+    $(w, '.project-reopen').click();
+    expect(cost(floor.project)).not.toBe(before);
+    expect(flat($(w, '.project-cost').textContent)).toContain(cost(floor.project));
   });
 });
 
