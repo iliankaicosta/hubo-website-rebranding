@@ -43,7 +43,7 @@ export function createTape(document, { min, max, onPick }) {
     return node;
   };
   const canvas = el('canvas', 'tape-marks');
-  const element = el('div', 'size-tape', canvas, el('span', 'tape-pointer'), el('span', 'tape-hint', 'Houd vast: preciezer'));
+  const element = el('div', 'size-tape', canvas, el('span', 'tape-now'), el('span', 'tape-pointer'), el('span', 'tape-hint', 'Houd vast: preciezer'));
   element.setAttribute('aria-hidden', 'true');
   const calm = () => Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 

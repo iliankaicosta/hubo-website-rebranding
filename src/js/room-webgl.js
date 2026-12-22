@@ -240,8 +240,9 @@ function iconButton(document, label, path, onClick) {
   return button;
 }
 
+// tools: where the buttons of the room go (on the stage itself, or in a layer over it that scrolls with the page).
 // panelHost: where the furniture part goes, a fixed place in the right-hand planner panel (feedback 20 dec).
-export function createWebglRoom(stage, { panelHost = null } = {}) {
+export function createWebglRoom(stage, { panelHost = null, tools = stage } = {}) {
   const document = stage.ownerDocument;
   const win = document.defaultView;
   const canvas = Object.assign(document.createElement('canvas'), { className: 'room-webgl' });
@@ -806,16 +807,19 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   const frameTimes = [];
 
   // Where the room stands on the stage, for the phone layout that cuts off the white space around it.
+  // Measured as if it stands with a corner to the front, so it stays the same while you turn the room.
   const corner = new THREE.Vector3();
   let toldSpan = '';
   function tellSpan() {
     const ys = [];
-    for (const x of [-0.5, 0.5]) for (const y of [0, 1]) for (const z of [-0.5, 0.5]) {
-      corner.set(x * dims.width, y * dims.height, z * dims.depth);
-      ys.push(room.localToWorld(corner).project(camera).y);
+    const reach = Math.hypot(dims.width, dims.depth) / 2;
+    for (const y of [-0.5, 0.5]) for (const z of [-reach, reach]) {
+      corner.set(0, y * dims.height, z).applyQuaternion(tiltTurn).project(camera);
+      ys.push(corner.y);
     }
-    const detail = spanOnStage(ys, stage.clientHeight);
-    const text = `${detail.top} ${detail.bottom} ${stage.clientHeight}`;
+    const height = stage.clientHeight;
+    const detail = { ...spanOnStage(ys, height), height };
+    const text = `${detail.top} ${detail.bottom} ${height}`;
     if (text === toldSpan) return;
     toldSpan = text;
     stage.dispatchEvent(new win.CustomEvent('room-span', { bubbles: true, detail }));
@@ -848,7 +852,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     hideNearFaces();
     renderer.render(scene, camera);
     placeFan();
-    if (settled && shownYaw === target) tellSpan();
+    tellSpan();
     // Frames per second while turning, as a measure for phones (read it in data-fps).
     frameTimes.push(now ?? win.performance.now());
     while (frameTimes.length && frameTimes[frameTimes.length - 1] - frameTimes[0] > 1000) frameTimes.shift();
@@ -1006,7 +1010,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   );
 
   // Keys: up and down tilt, + and - zoom; left and right stay with the panel (turning around the vertical axis).
-  stage.addEventListener(
+  for (const area of new Set([stage, tools])) area.addEventListener(
     'keydown',
     (event) => {
       const angles = keyAngles(event);
@@ -1044,8 +1048,8 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     const smooth = !win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     panel.element.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
   });
-  stage.append(axes);
-  if (panelHost) stage.append(furnish);
+  tools.append(axes);
+  if (panelHost) tools.append(furnish);
   if (panelHost) {
     panelHost.replaceChildren(panel.element);
     panelHost.hidden = false;

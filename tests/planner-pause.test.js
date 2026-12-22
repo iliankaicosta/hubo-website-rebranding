@@ -17,7 +17,7 @@ async function step2(project = 'muur-schilderen') {
   return w;
 }
 const button = (w, name) => [...w.document.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
-const pause = (w) => w.document.querySelector('.room-stage button.paint-pause');
+const pause = (w) => w.document.querySelector('.room-tools button.paint-pause');
 const panel = (w) => w.document.querySelector('figure.room-panel');
 const rule = (selector) => {
   const at = css.indexOf(selector + ' {');

@@ -110,8 +110,9 @@ describe('planner on phones: the header stays, the room stays right under it', (
     expect(decl(phone, '.site-header', 'top')).toMatch(/^0(px)?$/);
   });
   it('the room stays pinned right under the header', () => {
-    expect(decl(phone, '.planner-stage', 'position')).toBe('sticky');
-    expect(decl(phone, '.planner-stage', 'top')).toBe('var(--planner-header)');
+    // Changed 22 Dec: only the picture is pinned, and the white space above the room goes under the header.
+    expect(decl(phone, '.room-stage', 'position')).toBe('sticky');
+    expect(decl(phone, '.room-stage', 'top')).toContain('var(--planner-header)');
   });
   it('scrolling to the furniture part stops below the pinned header and room', () => {
     expect(String(decl(phone, '.room-furniture', 'scroll-margin-top'))).toContain('var(--planner-header)');

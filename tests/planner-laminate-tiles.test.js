@@ -176,7 +176,7 @@ describe.each(jobs)('$project', (job) => {
   it('the pause button pauses the rows and plays them again', async () => {
     const w = await step2(job.project);
     const rows = rowsOf(w, job);
-    const pause = get(w, '.room-stage button.paint-pause');
+    const pause = get(w, '.room-tools button.paint-pause');
     pause.click();
     expect(get(w, 'figure.room-panel').hasAttribute('data-paused')).toBe(true);
     for (const row of rows) expect(styleOf(row)['animation-play-state']).toBe('paused');

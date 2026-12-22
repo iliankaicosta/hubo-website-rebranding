@@ -33,7 +33,7 @@ export function attachWebglRoom(win, search, roomPanel, panelHost, { load = () =
       win.clearTimeout(timer);
       // A page that was replaced meanwhile (a profile switch) gets no room: it would clean up the new one.
       if (!roomPanel.stage.isConnected) return;
-      const room = createWebglRoom(roomPanel.stage, { panelHost });
+      const room = createWebglRoom(roomPanel.stage, { panelHost, tools: roomPanel.tools });
       if (exclusive) keepOnly(room); // remembered, so the next start can clean it up
       roomPanel.attachView(room);
       roomPanel.stage.removeAttribute('aria-busy');
@@ -41,8 +41,8 @@ export function attachWebglRoom(win, search, roomPanel, panelHost, { load = () =
     .catch(() => {
       win.clearTimeout(timer);
       // Back to the CSS room: remove what the WebGL room added and give the stage its own label again.
-      const { stage } = roomPanel;
-      stage.querySelectorAll('.room-webgl, .room-axes, .room-furnish').forEach((node) => node.remove());
+      const { stage, tools } = roomPanel;
+      for (const part of new Set([stage, tools])) part?.querySelectorAll('.room-webgl, .room-axes, .room-furnish').forEach((node) => node.remove());
       if (panelHost) {
         panelHost.replaceChildren();
         panelHost.hidden = true;

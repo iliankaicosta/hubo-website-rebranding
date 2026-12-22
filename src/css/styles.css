@@ -335,21 +335,23 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .store-title { margin: 0 0 2px; font-size: 1.125rem; font-weight: 700; color: var(--color-blue); }
 
 /* A size in step 2, in the style of the iPhone timer: the tape on top, the name and the size large under it. */
-.size-row { position: relative; display: flex; flex-direction: column-reverse; margin: 0 0 8px; padding: 10px 0 8px; overflow: hidden; color: var(--color-white); background: var(--color-blue); border-radius: 20px; }
+.size-row { position: relative; display: flex; flex-direction: column-reverse; margin: 0 0 8px; --air: 16px; --top: 12px; --marks: 46px; padding: var(--top) 0 var(--air); overflow: hidden; color: var(--color-white); background: var(--color-blue); border-radius: 20px; }
 .size-row:has(.size-slider:focus-visible) { outline: 3px solid var(--color-blue); outline-offset: 3px; }
-.size-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 12px 0 16px; }
-.size-head label { padding-top: 4px; font-weight: 700; line-height: 1.2; }
+.size-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; height: 40px; margin-top: -6px; padding: 0 var(--air); }
+.size-head label { font-weight: 700; line-height: 20px; }
 .size-control { display: flex; }
 /* The slider works for the keyboard and screen readers; what you see and pull is the tape measure over it. */
 .size-slider { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
-.size-tape { flex: 1; min-width: 0; height: 58px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.size-tape { flex: 1; min-width: 0; height: calc(var(--marks) + 11px); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .size-tape[data-dragging] { cursor: grabbing; }
 /* The marks fade away at both ends, like on the roll. */
-.tape-marks { display: block; width: 100%; height: 46px; pointer-events: none; -webkit-mask-image: linear-gradient(to right, transparent, black 22% 78%, transparent); mask-image: linear-gradient(to right, transparent, black 22% 78%, transparent); }
-.tape-pointer { display: block; width: 12px; height: 8px; margin: 4px auto 0; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); pointer-events: none; }
-.tape-hint { position: absolute; left: 16px; bottom: 9px; font-size: 0.875rem; line-height: 1.2; pointer-events: none; }
+.tape-marks { display: block; width: 100%; height: var(--marks); pointer-events: none; -webkit-mask-image: linear-gradient(to right, transparent, black 22% 78%, transparent); mask-image: linear-gradient(to right, transparent, black 22% 78%, transparent); }
+/* The red of HUBO: the pointer, and the mark it points at. */
+.tape-pointer { display: block; width: 14px; height: 9px; margin: 2px auto 0; background: var(--color-accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); pointer-events: none; }
+.tape-now { position: absolute; left: calc(50% - 2px); top: calc(var(--top) + 18px); width: 4px; height: calc(var(--marks) - 18px); background: var(--color-accent); border-radius: 2px; pointer-events: none; }
+.tape-hint { position: absolute; left: var(--air); bottom: var(--air); font-size: 0.875rem; line-height: 20px; pointer-events: none; }
 .size-type { display: flex; align-items: center; gap: 6px; flex: none; }
-.size-type input[type="text"] { box-sizing: border-box; width: 3.4em; height: 44px; padding: 0 10px; font: inherit; font-size: 1.75rem; font-variant-numeric: tabular-nums; text-align: right; color: inherit; background: color-mix(in srgb, var(--color-white) 14%, transparent); border: 0; border-radius: 12px; }
+.size-type input[type="text"] { box-sizing: border-box; width: 3.4em; height: 40px; padding: 0 10px; font: inherit; font-size: 1.75rem; font-variant-numeric: tabular-nums; text-align: right; color: inherit; background: color-mix(in srgb, var(--color-white) 14%, transparent); border: 0; border-radius: 12px; }
 .size-type input[type="text"]:focus-visible { outline: 3px solid var(--color-white); outline-offset: -1px; }
 .size-type .unit { font-size: 1.25rem; font-weight: 700; }
 
@@ -1101,6 +1103,9 @@ body.has-appointment { overflow: hidden; }
 .planner-app .planner-stage { position: fixed; z-index: 1; left: 0; top: 0; bottom: 0; right: 494px; overflow: hidden; }
 .planner-app .planner-stage .room-panel { position: absolute; inset: 0; display: block; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
 .planner-app .planner-stage .room-stage { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; aspect-ratio: auto; border-radius: 0; background: none; touch-action: none; }
+.planner-app .planner-stage .room-stage[data-view="webgl"] { perspective: none; } /* no layer of its own, so the options of a piece lie over the buttons */
+.planner-app .room-tools { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.planner-app .room-tools > :not(.room-status) { pointer-events: auto; }
 .planner-app .room-panel[data-top] .room-world { transform: rotateX(-90deg); }
 .planner-app .room-panel[data-top] .room-turns { visibility: hidden; }
 .planner-app .planner-price { position: absolute; z-index: 3; top: 16px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; box-sizing: border-box; min-height: 56px; margin: 0; padding: 6px 16px; background: var(--color-white); border-radius: 8px; pointer-events: none; }
@@ -1153,39 +1158,36 @@ body.has-appointment { overflow: hidden; }
   .planner-app .planner-main, .planner-app .planner-side { flex: none; }
   .planner-app .is-sizes .size-row { margin-bottom: 8px; }
   /* The header stays visible while scrolling (Ilian, 20 dec); the room is pinned right under it.
-     The room is as high as the screen allows with both sizes of step 2 in view (Ilian, 22 dec); 460px is all the rest. Step 2 has no colours: that row makes way for the sizes. */
+     The room is as high as the screen allows with both sizes of step 2 in view (Ilian, 22 dec); 486px is all the rest.
+     --screen is a fixed height in px (room-fold.js): the bar of the browser may fold away without a jump. Step 2 has no colours: that row makes way for the sizes. */
   .planner-app {
     --planner-header: 64px;
-    --stage-bar: 0px;
-    --room-full: clamp(122px, calc(100svh - 460px), 46svh);
-    --stage-full: calc(var(--room-full) + var(--stage-bar));
+    --room-full: clamp(110px, calc(var(--screen, 100svh) - 486px), calc(var(--screen, 100svh) * .46));
     --room-small: var(--room-full); /* the most the pinned room can cover once you scrolled */
   }
-  .planner-app:has(.paint-colors:not([hidden])) { --stage-bar: 52px; }
-  .planner-app.planner-app:has(.planner-columns.is-sizes) { --stage-bar: 0px; }
   .planner-app .is-sizes .planner-stage .paint-colors.paint-colors { display: none; }
-  .planner-app .size-row { padding: 7px 0 4px; }
-  .planner-app .size-tape { height: 48px; }
-  .planner-app .tape-marks { height: 40px; }
-  .planner-app .tape-pointer { margin-top: 2px; }
-  .planner-app .size-head { min-height: 40px; }
-  .planner-app .size-type input[type="text"] { height: 40px; }
-  .planner-app .tape-hint { bottom: 6px; }
-  /* A small iPhone (SE): the tilt buttons wait for the other steps, and all gets a little lower. */
-  @media (max-height: 620px) {
-    .planner-app .is-sizes .planner-stage .room-axes { display: none; }
-    .planner-app.planner-app .is-sizes .planner-main > h2 { margin-block: 8px 6px; font-size: 1.25rem; }
-    .planner-app .size-row { padding: 5px 0 2px; }
-    .planner-app .size-tape { height: 42px; }
-    .planner-app .tape-marks { height: 34px; }
-  }
+  .planner-app .size-row { --marks: 40px; }
+  /* A small iPhone (SE): the tilt and turn buttons wait for the other steps, and all gets a little lower. */
+  :root[data-low] .planner-app .is-sizes .planner-stage :is(.room-axes, .room-turns) { display: none; }
+  :root[data-low] .planner-app:not(:has(.is-sizes)) { --room-full: 156px; }
+  :root[data-low] .planner-app.planner-app .is-sizes .planner-main > h2 { margin-block: 8px 6px; font-size: 1.25rem; }
+  :root[data-low] .planner-app .size-row { --air: 10px; --top: 8px; --marks: 34px; }
+  :root[data-low] .planner-app .size-head, :root[data-low] .planner-app .size-type input[type="text"] { height: 36px; }
+  :root[data-low] .planner-app :is(.size-head label, .tape-hint) { line-height: 18px; }
   /* Scrolling to the furniture part stops below the pinned header and the small room, not behind them. */
   .planner-app .room-furniture { scroll-margin-top: calc(var(--planner-header) + var(--room-small) + 12px); }
-  /* The space around the room goes with the scroll, the room keeps its size (room-fold.js); the margin takes over
-     the lost height, so the page does not jump. */
-  .planner-app .planner-stage { position: sticky; top: var(--planner-header); z-index: 3; order: -2; right: auto; bottom: auto; flex: none; --stage-small: var(--room-crop, var(--room-full)); height: max(var(--stage-small), calc(var(--stage-full) - var(--scrolled, 0px))); margin-bottom: min(var(--scrolled, 0px), calc(var(--stage-full) - var(--stage-small))); background: var(--color-white); overflow-anchor: none; }
+  /* Only the picture of the room is pinned; the white space, the buttons and the colours scroll away with the page.
+     The browser does that by itself, so it never lags behind your finger. --room-top and --room-spare are the white
+     space above and under the room: the first goes under the header, the second is cut off for the page behind it. */
+  .planner-app main { position: relative; }
+  .planner-app .planner-stage { display: contents; }
   .planner-app .planner-stage .room-panel { display: contents; }
-  .planner-app .planner-stage .room-stage { inset: 0 0 auto; height: var(--room-full); min-height: 0; translate: 0 calc(-1 * min(var(--room-top, 0px), var(--scrolled, 0px))); }
+  .planner-app .planner-stage .room-stage { position: sticky; top: calc(var(--planner-header) - var(--room-top, 0px)); inset-inline: 0; bottom: auto; z-index: 3; order: -2; flex: none; height: var(--room-full); min-height: 0; background: var(--color-white); clip-path: inset(0 0 var(--room-spare, 0px)); }
+  .planner-app .planner-stage .room-stage:has(.piece-fan[data-docked]:not([hidden])) { clip-path: none; } /* the options of a piece need the whole stage */
+  .planner-app .planner-stage[data-folded] .room-stage:has(.piece-fan[data-docked]:not([hidden])) { overflow: visible; }
+  .planner-stage[data-folded] .piece-fan[data-docked] { top: calc(8px + var(--room-top, 0px)); bottom: calc(var(--room-spare, 0px) - 48px); } /* from below the header to under the room */
+  .planner-stage:has(.piece-fan:not([data-docked], [hidden], [data-moving])) :is(.room-axes, .room-turns, .paint-pause, .room-furnish) { visibility: hidden; }
+  .planner-app .planner-stage .room-tools { position: absolute; inset: 0 0 auto; z-index: 4; height: var(--room-full); }
   .planner-app .planner-rail { position: static; order: -1; flex: none; width: auto; height: 60px; flex-direction: row; gap: 2px; padding: 4px 6px; overflow: hidden; border-left: 0; border-bottom: 1px solid var(--color-blue-10); }
   .planner-app .planner-rail button { flex: 1 1 0; justify-content: center; gap: 0; min-height: 44px; padding: 2px 0; font-size: 0.875rem; }
   /* The same header as on the other pages (Ilian, 22 dec). */
@@ -1207,18 +1209,18 @@ body.has-appointment { overflow: hidden; }
   .planner-app .room-furnish { top: auto; left: 8px; bottom: 8px; min-height: 44px; font-size: .9rem; }
   .planner-app .planner-save { left: auto; right: 8px; top: calc(var(--room-full) - 52px); bottom: auto; min-width: 44px; height: 44px; margin: 0; padding: 0; }
   .planner-app .planner-save span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .planner-app .planner-stage .room-scan.room-scan:not([hidden]) { display: grid; place-items: center; place-content: center; left: auto; right: 60px; bottom: auto; top: calc(var(--room-full) - 52px); box-sizing: border-box; width: 44px; height: 44px; min-height: 44px; padding: 0; overflow: hidden; font-size: 0; }
+  .planner-app .planner-stage .room-scan.room-scan:not([hidden]) { z-index: 4; display: grid; place-items: center; place-content: center; left: auto; right: 60px; bottom: auto; top: calc(var(--room-full) - 52px); box-sizing: border-box; width: 44px; height: 44px; min-height: 44px; padding: 0; overflow: hidden; font-size: 0; }
   .planner-app .planner-stage .room-scan.room-scan::before { content: ""; width: 24px; height: 24px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16'/%3E%3C/svg%3E") center / contain no-repeat; }
-  .planner-app .planner-stage .paint-colors { left: 0; right: 0; top: calc(var(--room-full) + 4px); bottom: auto; display: flex; align-items: center; gap: 0; padding: 0 12px; }
+  .planner-app .paint-colors button { scroll-margin-top: calc(var(--planner-header) + var(--room-small) + 12px); }
+  .planner-app .planner-stage .paint-colors { position: static; order: -2; flex: none; display: flex; align-items: center; gap: 0; box-sizing: border-box; height: 52px; padding: 0 12px; }
   .planner-app .planner-stage .paint-colors button[data-paint] { flex: 0 1 44px; min-width: 36px; height: 44px; }
   .planner-app .planner-stage .paint-colors button[data-paint]::before { width: 28px; height: 28px; }
   .planner-app .planner-stage .paint-more { flex: none; margin-left: auto; padding-inline: 4px; white-space: nowrap; }
   .planner-app .planner-stage .room-status, .planner-app .planner-saved { left: 8px; top: 60px; max-width: calc(100% - 68px); }
-  /* Scrolled away: only the room is left. A layer over it lets your finger scroll the page instead of turning the room. */
-  .planner-stage :is(.room-axes, .room-turns, .paint-pause, .room-furnish, .room-scan, .piece-fan, .planner-view, .planner-save, .paint-colors) { transition: opacity .2s ease-out; }
-  .planner-app .planner-stage[data-folded] :is(.room-axes, .room-turns, .paint-pause, .room-furnish, .room-scan, .piece-fan, .planner-view, .planner-save, .paint-colors) { opacity: 0; pointer-events: none; }
-  .planner-stage[data-folded] .room-turn.room-turn { pointer-events: none; }
-  .planner-stage[data-folded]::after { content: ""; position: absolute; inset: 0; z-index: 5; }
+  /* The buttons that slide over the room fade on their way (--tools goes from 1 to 0). */
+  .planner-app .planner-stage :is(.planner-view, .planner-save, .planner-saved) { z-index: 4; }
+  .planner-app .planner-stage :is(.room-turns, .room-furnish, .room-scan, .planner-save) { opacity: var(--tools, 1); }
+  .planner-app .planner-stage[data-folded] :is(.room-turns, .room-furnish, .room-scan, .planner-save), .planner-app .planner-stage[data-folded] .room-turn { pointer-events: none; }
   .planner-app .planner h2 { font-size: 1.5rem; }
   .planner-app .planner-advisor { margin-top: 20px; }
 }
@@ -1537,7 +1539,7 @@ body.has-dialog { overflow: hidden; }
 /* Spike for the realistic room (?kamer=3d): the WebGL canvas replaces the CSS room. */
 .room-stage[data-view="webgl"] .room-world, .room-stage[data-view="webgl"] .room-drawing { display: none; }
 /* While the 3D room loads, the CSS room stays hidden (no flash of the old design) and a calm message shows. */
-.room-stage[data-view="loading"] .room-world, .room-stage[data-view="loading"] .room-drawing, .room-stage[data-view="loading"] .room-turns { display: none; }
+.room-stage[data-view="loading"] .room-world, .room-stage[data-view="loading"] .room-drawing, .room-stage[data-view="loading"] .room-turns, .room-stage[data-view="loading"] + .room-tools .room-turns { display: none; }
 .room-stage[data-view="loading"]::after { content: "Je kamer wordt geladen…"; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; color: var(--color-blue); animation: room-loading 1.2s ease-in-out infinite alternate; }
 @keyframes room-loading { from { opacity: .35; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .room-stage[data-view="loading"]::after { animation: none; } }
@@ -1573,7 +1575,7 @@ body.has-dialog { overflow: hidden; }
 .piece-fan[data-docked] .fan-main.fan-close { border-radius: 0 8px 8px 0; }
 /* The colours, sizes or walls go to the top edge, over the view buttons, so they never cover the piece. */
 .piece-fan[data-docked] .fan-options { right: 0; top: 0; bottom: auto; flex-wrap: wrap; justify-content: center; border-radius: 8px; box-shadow: none; transform: none; pointer-events: auto; }
-.room-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving])) .room-furnish, .planner-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving])) :is(.planner-save, .room-scan) { visibility: hidden; }
+.planner-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving])) :is(.room-furnish, .planner-save, .room-scan), .planner-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving]) .fan-options) :is(.room-axes, .paint-pause, .planner-view) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .piece-fan[data-opening] .fan-main { animation: none; } }
 
 /* "Richt je kamer in": the way from the room to the furniture part (feedback 20 dec). */

@@ -167,7 +167,7 @@ function createColorPicker(document, select, current) {
 const SCANNED = { width: '4,20', hoogte: '2,60', lengte: '3,50' };
 
 // With final: a still image of the finished job, without animation or controls.
-export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT_COLOR, onColor = () => {}, onScanned = () => {}, descriptionId = 'room-description' } = {}) {
+export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT_COLOR, onColor = () => {}, onScanned = () => {}, descriptionId = 'room-description', toolLayer = false } = {}) {
   const element = document.createElement('figure');
   element.className = 'room-panel';
   element.toggleAttribute('data-final', final);
@@ -203,10 +203,12 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   const description = Object.assign(part('p', 'room-description visually-hidden'), { id: descriptionId });
 
   const stage = part('div', 'room-stage');
-  const room = createRoom3d(document, stage);
+  // The planner has the buttons in a layer over the room, so on a phone they can scroll away while the room stays.
+  const tools = toolLayer ? part('div', 'room-tools') : stage;
+  const room = createRoom3d(document, stage, tools);
   room.onChange(({ yaw, size: measured }) => render({ yaw, size: measured }));
   stage.append(svg, room.world);
-  element.append(stage, caption, description);
+  element.append(stage, ...(toolLayer ? [tools] : []), caption, description);
 
   let second = null;
   let scan = null;
@@ -220,7 +222,8 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
         return `${SCANNED.width} × ${SCANNED[second]}`;
       },
     });
-    stage.append(scan.line, scan.status);
+    stage.append(scan.line);
+    tools.append(scan.status);
     element.append(scan.button);
   }
 
@@ -265,7 +268,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     if (active && active.layer.parentNode !== active.face) {
       active.face.append(active.layer);
       if (controls && !active.still) {
-        stage.append(controls.pauseButton);
+        tools.append(controls.pauseButton);
         if (projectId === 'muur-schilderen') caption.after(controls.colors);
       }
     }
@@ -311,7 +314,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   // Look at the room from above (the realistic room tilts all the way; the CSS room uses [data-top]).
   const setTop = (top) => render({ top: Boolean(top), topSeq: view.state.topSeq + 1 });
 
-  return { element, update, setPattern, setTop, turnTo: room.turnTo, cancelScan: () => scan?.cancel(), attachView, stage };
+  return { element, update, setPattern, setTop, turnTo: room.turnTo, cancelScan: () => scan?.cancel(), attachView, stage, tools };
 }
 
 // Real herringbone: planks of 1 x PLANK_LENGTH cells, alternately horizontal and vertical in a staircase,

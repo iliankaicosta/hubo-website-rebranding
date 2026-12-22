@@ -27,7 +27,7 @@ function el(document, className, ...children) {
   return node;
 }
 
-export function createRoom3d(document, stage) {
+export function createRoom3d(document, stage, tools = stage) {
   const world = el(document, 'room-world');
   world.setAttribute('aria-hidden', 'true');
   const faces = {};
@@ -174,7 +174,7 @@ export function createRoom3d(document, stage) {
       samples = [];
       if (!rolling) stage.removeAttribute('data-dragging');
     };
-    stage.addEventListener('keydown', (event) => {
+    for (const area of new Set([stage, tools])) area.addEventListener('keydown', (event) => {
       const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
       if (!direction) return;
       event.preventDefault();
@@ -193,7 +193,7 @@ export function createRoom3d(document, stage) {
       turnButton('Draai naar links', -1, 'M17 8l-6 6 6 6z'),
       turnButton('Draai naar rechts', 1, 'M11 8l6 6-6 6z')
     );
-    stage.append(controls);
+    tools.append(controls);
   }
 
   const onChange = (listener) => listeners.push(listener);

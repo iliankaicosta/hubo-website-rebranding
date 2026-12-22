@@ -55,10 +55,12 @@ describe('home benefits on phones', () => {
 describe('planner controls on phones', () => {
   // Changed 22 Dec (Ilian): less empty space. The colours stand in a row right under the room, the view button in its corner.
   it('the colours stand under the room, not over it', () => {
-    expect(last(plannerPhone, '.paint-colors', 'top')).toMatch(/var\(--room-full\)/);
+    // Changed 22 Dec: a row of its own after the room, so it scrolls away with the page.
+    expect(last(plannerPhone, '.paint-colors', 'position')).toBe('static');
   });
   it('shows the turn buttons on the sides of the room on phones, not in the bar', () => {
-    const rule = rules(plannerPhone).filter((r) => r.sels.some((x) => x.endsWith('.room-turns'))).map((r) => r.body).join(';');
+    // Except while the loose options of a piece are open (:has), which would lie under them.
+    const rule = rules(plannerPhone).filter((r) => r.sels.some((x) => x.endsWith('.room-turns')) && !r.sels.join().includes(':has(')).map((r) => r.body).join(';');
     expect(rule).not.toMatch(/display:\s*none|visibility:\s*hidden/);
     expect(rule).toMatch(/position:\s*absolute/);
     expect(rule).toMatch(/inset:\s*0/);
@@ -72,7 +74,7 @@ describe('planner controls on phones', () => {
   // Changed 22 Dec (Ilian): the height leaves room for both sizes of step 2 on an iPhone.
   it('gives the room its own height on phones', () => {
     expect(last(plannerPhone, '.room-stage', 'height')).toBe('var(--room-full)');
-    expect(css).toMatch(/--room-full: clamp\(122px, calc\(100svh - 460px\), 46svh\)/);
+    expect(css).toMatch(/--room-full: clamp\(110px, calc\(var\(--screen, 100svh\) - 486px\)/);
   });
   it('keeps the controls floating over the room on desktop', () => {
     const desk = rules(everywhere);

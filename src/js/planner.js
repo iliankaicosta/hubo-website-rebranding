@@ -375,6 +375,7 @@ export function initPlanner({ document, data, search = '', container }) {
   }
 
   const roomPanel = createRoomPanel(document, {
+    toolLayer: true,
     color: state.color || undefined,
     onColor: (id) => {
       state.color = id;

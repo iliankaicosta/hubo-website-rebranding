@@ -295,6 +295,15 @@ describe('styles', () => {
     expect(body('.size-row')).toMatch(/background: var\(--color-blue\)/);
     expect(body('.size-row')).toMatch(/color: var\(--color-white\)/);
   });
+  it('has the red of HUBO on the pointer and on the mark above it', () => {
+    expect(body('.tape-pointer')).toMatch(/background: var\(--color-accent\)/);
+    expect(body('.tape-now')).toMatch(/background: var\(--color-accent\)/);
+  });
+  it('has the same air around the words and the size on every side', () => {
+    expect(body('.size-row')).toMatch(/--air: 16px;.*padding: var\(--top\) 0 var\(--air\)/);
+    expect(body('.size-head')).toMatch(/padding: 0 var\(--air\)/);
+    expect(body('.tape-hint')).toMatch(/left: var\(--air\); bottom: var\(--air\)/);
+  });
   it('shows where the keyboard is', () => {
     expect(css).toMatch(/\.size-row:has\(\.size-slider:focus-visible\) \{[^}]*outline: 3px solid var\(--color-blue\)/);
   });
