@@ -9,7 +9,7 @@ const bodies = (name) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
   .map((m) => m[2]);
 
 describe('the panels under the header', () => {
-  it.each(['.store-panel', '.profile-panel'])('%s has no border, the corner of the cards and a soft shadow', (name) => {
+  it.each(['.store-panel', '.profile-panel', '.search-panel'])('%s has no border, the corner of the cards and a soft shadow', (name) => {
     const all = bodies(name).join(';');
     expect(all).not.toMatch(/border: ?[1-9]/);
     expect(all).toMatch(/border-radius: var\(--card-radius\)/);

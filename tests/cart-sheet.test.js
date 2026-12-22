@@ -300,13 +300,13 @@ describe('short and clear above the materials', () => {
 
 describe('logo and menu in the middle of the screen', () => {
   it('phone: as much room left as right of the logo', () => {
-    expect(css).toMatch(/\.js \.site-header \{[^}]*grid-template-columns: 48px 48px 1fr 48px 48px;[^}]*grid-template-areas: "toggle \. logo store profile"/);
+    expect(css).toMatch(/\.js \.site-header \{[^}]*grid-template-columns: 48px 48px 1fr 48px 48px;[^}]*grid-template-areas: "toggle search logo store profile"/);
   });
   it('desktop: the menu is placed on the middle of the header, whatever stands beside it', () => {
     expect(css).toMatch(/@media \(min-width: 64em\) \{[^@]*\.site-header nav \{[^}]*position: absolute; left: 50%; translate: -50% 0; width: max-content/);
   });
   it('desktop: the buttons beside it stay small until there is room for both', () => {
-    expect(css).toMatch(/@media \(min-width: 64em\) and \(max-width: 89\.99em\) \{\s*\.js \.profile-toggle \{[^}]*font-size: 0/);
+    expect(css).toMatch(/@media \(min-width: 64em\) and \(max-width: 99\.99em\) \{\s*\.js \.profile-toggle \{[^}]*font-size: 0/);
     expect(css).toMatch(/@media \(min-width: 64em\) and \(max-width: 71\.99em\) \{\s*\.menu, \.js \.menu \{ gap: 12px; font-size: 0\.875rem; \}/);
   });
 });

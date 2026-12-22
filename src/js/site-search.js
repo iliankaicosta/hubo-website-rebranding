@@ -1,4 +1,4 @@
-// The search bar on the home page: searches the products, the jobs and all stores of the site.
+// The search bar on the home page and in the header: searches the products, the jobs and all stores of the site.
 import { normalize, searchStores, openStatus } from './store-locator.js';
 import { productPhoto } from './product-photo.js';
 
@@ -23,8 +23,7 @@ export function searchSite({ data, stores = [] }, query) {
   };
 }
 
-export function initSiteSearch({ document, data, stores = [] }) {
-  const form = document.querySelector('form.search');
+export function initSiteSearch({ document, data, stores = [], form = document.querySelector('form.search') }) {
   const input = form.querySelector('input[type="search"]');
   const status = form.querySelector('.search-status');
   const el = (tag, props = {}, ...children) => {

@@ -42,17 +42,39 @@ async function initStore() {
 }
 
 // True when the search bar works; the results come from site-search.js.
-async function initSearch() {
+async function initSearch(form) {
   try {
     const { initSiteSearch } = await import('./site-search.js');
     if (typeof initSiteSearch !== 'function') return false;
     const data = await loadData();
     if (!data.products) return false;
     const stores = await fetch('data/stores.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
-    initSiteSearch({ document, data, stores });
+    initSiteSearch({ document, data, stores, form });
     return true;
   } catch {
     return false;
+  }
+}
+
+function startSearch(search) {
+  const ready = initSearch(search);
+  search.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    search.dataset.asked = '';
+    if (await ready) return;
+    const hasText = search.querySelector('input[type="search"]').value.trim() !== '';
+    search.querySelector('[role="status"]').textContent = hasText ? 'Zoeken lukt nu niet. Probeer het later opnieuw.' : '';
+  });
+}
+
+// The search button in the header, on every page.
+async function initHeader() {
+  try {
+    const { initHeaderSearch } = await import('./header-search.js');
+    const form = initHeaderSearch(document);
+    if (form) startSearch(form);
+  } catch {
+    document.querySelector('.search-toggle')?.remove(); // no button that does nothing
   }
 }
 
@@ -79,16 +101,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initStore();
   initFooter();
   const search = document.querySelector('form.search');
-  if (search) {
-    const ready = initSearch();
-    search.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      search.dataset.asked = '';
-      if (await ready) return;
-      const hasText = search.querySelector('input[type="search"]').value.trim() !== '';
-      search.querySelector('[role="status"]').textContent = hasText ? 'Zoeken lukt nu niet. Probeer het later opnieuw.' : '';
-    });
-  }
+  if (search) startSearch(search);
+  initHeader();
 
   const toggle = document.querySelector('.menu-toggle');
   const menu = toggle && document.getElementById(toggle.getAttribute('aria-controls'));

@@ -519,12 +519,12 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .advisor-popup { opacity: 1; transform: none; filter: none; }
 .advisor-popup-leaving { pointer-events: none; }
 @starting-style {
-  .store-panel.is-open, .js .profile-menu.is-ready .profile-panel.is-open { opacity: 0; transform: scale(.94); filter: blur(6px); }
+  .store-panel.is-open, .search-panel.is-open, .js .profile-menu.is-ready .profile-panel.is-open { opacity: 0; transform: scale(.94); filter: blur(6px); }
   .advisor-popup { opacity: 0; transform: scale(.94); filter: blur(6px); }
   .advisor-popup-leaving { opacity: 1; transform: none; filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .store-panel, .js .profile-menu.is-ready .profile-panel, .js .menu, .advisor-popup, .advisor-popup-leaving { transition: opacity .1s linear, display .1s allow-discrete !important; transform: none !important; filter: none !important; }
+  .store-panel, .search-panel, .js .profile-menu.is-ready .profile-panel, .js .menu, .advisor-popup, .advisor-popup-leaving { transition: opacity .1s linear, display .1s allow-discrete !important; transform: none !important; filter: none !important; }
 }
 .advisor-popup-head { display: flex; align-items: center; gap: 12px; }
 .advisor-popup-head img { flex: none; width: 48px; height: 48px; object-fit: cover; border-radius: 50%; background: var(--color-blue-10); }
@@ -699,7 +699,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 @media (max-width: 63.99em) {
   .js .site-header .logo-link { margin: 0; }
   .js .menu a { padding: 12px 0; }
-  .js .site-header { display: grid; grid-template-columns: 48px 48px 1fr 48px 48px; grid-template-areas: "toggle . logo store profile" "nav nav nav nav nav"; gap: 0 4px; padding: 8px; }
+  .js .site-header { display: grid; grid-template-columns: 48px 48px 1fr 48px 48px; grid-template-areas: "toggle search logo store profile" "nav nav nav nav nav"; gap: 0 4px; padding: 8px; }
   .js .site-header .btn-start { display: none; }
   .js .site-header .logo-link { grid-area: logo; justify-self: center; display: flex; align-items: center; min-height: 48px; }
   .js .site-header img { height: 32px; }
@@ -800,15 +800,20 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .site-header { gap: 4px; }
   .btn-start { padding: 10px; font-size: 0.9375rem; }
 }
-@media (min-width: 64em) and (max-width: 89.99em) {
+@media (min-width: 64em) and (max-width: 99.99em) {
   .js .profile-toggle { display: grid; place-items: center; place-content: center; width: 48px; padding: 0; overflow: hidden; font-size: 0; border-radius: 50%; }
   .js .profile-toggle::before { content: ""; width: 26px; height: 26px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E") center / contain no-repeat; }
   .js .profile-menu:not(.is-ready) .profile-toggle { display: none; }
 }
 @media (min-width: 80em) {
   .site-header img { height: 40px; }
+}
+@media (min-width: 88em) {
   .menu, .js .menu { gap: 24px; font-size: 1rem; }
 }
+/* In the middle of the screen while it fits; on a narrow window just far enough to the left to stay clear of the buttons. */
+@media (min-width: 64em) and (max-width: 71.99em) { .site-header nav { left: min(50%, calc(100% - 35.5rem)); } }
+@media (min-width: 72em) and (max-width: 87.99em) { .site-header { gap: 8px; } .site-header nav { left: min(50%, calc(100% - 38.5rem)); } }
 @media (min-width: 48em) and (max-width: 63.99em) {
   .site-header nav { order: 4; }
 }
@@ -1320,7 +1325,7 @@ body.has-appointment { overflow: hidden; }
 .site-app .site-header { border-bottom: 1px solid var(--color-blue-10); }
 .site-app .site-header .btn-start { border-radius: 8px; }
 .site-app .profile-switch button { border-radius: 8px; }
-@media (min-width: 90em) { .site-app .profile-toggle { border-radius: 8px; } }
+@media (min-width: 100em) { .site-app .profile-toggle { border-radius: 8px; } }
 .site-app .site-footer { border-radius: 16px 16px 0 0; }
 
 /* Page frame and title. The home has its own full-width layout. */
@@ -1889,3 +1894,25 @@ main[data-page="bedankt"] { box-sizing: border-box; max-width: 60rem; margin: 0 
 .thanks-store-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-blue); text-underline-offset: 3px; }
 @media (min-width: 48em) { .thanks-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
 @media (prefers-reduced-motion: no-preference) { .thanks-check path { animation: confirm-draw .5s .15s ease-out both; } }
+
+/* Search in the header, on every page: a button that opens the search bar in a panel. */
+.search-toggle { display: none; }
+.js .search-toggle { display: grid; place-items: center; box-sizing: border-box; width: 48px; height: 48px; padding: 0; color: var(--color-blue); background: transparent; border: 0; border-radius: 50%; cursor: pointer; }
+.js .search-toggle[aria-expanded="true"] { background: var(--color-blue-10); }
+.search-toggle::before { content: ""; width: 28px; height: 28px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat; }
+.search-menu { order: 3; }
+.search-panel { position: absolute; top: 100%; right: 16px; z-index: 15; display: none; box-sizing: border-box; width: min(30rem, calc(100% - 32px)); padding: 12px; background: var(--layer-bg); backdrop-filter: var(--layer-blur); box-shadow: var(--layer-edge), 0 12px 32px color-mix(in srgb, var(--color-blue) 24%, transparent); border: 0; border-radius: var(--card-radius); transform-origin: top right; opacity: 0; transform: scale(.94); filter: blur(6px); pointer-events: none; transition: opacity .2s ease-out, transform .2s ease-out, filter .2s ease-out, display .2s allow-discrete; }
+.search-panel.is-open { display: block; opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.search-panel .search.search { padding: 0; background: none; }
+.search-panel .search input { background: var(--color-blue-10); }
+.search-panel .search-results { position: static; flex-basis: 100%; max-height: min(32rem, calc(100dvh - 180px)); margin-top: 8px; padding: 0; background: none; border-radius: 0; box-shadow: none; }
+.site-header.site-header .search-panel .product-photo { width: 56px; height: 44px; }
+@media (max-width: 63.99em) {
+  .js .search-menu { grid-area: search; }
+  .js .search-panel { right: 8px; width: calc(100% - 16px); }
+}
+.js .planner-app:has(.planner) .search-menu.search-menu { order: 0; }
+.js .planner-app:has(.planner) .search-toggle { border-radius: 8px; }
+.js .planner-app:has(.planner) .search-panel { top: calc(100% + 8px); left: 0; right: auto; width: min(30rem, calc(100vw - 32px)); }
+/* On phones this header lies low; with a panel open it comes above the dimmed layer, or you could not tap in the panel. */
+.planner-app:has(.planner) .site-header.site-header:has([aria-expanded="true"]) { z-index: 10; }

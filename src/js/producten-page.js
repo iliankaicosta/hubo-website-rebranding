@@ -138,12 +138,18 @@ export async function initProductenPage({ document, data, storage = { getItem: (
   document.addEventListener('click', (event) => { if (event.target.closest?.('button[data-profile]')) refresh(); }, options);
 
   // A result of the search bar links to one product: producten.html#p03.
-  const wanted = cards.find((card) => card.id === document.location.hash.slice(1));
-  if (!wanted) return;
-  wanted.classList.add('is-found');
-  wanted.tabIndex = -1;
-  wanted.scrollIntoView?.({ block: 'center' });
-  wanted.focus({ preventScroll: true });
+  const showWanted = () => {
+    const wanted = cards.find((card) => card.id === document.location.hash.slice(1));
+    if (!wanted) return;
+    if (wanted.hidden) show(null, buttons[0]); // the filter hid it
+    cards.forEach((card) => card.classList.toggle('is-found', card === wanted));
+    wanted.tabIndex = -1;
+    wanted.scrollIntoView?.({ block: 'center' });
+    wanted.focus({ preventScroll: true });
+  };
+  showWanted();
+  // Searching from the header while you are already on this page only changes the hash.
+  document.defaultView.addEventListener('hashchange', showWanted, options);
 }
 
 if (typeof document !== 'undefined' && typeof fetch === 'function' && document.querySelector('main#inhoud[data-page="producten"]')) {
