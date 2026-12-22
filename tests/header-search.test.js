@@ -127,7 +127,7 @@ describe('a header panel in the planner on a phone', () => {
     expect(limit).toBeGreaterThanOrEqual(385);
   });
   it('has the same space on the left and the right', () => {
-    expect(css).toMatch(/\.js \.planner-app:has\(\.planner\) :is\(\.search-panel, \.store-panel\) \{ left: 8px; width: min\(30rem, calc\(100vw - 16px\)\); \}/);
+    expect(css).toMatch(/\.js \.planner-app:has\(\.planner\) \.search-panel \{ left: 8px; width: min\(30rem, calc\(100vw - 16px\)\); \}/); // Changed 22 Dec: the cart is as wide as on the other pages
   });
   it('lies above the dimmed layer, so you can tap what is in it', () => {
     const scrim = Number(css.match(/\.popup-scrim \{[^}]*z-index: (\d+)/)[1]);

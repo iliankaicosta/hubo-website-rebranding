@@ -73,6 +73,23 @@ describe('the phone menu', () => {
   it('main.js loads the shared behaviour', () => {
     expect(read('js/main.js')).toContain("import('./menu-panel.js')");
   });
+  it('main.js and the shared behaviour do not get in each other\'s way', async () => {
+    const w = new JSDOM(read('producten.html'), { runScripts: 'outside-only', url: 'http://localhost/producten.html' }).window;
+    w.eval(read('js/main.js'));
+    w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
+    (await load('menu-panel.js')).initMenuPanel(w.document);
+    const toggle = w.document.querySelector('.menu-toggle');
+    const state = () => [toggle.getAttribute('aria-expanded'), w.document.getElementById('main-menu').classList.contains('is-open'), w.document.querySelectorAll('.popup-scrim').length];
+    for (let i = 0; i < 2; i += 1) {
+      toggle.click();
+      expect(state()).toEqual(['true', true, 1]);
+      toggle.click();
+      expect(state()).toEqual(['false', false, 0]);
+      toggle.click();
+      w.document.querySelector('.popup-scrim').click();
+      expect(state()).toEqual(['false', false, 0]);
+    }
+  });
   it('is a floating tile like the other panels', () => {
     const rule = css.match(/\.js \.menu, \.js \.menu\.is-open \{([^}]*var\(--layer-bg\)[^}]*)\}/)[1];
     expect(rule).toMatch(/border-radius: var\(--card-radius\)/);
@@ -97,12 +114,17 @@ describe('the page you are on', () => {
 
 describe('the planner on a phone', () => {
   it('the profile panel keeps its distance from the edge, like search and cart', () => {
-    expect(css).toMatch(/@media \(max-width: 899px\) \{ \.js \.planner-app:has\(\.planner\) \.profile-menu\.is-ready \.profile-panel \{ left: 8px; width: min\(20rem, calc\(100vw - 16px\)\); \} \}/);
+    expect(css).toMatch(/@media \(max-width: 899px\) \{ \.js \.planner-app:has\(\.planner\) \:is\(\.store-panel, \.profile-menu\.is-ready \.profile-panel\) \{ left: 8px; width: min\(20rem, calc\(100vw - 16px\)\); \} \}/);
   });
 });
 
 describe('low screens', () => {
   it('the menu, cart and profile scroll inside themselves', () => {
-    expect(css).toMatch(/\.js \.site-header :is\(\.menu, \.store-panel, \.profile-panel\) \{ max-height: calc\(100dvh - 96px\); overflow-y: auto; \}/);
+    expect(css).toMatch(/\.js \.site-header :is\(\.store-panel, \.profile-panel\) \{ max-height: calc\(100dvh - 96px\); overflow-y: auto; \}/);
+    expect(css).toMatch(/\.js \.menu\.is-open \{ display: grid; gap: 8px; justify-content: stretch; max-height: calc\(100dvh - 96px\); \}/);
+  });
+  it('the menu row on a wide screen does not cut off its focus ring', () => {
+    const outside = css.slice(0, css.indexOf('@media (max-width: 63.99em) {')) + css.slice(css.indexOf('.js .site-header :is(.search-panel, .store-panel)')).split('@media (max-width: 63.99em) {')[0];
+    for (const [, selector, body] of outside.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/\.menu\b(?!-)/.test(selector)) expect(body, selector).not.toMatch(/overflow/);
   });
 });
