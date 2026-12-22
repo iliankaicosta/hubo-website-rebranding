@@ -5,10 +5,10 @@ Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.
 
 ## Nu
 - **Huidige stap:** 7 review en demo, ronde 6, tussenstop T5. Review met Ilian op zo 27 dec. Ronde 5 is goedgekeurd (tag `mijlpaal-T4`).
-- **Status (22 dec):** alles is gebouwd, gepusht en online. 2438 tests groen. Niets is half af.
+- **Status (22 dec):** alles is gebouwd, gepusht en online. 2457 tests groen. Niets is half af.
 - **Site online:** https://iliankaicosta.github.io/hubo-website-rebranding/
 - **Volgende actie:** wacht op Ilian: zijn test op een echte gsm en zijn antwoorden op de open vragen in `docs/project/demos/ronde-06.md`. Verwerk wat hij meldt. Na zijn akkoord in de review: tag `mijlpaal-T5`. Oefendagen op 29 en 31 dec.
-- **Laatst gedaan (22 dec, Ilians feedback):** na "Ik ga bestellen" meteen naar de bedankpagina; menu, zoeken, mandje en profiel zijn vier gelijke losse tegels met een grijze achtergrond; menu en footer hebben dezelfde tegels en iconen; een gekozen knop in de bestelwaarschuwing krijgt een vinkje.
+- **Laatst gedaan (22 dec, Ilians feedback):** 3D-kamer: opties op gsm in een balk onderaan, eerst aantikken en dan pas slepen, geen flikkering meer bij een maatwijziging, en meubels komen terug op hun eigen plek als de kamer weer groter wordt. Daarvoor: na "Ik ga bestellen" meteen naar de bedankpagina; menu, zoeken, mandje en profiel zijn vier gelijke losse tegels met een grijze achtergrond; menu en footer hebben dezelfde tegels en iconen; een gekozen knop in de bestelwaarschuwing krijgt een vinkje.
 - **Lees nu ook:** `docs/project/demos/ronde-06.md`. Alleen om iets op te zoeken: `docs/project/logboek.md` (wat er eerder gebouwd is en waar het zit), `docs/project/feedback.md`, `docs/project/storymap.md`.
 
 ### Nog open
@@ -20,6 +20,7 @@ Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.
 ### Waar zit wat (veel gebruikt)
 - Panelen onder de header: `holdPanel` in `src/js/dismiss-outside.js`; menu in `src/js/menu-panel.js`, zoeken in `src/js/header-search.js`.
 - Mandje en bestellen: `src/js/cart-contents.js` (één berekening), `src/js/order.js`, `src/js/order-check.js`.
+- 3D-kamer: `src/js/room-webgl.js` (tekenen), `room-furniture.js` (`fitLayout` en `keepWishes`: waar jij een meubel zette blijft bewaard), `room-press.js` (tikken of slepen), `room-fan.js` (opties).
 - Tokens in `:root` van `src/css/styles.css`: iconen van de pagina's `--icon-*`, grijze achtergrond `--scrim`, kaarten `--card-*`, doorschijnende lagen `--layer-*`.
 
 ### Werkafspraken die je makkelijk vergeet
