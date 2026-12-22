@@ -139,7 +139,7 @@ describe('TC-04.6.b: the footer shows my store on every page', () => {
     expect(p, 'footer p.footer-store').not.toBeNull();
     const text = flat(p.textContent);
     const aalst = storeOf('aalst');
-    expect(text).toMatch(/^Mijn winkel:/);
+    expect(text).toMatch(/^HUBO /); // Changed 22 Dec: the heading above it already says "Jouw winkel"
     expect(text).toContain(aalst.name);
     expect(text).toContain(aalst.street);
     expect(text).toMatch(/\d{1,2}[:u.]\d{2}|\d{1,2}u/);

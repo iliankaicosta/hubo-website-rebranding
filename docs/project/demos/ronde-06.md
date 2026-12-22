@@ -1,7 +1,7 @@
 # Demo ronde 06
 
 **Datum:** 2026-12-22 (bijgewerkt voor de review op zondag 27 december; eerste versie van 18 december)
-**Teststatus:** 2419 groen, 0 rood
+**Teststatus:** 2438 groen, 0 rood
 **Status:** alles is gepusht en staat online.
 
 **Doel van deze ronde:** Het hele verhaal werkt, van de home tot "alles in je kar", en we kunnen het aan de jury tonen (zie `docs/project/rondes/ronde-06.md`).

@@ -54,6 +54,6 @@ describe('the footer follows the chosen store', () => {
     initFooterStore(w.document, storage, data, stores);
     initFooterStore(w.document, storage, data, stores);
     setMyStore(storage, 'mechelen', w.document);
-    expect(w.document.querySelector('.footer-store').textContent.match(/Mijn winkel/g)).toHaveLength(1);
+    expect(w.document.querySelector('.footer-store').textContent.match(/HUBO/g)).toHaveLength(1);
   });
 });

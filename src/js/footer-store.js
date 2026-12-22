@@ -23,8 +23,12 @@ export function initFooterStore(document, storage, data, stores) {
     return;
   }
   const { label } = openStatus(store, new Date());
+  // Each part on its own line (CSS); the spaces keep the words apart when the text is read as one line.
+  const line = (tag, name, text) => Object.assign(document.createElement(tag), { className: `footer-store-${name}`, textContent: text });
   p.replaceChildren(
-    `Mijn winkel: HUBO ${store.name}, ${store.street}, ${store.postalCode} ${store.city}. ${label}. `,
-    makeLink('Wijzig')
+    line('strong', 'name', `HUBO ${store.name}`), ' ',
+    line('span', 'address', `${store.street}, ${store.postalCode} ${store.city}`), ' ',
+    line('span', 'hours', label), ' ',
+    makeLink('Andere winkel kiezen')
   );
 }
