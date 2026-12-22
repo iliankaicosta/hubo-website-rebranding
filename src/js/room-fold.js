@@ -66,6 +66,9 @@ export function foldRoom({ win, stage, room, signal }) {
     stage.style.setProperty('--room-spare', `${Math.max(0, detail.height - detail.bottom - AIR)}px`);
   }, { signal });
   win.addEventListener('scroll', update, { passive: true, signal });
+  // Safari on an iPhone only passes touches on to the pinned (sticky) room after scrolling when the page itself listens
+  // for them too; a listener on the room alone is not enough. It does nothing and never holds up the scrolling.
+  win.addEventListener('touchstart', () => {}, { passive: true, signal });
   // Tab reaches the buttons that are gone too: then the page goes back to the top. The room itself is still there.
   stage.addEventListener('focusin', (event) => {
     if (!stage.hasAttribute('data-folded') || room.contains(event.target)) return;

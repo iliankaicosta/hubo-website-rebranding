@@ -57,6 +57,16 @@ describe('scrolling', () => {
     stage.querySelector('.paint-colors button').focus();
     expect(html.scrollTop).toBe(70);
   });
+  // Seen in Safari on an iPhone (23 dec): without this the pinned room gets no touches once the page has scrolled.
+  it('listens for touches on the whole page, so the pinned room can still be turned on an iPhone', () => {
+    const w = new JSDOM('<div class="stage"><div class="room"></div></div>', { url: 'http://localhost/' }).window;
+    const heard = [];
+    const add = w.addEventListener.bind(w);
+    w.addEventListener = (type, fn, options) => { heard.push({ type, options }); add(type, fn, options); };
+    const { signal } = new w.AbortController();
+    foldRoom({ win: w, stage: w.document.querySelector('.stage'), room: w.document.querySelector('.room'), signal });
+    expect(heard.find(({ type }) => type === 'touchstart')?.options).toMatchObject({ passive: true, signal });
+  });
   it('stops when the planner starts again', () => {
     const { stage, scroll, stop } = setup();
     stop.abort();
