@@ -350,11 +350,14 @@ describe('TC-01.5.d: contrast of the new text and background pairs (at least 4.5
     expect(ratio(hex('--color-black'), hex('--color-blue-10'))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('the border of the product filters stands out from white (at least 3, WCAG 1.4.11)', () => {
-    const border = declOf('.site-app .product-filters button', 'border');
-    const name = tokenIn(border);
-    expect(name, 'filter border uses a token').toBeTruthy();
-    expect(ratio(hex(name), hex('--color-white')), `border ${name} on white`).toBeGreaterThanOrEqual(3);
+  // Changed 22 Dec (Ilian): the filters look like the light answers of a plan. The words say what they are, so the edge may be soft; the chosen one must stand out.
+  it('the product filters are easy to read and the chosen one stands out from the others (at least 3)', () => {
+    const chip = '.site-app .product-filters button';
+    const chosen = `${chip}[aria-pressed="true"]`;
+    const color = (selector, prop) => hex(tokenIn(declOf(selector, prop)));
+    expect(ratio(color(chip, 'color'), color(chip, 'background'))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(color(chosen, 'color'), color(chosen, 'background'))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(color(chosen, 'background'), color(chip, 'background'))).toBeGreaterThanOrEqual(3);
   });
 });
 

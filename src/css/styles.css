@@ -1354,9 +1354,9 @@ body.has-appointment { overflow: hidden; }
 
 /* Producten */
 .site-app .producten-content { max-width: none; padding: 0 0 24px; }
-.site-app .product-filters button { border: 1px solid var(--color-blue); border-radius: 8px; transition: background-color .2s, border-color .2s, color .2s, scale .1s ease-out; }
+.site-app .product-filters button { min-height: 44px; padding: 6px 14px; font-weight: 400; color: var(--color-text); background: var(--color-blue-10); border: 1px solid var(--color-blue-20); border-radius: 8px; transition: background-color .2s, border-color .2s, color .2s, scale .1s ease-out; }
 @media (hover: hover) { .site-app .product-filters button:hover { border-color: var(--color-blue); } }
-.site-app .product-filters button[aria-pressed="true"] { border-color: var(--color-blue); }
+.site-app .product-filters button[aria-pressed="true"] { color: var(--color-white); background: var(--color-blue); border-color: var(--color-blue); }
 .site-app .product-card { padding: 20px 16px; }
 
 /* Winkels en advies */
