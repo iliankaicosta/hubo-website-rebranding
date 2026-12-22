@@ -157,9 +157,7 @@ describe('you see where you are (B5)', () => {
 });
 
 describe('phone (B8, B9)', () => {
-  it('the advisor button moves to the top bar, away from the answers', () => {
-    expect(css).toMatch(/@media \(max-width: 899px\) \{[^@]*\.advisor-fab \{[^}]*top:[^}]*bottom: auto/);
-  });
+  // Changed 22 Dec (Ilian): the planner has the header of the other pages on a phone, see planner-phone-screen.test.js.
   it('shows the walking route on a phone only', async () => {
     const w = await klusplan();
     expect(w.document.querySelector('.plan-route-link').getAttribute('href')).toBe('in-de-winkel.html#route');

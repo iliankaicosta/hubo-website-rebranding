@@ -112,11 +112,7 @@ describe('the page you are on', () => {
   });
 });
 
-describe('the planner on a phone', () => {
-  it('the profile panel keeps its distance from the edge, like search and cart', () => {
-    expect(css).toMatch(/@media \(max-width: 899px\) \{ \.js \.planner-app:has\(\.planner\) \:is\(\.store-panel, \.profile-menu\.is-ready \.profile-panel\) \{ left: 8px; width: min\(20rem, calc\(100vw - 16px\)\); \} \}/);
-  });
-});
+// Changed 22 Dec (Ilian): the planner has the header of the other pages on a phone, see planner-phone-screen.test.js.
 
 describe('low screens', () => {
   it('the menu, cart and profile scroll inside themselves', () => {

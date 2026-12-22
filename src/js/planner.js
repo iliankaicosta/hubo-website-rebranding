@@ -240,7 +240,9 @@ export function initPlanner({ document, data, search = '', container }) {
   const advisorImage = el('img');
   const advisorBubble = el('p', { className: 'advisor-bubble' });
   advisorBubble.setAttribute('aria-live', 'polite');
-  const advisorBox = el('aside', { className: 'planner-advisor' }, advisorImage, advisorBubble);
+  // Phones have no floating adviser button: there this button opens the same tips (feedback 22 dec).
+  const ask = button('', () => (popup ? closePopup() : openPopup(ask)), 'btn-secondary advisor-ask');
+  const advisorBox = el('aside', { className: 'planner-advisor' }, advisorImage, advisorBubble, ask);
   function showAdvisor() {
     const advisor = advisorFor(state.project);
     Object.assign(advisorImage, { src: advisor.image.src, alt: advisor.image.alt });
@@ -248,6 +250,7 @@ export function initPlanner({ document, data, search = '', container }) {
     if (advisorBubble.textContent !== text) advisorBubble.textContent = text;
     Object.assign(fabImage, { src: advisor.image.src });
     fabLabel.textContent = `Vraag ${advisor.name}`;
+    ask.textContent = fabLabel.textContent;
     syncAdvice();
   }
 
@@ -256,9 +259,11 @@ export function initPlanner({ document, data, search = '', container }) {
   const fabLabel = el('span', { className: 'advisor-fab-label' });
   const fabNote = el('span', { className: 'visually-hidden' });
   const fab = el('button', { type: 'button', className: 'advisor-fab' }, fabImage, fabLabel, fabNote);
-  fab.setAttribute('aria-haspopup', 'dialog');
-  fab.setAttribute('aria-expanded', 'false');
+  const setExpanded = (open) => [fab, ask].forEach((b) => b.setAttribute('aria-expanded', String(open)));
+  [fab, ask].forEach((b) => b.setAttribute('aria-haspopup', 'dialog'));
+  setExpanded(false);
   let popup = null;
+  let opener = fab; // the button that opened the tips gets the focus back
   let lastSeen = null; // advice as it was when the pop-up was last open
 
   // The visitor's choices as the advice logic wants them (sizes in cm; until the sizes are filled in, an example room).
@@ -316,11 +321,12 @@ export function initPlanner({ document, data, search = '', container }) {
     popup.replaceWith(ghost);
     setTimeout(() => ghost.remove(), 300);
     popup = null;
-    fab.setAttribute('aria-expanded', 'false');
-    if (moveFocus) fab.focus();
+    setExpanded(false);
+    if (moveFocus) opener.focus();
   }
 
-  function openPopup() {
+  function openPopup(from = fab) {
+    opener = from;
     const titleId = 'advisor-popup-title';
     const title = el('h2', { id: titleId, className: 'advisor-popup-title', tabIndex: -1 });
     const close = button('Sluiten', () => closePopup(), 'advisor-close');
@@ -338,10 +344,10 @@ export function initPlanner({ document, data, search = '', container }) {
     fillPopup();
     const removeScrim = showScrim(document);
     document.body.append(popup);
-    growFrom(popup, fab);
-    const stopOutside = closeOnOutsideClick({ panel: popup, opener: fab, onClose: () => closePopup(false) });
+    growFrom(popup, opener);
+    const stopOutside = closeOnOutsideClick({ panel: popup, opener, onClose: () => closePopup(false) });
     stopDismiss = () => { stopOutside(); removeScrim(); };
-    fab.setAttribute('aria-expanded', 'true');
+    setExpanded(true);
     lastSeen = signature();
     syncAdvice();
     title.focus();
@@ -374,6 +380,7 @@ export function initPlanner({ document, data, search = '', container }) {
     ? createAppScreen(document, { room: roomPanel, state: () => state, data, check, allowedStep, go, save: saveNow })
     : null;
   if (app) {
+    win.history.scrollRestoration = 'manual'; // Back and forward also start a step at the top
     main.append(app.rail);
   }
   const syncPattern = () => roomPanel.setPattern(state.answer4 === HERRINGBONE_OPTION ? 'visgraat' : 'recht');
@@ -472,6 +479,8 @@ export function initPlanner({ document, data, search = '', container }) {
     let helpText = 'Een adviseur helpt me';
     let helpPrefix = [];
     const validate = () => check(state.step);
+    // The error is on screen until the visitor changes something.
+    const clearAlert = () => (alert.textContent = '');
 
     if (state.step === 1) {
       title = pickProject ? 'Welk project wil je doen?' : data.projects.find((p) => p.id === state.project).name;
@@ -616,7 +625,7 @@ export function initPlanner({ document, data, search = '', container }) {
       );
     }
     const help = el('p', { className: 'planner-help' }, ...helpPrefix, el('a', { href: 'winkel.html' }, helpText));
-    return { title, body, alert, nav, help };
+    return { title, body, alert, nav, help, clearAlert };
   }
 
   function go(step) {
@@ -637,7 +646,7 @@ export function initPlanner({ document, data, search = '', container }) {
   }
 
   function render(moveFocus = false) {
-    const { title, body, alert, nav, help } = stepContent();
+    const { title, body, alert, nav, help, clearAlert } = stepContent();
     const heading = el('h2', { tabIndex: -1 }, title);
     const status = el('p', { className: 'planner-status', role: 'status' });
     if (state.notFound && state.step === 1) status.textContent = 'Dat project vinden we niet. Kies hieronder een project uit de lijst.';
@@ -661,9 +670,14 @@ export function initPlanner({ document, data, search = '', container }) {
       ),
       el('div', { className: 'planner-side' }, ...(app ? [app.stage] : state.step === 2 ? [roomPanel.element] : []), advisorBox))
     );
+    const questions = root.querySelector('.planner-main');
+    for (const type of ['input', 'change']) questions.addEventListener(type, clearAlert);
     syncAdvice();
     app?.update();
-    if (moveFocus) heading.focus();
+    if (!moveFocus) return;
+    // A new step starts at the top; moving the focus must not scroll the title under the pinned room (feedback 22 dec).
+    document.documentElement.scrollTop = 0;
+    heading.focus({ preventScroll: true });
   }
 
   state.step = stepFromHash(win.location.hash);

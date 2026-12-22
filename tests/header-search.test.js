@@ -122,13 +122,7 @@ describe('search in the header of the planner', () => {
 });
 
 describe('a header panel in the planner on a phone', () => {
-  it('the adviser button drops its text before it can touch the profile button', () => {
-    const limit = Number(css.match(/@media \(max-width: (\d+)px\) \{\s*\.planner-app \.advisor-fab-label \{[^}]*clip: rect/)?.[1]);
-    expect(limit).toBeGreaterThanOrEqual(385);
-  });
-  it('has the same space on the left and the right', () => {
-    expect(css).toMatch(/\.js \.planner-app:has\(\.planner\) \.search-panel \{ left: 8px; width: min\(30rem, calc\(100vw - 16px\)\); \}/); // Changed 22 Dec: the cart is as wide as on the other pages
-  });
+  // Changed 22 Dec (Ilian): the planner has the header of the other pages on a phone, see planner-phone-screen.test.js.
   it('lies above the dimmed layer, so you can tap what is in it', () => {
     const scrim = Number(css.match(/\.popup-scrim \{[^}]*z-index: (\d+)/)[1]);
     const open = css.match(/\.planner-app:has\(\.planner\) \.site-header\.site-header:has\(\[aria-expanded="true"\]\) \{ z-index: (\d+); \}/);
