@@ -69,10 +69,6 @@ describe('planner step 1: level choice in steps, visible at once (punt 2)', () =
     radio.checked = true;
     radio.dispatchEvent(new w.Event('change', { bubbles: true }));
   };
-  const collapsed = (li) => {
-    const t = li.querySelector('.level-note-text');
-    return t.hidden || t.classList.contains('is-collapsed');
-  };
   const barOf = (li) => parseFloat((li.querySelector('span.level-bar').getAttribute('style') ?? '').match(/--bar:\s*([\d.]+)%/)?.[1]);
 
   it('still has the three level radios, in a row-style fieldset on the page', async () => {
@@ -80,28 +76,12 @@ describe('planner step 1: level choice in steps, visible at once (punt 2)', () =
     expect($$(w, 'fieldset input[type="radio"][name="niveau"]').map((r) => r.id)).toEqual(['niveau-0', 'niveau-1', 'niveau-2']);
   });
 
-  it('lays the level choices out horizontally (flex row or three grid columns)', () => {
-    const body = rules(css).filter((r) => r.sels.some((s) => /fieldset/.test(s) && /planner/.test(s))).map((r) => r.body).join(';');
-    expect(body).toMatch(/flex-direction:\s*row|display:\s*flex|grid-template-columns:\s*repeat\(3/);
-  });
+  // Changed 22 Dec (Ilian): one row of level choices with their own times, see planner-level-choice.test.js.
 
-  it('shows the level comparison right below the level question, before description and meta', async () => {
-    const w = await planner();
-    const set = $(w, 'fieldset');
-    const next = set.nextElementSibling;
-    const list = next.matches('ul.level-compare') ? next : next.firstElementChild;
-    expect(list?.matches('ul.level-compare')).toBe(true);
-    const meta = $(w, '.meta');
-    const description = $(w, '.project-summary > p:not(.meta)');
-    for (const other of [meta, description].filter(Boolean)) {
-      expect(list.compareDocumentPosition(other) & w.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    }
-  });
 
-  it('gives each level a step number and a time bar, longest time = 100%', async () => {
+  it('gives each level a time bar, longest time = 100%', async () => {
     const w = await planner();
     const items = $$(w, 'ul.level-compare li[data-level]');
-    expect(items.map((li) => li.dataset.step)).toEqual(['1', '2', '3']);
     const bars = items.map(barOf);
     expect(bars[0]).toBe(100);
     expect(bars[1]).toBeLessThan(bars[0]);
@@ -109,28 +89,18 @@ describe('planner step 1: level choice in steps, visible at once (punt 2)', () =
     expect(bars[2]).toBeGreaterThan(0);
   });
 
-  it('shows no explanation of any level while none is chosen', async () => {
+  it('explains the chosen level only, and follows a change live', async () => {
     const w = await planner();
-    const items = $$(w, 'ul.level-compare li[data-level]');
-    expect(items.every(collapsed)).toBe(true);
+    expect($(w, '.level-note-text')).toBeNull();
+    for (const level of ['Gemiddeld', 'Gevorderd']) {
+      choose(w, level);
+      expect($$(w, '.level-note-text').map((p) => flat(p.textContent))).toEqual([levelPlan('muur-schilderen', level).note]);
+    }
   });
 
-  it('shows the full explanation of the chosen level only, and follows a change live', async () => {
-    const w = await planner();
-    choose(w, 'Gemiddeld');
-    let items = $$(w, 'ul.level-compare li[data-level]');
-    expect(items.filter((li) => !collapsed(li)).map((li) => li.dataset.level)).toEqual(['Gemiddeld']);
-    expect(flat(items[1].querySelector('.level-note-text').textContent)).toBe(levelPlan('muur-schilderen', 'Gemiddeld').note);
-    choose(w, 'Gevorderd');
-    items = $$(w, 'ul.level-compare li[data-level]');
-    expect(items.filter((li) => !collapsed(li)).map((li) => li.dataset.level)).toEqual(['Gevorderd']);
-    expect($$(w, 'ul.level-compare li[aria-current="true"]').map((li) => li.dataset.level)).toEqual(['Gevorderd']);
-  });
-
-  it('opens the explanation of a saved level straight away', async () => {
+  it('explains a saved level straight away', async () => {
     const w = await planner('?wijzig', { project: 'muur-schilderen', width: 400, height: 300, answer3: 'Een muur met oude verf', answer4: 'Mat', level: 'Beginner' });
-    const items = $$(w, 'ul.level-compare li[data-level]');
-    expect(items.filter((li) => !collapsed(li)).map((li) => li.dataset.level)).toEqual(['Beginner']);
+    expect(flat($(w, '.level-note-text').textContent)).toBe(levelPlan('muur-schilderen', 'Beginner').note);
   });
 });
 

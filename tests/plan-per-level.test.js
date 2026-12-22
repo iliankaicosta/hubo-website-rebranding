@@ -85,24 +85,23 @@ const timeOf = (id, level) => levelPlan(id, level).time;
 describe('planner step 1: level comparison', () => {
   it('shows a comparison of three levels as soon as a project is chosen', async () => {
     const w = await planner();
-    const items = $$(w, '.project-summary ul.level-compare li[data-level]');
+    const items = $$(w, 'ul.level-compare li[data-level]');
     expect(items.map((li) => li.dataset.level)).toEqual(LEVELS);
   });
 
   it('shows no comparison while no project is chosen', async () => {
     const w = await planner('');
-    expect($(w, 'ul.level-compare')).toBeNull();
+    expect($(w, '.level-time')).toBeNull();
   });
 
-  it('every item shows the time, the number of products and the note of that level', async () => {
+  it('every item shows the time, and the number of products of that level', async () => {
     const w = await planner();
-    for (const li of $$(w, '.project-summary ul.level-compare li[data-level]')) {
+    for (const li of $$(w, 'ul.level-compare li[data-level]')) {
       const level = li.dataset.level;
       const count = buildMaterials('muur-schilderen', 400, 250, data, level).lines.length;
       const text = flat(li.textContent);
       expect(text).toContain(timeOf('muur-schilderen', level));
       expect(text).toContain(`${count} producten`);
-      expect(text).toContain(levelPlan('muur-schilderen', level).note);
     }
   });
 
@@ -114,38 +113,28 @@ describe('planner step 1: level comparison', () => {
 
   it('marks no level as current while none is chosen', async () => {
     const w = await planner();
-    expect($$(w, 'ul.level-compare li[aria-current="true"]').length).toBe(0);
-    expect($(w, '.project-summary .meta').textContent).toContain('Geschatte tijd: 3 tot 5 uur');
+    expect($$(w, 'ul.level-compare li.is-current').length).toBe(0);
   });
 
   it('marks the chosen level and moves the mark when another level is chosen', async () => {
     const w = await planner();
     chooseLevel(w, 'Gevorderd');
-    let current = $$(w, 'ul.level-compare li[aria-current="true"]');
+    let current = $$(w, 'ul.level-compare li.is-current');
     expect(current.map((li) => li.dataset.level)).toEqual(['Gevorderd']);
     expect(current[0].classList.contains('is-current')).toBe(true);
     chooseLevel(w, 'Beginner');
-    current = $$(w, 'ul.level-compare li[aria-current="true"]');
+    current = $$(w, 'ul.level-compare li.is-current');
     expect(current.map((li) => li.dataset.level)).toEqual(['Beginner']);
     expect($$(w, 'ul.level-compare li.is-current').length).toBe(1);
   });
 
-  it('the time line follows the chosen level live', async () => {
-    const w = await planner();
-    for (const level of LEVELS) {
-      chooseLevel(w, level);
-      const meta = flat($(w, '.project-summary .meta').textContent);
-      expect(meta).toContain('Geschatte tijd voor jou');
-      expect(meta).toContain(timeOf('muur-schilderen', level));
-    }
-    expect($(w, '.project-summary').getAttribute('aria-live')).toBe('polite');
-  });
+  // Changed 22 Dec (Ilian): one row of level choices with their own times, see planner-level-choice.test.js.
 
   it('a saved plan marks its saved level in the comparison', async () => {
     const w = await planner('?wijzig', { project: 'rek-ophangen', width: 200, height: 150, answer3: 'Gipsplaten muur', answer4: 'Lichte spullen, zoals boeken', level: 'Gevorderd' });
-    const current = $$(w, 'ul.level-compare li[aria-current="true"]');
+    const current = $$(w, 'ul.level-compare li.is-current');
     expect(current.map((li) => li.dataset.level)).toEqual(['Gevorderd']);
-    expect(flat($(w, '.project-summary .meta').textContent)).toContain(timeOf('rek-ophangen', 'Gevorderd'));
+    expect(flat($(w, '.level-note-text').textContent)).toBe(levelPlan('rek-ophangen', 'Gevorderd').note);
   });
 });
 

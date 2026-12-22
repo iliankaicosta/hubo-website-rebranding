@@ -63,9 +63,9 @@ describe('planner step 1 with an unknown saved level', () => {
     w.document.body.classList.add('planner-app');
     w.localStorage.setItem('hubo-plan:gast', JSON.stringify(planOf(level)));
     (await load('planner.js')).initPlanner({ document: w.document, data, search });
-    const items = $$(w, '.project-summary ul.level-compare li[data-level]');
+    const items = $$(w, 'ul.level-compare li[data-level]');
     expect(items.map((li) => li.dataset.level)).toEqual(LEVELS);
-    expect($$(w, 'ul.level-compare li[aria-current="true"]').length).toBe(0);
+    expect($$(w, 'ul.level-compare li.is-current').length).toBe(0);
     expect($$(w, 'input[name="niveau"]').filter((r) => r.checked).length).toBe(0);
   });
 });

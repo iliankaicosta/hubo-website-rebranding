@@ -272,7 +272,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .planner legend { margin-bottom: 8px; font-weight: 700; }
 .choice { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .choice input { width: 24px; height: 24px; accent-color: var(--color-blue); }
-.project-summary .meta { color: var(--color-blue); font-weight: 700; }
 .form-alert:not(:empty) { margin-bottom: 16px; padding: 12px; color: var(--color-red); font-weight: 700; border: 2px solid var(--color-accent); border-radius: 4px; }
 .plan-result { margin-bottom: 16px; padding: 16px; border: 2px solid var(--color-blue); border-radius: 4px; }
 .plan-result h3 { margin: 0 0 8px; color: var(--color-blue); }
@@ -1078,10 +1077,6 @@ body.has-appointment { overflow: hidden; }
 .planner-app .planner fieldset { display: grid; gap: 10px; }
 .planner-app .planner legend { float: left; width: 100%; }
 .planner-app .planner legend.visually-hidden { float: none; width: 1px; }
-.planner-app .planner fieldset:has(input[name="niveau"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.planner-app .planner fieldset:has(input[name="niveau"]) legend { grid-column: 1 / -1; }
-.planner-app .planner fieldset:has(input[name="niveau"]) .choice { flex-direction: column; justify-content: center; gap: 4px; min-height: 72px; padding: 8px 4px; text-align: center; }
-.planner-app .planner fieldset:has(input[name="niveau"]) .choice label { justify-content: center; padding: 0; font-size: 0.9375rem; }
 .planner-app .choice { position: relative; box-sizing: border-box; gap: 12px; min-height: 56px; padding: 0 14px; background: var(--color-white); border: 2px solid var(--color-blue-20); border-radius: 10px; transition: background-color .2s, border-color .2s, scale .1s ease-out; }
 @media (hover: hover) { .planner-app .choice:hover { border-color: var(--color-blue); } }
 .planner-app .choice:has(input:checked) { background: var(--color-blue-10); border-color: var(--color-blue); }
@@ -1453,23 +1448,19 @@ body.has-dialog { overflow: hidden; }
 .instore h2.route-done { margin: 8px 0 0; font-size: 2rem; line-height: 1.15; color: var(--color-blue); }
 
 /* Plan per level (US-03.15): three compact cards side by side. */
-.level-compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 6px; margin: 12px 0; padding: 0; list-style: none; font-size: 0.875rem; }
-.level-compare li { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px; background: var(--color-white); border: 2px solid var(--color-blue-20); border-radius: 4px; overflow-wrap: anywhere; }
-.level-compare li.is-current { background: var(--color-blue-10); border-color: var(--color-blue); }
-@media (max-width: 47.99em) { .level-compare { grid-template-columns: minmax(0, 1fr); } }
-.level-compare li { position: relative; padding-left: 52px; }
-.level-compare li::before { content: attr(data-step); position: absolute; top: 8px; left: 8px; display: grid; place-items: center; width: 32px; height: 32px; color: var(--color-white); background: var(--color-blue); border-radius: 50%; font-family: var(--font-heading); font-weight: 900; }
-.level-compare li[data-step="2"] { margin-top: 0; }
-.level-bar { display: block; height: 8px; background: var(--color-blue-10); border-radius: 999px; overflow: hidden; }
+/* One row of three choices, each with its own time (feedback 22 dec). The label covers the whole card. */
+.level-compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
+.level-compare .choice.choice { position: relative; box-sizing: border-box; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; min-width: 0; min-height: 48px; padding: 10px 8px; text-align: center; background: var(--color-white); border: 2px solid var(--color-blue-20); border-radius: 10px; }
+.level-compare .choice.is-current { background: var(--color-blue-10); border-color: var(--color-blue); }
+.level-compare .choice input { align-self: center; }
+.level-compare .choice label { flex: none; display: block; padding: 0; font-size: 0.9375rem; }
+.level-compare label::after { content: ""; position: absolute; inset: 0; cursor: pointer; }
+.level-facts { display: flex; flex-direction: column; gap: 6px; }
+.level-facts:empty { display: none; }
+.level-bar { display: block; height: 6px; background: var(--color-blue-20); border-radius: 999px; overflow: hidden; }
 .level-bar::before { content: ""; display: block; width: var(--bar, 0%); height: 100%; background: var(--color-blue); border-radius: 999px; }
-.level-note-text { margin-top: 4px; }
-@media (min-width: 48em) {
-  .level-compare li { padding: 44px 8px 8px; }
-  .level-compare li[data-step="1"] { min-height: 9rem; }
-  .level-compare li[data-step="2"] { min-height: 7.5rem; }
-  .level-compare li[data-step="3"] { min-height: 6rem; }
-}
-.level-compare strong, .project-summary .meta strong { color: var(--color-blue); font-weight: 700; }
+.level-note-text { margin: 12px 0 0; font-weight: 700; }
+.level-compare strong { color: var(--color-blue); font-weight: 700; }
 .level-compare .level-time { font-weight: 700; }
 
 /* US-03.19: own answer under "Iets anders" */

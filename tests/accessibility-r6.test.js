@@ -344,7 +344,7 @@ describe('TC-01.5.d: contrast of the new text and background pairs (at least 4.5
   });
 
   it('the current level in the comparison: blue text on light blue (--color-blue-10)', () => {
-    expect(tokenIn(declOf('.level-compare li.is-current', 'background'))).toBe('--color-blue-10');
+    expect(tokenIn(declOf('.level-compare .choice.is-current', 'background'))).toBe('--color-blue-10');
     expect(tokenIn(declOf('.level-compare strong', 'color'))).toBe('--color-blue');
     expect(ratio(hex('--color-blue'), hex('--color-blue-10'))).toBeGreaterThanOrEqual(4.5);
     expect(ratio(hex('--color-black'), hex('--color-blue-10'))).toBeGreaterThanOrEqual(4.5);

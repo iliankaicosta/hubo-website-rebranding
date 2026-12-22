@@ -490,34 +490,44 @@ export function initPlanner({ document, data, search = '', container }) {
       (recognised ? match.projects : data.projects).forEach((p) => select.append(el('option', { value: p.id, selected: p.id === state.project }, p.name)));
       const summary = el('div', { className: 'project-summary' });
       summary.setAttribute('aria-live', 'polite');
-      const levelCompare = (id) => {
+      // One row of three choices (feedback 22 dec): each level shows its own time and number of products.
+      const levels = LEVELS.map((level, i) => {
+        const id = `niveau-${i}`;
+        const facts = el('span', { id: `${id}-info`, className: 'level-facts' });
+        const radio = el('input', { type: 'radio', id, name: 'niveau', value: level, checked: level === state.level });
+        radio.setAttribute('aria-describedby', facts.id);
+        radio.addEventListener('change', () => {
+          state.level = level;
+          showSummary();
+          showAdvisor();
+          app?.update();
+        });
+        const li = el('li', { className: 'choice' }, radio, el('label', { htmlFor: id }, el('strong', {}, level)), facts);
+        li.dataset.level = level;
+        return { level, li, facts };
+      });
+      const showLevels = (id) => {
         const sized = state.sizesStarted && parseMeters(state.width) && parseMeters(state.height);
         const [w, h] = sized ? [parseMeters(state.width), parseMeters(state.height)] : [400, 250];
-        const list = el('ul', { className: 'level-compare' });
         // The bar shows the time of each level against the longest level.
-        const longest = Math.max(...LEVELS.map((level) => levelPlan(id, level).minutes));
-        LEVELS.forEach((level, i) => {
-          const { time, note, minutes } = levelPlan(id, level);
-          const count = buildMaterials(id, w, h, data, level).lines.length;
+        const longest = id && Math.max(...LEVELS.map((level) => levelPlan(id, level).minutes));
+        for (const { level, li, facts } of levels) {
+          li.classList.toggle('is-current', level === state.level);
+          facts.replaceChildren();
+          if (!id) continue;
+          const { time, minutes } = levelPlan(id, level);
           const bar = el('span', { className: 'level-bar' });
           bar.style.setProperty('--bar', `${Math.round((minutes / longest) * 100)}%`);
-          const text = el('span', { className: 'level-note-text', hidden: level !== state.level }, note);
-          const li = el('li', { className: level === state.level ? 'is-current' : '' }, el('strong', {}, level), el('span', { className: 'level-time' }, time), bar, el('span', {}, `${count} producten`), text);
-          li.dataset.level = level;
-          li.dataset.step = String(i + 1);
-          if (level === state.level) li.setAttribute('aria-current', 'true');
-          list.append(li);
-        });
-        return list;
+          facts.append(el('span', { className: 'level-time' }, time), bar, el('span', {}, `${buildMaterials(id, w, h, data, level).lines.length} producten`));
+        }
       };
       const showSummary = () => {
         summary.replaceChildren();
         const p = data.projects.find((x) => x.id === state.project);
+        showLevels(p?.id);
         if (!p) return;
-        const meta = el('p', { className: 'meta' });
-        if (state.level) meta.append('Geschatte tijd voor jou: ', el('strong', {}, levelPlan(p.id, state.level).time), '.');
-        else meta.append(`Geschatte tijd: ${p.estimatedTime}.`);
-        summary.append(levelCompare(p.id), el('p', {}, p.description), meta);
+        if (state.level) summary.append(el('p', { className: 'level-note-text' }, levelPlan(p.id, state.level).note));
+        summary.append(el('p', {}, p.description));
         if (state.level && LEVELS.indexOf(state.level) < LEVELS.indexOf(p.level)) {
           summary.append(el('p', { className: 'level-note' }, `Deze klus is ${p.level}. Een adviseur helpt je graag extra.`));
         }
@@ -535,18 +545,7 @@ export function initPlanner({ document, data, search = '', container }) {
         }
       });
       showSummary();
-      const levelSet = el('fieldset', {}, el('legend', {}, 'Wat is jouw niveau?'));
-      LEVELS.forEach((level, i) => {
-        const id = `niveau-${i}`;
-        const radio = el('input', { type: 'radio', id, name: 'niveau', value: level, checked: level === state.level });
-        radio.addEventListener('change', () => {
-          state.level = level;
-          showSummary();
-          showAdvisor();
-          app?.update();
-        });
-        levelSet.append(el('div', { className: 'choice' }, radio, el('label', { htmlFor: id }, level)));
-      });
+      const levelSet = el('fieldset', {}, el('legend', {}, 'Wat is jouw niveau?'), el('ul', { className: 'level-compare' }, ...levels.map(({ li }) => li)));
       const field = el('div', { className: 'field', hidden: !pickProject }, el('label', { htmlFor: 'project' }, 'Mijn project'), el('span', { className: 'select-wrap' }, select));
       body = [field, levelSet, summary];
       if (!pickProject) {
