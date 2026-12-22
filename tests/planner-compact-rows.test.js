@@ -63,7 +63,7 @@ describe('compacte maatrij: twee regels per maat', () => {
     $$(w, 'div.size-row').forEach((row) => {
       const control = row.querySelector(':scope > div.size-control');
       const kids = [...control.children].map((c) => c.tagName + (c.matches('input') ? `[${c.type}]` : '') + (c.matches('.visually-hidden') ? '.visually-hidden' : ''));
-      expect(kids).toEqual(['LABEL.visually-hidden', 'INPUT[range]']);
+      expect(kids).toEqual(['LABEL.visually-hidden', 'INPUT[range]', 'DIV']); // Changed 22 Dec: the tape measure you see
       expect(control.querySelector('input.size-slider')).not.toBeNull();
       expect(control.querySelector('input[type="text"]')).toBeNull();
     });

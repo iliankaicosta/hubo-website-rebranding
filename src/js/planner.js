@@ -3,6 +3,7 @@ import { matchProjects } from './match-projects.js';
 import { createRoomPanel } from './panel.js';
 import { attachWebglRoom } from './room-attach.js';
 import { createAppScreen } from './planner-app.js';
+import { createTape } from './size-tape.js';
 import { foldRoom } from './room-fold.js';
 import { loadPlan, saveDraft, loadDraft, clearDraft } from './plan-store.js';
 import { saveNewPlan } from './project-state.js';
@@ -118,7 +119,7 @@ export function initPlanner({ document, data, search = '', container }) {
   const toCm = (v) => parseMeters(v) ?? (String(v).trim() === '' ? '' : 'ongeldig');
   const meterText = formatMeters;
 
-  // One size row: label with text field and unit on top, slider below.
+  // One size row: label with text field and unit, and a tape measure to pull; the slider under it is for the keyboard.
   function sizeField(id, labelText, sliderLabel, value, onInput) {
     const input = el('input', { id, type: 'text', value, inputMode: 'decimal', autocomplete: 'off' });
     const slider = el('input', { id: `${id}-schuif`, type: 'range', className: 'size-slider', min: String(SLIDER_MIN_CM), max: String(SLIDER_MAX_CM), step: String(SLIDER_STEP) });
@@ -131,6 +132,13 @@ export function initPlanner({ document, data, search = '', container }) {
       // Nearest step, capped at the slider range; the field keeps the real value.
       slider.value = String(Math.min(SLIDER_MAX_CM, Math.max(SLIDER_MIN_CM, Math.round(cm / SLIDER_STEP) * SLIDER_STEP)));
       slider.setAttribute('aria-valuetext', `${meterText(cm)} meter`);
+      tape.show(Number(slider.value));
+    };
+    const tape = createTape(document, { min: SLIDER_MIN_CM, max: SLIDER_MAX_CM, step: SLIDER_STEP, onPick: (cm) => pick(cm) });
+    const pick = (cm) => {
+      input.value = formatMeters(cm);
+      onInput(input.value);
+      show(input.value);
     };
     show(value);
     input.addEventListener('input', () => {
@@ -141,16 +149,12 @@ export function initPlanner({ document, data, search = '', container }) {
     slider.addEventListener('keydown', (event) => {
       if (SLIDER_KEYS.includes(event.key) && parseMeters(input.value) > SLIDER_MAX_CM) event.preventDefault();
     });
-    slider.addEventListener('input', () => {
-      input.value = formatMeters(Number(slider.value));
-      onInput(input.value);
-      show(input.value);
-    });
+    slider.addEventListener('input', () => pick(Number(slider.value)));
     return el(
       'div',
       { className: 'size-row' },
       el('div', { className: 'size-head' }, el('label', { htmlFor: id }, labelText), el('div', { className: 'size-type' }, input, el('span', { className: 'unit' }, 'm'))),
-      el('div', { className: 'size-control' }, el('label', { htmlFor: slider.id, className: 'visually-hidden' }, sliderLabel), slider)
+      el('div', { className: 'size-control' }, el('label', { htmlFor: slider.id, className: 'visually-hidden' }, sliderLabel), slider, tape.element)
     );
   }
 

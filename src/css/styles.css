@@ -334,17 +334,27 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .size-row { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
 .size-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .size-head label { font-weight: 700; }
-.size-slider { box-sizing: border-box; display: block; flex: 1; min-width: 0; height: 48px; margin: 0; padding: 0; background: transparent; accent-color: var(--color-blue); cursor: pointer; -webkit-appearance: none; appearance: none; }
-.size-slider::-webkit-slider-runnable-track { height: 4px; background: var(--color-blue-20); border-radius: 2px; }
-.size-slider::-moz-range-track { height: 4px; background: var(--color-blue-20); border-radius: 2px; }
-.size-slider::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 28px; height: 28px; margin-top: -12px; background: var(--color-blue); border: 3px solid var(--color-white); border-radius: 50%; box-shadow: 0 0 0 1px var(--color-blue); }
-.size-slider::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; background: var(--color-blue); border: 3px solid var(--color-white); border-radius: 50%; box-shadow: 0 0 0 1px var(--color-blue); }
-.size-slider:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 4px; border-radius: 4px; }
+/* The slider works for the keyboard and screen readers; what you see and pull is the tape measure over it. */
+.size-slider { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.size-tape { position: relative; box-sizing: border-box; flex: 1; min-width: 0; height: 52px; overflow: hidden; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 8px; }
+.size-control:has(.size-slider:focus-visible) .size-tape { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+/* The tape curves away at both ends, like on its roll. */
+.size-tape::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to right, var(--color-blue-20), transparent 28% 72%, var(--color-blue-20)); }
+/* The red pointer you read the size at; it stops above the numbers. */
+.size-tape::after { content: ""; position: absolute; z-index: 2; left: calc(50% - 7px); top: 0; width: 14px; height: 24px; background: var(--color-accent); clip-path: polygon(0 0, 100% 0, 58% 8px, 58% 100%, 42% 100%, 42% 8px); pointer-events: none; }
+.tape-scroll { display: flex; box-sizing: border-box; height: 100%; padding-inline: calc(50% - 7px); overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.tape-scroll::-webkit-scrollbar { display: none; }
+.tape-scroll[data-dragging] { scroll-snap-type: none; cursor: grabbing; }
+.tape-mark { position: relative; flex: none; width: 14px; height: 100%; scroll-snap-align: center; font-style: normal; }
+.tape-mark::before { content: ""; position: absolute; left: 6px; top: 0; width: 2px; height: 10px; background: var(--color-blue); }
+.tape-mark[data-mark]::before { height: 18px; }
+.tape-mark b { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font-size: 0.875rem; line-height: 1.2; font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--color-text); }
+.tape-mark[data-mark="meter"] b { font-weight: 700; color: var(--color-blue); }
 .size-type { display: flex; align-items: center; gap: 8px; flex: none; }
 .size-type input[type="text"] { box-sizing: border-box; width: 6.5em; min-height: 48px; padding: 0 8px; font: inherit; text-align: right; color: var(--color-text); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; }
 .size-type input[type="text"]:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .size-type .unit { font-weight: 700; }
-.size-control { display: flex; align-items: center; }
+.size-control { position: relative; display: flex; align-items: center; }
 
 /* Paint animation for wall painting: the roller goes down a lane, then shifts one lane to the right. */
 .room-paint { position: absolute; inset: 0; overflow: hidden; }
@@ -840,14 +850,15 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .is-sizes .klus-card, .is-sizes .size-intro { display: none; }
   .is-sizes .planner-main h2 { margin: 0; }
   .is-sizes .room-stage { order: 1; min-height: 200px; aspect-ratio: 3 / 2; }
-  .is-sizes .size-row { order: 2; display: grid; grid-template-columns: 4.75em minmax(0, 1fr) auto; align-items: center; gap: 10px; margin: 0; }
+  .is-sizes .size-row { order: 2; display: grid; grid-template: "label value" auto "tape value" auto / minmax(0, 1fr) auto; align-items: end; gap: 4px 10px; margin: 0; }
   .is-sizes .size-head { display: contents; }
-  .is-sizes .size-head label { grid-column: 1; grid-row: 1; font-size: 0.875rem; line-height: 1.2; }
-  .is-sizes .size-control { grid-column: 2; grid-row: 1; }
-  .is-sizes .size-type { grid-column: 3; grid-row: 1; gap: 6px; }
-  .is-sizes .size-type input[type="text"] { width: 4.25em; min-height: 44px; }
+  .is-sizes .size-head label { grid-area: label; font-size: 0.875rem; line-height: 1.2; }
+  .is-sizes .size-control { grid-area: tape; }
+  .is-sizes .size-tape { height: 46px; }
+  .is-sizes .size-type { grid-area: value; gap: 6px; }
+  .is-sizes .size-type input[type="text"] { width: 4.25em; min-height: 46px; }
   .is-sizes .room-caption, .is-sizes .paint-colors, .is-sizes .room-scan { order: 3; margin: 0; }
-  .is-sizes .form-alert, .is-sizes .planner-nav, .is-sizes .planner-help { order: 4; }
+  .is-sizes .form-alert, .is-sizes .planner-nav, .is-sizes .planner-furniture, .is-sizes .planner-help { order: 4; }
   .is-sizes .planner-advisor { order: 5; }
 }
 
@@ -1146,19 +1157,24 @@ body.has-appointment { overflow: hidden; }
   .planner-app .planner-main { padding: 20px 16px 0; }
   .planner-app .planner-advisor { margin: 20px 16px 0; }
   .planner-app .is-sizes .planner-main > * { margin-inline: 16px; }
-  .planner-app .is-sizes .planner-main > h2 { margin-top: 20px; }
+  .planner-app .is-sizes .planner-main > h2 { margin: 16px 16px 10px; }
   .planner-app .planner-main, .planner-app .planner-side { flex: none; }
-  .planner-app .is-sizes .size-row { margin-bottom: 4px; }
+  .planner-app .is-sizes .size-row { margin-bottom: 8px; }
   /* The header stays visible while scrolling (Ilian, 20 dec); the room is pinned right under it.
-     The room is as high as the screen allows with both sizes of step 2 in view (Ilian, 22 dec); 388px is all the rest. */
+     The room is as high as the screen allows with both sizes of step 2 in view (Ilian, 22 dec); 408px is all the rest. */
   .planner-app {
     --planner-header: 64px;
     --stage-bar: 0px;
-    --room-full: clamp(170px, calc(100svh - 388px - var(--stage-bar)), 46svh);
+    --room-full: clamp(130px, calc(100svh - 408px - var(--stage-bar)), 46svh);
     --stage-full: calc(var(--room-full) + var(--stage-bar));
     --room-small: clamp(112px, 20svh, 150px);
   }
   .planner-app:has(.paint-colors:not([hidden])) { --stage-bar: 52px; }
+  /* A small iPhone (SE): step 2 is about the sizes, so the colours and the tilt buttons wait for the other steps. */
+  @media (max-height: 620px) {
+    .planner-app.planner-app:has(.planner-columns.is-sizes) { --stage-bar: 0px; }
+    .planner-app .is-sizes .planner-stage .paint-colors.paint-colors, .planner-app .is-sizes .planner-stage .room-axes { display: none; }
+  }
   /* Scrolling to the furniture part stops below the pinned header and the small room, not behind them. */
   .planner-app .room-furniture { scroll-margin-top: calc(var(--planner-header) + var(--room-small) + 12px); }
   /* The room shrinks with the scroll (room-fold.js); the margin takes over the lost height, so the page does not jump. */
