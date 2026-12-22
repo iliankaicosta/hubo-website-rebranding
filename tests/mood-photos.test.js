@@ -20,17 +20,16 @@ describe('US-02.9 mood photos', () => {
     expect(exists(src)).toBe(true);
   });
 
-  it.each(ids)('TC-02.9.b: the Inspiratie card for %s shows an example photo next to the 3D room', async (id) => {
+  it.each(ids)('TC-02.9.b: the Inspiratie card for %s shows one large example photo', async (id) => {
     const d = page('inspiratie.html');
     const { initInspiratiePage } = await import(/* @vite-ignore */ resolve(process.cwd(), 'src/js/inspiratie-page.js'));
     await initInspiratiePage({ document: d, data });
-    const visuals = d.querySelector(`.inspire-card[data-project="${id}"] .inspire-visuals`);
-    const img = visuals?.querySelector('img.inspire-photo');
+    const img = d.querySelector(`.inspire-card[data-project="${id}"] img.inspire-photo`);
     const src = `assets/images/photos/klaar-${id}.jpg`;
     expect(img?.getAttribute('src')).toBe(src);
     expect(img.getAttribute('alt')).not.toBe('');
     expect(img.getAttribute('loading')).toBe('lazy');
-    expect(visuals.querySelector('.inspire-image')).not.toBeNull();
+    expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['1000', '750']);
     expect(exists(src)).toBe(true);
   });
 

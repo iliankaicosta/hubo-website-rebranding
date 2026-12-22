@@ -72,26 +72,55 @@ describe('Mijn klusplan shows the realistic room', () => {
     expect($(w, '.plan-visual .room-stage').hasAttribute('data-view')).toBe(false);
     expect(fake.createWebglRoom).not.toHaveBeenCalled();
   });
-  it('the page can load three.js: import map before modules, and a preload', () => {
+  it('the page can load three.js: import map before modules; only Mijn klusplan preloads it', () => {
     for (const file of ['klusplan.html', 'inspiratie.html']) {
       const head = read(file).slice(0, read(file).indexOf('</head>'));
       expect(head, file).toContain('<script type="importmap">');
-      expect(head.indexOf('<script type="importmap">'), file).toBeLessThan(head.indexOf('rel="modulepreload"'));
-      expect(head, file).toContain('href="js/room-webgl.js"');
     }
+    const head = read('klusplan.html');
+    expect(head.indexOf('<script type="importmap">')).toBeLessThan(head.indexOf('rel="modulepreload"'));
+    expect(head).toContain('href="js/room-webgl.js"');
+    // Changed 22 Dec (C5): on Inspiratie the room only loads after a click.
+    expect(read('inspiratie.html')).not.toMatch(/modulepreload"[^>]*(three|room-webgl)/);
   });
 });
 
-describe('Inspiratie shows the realistic room in every card', () => {
-  it('one 3D room per card, and the rooms do not clean each other up', async () => {
-    const w = webglWindow('inspiratie.html', 'http://localhost/inspiratie.html');
-    const fake = fakeRooms();
-    await (await load('inspiratie-page.js')).initInspiratiePage({ document: w.document, data, roomLoader: fake.roomLoader });
+async function openInspiratie() {
+  const w = webglWindow('inspiratie.html', 'http://localhost/inspiratie.html');
+  const fake = fakeRooms();
+  await (await load('inspiratie-page.js')).initInspiratiePage({ document: w.document, data, roomLoader: fake.roomLoader });
+  return { w, fake };
+}
+
+describe('Inspiratie shows the realistic room after a click', () => {
+  it('loads no room until the visitor asks for it', async () => {
+    const { fake } = await openInspiratie();
     await settle();
-    expect($$(w, '.inspire-card')).toHaveLength(4);
-    expect(fake.createWebglRoom).toHaveBeenCalledTimes(4);
-    for (const room of fake.rooms) expect(room.dispose).not.toHaveBeenCalled();
-    expect($$(w, '.inspire-image .room-stage[data-view="webgl"]')).toHaveLength(4);
+    expect(fake.createWebglRoom).not.toHaveBeenCalled();
+  });
+  it('one room at a time: closing the window cleans the room up', async () => {
+    const { w, fake } = await openInspiratie();
+    for (const [i, button] of $$(w, '.inspire-room-open').entries()) {
+      button.click();
+      await settle();
+      expect(fake.createWebglRoom).toHaveBeenCalledTimes(i + 1);
+      expect($(w, 'dialog .room-stage').getAttribute('data-view')).toBe('webgl');
+      expect(fake.rooms[i].dispose).not.toHaveBeenCalled();
+      $(w, '.dialog-close').click();
+      expect(fake.rooms[i].dispose).toHaveBeenCalledTimes(1);
+    }
+  });
+  it('closing before the room has arrived draws nothing', async () => {
+    const { w, fake } = await openInspiratie();
+    $(w, '.inspire-room-open').click();
+    $(w, '.dialog-close').click();
+    await settle();
+    expect(fake.createWebglRoom).not.toHaveBeenCalled();
+  });
+  it('quick taps on the buttons of the room count (zooming)', async () => {
+    const { w } = await openInspiratie();
+    $(w, '.inspire-room-open').click();
+    expect($(w, 'dialog .inspire-image').hasAttribute('data-repeat')).toBe(true);
   });
 });
 
@@ -109,22 +138,11 @@ describe('attachWebglRoom without a furniture panel', () => {
 });
 
 describe('review points: the page keeps scrolling, no empty image role, a repeatable Boven', () => {
-  it('rooms on klusplan and inspiratie let the page scroll (data-page-scroll), the planner room does not', async () => {
+  it('the room on klusplan lets the page scroll (data-page-scroll)', async () => {
     const { w } = await openPlan();
     expect($(w, '.plan-visual .room-stage').hasAttribute('data-page-scroll')).toBe(true);
-    const w2 = webglWindow('inspiratie.html', 'http://localhost/inspiratie.html');
-    await (await load('inspiratie-page.js')).initInspiratiePage({ document: w2.document, data, roomLoader: fakeRooms().roomLoader });
-    expect($$(w2, '.inspire-image .room-stage').every((s) => s.hasAttribute('data-page-scroll'))).toBe(true);
     const css = read('css/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
     expect(css).toMatch(/\.room-stage\[data-page-scroll\][^{]*\.room-webgl[^{]*\{[^}]*touch-action:\s*pan-y/);
-  });
-  it('the room on inspiratie is not wrapped in role="img" (it holds buttons)', async () => {
-    const w = webglWindow('inspiratie.html', 'http://localhost/inspiratie.html');
-    await (await load('inspiratie-page.js')).initInspiratiePage({ document: w.document, data, roomLoader: fakeRooms().roomLoader });
-    for (const box of $$(w, '.inspire-image')) {
-      expect(box.getAttribute('role')).not.toBe('img');
-      expect(box.getAttribute('aria-label')).toBeTruthy();
-    }
   });
   it('every click on Boven sends a new request, so it works again after tilting away', async () => {
     const { w, fake } = await openPlan();
@@ -134,18 +152,5 @@ describe('review points: the page keeps scrolling, no empty image role, a repeat
     click();
     click();
     expect(seqs[1]).toBeGreaterThan(seqs[0]);
-  });
-  it('inspiratie starts a room only when its card comes into view, when the browser can tell', async () => {
-    const w = webglWindow('inspiratie.html', 'http://localhost/inspiratie.html');
-    const observed = [];
-    w.IntersectionObserver = class { constructor(cb) { this.cb = cb; } observe(node) { observed.push({ node, cb: this.cb }); } unobserve() {} disconnect() {} };
-    const fake = fakeRooms();
-    await (await load('inspiratie-page.js')).initInspiratiePage({ document: w.document, data, roomLoader: fake.roomLoader });
-    await settle();
-    expect(fake.createWebglRoom).not.toHaveBeenCalled();
-    expect(observed).toHaveLength(4);
-    observed[0].cb([{ isIntersecting: true, target: observed[0].node }]);
-    await settle();
-    expect(fake.createWebglRoom).toHaveBeenCalledTimes(1);
   });
 });

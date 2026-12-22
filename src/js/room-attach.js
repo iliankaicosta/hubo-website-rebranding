@@ -8,9 +8,9 @@ export const LOAD_TIMEOUT_MS = 10000;
 // The realistic room, drawn with three.js: on by default; ?kamer=css keeps the CSS room.
 // Without WebGL, with reduced motion or when loading fails, the CSS room simply stays.
 // The furniture part goes into panelHost, a fixed place in the right-hand panel.
-// pageScroll: on a page that scrolls (klusplan, inspiratie) a swipe or the wheel over the room scrolls the page.
-// load and timeout can be swapped in tests. exclusive: only one room is active (the planner); a page with several
-// rooms (Inspiratie) passes false so the rooms do not clean each other up. panelHost may be null (no furniture part).
+// pageScroll: on a page that scrolls (klusplan) a swipe or the wheel over the room scrolls the page.
+// load and timeout can be swapped in tests. exclusive: only one room is active; a page with several
+// rooms at once passes false, so they do not clean each other up. panelHost may be null (no furniture part).
 export function attachWebglRoom(win, search, roomPanel, panelHost, { load = () => import('./room-webgl.js'), timeout = LOAD_TIMEOUT_MS, exclusive = true, pageScroll = false } = {}) {
   // First clean up the room of the previous start (a profile switch), also when this start shows the CSS room
   // or fails, so there are never two WebGL connections at once.

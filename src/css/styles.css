@@ -994,7 +994,7 @@ body.has-appointment { overflow: hidden; }
 .route-list small { display: block; font-size: 0.8125rem; }
 @media (prefers-reduced-motion: reduce) { .instore-switch input::after { transition: none; } }
 
-/* Inspiratie en uitleg (US-02.2): one card per example job, with the finished 3D room as a still image. */
+/* Inspiratie en uitleg (US-02.2): one card per example job, with a large photo; the 3D room opens in a window. */
 .inspire-content { box-sizing: border-box; max-width: 64em; padding: 8px 16px 24px; }
 .inspire-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; margin: 0; padding: 0; list-style: none; }
 .inspire-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 12px; overflow-wrap: anywhere; }
@@ -1002,14 +1002,17 @@ body.has-appointment { overflow: hidden; }
 .inspire-card p { margin: 0; }
 .inspire-meta { color: var(--color-blue); font-weight: 700; }
 .inspire-image .room-panel { order: 0; padding: 0; border: 0; border-radius: 0; background: none; }
-.inspire-image .room-stage { min-height: 0; aspect-ratio: 3 / 2; touch-action: auto; }
+.inspire-image .room-stage { min-height: 0; height: min(62dvh, 100vw, 40rem); aspect-ratio: auto; border-radius: 10px; }
 .inspire-image .room-caption { display: none; }
 .inspire-steps { border: 1px solid var(--color-blue-20); border-radius: 4px; }
 .inspire-steps summary { box-sizing: border-box; min-height: 48px; padding: 12px; background: var(--color-blue-10); color: var(--color-blue); font-weight: 700; cursor: pointer; }
 .inspire-steps summary:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .inspire-steps ol { margin: 12px; padding-left: 1.5em; }
 .inspire-steps li + li { margin-top: 8px; }
-.inspire-card .btn-secondary { display: block; font-size: 1.25rem; }
+.inspire-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.inspire-room-open { min-height: 48px; padding: 0 8px; font: inherit; font-weight: 700; color: var(--color-blue); text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.inspire-room.site-dialog { width: min(64rem, calc(100vw - 24px)); }
+.inspire-room .btn-primary { margin-top: 16px; }
 @media (min-width: 48em) {
   .inspire-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -1346,7 +1349,6 @@ body.has-appointment { overflow: hidden; }
 .site-app .inspire-content { max-width: none; padding: 0; }
 .site-app .inspire-grid { gap: 20px; }
 .site-app .inspire-card { padding: 16px; }
-.site-app .inspire-image .room-stage { border-radius: 10px; }
 .site-app .inspire-steps { overflow: hidden; border: 0; border-radius: 10px; }
 .site-app .inspire-steps summary { background: var(--color-paper); }
 .site-app .inspire-steps summary:focus-visible { outline-offset: -3px; }
@@ -1418,9 +1420,7 @@ body.has-dialog { overflow: hidden; }
 .job-photo, .home-project img, .inspire-photo, .project-photo { filter: var(--photo-tone); }
 .home-app .home-jobs-grid h3, .home-app .home-jobs-grid .job-meta { color: var(--color-white); }
 .home-app .home-jobs-grid .job-arrow { color: var(--color-blue); }
-.inspire-visuals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
-.inspire-photo { display: block; width: 100%; height: 100%; min-height: 140px; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
-.inspire-visuals .inspire-image { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.inspire-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
 
 /* US-02.10 team poster in the hero. */
 .home-app .hero-poster { position: relative; min-width: 0; min-height: 300px; overflow: hidden; border-radius: 16px; background: var(--color-blue-10); }

@@ -62,38 +62,51 @@ describe('the cards', () => {
     expect(ids).toHaveLength(4);
   });
 
-  it('TC-02.2.a: every illustration has a text alternative', async () => {
+  // Changed 22 Dec (optimalisaties, ronde 3, C5): a large photo per job; the 3D room opens in a window after a click.
+  const openRoom = (w, id) => {
+    card(w, id).querySelector('.inspire-room-open').click();
+    return w.document.querySelector('dialog.inspire-room');
+  };
+
+  it('a card has a photo and a button to the 3D room, but no room yet', async () => {
     const w = await open();
+    expect($$(w, '.room-panel')).toHaveLength(0);
     for (const id of ids) {
-      // A labelled group (the realistic room holds buttons, so it cannot be one image).
-      const image = card(w, id).querySelector('.inspire-image[role="group"], .inspire-image[role="img"]');
-      expect(image, id).not.toBeNull();
-      expect(flat(image.getAttribute('aria-label')), id).not.toBe('');
+      expect(card(w, id).querySelector('img.inspire-photo').getAttribute('alt'), id).toMatch(/\S/);
+      const button = card(w, id).querySelector('button.inspire-room-open');
+      expect(flat(button.textContent), id).toBe('Bekijk in 3D');
+      expect(button.getAttribute('aria-label'), id).toMatch(/^Bekijk in 3D: /);
+      expect(button.getAttribute('aria-haspopup'), id).toBe('dialog');
     }
   });
 
-  it('the illustration is the end result of the 3D room, not the placeholder image', async () => {
+  it('TC-02.2.a: the window names the job, has a text alternative and starts that job', async () => {
     const w = await open();
     for (const p of data.projects) {
-      const image = card(w, p.id).querySelector('.inspire-image');
-      expect(image.querySelector('figure.room-panel[data-final]'), p.id).not.toBeNull();
-      expect(image.querySelector('img'), p.id).toBeNull();
+      const dialog = openRoom(w, p.id);
+      expect(flat(dialog.querySelector('h2').textContent), p.id).toBe(p.name);
+      expect(w.document.getElementById(dialog.getAttribute('aria-labelledby')), p.id).toBe(dialog.querySelector('h2'));
+      expect(flat(dialog.querySelector('.inspire-image[role="group"]').getAttribute('aria-label')), p.id).not.toBe('');
+      expect(dialog.querySelector('figure.room-panel[data-final]'), p.id).not.toBeNull();
+      expect(dialog.querySelector('a.btn-primary').getAttribute('href'), p.id).toBe(`klusplanner.html?project=${p.id}`);
+      dialog.querySelector('.dialog-close').click();
     }
+  });
+
+  it('closing gives the focus back to the button of that card', async () => {
+    const w = await open();
+    openRoom(w, 'laminaat-leggen').querySelector('.dialog-close').click();
+    expect($$(w, 'dialog')).toHaveLength(0);
+    expect(w.document.activeElement).toBe(card(w, 'laminaat-leggen').querySelector('.inspire-room-open'));
   });
 
   it.each([
     ['muur-schilderen', '.room-paint'],
     ['laminaat-leggen', '.room-planks'],
     ['badkamer-betegelen', '.room-tiles'],
-  ])('the illustration of %s shows the finished %s', async (id, layer) => {
+  ])('the room of %s shows the finished %s', async (id, layer) => {
     const w = await open();
-    expect(card(w, id).querySelector(`.inspire-image ${layer}`)).not.toBeNull();
-  });
-
-  it('the illustrations are still images without buttons', async () => {
-    const w = await open();
-    expect($$(w, '.inspire-image')).toHaveLength(ids.length);
-    expect($$(w, '.inspire-image button')).toEqual([]);
+    expect(openRoom(w, id).querySelector(`.inspire-image ${layer}`)).not.toBeNull();
   });
 
   it('every card shows the title, the description, the duration and the level', async () => {
@@ -105,9 +118,9 @@ describe('the cards', () => {
     }
   });
 
-  it('the page with four rooms has no duplicate ids', async () => {
+  it('the page with an open room has no duplicate ids', async () => {
     const w = await open();
-    expect($$(w, '.inspire-card figure.room-panel')).toHaveLength(ids.length);
+    openRoom(w, ids[0]);
     const all = $$(w, '[id]').map((e) => e.id);
     expect(all.filter((id, i) => all.indexOf(id) !== i)).toEqual([]);
   });

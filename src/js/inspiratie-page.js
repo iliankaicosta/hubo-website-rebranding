@@ -1,6 +1,9 @@
-// Page "Inspiratie en uitleg" (US-02.2): one card per example job, with the finished room as illustration.
+// Page "Inspiratie en uitleg" (US-02.2): one card per example job, with a large photo.
+// The 3D room is heavy, so it only loads in a window after a click.
 import { createRoomPanel } from './panel.js';
 import { attachWebglRoom } from './room-attach.js';
+import { keepOnly } from './room-lifecycle.js';
+import { openDialog } from './dialog.js';
 
 // Example room per job: width and height of the wall or width and length of the floor, in meters.
 const EXAMPLES = {
@@ -13,8 +16,6 @@ const EXAMPLES = {
 export async function initInspiratiePage({ document, data, search = '', roomLoader }) {
   const root = document.getElementById('inhoud').querySelector('.inspire-content');
 
-  const rooms = [];
-
   function el(tag, props = {}, ...children) {
     const node = document.createElement(tag);
     Object.assign(node, props);
@@ -22,36 +23,51 @@ export async function initInspiratiePage({ document, data, search = '', roomLoad
     return node;
   }
 
-  function illustration(project) {
+  function openRoom(project, opener) {
     const { size, alt } = EXAMPLES[project.id];
     const panel = createRoomPanel(document, { final: true, descriptionId: `room-description-${project.id}` });
     panel.update(...size, project.id);
-    // Every card has its own realistic room (no furniture part, and the rooms do not clean each other up).
-    const start = () => attachWebglRoom(document.defaultView, search, panel, null, { exclusive: false, pageScroll: true, ...(roomLoader ? { load: roomLoader } : {}) });
-    const image = el('div', { className: 'inspire-image' }, panel.element);
-    rooms.push({ image, start });
     // The room holds buttons, so this is a labelled group, not one image.
+    const image = el('div', { className: 'inspire-image' }, panel.element);
     image.setAttribute('role', 'group');
     image.setAttribute('aria-label', alt);
-    return image;
+    image.setAttribute('data-repeat', ''); // tapping the zoom buttons quickly is meant
+    const title = el('h2', { id: `kamer-${project.id}`, tabIndex: -1 }, project.name);
+    const start = el('a', { className: 'btn-primary' }, 'Start deze klus');
+    start.setAttribute('href', `klusplanner.html?project=${project.id}`);
+    const dialog = el('dialog', { className: 'inspire-room' }, title, image, start);
+    dialog.setAttribute('aria-labelledby', title.id);
+    openDialog({
+      document,
+      dialog,
+      focus: title,
+      onClose: () => {
+        keepOnly(null); // gives the graphics card back
+        opener.focus({ preventScroll: true });
+      },
+    });
+    attachWebglRoom(document.defaultView, search, panel, null, roomLoader ? { load: roomLoader } : {});
   }
 
-  function visuals(project) {
+  function photoLink(project) {
     const photo = el('img', { className: 'inspire-photo', alt: EXAMPLES[project.id].photoAlt });
-    photo.setAttribute('loading', 'lazy');
-    photo.setAttribute('src', `assets/images/photos/klaar-${project.id}.jpg`);
+    for (const [name, value] of [['loading', 'lazy'], ['width', '1000'], ['height', '750'], ['src', `assets/images/photos/klaar-${project.id}.jpg`]]) photo.setAttribute(name, value);
     // The photo does the same as "Start deze klus"; the button below stays the keyboard stop.
     const link = el('a', { className: 'photo-link', tabIndex: -1 }, photo);
     link.setAttribute('aria-hidden', 'true');
     link.setAttribute('href', `klusplanner.html?project=${project.id}`);
-    return el('div', { className: 'inspire-visuals' }, link, illustration(project));
+    return link;
   }
 
   function card(project) {
+    const roomButton = el('button', { type: 'button', className: 'inspire-room-open' }, 'Bekijk in 3D');
+    roomButton.setAttribute('aria-label', `Bekijk in 3D: ${project.name}`);
+    roomButton.setAttribute('aria-haspopup', 'dialog');
+    roomButton.addEventListener('click', () => openRoom(project, roomButton));
     const item = el(
       'li',
       { className: 'inspire-card' },
-      visuals(project),
+      photoLink(project),
       el('h2', {}, project.name),
       el('p', {}, project.description),
       el('p', { className: 'inspire-meta' }, `${project.estimatedTime} · ${project.level}`),
@@ -61,27 +77,13 @@ export async function initInspiratiePage({ document, data, search = '', roomLoad
         el('summary', {}, `Bekijk de ${project.steps.length} stappen`),
         el('ol', {}, ...project.steps.map((step) => el('li', {}, step.title)))
       ),
-      el('a', { className: 'btn-secondary', href: `klusplanner.html?project=${project.id}` }, 'Start deze klus')
+      el('div', { className: 'inspire-actions' }, el('a', { className: 'btn-secondary', href: `klusplanner.html?project=${project.id}` }, 'Start deze klus'), roomButton)
     );
     item.dataset.project = project.id;
     return item;
   }
 
   root.replaceChildren(el('ul', { className: 'inspire-grid' }, ...data.projects.map(card)));
-  // The room panels are in the page now. A room starts when its card comes into view (four at once is heavy on a phone).
-  const win = document.defaultView;
-  if (typeof win.IntersectionObserver === 'function') {
-    const observer = new win.IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer.unobserve(entry.target);
-        rooms.find((r) => r.image === entry.target)?.start();
-      }
-    }, { rootMargin: '200px' });
-    rooms.forEach((r) => observer.observe(r.image));
-  } else {
-    rooms.forEach((r) => r.start());
-  }
 }
 
 if (typeof document !== 'undefined' && typeof fetch === 'function' && document.querySelector('main#inhoud[data-page="inspiratie"]')) {
