@@ -98,7 +98,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
       productPhoto(document, line.id),
       el('h2', {}, line.name),
       el('p', { className: 'route-place' }, `Gang ${line.aisle}, rek ${line.shelf}`),
-      el('p', {}, `${line.quantity}× ${line.need && line.need !== line.quantity ? 'meenemen' : 'nodig'} · `, line.stock > 0 ? `${line.stock} op voorraad` : el('strong', {}, 'Niet op voorraad. Vraag hulp aan een medewerker.')));
+      el('p', {}, `${line.quantity}× ${line.need === line.quantity ? 'nodig' : 'meenemen'} · `, line.stock > 0 ? `${line.stock} op voorraad` : el('strong', {}, 'Niet op voorraad. Vraag hulp aan een medewerker.')));
   }
 
   function scanButton(action, className, text, onClick) {
@@ -245,20 +245,20 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
         productPhoto(document, item.id),
         el('span', {}, item.name, ...(i < index || inCart.has(item.id) ? [el('span', { className: 'visually-hidden' }, ' (gehad)')] : []), el('small', {}, `Gang ${item.aisle}, rek ${item.shelf}`)),
         el('span', {}, `${item.quantity}×`))))),
-      ...(line ? [back('instore-link')] : []),
+      ...(line && currentPlan() ? [back('instore-link')] : []),
     ];
   }
 
   function render() {
     const plan = currentPlan();
-    if (!plan) {
+    const { lines, total } = planToOrder(storage, data, plan);
+    if (!plan && !lines.length) {
       root.replaceChildren(
         el('h1', { tabIndex: -1 }, 'Toon je plan aan een expert'),
         el('p', {}, 'Je hebt nog geen klusplan op dit toestel.'),
         link('klusplanner.html', 'btn-primary', 'Maak je klusplan'));
       return;
     }
-    const { lines, total } = planToOrder(storage, data, plan);
     if (!lines.length) {
       root.replaceChildren(
         el('h1', { tabIndex: -1 }, 'Je looproute is leeg'),
@@ -266,7 +266,8 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
         link('winkelmandje.html', 'btn-primary', 'Naar je winkelmandje'));
       return;
     }
-    root.replaceChildren(...(['#route', '#scan'].includes(window.location.hash) ? routeScreen(lines) : expertScreen(plan, lines, total)));
+    // Without a plan there is nothing to show an expert, only the products to walk past.
+    root.replaceChildren(...(!plan || ['#route', '#scan'].includes(window.location.hash) ? routeScreen(lines) : expertScreen(plan, lines, total)));
   }
 
   applyLinkedProfile(document, storage, search);

@@ -9,6 +9,7 @@ import { createStepper, DAYS } from './amount-stepper.js';
 import { toolsFor, toolCartId } from './tools-list.js';
 import { cartContents, daysText } from './cart-contents.js';
 import { setMaterialAmount, setToolAmount, maxAmount, MAX_RENT_DAYS } from './cart-amounts.js';
+import { setLoose } from './loose-products.js';
 import { actionIcon } from './action-icons.js';
 import { resetButton } from './confirm-button.js';
 import { productPhoto, toolPhoto, TOOL_PHOTO_CREDIT } from './product-photo.js';
@@ -159,6 +160,20 @@ export async function initCartPage({ document, data, storage, stores = [], navig
     return lineView({ photo, name: tool.name, controls: [amount.node], remove, update: (item) => amount.show(item.quantity) });
   }
 
+  function looseLine({ id, name }) {
+    const amount = createStepper(document, name, (n) => {
+      setLoose(storage, id, n);
+      changed();
+      announce(name, n);
+    });
+    const remove = removeButton(name, () => {
+      setLoose(storage, id, 0);
+      setCart(loadCart(storage).ids);
+    });
+    // Its own photo: the same product can also be a material of the plan.
+    return lineView({ photo: photoOnce(`los:${id}`, () => productPhoto(document, id)), name, controls: [amount.node], remove, update: (item) => amount.show(item.quantity) });
+  }
+
   function tipCard(tool) {
     const addButton = (className, text, label, rent) => {
       const add = el('button', { type: 'button', className: `${className} btn-secondary` }, text);
@@ -190,7 +205,7 @@ export async function initCartPage({ document, data, storage, stores = [], navig
     const contents = cartContents(storage, data, plan);
     const store = stores.length ? resolveMyStore(storage, data, stores) : null;
     const owned = plan ? ownedTools(storage, plan.project) : new Set();
-    const signature = JSON.stringify([getStoredProfileId(storage), plan?.project, plan?.level, store?.id, moreTips, contents.materials.map((m) => [m.id, m.need, m.quantity > 0]), contents.tools.map((t) => t.id), [...owned]]);
+    const signature = JSON.stringify([getStoredProfileId(storage), plan?.project, plan?.level, store?.id, moreTips, contents.materials.map((m) => [m.id, m.need, m.quantity > 0]), contents.tools.map((t) => t.id), contents.loose.map((l) => l.id), [...owned]]);
     if (shown?.signature !== signature) shown = { signature, update: draw(plan, contents, store, owned) };
     shown.update(contents);
   }
@@ -228,9 +243,9 @@ export async function initCartPage({ document, data, storage, stores = [], navig
   }
 
   // Builds the page and returns a function that shows new amounts in it.
-  function draw(plan, { materials, tools, bought, rented }, store, owned) {
+  function draw(plan, { materials, tools, bought, rented, loose }, store, owned) {
     const heading = el('h1', {}, 'Je winkelmandje');
-    if (!materials.length && !tools.length) {
+    if (!materials.length && !tools.length && !loose.length) {
       main.replaceChildren(heading,
         el('p', {}, 'Je winkelmandje is leeg. Maak een klusplan, dan staat alles wat je nodig hebt hier klaar.'),
         el('p', {}, link('klusplanner.html', 'btn-primary', 'Start een project')));
@@ -254,6 +269,7 @@ export async function initCartPage({ document, data, storage, stores = [], navig
       materials: materials.map((m) => materialLine(m, plan.project)),
       bought: bought.map(toolLine),
       rented: rented.map(toolLine),
+      loose: loose.map(looseLine),
     };
     const nodes = (list) => list.map(({ node }) => node);
     let total = 0;
@@ -263,7 +279,7 @@ export async function initCartPage({ document, data, storage, stores = [], navig
     for (const className of ['cart-order', 'cart-bar-order']) orders.push(orderButton(className));
     const totalText = el('strong');
     const barTotal = el('strong');
-    const sums = [['Materiaal', 'materials'], ['Gereedschap kopen', 'bought'], ['Huren', 'rented']]
+    const sums = [['Materiaal', 'materials'], ['Gereedschap kopen', 'bought'], ['Huren', 'rented'], ['Losse producten', 'loose']]
       .filter(([, key]) => views[key].length)
       .map(([name, key]) => ({ key, name, amount: el('span') }));
 
@@ -276,7 +292,8 @@ export async function initCartPage({ document, data, storage, stores = [], navig
           el('p', { className: 'cart-announce visually-hidden', role: 'status' }),
           ...group('materials', 'Materiaal voor je klus', nodes(views.materials)),
           ...group('buy', 'Gereedschap dat je koopt', nodes(views.bought), 'Dit koop je extra en neem je mee naar huis.'),
-          ...group('rent', 'Gereedschap dat je huurt', nodes(views.rented), 'Kies hoeveel dagen je huurt. Ophalen en terugbrengen doe je aan de balie.')),
+          ...group('rent', 'Gereedschap dat je huurt', nodes(views.rented), 'Kies hoeveel dagen je huurt. Ophalen en terugbrengen doe je aan de balie.'),
+          ...group('loose', 'Losse producten', nodes(views.loose))),
         el('aside', { className: 'cart-summary' },
           el('h2', {}, 'Overzicht'),
           el('p', { className: 'cart-store' }, store ? `Afhalen in HUBO ${store.name}. ` : '', link('winkel.html', 'cart-change', 'Andere winkel kiezen')),
@@ -284,7 +301,7 @@ export async function initCartPage({ document, data, storage, stores = [], navig
           el('p', { className: 'cart-total' }, el('span', {}, 'Totaal '), totalText),
           orders[0],
           status,
-          link('klusplan.html', 'cart-back', 'Terug naar je klusplan'))),
+          plan ? link('klusplan.html', 'cart-back', 'Terug naar je klusplan') : link('producten.html', 'cart-back', 'Verder kijken'))),
       ...(tips.length ? [el('section', { className: 'cart-tips' },
         el('h2', {}, 'Aangeraden gereedschap'),
         el('ul', { className: 'cart-tip-grid' }, ...tipCards),
@@ -298,7 +315,7 @@ export async function initCartPage({ document, data, storage, stores = [], navig
     );
 
     return (contents) => {
-      for (const [key, items] of Object.entries({ materials: contents.materials, bought: contents.bought, rented: contents.rented })) {
+      for (const [key, items] of Object.entries({ materials: contents.materials, bought: contents.bought, rented: contents.rented, loose: contents.loose })) {
         views[key].forEach((view, i) => view.update(items[i]));
       }
       for (const { key, amount } of sums) amount.textContent = euro(contents.totals[key]);

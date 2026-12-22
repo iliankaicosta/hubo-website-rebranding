@@ -17,11 +17,12 @@ export function loadOrder(storage) {
 }
 
 // What is ordered, as plain data: later changes in the cart do not change it.
-export function orderFrom({ materials, tools, total, store, plan, example = false }) {
+export function orderFrom({ materials, tools, loose = [], total, store, plan, example = false }) {
   return {
     lines: [
       ...materials.filter((m) => m.quantity > 0).map(({ id, name, quantity, lineTotal }) => ({ id, name, quantity, lineTotal })),
       ...tools.map(({ tool, rent, days, quantity, lineTotal }) => ({ id: tool.id, name: tool.name, tool: true, quantity, lineTotal, ...(rent ? { days } : {}) })),
+      ...loose.map(({ id, name, quantity, lineTotal }) => ({ id, name, quantity, lineTotal })),
     ],
     total,
     storeId: store?.id ?? null,

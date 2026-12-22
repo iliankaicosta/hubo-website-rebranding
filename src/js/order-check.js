@@ -3,6 +3,7 @@ import { loadCart, saveCart } from './cart-store.js';
 import { toolCartId } from './tools-list.js';
 import { missingEssentials, ownedTools, setOwned } from './owned-tools.js';
 import { toolPhoto } from './product-photo.js';
+import { openDialog } from './dialog.js';
 
 const euro = (amount) => `€\u00a0${amount.toFixed(2).replace('.', ',')}`;
 const pieces = (n) => (n === 1 ? '1 essentieel stuk gereedschap' : `${n} essentiële stukken gereedschap`);
@@ -77,7 +78,6 @@ export function openOrderCheck({ document, storage, plan, doneText, anywayText, 
     onAnyway();
   });
   const dialog = el('dialog', { className: 'order-check' },
-    button('check-close', '×', () => close(), 'Sluiten'),
     title, intro,
     el('ul', { className: 'check-list' }, ...missing.map(row)),
     el('div', { className: 'check-buttons' }, all, done, anyway));
@@ -91,34 +91,7 @@ export function openOrderCheck({ document, storage, plan, doneText, anywayText, 
     done.hidden = left > 0;
     for (const update of shows) update();
   }
-  let closed = false;
-  function close() {
-    if (closed) return;
-    closed = true;
-    if (dialog.open) dialog.close?.();
-    dialog.remove();
-    onClose();
-  }
-  dialog.addEventListener('close', close); // Escape
-  // The second tap of a double tap never counts, here or on the button that opened this: it could order by accident.
-  // Touch screens do not always number their taps, so a real tap right after opening is ignored too.
-  const openedAt = Date.now();
-  dialog.addEventListener('click', (event) => {
-    if (event.detail > 1 || (event.isTrusted && Date.now() - openedAt < 400)) {
-      event.stopImmediatePropagation();
-      event.preventDefault();
-    }
-  }, true);
-  // A click beside it closes it; the empty edge inside has the same target, so the position decides.
-  dialog.addEventListener('click', (event) => {
-    if (event.target !== dialog) return;
-    const box = dialog.getBoundingClientRect();
-    const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
-    if (!inside) close();
-  });
   show();
-  document.body.append(dialog);
-  if (dialog.showModal) dialog.showModal();
-  else dialog.setAttribute('open', '');
-  title.focus(); // a screen reader starts with what is missing, not with the close button
+  // A screen reader starts with what is missing, not with the close button.
+  const close = openDialog({ document, dialog, focus: title, onClose });
 }

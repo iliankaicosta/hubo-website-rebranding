@@ -51,7 +51,11 @@ export function costOf(item, data, storage) {
   if (typeof item.cost === 'number') return item.cost;
   const answers = item.draft ?? item.plan;
   if (!item.plan || !answers.level) return null;
-  if (item.own && !item.draft) return cartContents(storage, data, item.plan).total;
+  if (item.own && !item.draft) {
+    // Loose products are in the cart too, but they are not part of this job.
+    const { total, totals } = cartContents(storage, data, item.plan);
+    return Math.round((total - totals.loose) * 100) / 100;
+  }
   const materials = buildMaterials(item.projectId, answers.width, answers.height, data, answers.level).total;
   // An example job counts the tools you chose for it, the same as on its plan page. A draft has no tools yet,
   // and a finished example no longer changes with what you pick now.

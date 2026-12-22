@@ -72,7 +72,7 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
       return li;
     };
     // Tools in the cart ("tool:<id>" to buy, "tool:<id>:rent" to rent) join the list with their price.
-    const { materials, tools, total } = cartContents(storage, data, data.products ? plan : null);
+    const { materials, tools, loose, total } = cartContents(storage, data, data.products ? plan : null);
     const toolItems = tools.map(({ tool, rent, days, quantity, lineTotal }) => item(rent ? `${tool.name} (huur, ${daysText(days)})` : tool.name, `${quantity}×`, `€ ${euro(lineTotal)}`, 'store-tool-item'));
     const showEmpty = () => {
       const empty = el('div', 'store-empty');
@@ -82,11 +82,11 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
       return empty;
     };
     if (plan && !data.products) { listBox.replaceChildren(); return; } // no product data: no list
-    if (!plan && !toolItems.length) { listBox.replaceChildren(showEmpty()); return; }
+    if (!plan && !toolItems.length && !loose.length) { listBox.replaceChildren(showEmpty()); return; }
     const list = el('div', 'store-list');
     const items = el('ul', 'store-list-items');
     for (const line of materials.filter((m) => m.quantity > 0)) items.append(item(line.name, `${line.quantity}×`, `€ ${euro(line.lineTotal)}`));
-    items.append(...toolItems);
+    items.append(...toolItems, ...loose.map((line) => item(line.name, `${line.quantity}×`, `€ ${euro(line.lineTotal)}`)));
     list.append(el('p', 'store-list-title', 'Jouw lijst'), items, el('p', 'store-list-total', `Totaal € ${euro(total)}`));
     listBox.replaceChildren(...(plan ? [] : [showEmpty()]), list);
   };

@@ -14,6 +14,7 @@ import { openStatus } from './store-locator.js';
 import { actionIcon, swapIcon } from './action-icons.js';
 import { loadCart, saveCart } from './cart-store.js';
 import { cartTools, daysText, jobTools, planMaterials } from './cart-contents.js';
+import { looseLines, setLoose } from './loose-products.js';
 import { MAX_RENT_DAYS, rentDays, setToolAmount } from './cart-amounts.js';
 import { createStepper, DAYS } from './amount-stepper.js';
 import { arrangedTools, missingEssentials, ownedTools, setOwned } from './owned-tools.js';
@@ -74,7 +75,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
   let toolShows = [];
 
   // One small card in the tray: photo, name, amount and price. Tools can be taken out here, materials belong to the plan.
-  function trayTile({ id, name, photo, amount, lineTotal, tool }) {
+  function trayTile({ id, name, photo, amount, lineTotal, tool, loose }) {
     const tile = el(
       'li',
       { className: 'plan-tool-tile', title: name },
@@ -83,12 +84,13 @@ export async function initKlusplan({ document, data, storage, search = '', store
       el('span', { className: 'plan-tool-cost' }, `${amount} · ${euro(lineTotal)}`)
     );
     tile.dataset.cartId = id;
-    if (!tool) return tile;
+    if (!tool && !loose) return tile;
     const remove = el('button', { type: 'button', className: 'plan-tool-remove', title: 'Verwijder' }, '×');
     remove.setAttribute('aria-label', `Verwijder ${name} uit je mandje`);
     remove.addEventListener('click', () => {
       const cart = loadCart(storage);
-      saveCart(storage, { ids: cart.ids.filter((x) => x !== id), total: cart.total });
+      if (loose) setLoose(storage, id, 0);
+      else saveCart(storage, { ids: cart.ids.filter((x) => x !== id), total: cart.total });
       document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
       // The tile is gone: keep the keyboard in the open cart, or at the tools.
       if (trayOpen) return main.querySelector('.tray-grip').focus({ preventScroll: true });
@@ -105,10 +107,11 @@ export async function initKlusplan({ document, data, storage, search = '', store
   let trayOpen = false; // stays open when the tray is rebuilt
   // The tray sticks to the bottom of the screen along the materials and the tools, with the order button in it.
   // It holds the whole order of this page: the materials and the tools you chose. On a phone it opens with a swipe up.
-  function trayBlock({ lines, total }) {
+  function trayBlock({ lines, loose, total }) {
     const items = [
       ...lines.filter((m) => m.quantity > 0).map((m) => ({ id: m.id, name: m.name, photo: productPhoto(document, m.id), amount: `${m.quantity}×`, lineTotal: m.lineTotal })),
       ...orderTools().map(({ id, tool, rent, days, quantity, lineTotal }) => ({ id, tool, name: rent ? `${tool.name} (huur)` : tool.name, photo: toolPhoto(document, tool.id), amount: rent ? daysText(days) : `${quantity}×`, lineTotal })),
+      ...loose.map(({ id, name, quantity, lineTotal }) => ({ id, loose: true, name, photo: productPhoto(document, id), amount: `${quantity}×`, lineTotal })),
     ];
     trayCounter = { before: trayCounter.now, now: `${items.length} · ${euro(total)}` };
     if (!items.length) {
@@ -198,11 +201,11 @@ export async function initKlusplan({ document, data, storage, search = '', store
     return button;
   }
   function sendOrder() {
-    const { lines, total } = currentPrice();
+    const { lines, loose, total } = currentPrice();
     const store = myStore();
     placeOrder({
       document, storage, store, navigate,
-      order: orderFrom({ materials: lines, tools: orderTools(), total, store, plan: view.plan, example: Boolean(examplePlan()) }),
+      order: orderFrom({ materials: lines, tools: orderTools(), loose, total, store, plan: view.plan, example: Boolean(examplePlan()) }),
       buttons: main.querySelectorAll('.plan-order'),
       statuses: main.querySelectorAll('.plan-order-status'),
     });
@@ -216,11 +219,11 @@ export async function initKlusplan({ document, data, storage, search = '', store
   function currentPrice() {
     const lines = examplePlan() ? view.lines.map((line) => ({ ...line, need: line.quantity })) : planMaterials(storage, data, view.plan);
     const sum = (items) => Math.round(items.reduce((total, { lineTotal }) => total + lineTotal, 0) * 100) / 100;
-    const [materials, tools] = [sum(lines), sum(orderTools())];
-    return { lines, materials, tools, total: sum([{ lineTotal: materials }, { lineTotal: tools }]) };
+    const loose = examplePlan() ? [] : looseLines(storage, data);
+    return { lines, loose, materials: sum(lines), tools: sum(orderTools()), looseTotal: sum(loose), total: sum([...lines, ...orderTools(), ...loose]) };
   }
 
-  function materialsSection({ lines, materials, tools: toolsTotal, total }) {
+  function materialsSection({ lines, loose, materials, tools: toolsTotal, looseTotal, total }) {
     const subtotal = (name, amount) => el('tr', { className: 'plan-subtotal' }, el('th', { scope: 'row', colSpan: 2 }, name), el('td', {}, euro(amount)));
     const storeId = myStore()?.id;
     const tools = orderTools();
@@ -237,7 +240,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
         { className: 'plan-materials' },
         el('thead', {}, el('tr', {}, ...COLUMNS.map((name) => el('th', { scope: 'col' }, name)))),
         el('tbody', {}, ...lines.map((line) => materialRow(line, storeId))),
-        el('tfoot', {}, ...(tools.length ? [subtotal('Materiaal', materials), subtotal('Gereedschap', toolsTotal)] : []), el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 2 }, tools.length ? 'Totaal (materiaal en gereedschap)' : 'Totaal'), el('td', {}, euro(total))))
+        el('tfoot', {}, ...(tools.length || loose.length ? [subtotal('Materiaal', materials)] : []), ...(tools.length ? [subtotal('Gereedschap', toolsTotal)] : []), ...(loose.length ? [subtotal('Losse producten', looseTotal)] : []), el('tr', { className: 'plan-total' }, el('th', { scope: 'row', colSpan: 2 }, tools.length && !loose.length ? 'Totaal (materiaal en gereedschap)' : 'Totaal'), el('td', {}, euro(total))))
       ),
       ...(lines.some((line) => line.quantity !== line.need) ? [el('p', { className: 'plan-order-note' }, `Je paste aantallen aan in je winkelmandje. Je bestelt voor ${euro(total)}.`)] : [])
     );

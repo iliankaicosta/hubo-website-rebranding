@@ -137,7 +137,7 @@ describe.each([['klusplan', '.plan-order'], ['winkelmandje', '.cart-order']])('t
   it('lets you order without them, and closing the check orders nothing', async () => {
     const { w, went } = await open(page);
     $(w, button).click();
-    $(w, '.check-close').click();
+    $(w, '.dialog-close').click();
     expect($(w, 'dialog.order-check')).toBeNull();
     expect(w.localStorage.getItem('hubo-bestelling:gast')).toBeNull();
     $(w, button).click();

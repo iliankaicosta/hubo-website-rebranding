@@ -1,6 +1,8 @@
 // Page "Producten" (US-02.5): all products from the mockdata, with a filter per job.
 import { buildMaterials } from './planner-logic.js';
 import { productPhoto } from './product-photo.js';
+import { looseAmount, setLoose } from './loose-products.js';
+import { openDialog } from './dialog.js';
 
 const JOBS = [
   ['Schilderen', 'muur-schilderen'],
@@ -9,7 +11,10 @@ const JOBS = [
   ['Wandrek', 'rek-ophangen'],
 ];
 
-export async function initProductenPage({ document, data }) {
+// One set of page listeners per document, also when the page is started again.
+const listeners = new WeakMap();
+
+export async function initProductenPage({ document, data, storage = { getItem: () => null } }) {
   const main = document.getElementById('inhoud');
   const root = main.querySelector('.producten-content');
   const planLink = main.querySelector('.producten-plan');
@@ -21,15 +26,74 @@ export async function initProductenPage({ document, data }) {
     return node;
   }
 
+  const link = (href, className, text) => {
+    const a = el('a', { className }, text);
+    a.setAttribute('href', href);
+    return a;
+  };
+  const announce = el('p', { className: 'product-announce visually-hidden' });
+  announce.setAttribute('role', 'status');
+  const jobsOf = (id) => JOBS.filter(([, projectId]) => buildMaterials(projectId, 100, 100, data).lines.some((line) => line.id === id));
+
+  // "In mandje" with the amount under it, on the card and in the detail view. They follow every change of the cart.
+  const buys = new Set();
+  function buyBlock(product, className = 'btn-secondary') {
+    const add = el('button', { type: 'button', className: `product-add ${className}`, disabled: product.stock <= 0 }, 'In mandje');
+    add.setAttribute('aria-label', `In mandje: ${product.name}`);
+    add.dataset.repeat = '';
+    add.addEventListener('click', () => {
+      const n = setLoose(storage, product.id, looseAmount(storage, product.id) + 1);
+      announce.textContent = n ? `${product.name}: ${n} in je mandje` : 'Je mandje kan op dit toestel niet bewaard worden.';
+      document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
+    });
+    const amount = el('span');
+    const note = el('p', { className: 'product-in-cart' }, amount, ' ', link('winkelmandje.html', '', 'Bekijk mandje'));
+    const show = () => {
+      const n = looseAmount(storage, product.id);
+      note.hidden = n === 0;
+      amount.textContent = `${n} in je mandje.`;
+    };
+    buys.add(show);
+    show();
+    return { nodes: [add, note], forget: () => buys.delete(show) };
+  }
+
+  const price = (product) => el('p', { className: 'product-price' }, `€ ${product.price.toFixed(2).replace('.', ',')}`);
+  const stock = (product) => el('p', {}, product.stock > 0 ? `${product.stock} op voorraad` : 'Niet op voorraad');
+  const place = (product) => el('p', {}, `Gang ${product.aisle}, rek ${product.shelf}`);
+
+  function openDetail(product, opener) {
+    const title = el('h2', { id: 'product-detail-title', tabIndex: -1 }, product.name);
+    const buy = buyBlock(product, 'btn-primary');
+    buy.nodes[1].setAttribute('role', 'status'); // the status line of the page is silent behind the window
+    const jobs = jobsOf(product.id);
+    const dialog = el('dialog', { className: 'product-detail' },
+      productPhoto(document, product.id),
+      el('div', { className: 'product-detail-text' },
+        title, price(product), stock(product), place(product),
+        ...(jobs.length ? [
+          el('h3', {}, 'Voor deze klussen'),
+          el('ul', { className: 'product-jobs' }, ...jobs.map(([label, projectId]) => el('li', {}, link(`klusplanner.html?project=${projectId}`, '', label)))),
+        ] : []),
+        ...buy.nodes));
+    dialog.setAttribute('aria-labelledby', title.id);
+    openDialog({ document, dialog, focus: title, onClose: () => { buy.forget(); opener.focus({ preventScroll: true }); } });
+  }
+
   function productCard(product) {
+    // The name is the button; its ::after covers the card, so the photo opens the detail view too.
+    const open = el('button', { type: 'button', className: 'product-open' }, product.name);
+    open.setAttribute('aria-haspopup', 'dialog');
+    open.addEventListener('click', () => openDetail(product, open));
     const card = el(
       'li',
       { className: 'product-card' },
       productPhoto(document, product.id),
-      el('h2', {}, product.name),
-      el('p', { className: 'product-price' }, `€ ${product.price.toFixed(2).replace('.', ',')}`),
-      el('p', {}, product.stock > 0 ? `${product.stock} op voorraad` : 'Niet op voorraad'),
-      el('p', {}, `Gang ${product.aisle}, rek ${product.shelf}`)
+      el('h2', {}, open),
+      price(product),
+      stock(product),
+      place(product),
+      ...buyBlock(product).nodes
     );
     card.dataset.product = product.id;
     card.id = product.id;
@@ -60,8 +124,18 @@ export async function initProductenPage({ document, data }) {
   const filters = el('div', { className: 'product-filters' }, ...buttons);
   filters.setAttribute('role', 'group');
   filters.setAttribute('aria-label', 'Filter per klus');
-  root.replaceChildren(filters, status, el('ul', { className: 'product-grid' }, ...cards));
+  root.replaceChildren(filters, status, announce, el('ul', { className: 'product-grid' }, ...cards));
   show(null, buttons[0]);
+
+  listeners.get(document)?.abort();
+  const listener = new document.defaultView.AbortController();
+  listeners.set(document, listener);
+  const options = { signal: listener.signal };
+  const refresh = () => buys.forEach((update) => update());
+  document.addEventListener('hubo-cart-changed', refresh, options);
+  document.defaultView.addEventListener('storage', refresh, options);
+  // Runs after the profile menu's own handler on the button, so the new profile is already stored.
+  document.addEventListener('click', (event) => { if (event.target.closest?.('button[data-profile]')) refresh(); }, options);
 
   // A result of the search bar links to one product: producten.html#p03.
   const wanted = cards.find((card) => card.id === document.location.hash.slice(1));
@@ -73,12 +147,14 @@ export async function initProductenPage({ document, data }) {
 }
 
 if (typeof document !== 'undefined' && typeof fetch === 'function' && document.querySelector('main#inhoud[data-page="producten"]')) {
+  let storage = { getItem: () => null };
+  try { storage = window.localStorage; } catch { /* storage blocked: the cart stays empty */ }
   fetch('data/mockdata.json')
     .then((response) => {
       if (!response.ok) throw new Error(response.status);
       return response.json();
     })
-    .then((data) => initProductenPage({ document, data }))
+    .then((data) => initProductenPage({ document, data, storage }))
     .catch(() => {
       document.getElementById('inhoud').append(
         Object.assign(document.createElement('p'), { role: 'status', textContent: 'De producten kunnen nu niet laden. Probeer het later opnieuw.' })

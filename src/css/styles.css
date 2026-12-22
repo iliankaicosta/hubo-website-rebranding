@@ -922,6 +922,30 @@ body.has-appointment { overflow: hidden; }
 .product-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .product-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; overflow-wrap: anywhere; }
 .product-card[hidden] { display: none; }
+.product-card { position: relative; }
+.product-open { padding: 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.product-open::after { content: ''; position: absolute; inset: 0; border-radius: var(--card-radius); }
+.product-open:focus-visible { outline: none; }
+.product-open:focus-visible::after { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+@media (hover: hover) { .product-card:has(.product-open:hover) .product-open { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } }
+.product-card .product-add { position: relative; z-index: 1; width: 100%; margin-top: auto; }
+.product-add { min-height: 48px; padding: 8px 18px; font-size: 1rem; cursor: pointer; }
+.product-add:disabled { opacity: 0.45; cursor: default; }
+.product-in-cart { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-weight: 700; }
+.product-in-cart[hidden] { display: none; }
+.product-in-cart a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 400; }
+.product-detail[open] { display: grid; gap: 16px 28px; }
+.product-detail .product-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.product-detail p { margin: 4px 0 0; }
+.product-detail .product-price { font-size: 1.375rem; font-weight: 700; }
+.product-detail h3 { margin: 16px 0 0; color: var(--color-blue); font-size: 1rem; }
+.product-jobs { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; padding: 0; list-style: none; }
+.product-jobs a { display: inline-flex; align-items: center; min-height: 44px; }
+.product-detail .product-add { margin-top: 16px; }
+@media (min-width: 48em) {
+  .product-detail { width: min(52rem, calc(100vw - 48px)); }
+  .product-detail[open] { grid-template-columns: 1.1fr 1fr; align-items: center; }
+}
 .product-card h2 { margin: 0; font-size: 1.25rem; color: var(--color-blue); }
 .product-card p { margin: 0; }
 .product-card .product-price { font-weight: 700; }
@@ -1814,13 +1838,13 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
 }
 .planner-note { display: block; margin-top: 8px; font-size: 0.875rem; }
 /* The check before ordering: which essential tools are missing (feedback 21 dec, round 4). */
-.order-check { box-sizing: border-box; width: min(40rem, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 24px; overflow-y: auto; color: var(--color-text); background: var(--color-white); border: 0; border-radius: var(--card-radius); box-shadow: 0 16px 48px color-mix(in srgb, var(--color-black) 28%, transparent); }
-.order-check::backdrop { background: color-mix(in srgb, var(--color-black) 45%, transparent); }
-.order-check h2:focus { outline: none; }
-.order-check h2 { margin: 0 44px 8px 0; color: var(--color-blue); font-size: 1.5rem; line-height: 1.15; }
-.order-check [hidden] { display: none; }
+.site-dialog { box-sizing: border-box; width: min(40rem, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 24px; overflow-y: auto; color: var(--color-text); background: var(--color-white); border: 0; border-radius: var(--card-radius); box-shadow: 0 16px 48px color-mix(in srgb, var(--color-black) 28%, transparent); }
+.site-dialog::backdrop { background: color-mix(in srgb, var(--color-black) 45%, transparent); }
+.site-dialog h2:focus { outline: none; }
+.site-dialog h2 { margin: 0 44px 8px 0; color: var(--color-blue); font-size: 1.5rem; line-height: 1.15; }
+.site-dialog [hidden] { display: none; }
 .check-intro { margin: 0; }
-.check-close { user-select: none; -webkit-user-select: none; position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; padding: 0; color: var(--color-blue); background: none; border: 0; border-radius: 50%; font-size: 1.75rem; line-height: 1; cursor: pointer; }
+.dialog-close { user-select: none; -webkit-user-select: none; position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; padding: 0; color: var(--color-blue); background: none; border: 0; border-radius: 50%; font-size: 1.75rem; line-height: 1; cursor: pointer; }
 .check-list { margin: 12px 0 0; padding: 0; list-style: none; }
 .check-tool { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 8px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--color-blue-20); }
 .check-tool .tool-photo { width: 48px; height: 48px; }
@@ -1836,7 +1860,7 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
   .check-buttons button { flex: none; }
 }
 @keyframes check-in { from { opacity: 0; transform: scale(.97); } }
-@media (prefers-reduced-motion: no-preference) { .order-check[open] { animation: check-in .2s cubic-bezier(.22, 1, .36, 1); } }
+@media (prefers-reduced-motion: no-preference) { .site-dialog[open] { animation: check-in .2s cubic-bezier(.22, 1, .36, 1); } }
 .cart-missing { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; padding: 12px 16px; background: var(--color-blue-10); border-radius: var(--card-radius); }
 .cart-missing p { flex: 1 1 16rem; margin: 0; }
 .cart-missing button { cursor: pointer; }

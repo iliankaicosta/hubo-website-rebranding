@@ -3,6 +3,7 @@ import { buildMaterials } from './planner-logic.js';
 import { loadCart } from './cart-store.js';
 import { parseToolCartId, toolCartId, toolsFor } from './tools-list.js';
 import { materialAmount, rentDays, toolAmount } from './cart-amounts.js';
+import { looseLines } from './loose-products.js';
 
 const cents = (amount) => Math.round(amount * 100) / 100;
 const sum = (lines) => cents(lines.reduce((total, line) => total + line.lineTotal, 0));
@@ -16,9 +17,14 @@ export function planMaterials(storage, data, plan) {
   });
 }
 
-// The materials to take along in the store.
+// The products to take along in the store: the materials of the plan (if there is one) and the loose products.
 export function planToOrder(storage, data, plan) {
-  const lines = planMaterials(storage, data, plan).filter((line) => line.quantity > 0);
+  const lines = plan ? planMaterials(storage, data, plan).filter((line) => line.quantity > 0) : [];
+  for (const loose of looseLines(storage, data)) {
+    const same = lines.find((line) => line.id === loose.id);
+    if (!same) lines.push(loose);
+    else Object.assign(same, { quantity: same.quantity + loose.quantity, lineTotal: cents(same.lineTotal + loose.lineTotal) });
+  }
   return { lines, total: sum(lines) };
 }
 
@@ -47,6 +53,7 @@ export function cartContents(storage, data, plan) {
   const tools = cartTools(storage);
   const bought = tools.filter((t) => !t.rent);
   const rented = tools.filter((t) => t.rent);
-  const totals = { materials: sum(materials), bought: sum(bought), rented: sum(rented) };
-  return { materials, tools, bought, rented, totals, total: cents(totals.materials + totals.bought + totals.rented) };
+  const loose = looseLines(storage, data);
+  const totals = { materials: sum(materials), bought: sum(bought), rented: sum(rented), loose: sum(loose) };
+  return { materials, tools, bought, rented, loose, totals, total: cents(totals.materials + totals.bought + totals.rented + totals.loose) };
 }
