@@ -1196,7 +1196,7 @@ body.has-appointment { overflow: hidden; }
   .planner-app .planner-view button, .planner-app .planner-stage .room-turn { width: 44px; height: 44px; }
   .planner-app .planner-view { left: 8px; top: 8px; bottom: auto; padding: 0; }
   .planner-app .planner-view button[aria-pressed="true"] { display: none; }
-  .planner-app .planner-stage .room-axes { top: 4px; padding: 0; }
+  .planner-app .planner-stage .room-axes { top: 4px; padding: 0; background: none; box-shadow: none; }
   .planner-app .planner-stage .paint-pause { right: 8px; top: 8px; width: 44px; height: 44px; }
   .planner-app .room-furnish { top: auto; left: 8px; bottom: 8px; min-height: 44px; font-size: .9rem; }
   .planner-app .planner-save { left: auto; right: 8px; top: calc(var(--room-full) - 52px); bottom: auto; min-width: 44px; height: 44px; margin: 0; padding: 0; }
@@ -1877,7 +1877,7 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
 }
 
 /* Planner on a phone: the adviser is under the questions, not in the header or over an answer (Ilian, 22 dec). */
-.planner-advisor .advisor-ask { display: none; }
+@media (min-width: 900px) { .planner-app .planner .planner-advisor .advisor-ask { display: none; } }
 @media (max-width: 899px) {
   .planner-app .advisor-fab { display: none; }
   .planner-app .planner-advisor { flex-wrap: wrap; }
@@ -1887,7 +1887,7 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
 /* Planner on a phone: the way to the next step is always in reach, on a bar at the bottom (Ilian, 22 dec). */
 @media (max-width: 899px) {
   .planner-app { --next-bar: calc(76px + env(safe-area-inset-bottom)); }
-  .planner-app .planner-nav::before { content: ""; position: fixed; z-index: 2; inset: auto 0 0; height: var(--next-bar); background: var(--color-white); border-top: 1px solid var(--color-blue-20); }
+  .planner-app .planner-nav::before { content: ""; position: fixed; z-index: 1; inset: auto 0 0; height: var(--next-bar); background: var(--color-white); border-top: 1px solid var(--color-blue-20); }
   .planner-app .planner :is(.planner-nav .btn-primary, .plan-result + .btn-primary) { position: fixed; z-index: 2; left: var(--next-left, 16px); right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; height: 52px; margin: 0; padding: 0 12px; white-space: nowrap; }
   .planner-app .planner-nav .btn-secondary { margin-bottom: 4px; }
   .planner-app .planner .form-alert:not(:empty) { position: fixed; z-index: 2; left: 0; right: 0; bottom: var(--next-bar); margin: 0; background: var(--color-white); border-width: 2px 0 0; border-radius: 0; }

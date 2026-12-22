@@ -47,6 +47,11 @@ describe('header on a phone (9)', () => {
     expect(own.length).toBeGreaterThan(0);
     own.forEach((r) => expect(r.media, r.selector).toBe('@media (min-width: 900px)'));
   });
+  it('a wide screen keeps its own adviser button and does not get a second one', () => {
+    const hidden = all.find((r) => r.media === '@media (min-width: 900px)' && r.selector.includes('.advisor-ask'));
+    expect(hidden?.selector).toBe('.planner-app .planner .planner-advisor .advisor-ask'); // stronger than the button style of the planner
+    expect(hidden.body).toMatch(/display: none/);
+  });
   it('the adviser is not in the header; a button under the advice opens the same tips', async () => {
     expect(phone('.advisor-fab')).toMatch(/display: none/);
     const w = await planner();
@@ -68,6 +73,12 @@ describe('the next step (3, 4, 8)', () => {
     expect(pinned[0].selector).toMatch(/\.planner-nav \.btn-primary/);
     expect(pinned[0].selector).toMatch(/\.plan-result \+ \.btn-primary/);
     expect(pinned[0].body).toMatch(/safe-area-inset-bottom/);
+  });
+  it('the white bar lies under the button, also in the last step where the button comes first', () => {
+    const z = (body) => Number(body.match(/z-index: (\d+)/)[1]);
+    const bar = all.find((r) => r.media === PHONE && /\.planner-nav::before/.test(r.selector));
+    const button = all.find((r) => r.media === PHONE && /\.plan-result \+ \.btn-primary/.test(r.selector) && /fixed/.test(r.body));
+    expect(z(bar.body)).toBeLessThan(z(button.body));
   });
   it('Terug is not pinned', () => {
     expect(all.some((r) => /btn-secondary/.test(r.selector) && /position: (fixed|sticky)/.test(r.body))).toBe(false);
