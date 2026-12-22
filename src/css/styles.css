@@ -1840,8 +1840,8 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
   .planner-app .advisor-fab-label { position: static; padding: 0; font-size: 0.9375rem; color: var(--color-blue); background: none; border: 0; transform: none; }
   .planner-app .advisor-fab[data-new]::after { top: 4px; left: 30px; right: auto; }
 }
-/* Very narrow phones: only the photo fits next to the other buttons; the name stays readable for screen readers. */
-@media (max-width: 349px) {
+/* Narrow phones: only the photo fits next to the other buttons; the name stays readable for screen readers. */
+@media (max-width: 389px) {
   .planner-app .advisor-fab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 .planner-note { display: block; margin-top: 8px; font-size: 0.875rem; }
@@ -1914,5 +1914,6 @@ main[data-page="bedankt"] { box-sizing: border-box; max-width: 60rem; margin: 0 
 .js .planner-app:has(.planner) .search-menu.search-menu { order: 0; }
 .js .planner-app:has(.planner) .search-toggle { border-radius: 8px; }
 .js .planner-app:has(.planner) .search-panel { top: calc(100% + 8px); left: 0; right: auto; width: min(30rem, calc(100vw - 32px)); }
+@media (max-width: 899px) { .js .planner-app:has(.planner) :is(.search-panel, .store-panel) { left: 8px; width: min(30rem, calc(100vw - 16px)); } }
 /* On phones this header lies low; with a panel open it comes above the dimmed layer, or you could not tap in the panel. */
 .planner-app:has(.planner) .site-header.site-header:has([aria-expanded="true"]) { z-index: 10; }

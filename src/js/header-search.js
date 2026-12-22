@@ -37,6 +37,9 @@ export function initHeaderSearch(document) {
     const removeScrim = showScrim(document);
     const stopOutside = closeOnOutsideClick({ panel, opener: toggle, onClose: () => setOpen(false) });
     stopDismiss = () => { stopOutside(); removeScrim(); };
+    // Start empty: the results of the last time are gone, so its words should be too.
+    input.value = '';
+    input.dispatchEvent(new document.defaultView.Event('input', { bubbles: true }));
     input.focus();
   };
 
@@ -48,6 +51,10 @@ export function initHeaderSearch(document) {
   });
   // A result can lead to a place on this same page, which would stay covered.
   panel.addEventListener('click', (event) => { if (event.target.closest('a')) setOpen(false); });
+  // Walking out with the keyboard: do not leave the page dimmed behind it.
+  panel.addEventListener('focusout', ({ relatedTarget }) => {
+    if (relatedTarget && relatedTarget !== toggle && !panel.contains(relatedTarget)) setOpen(false);
+  });
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !isOpen()) return;
     setOpen(false);

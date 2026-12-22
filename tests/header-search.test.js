@@ -70,6 +70,25 @@ describe('search in the header', () => {
     s.panel.querySelector('a[href^="producten.html#"]').click();
     expect(s.isOpen()).toBe(false);
   });
+  it('starts empty when you open it again', async () => {
+    const s = await open();
+    s.toggle.click();
+    s.type('verf');
+    s.toggle.click();
+    s.toggle.click();
+    expect(s.input.value).toBe('');
+    expect(s.panel.querySelector('.search-status').textContent).toBe('');
+    expect(s.panel.querySelector('.search-results').hidden).toBe(true);
+  });
+  it('closes when the keyboard walks out of it, not while it stays inside', async () => {
+    const s = await open();
+    s.toggle.click();
+    s.input.dispatchEvent(new s.w.FocusEvent('focusout', { bubbles: true, relatedTarget: s.form.querySelector('button') }));
+    expect(s.isOpen()).toBe(true);
+    s.input.dispatchEvent(new s.w.FocusEvent('focusout', { bubbles: true, relatedTarget: s.d.querySelector('.store-toggle') }));
+    expect(s.isOpen()).toBe(false);
+    expect(s.d.querySelector('.popup-scrim')).toBeNull();
+  });
   it('closes the open phone menu first', async () => {
     const s = await open();
     const menuButton = s.d.querySelector('.menu-toggle');
@@ -103,6 +122,13 @@ describe('search in the header of the planner', () => {
 });
 
 describe('a header panel in the planner on a phone', () => {
+  it('the adviser button drops its text before it can touch the profile button', () => {
+    const limit = Number(css.match(/@media \(max-width: (\d+)px\) \{\s*\.planner-app \.advisor-fab-label \{[^}]*clip: rect/)?.[1]);
+    expect(limit).toBeGreaterThanOrEqual(385);
+  });
+  it('has the same space on the left and the right', () => {
+    expect(css).toMatch(/\.js \.planner-app:has\(\.planner\) :is\(\.search-panel, \.store-panel\) \{ left: 8px; width: min\(30rem, calc\(100vw - 16px\)\); \}/);
+  });
   it('lies above the dimmed layer, so you can tap what is in it', () => {
     const scrim = Number(css.match(/\.popup-scrim \{[^}]*z-index: (\d+)/)[1]);
     const open = css.match(/\.planner-app:has\(\.planner\) \.site-header\.site-header:has\(\[aria-expanded="true"\]\) \{ z-index: (\d+); \}/);
@@ -131,6 +157,20 @@ describe('a product found while you are on Producten', () => {
     expect(card.hidden).toBe(false);
     expect(w.document.activeElement).toBe(card);
     expect(scroll.mock.contexts.at(-1)).toBe(card);
+    // The same product again: the address does not change, so there is no hashchange.
+    w.document.querySelector('.product-filters [data-project="badkamer-betegelen"]').click();
+    const again = w.document.createElement('a');
+    again.setAttribute('href', 'producten.html#p01');
+    w.document.body.append(again);
+    again.click();
+    expect(card.hidden).toBe(false);
+    expect(w.document.activeElement).toBe(card);
+    // Other links on the page, like "Naar de inhoud", keep working.
+    w.location.hash = '#inhoud';
+    const skip = w.document.querySelector('.skip-link');
+    const click = new w.MouseEvent('click', { bubbles: true, cancelable: true });
+    skip.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(false);
     w.location.hash = '#p03';
     w.dispatchEvent(new w.Event('hashchange'));
     expect([...w.document.querySelectorAll('.is-found')].map((c) => c.id)).toEqual(['p03']);

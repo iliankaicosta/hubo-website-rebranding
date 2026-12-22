@@ -150,6 +150,13 @@ export async function initProductenPage({ document, data, storage = { getItem: (
   showWanted();
   // Searching from the header while you are already on this page only changes the hash.
   document.defaultView.addEventListener('hashchange', showWanted, options);
+  // The same product again: the address stays the same, so there is no hashchange.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a');
+    if (!link || link.href !== document.location.href || !cards.some((card) => `#${card.id}` === link.hash)) return;
+    event.preventDefault();
+    showWanted();
+  }, options);
 }
 
 if (typeof document !== 'undefined' && typeof fetch === 'function' && document.querySelector('main#inhoud[data-page="producten"]')) {
