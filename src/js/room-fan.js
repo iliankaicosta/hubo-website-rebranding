@@ -78,7 +78,8 @@ export function createPieceFan(document, { onWall, onSize, onColor, onTurn, onRe
     if (piece.sizes.length > 1) toggle('size', 'Grootte');
     if (piece.colors?.length) toggle('color', 'Kleur');
     if (piece.mount === 'floor') act('Draai', () => onTurn(item.uid));
-    act('Verwijder', () => onRemove(item.uid));
+    act('Weg', () => onRemove(item.uid));
+    mains.at(-1).setAttribute('aria-label', 'Weg: haal dit meubel uit je kamer'); // "Verwijder" does not fit the round button
     act('Sluit', () => onClose());
     mains.at(-1).classList.add('fan-close');
     // Fan the round buttons out over an arc above the piece.

@@ -7,7 +7,7 @@ import { missingText, openOrderCheck } from './order-check.js';
 import { orderFrom, placeOrder } from './order.js';
 import { createStepper, DAYS } from './amount-stepper.js';
 import { toolsFor, toolCartId } from './tools-list.js';
-import { cartContents, daysText } from './cart-contents.js';
+import { cartContents, daysText, removeLoose } from './cart-contents.js';
 import { setMaterialAmount, setToolAmount, maxAmount, MAX_RENT_DAYS } from './cart-amounts.js';
 import { setLoose } from './loose-products.js';
 import { actionIcon } from './action-icons.js';
@@ -167,7 +167,7 @@ export async function initCartPage({ document, data, storage, stores = [], navig
       announce(name, n);
     });
     const remove = removeButton(name, () => {
-      setLoose(storage, id, 0);
+      removeLoose(storage, data, id);
       setCart(loadCart(storage).ids);
     });
     // Its own photo: the same product can also be a material of the plan.

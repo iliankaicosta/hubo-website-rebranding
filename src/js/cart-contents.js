@@ -1,9 +1,10 @@
 // What is in the order: the materials of the plan and the tools, each with the amount the visitor chose.
 import { buildMaterials } from './planner-logic.js';
-import { loadCart } from './cart-store.js';
+import { loadCart, saveCart } from './cart-store.js';
+import { loadPlan } from './plan-store.js';
 import { parseToolCartId, toolCartId, toolsFor } from './tools-list.js';
 import { materialAmount, rentDays, toolAmount } from './cart-amounts.js';
-import { looseLines } from './loose-products.js';
+import { looseLines, setLoose } from './loose-products.js';
 
 const cents = (amount) => Math.round(amount * 100) / 100;
 const sum = (lines) => cents(lines.reduce((total, line) => total + line.lineTotal, 0));
@@ -26,6 +27,15 @@ export function planToOrder(storage, data, plan) {
     else Object.assign(same, { quantity: same.quantity + loose.quantity, lineTotal: cents(same.lineTotal + loose.lineTotal) });
   }
   return { lines, total: sum(lines) };
+}
+
+// Takes a loose product out, also from what is already "in je kar" in the store, unless the own plan needs it too.
+export function removeLoose(storage, data, id) {
+  setLoose(storage, id, 0);
+  const { ids } = loadCart(storage);
+  const { lines } = planToOrder(storage, data, loadPlan(storage));
+  if (!ids.includes(id) || lines.some((line) => line.id === id)) return;
+  saveCart(storage, { ids: ids.filter((x) => x !== id), total: lines.length });
 }
 
 export const daysText = (days) => (days === 1 ? '1 dag' : `${days} dagen`);

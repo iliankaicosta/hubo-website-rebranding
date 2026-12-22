@@ -20,6 +20,11 @@ describe('C9: text is easy to read', () => {
     }
     expect(small).toEqual([]);
   });
+  it('the words on the round buttons of the 3D room fit in 56 px', () => {
+    const fan = readFileSync(resolve(src, 'js/room-fan.js'), 'utf8');
+    expect(fan).not.toContain("act('Verwijder'");
+    expect(fan).toContain("act('Weg'");
+  });
   it('no label is written in capitals', () => {
     const caps = rules.filter(([selector, body]) => /text-transform:\s*uppercase/.test(body) && !selector.includes('::first-letter')).map(([selector]) => selector);
     expect(caps).toEqual([]);

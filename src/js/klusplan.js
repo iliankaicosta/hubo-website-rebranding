@@ -13,8 +13,8 @@ import { stockAt } from './store-stock.js';
 import { openStatus } from './store-locator.js';
 import { actionIcon, swapIcon } from './action-icons.js';
 import { loadCart, saveCart } from './cart-store.js';
-import { cartTools, daysText, jobTools, planMaterials } from './cart-contents.js';
-import { looseLines, setLoose } from './loose-products.js';
+import { cartTools, daysText, jobTools, planMaterials, removeLoose } from './cart-contents.js';
+import { looseLines } from './loose-products.js';
 import { MAX_RENT_DAYS, rentDays, setToolAmount } from './cart-amounts.js';
 import { createStepper, DAYS } from './amount-stepper.js';
 import { arrangedTools, missingEssentials, ownedTools, setOwned } from './owned-tools.js';
@@ -89,7 +89,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
     remove.setAttribute('aria-label', `Verwijder ${name} uit je mandje`);
     remove.addEventListener('click', () => {
       const cart = loadCart(storage);
-      if (loose) setLoose(storage, id, 0);
+      if (loose) removeLoose(storage, data, id);
       else saveCart(storage, { ids: cart.ids.filter((x) => x !== id), total: cart.total });
       document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
       // The tile is gone: keep the keyboard in the open cart, or at the tools.

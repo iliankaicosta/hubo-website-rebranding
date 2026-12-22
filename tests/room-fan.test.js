@@ -36,15 +36,15 @@ describe('showing the fan', () => {
   });
   it('a cabinet: wall, size, colour, remove and close', async () => {
     const { doc } = await setup('onderkast');
-    expect(mains(doc)).toEqual(['Muur', 'Grootte', 'Kleur', 'Verwijder', 'Sluit']);
+    expect(mains(doc)).toEqual(['Muur', 'Grootte', 'Kleur', 'Weg', 'Sluit']);
   });
   it('the tv has no colour', async () => {
     const { doc } = await setup('tv');
-    expect(mains(doc)).toEqual(['Muur', 'Grootte', 'Verwijder', 'Sluit']);
+    expect(mains(doc)).toEqual(['Muur', 'Grootte', 'Weg', 'Sluit']);
   });
   it('a table on the floor: size, colour, turn, remove and close (no wall)', async () => {
     const { doc } = await setup('tafel');
-    expect(mains(doc)).toEqual(['Grootte', 'Kleur', 'Draai', 'Verwijder', 'Sluit']);
+    expect(mains(doc)).toEqual(['Grootte', 'Kleur', 'Draai', 'Weg', 'Sluit']);
   });
   it('can be hidden again', async () => {
     const { fan } = await setup('tv');
@@ -81,7 +81,7 @@ describe('choosing', () => {
     const { doc, calls, item } = await setup('tafel');
     press(doc, 'Draai');
     expect(calls.onTurn).toHaveBeenCalledWith(item.uid);
-    press(doc, 'Verwijder');
+    press(doc, 'Weg: haal dit meubel uit je kamer');
     expect(calls.onRemove).toHaveBeenCalledWith(item.uid);
     press(doc, 'Sluit');
     expect(calls.onClose).toHaveBeenCalled();

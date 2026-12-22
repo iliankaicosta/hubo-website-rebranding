@@ -170,6 +170,60 @@ describe('loose products on the plan page and the walking route', () => {
     expect($$(w, '.route-list li')).toHaveLength(1);
     expect(flat($(w, '.route-next').textContent)).toContain('2× meenemen');
   });
+  // Review of round 3: the route shows the same list as the cart.
+  const inStore = async (options, hash = '') => {
+    const w = windowFor('in-de-winkel', options);
+    if (hash) w.location.hash = hash;
+    await (await load('in-de-winkel.js')).initInStorePage({ document: w.document, data, storage: w.localStorage });
+    return w;
+  };
+  it('a profile without an own plan walks only for the loose products, not for the example job', async () => {
+    const w = await inStore({ profile: 'emma', loose: { p11: 2 } });
+    expect($$(w, '.route-list li')).toHaveLength(1);
+    expect(flat($(w, '#inhoud').textContent)).not.toContain('6 producten');
+    const example = await inStore({ profile: 'emma' });
+    expect(flat($(example, '#inhoud').textContent)).toContain('Een muur schilderen');
+  });
+  it('without a plan the scanner speaks of your list', async () => {
+    const scan = async (options) => {
+      const w = await inStore(options, '#scan');
+      $(w, '[data-scan="open"]')?.click();
+      $(w, '[data-scan="right"]').click();
+      return flat($(w, '.scan-result').textContent);
+    };
+    expect(await scan({ loose: { p11: 1 } })).toContain('Klopt met je lijst');
+    expect(await scan({ withPlan: true })).toContain('Klopt met je plan');
+  });
+  it('taking a loose product out also takes it out of "in je kar", unless the plan needs it', async () => {
+    const { loadCart, saveCart } = await load('cart-store.js');
+    const { removeLoose } = await load('cart-contents.js');
+    const { localStorage: s } = windowFor('winkelmandje', { withPlan: true, loose: { p11: 1, p03: 1 } });
+    saveCart(s, { ids: ['p11', 'p03'], total: 6 });
+    removeLoose(s, data, 'p11');
+    removeLoose(s, data, 'p03');
+    expect(loadCart(s)).toEqual({ ids: ['p03'], total: 5 });
+  });
+  it('both cart screens use that removal', async () => {
+    const w = await cart({ loose: { p11: 1 } });
+    const { loadCart, saveCart } = await load('cart-store.js');
+    saveCart(w.localStorage, { ids: ['p11'], total: 1 });
+    looseLine(w).querySelector('.cart-remove').click();
+    expect(loadCart(w.localStorage).ids).toEqual([]);
+    const p = windowFor('klusplan', { withPlan: true, loose: { p11: 1 } });
+    saveCart(p.localStorage, { ids: ['p11'], total: 6 });
+    await (await load('klusplan.js')).initKlusplan({ document: p.document, data, storage: p.localStorage, stores, search: '' });
+    $(p, '.plan-tray [data-cart-id="p11"] .plan-tool-remove').click();
+    expect(loadCart(p.localStorage)).toEqual({ ids: [], total: 5 });
+  });
+  it('the cart panel does not say your list is empty while it shows one', async () => {
+    const w = windowFor('producten', { loose: { p11: 1 } });
+    (await load('store-menu.js')).initStoreMenu(w.document, w.localStorage, data, stores);
+    $(w, '.store-toggle').click();
+    const text = flat($(w, '.store-list-box').textContent);
+    expect(text).toContain('Jouw lijst');
+    expect(text).not.toContain('nog geen lijst');
+    expect(text).toContain('Je hebt nog geen klusplan');
+  });
   it('your own plan counts them in the total and the order, an example plan does not', async () => {
     const open = async (options, search = '') => {
       const w = windowFor('klusplan', options);

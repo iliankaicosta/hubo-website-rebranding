@@ -73,14 +73,15 @@ export function createStoreLocator({ document, stores, partners, L, mineId: star
   const search = el('input', { id: 'store-search', type: 'search', autocomplete: 'off' });
   search.addEventListener('input', () => { shownCount = FIRST_STORES; showList(); });
   const more = button('store-more btn-secondary', 'Toon meer winkels', () => {
-    const before = list.children.length;
+    const before = [...list.children];
     shownCount += MORE_STORES;
     showList();
-    list.children[before]?.firstChild.focus();
+    [...list.children].find((item) => !before.includes(item))?.firstChild.focus();
   });
 
   function noteFor(store) {
     if (store.id === mineId) return 'Jouw winkel';
+    if (!mineId && store === home) return 'Nu ingesteld'; // the store the site uses until you choose one
     const from = here ?? home;
     return from && from !== store ? kmText(distanceKm(from, store)) : '';
   }

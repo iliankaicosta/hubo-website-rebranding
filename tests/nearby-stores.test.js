@@ -38,6 +38,16 @@ describe('B4: your own store first', () => {
     expect(ids(w)).toHaveLength(4);
     expect(ids(w).slice(0, 2)).toEqual(['wilrijk', 'edegem']);
   });
+  it('says which store is set when you have not chosen one', async () => {
+    const w = await open();
+    expect(flat($(w, '.store-list button').textContent)).toContain('Nu ingesteld');
+  });
+  it('"Toon meer winkels" moves the focus to the first new store, also with a far store in the list', async () => {
+    const w = await open({ search: '?winkel=mechelen' });
+    const before = ids(w);
+    more(w).click();
+    expect(w.document.activeElement.dataset.store).toBe(ids(w).find((id) => !before.includes(id)));
+  });
   it('follows the store you chose and names it', async () => {
     const w = await open({ saved: 'mechelen' });
     expect(ids(w)[0]).toBe('mechelen');

@@ -7,6 +7,7 @@ import { findProductByBarcode } from './scan-logic.js';
 import { renderStoreMap } from './store-map.js';
 import { loadCart, saveCart, clearCart } from './cart-store.js';
 import { planToOrder } from './cart-contents.js';
+import { looseLines } from './loose-products.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 const natural = (a, b) => String(a).localeCompare(String(b), 'nl', { numeric: true });
@@ -44,9 +45,11 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
   const link = (href, className, text) => el('a', { href, className }, text);
 
   // The saved plan of the profile, or else the answers of its first example job.
+  // With loose products and no own plan there is no example: the route shows the same list as the cart.
   function currentPlan() {
     const saved = loadPlan(storage);
     if (saved) return saved;
+    if (looseLines(storage, data).length) return null;
     const first = findProfile(data, getStoredProfileId(storage))?.projects[0];
     const answers = first?.plan ?? first?.draft;
     return answers ? { project: first.projectId, ...answers } : null;
@@ -155,20 +158,21 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
 
   function scanResult(line, lines, code) {
     const scanned = findProductByBarcode(code, data.products);
+    const list = currentPlan() ? 'plan' : 'lijst';
     const ok = scanned?.id === line.id && lines.some((item) => item.id === scanned.id);
     const result = el('div', { className: 'scan-result', tabIndex: -1, role: 'status' });
     result.dataset.result = ok ? 'ok' : scanned ? 'wrong' : 'unknown';
     if (ok) {
       result.append(
-        el('h2', {}, 'Klopt met je plan'),
+        el('h2', {}, `Klopt met je ${list}`),
         productPhoto(document, scanned.id),
         el('p', {}, el('strong', {}, scanned.name)),
         el('p', {}, 'Kijk het zelf nog even na en bevestig.'));
     } else {
       result.append(
         el('h2', {}, scanned ? 'Klopt niet' : 'Barcode niet herkend'),
-        el('p', {}, scanned ? `Je scande: ${scanned.name}.` : 'We kunnen dit product niet vergelijken met je plan.'),
-        el('p', {}, 'In je plan staat: ', el('strong', {}, line.name), `. Je vindt het in Gang ${line.aisle}, rek ${line.shelf}.`),
+        el('p', {}, scanned ? `Je scande: ${scanned.name}.` : `We kunnen dit product niet vergelijken met je ${list}.`),
+        el('p', {}, `In je ${list} staat: `, el('strong', {}, line.name), `. Je vindt het in Gang ${line.aisle}, rek ${line.shelf}.`),
         productPhoto(document, line.id));
     }
     return [
