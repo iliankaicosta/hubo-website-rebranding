@@ -51,6 +51,7 @@
   --color-room-plant: #6f8f6a;
 
   /* One card style for the whole site: a white surface on a light page, without a border. */
+  --photo-tone: saturate(.86) contrast(.97) brightness(1.03); /* mood photos from different sources look like one set */
   --card-bg: var(--color-white);
   --card-radius: 14px;
 
@@ -664,11 +665,12 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .project-stuck-form input { min-height: 44px; padding: 0 12px; font: inherit; border: 2px solid var(--color-blue); border-radius: 4px; }
 .project-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: auto; padding-top: 4px; }
 .project-actions button, .project-actions a { cursor: pointer; }
+.project-actions > a { box-sizing: border-box; flex: 1; padding-inline: 12px; font-size: 1.0625rem; text-align: center; white-space: nowrap; }
 .project-more { position: relative; }
-.project-more summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; }
+.project-more summary { box-sizing: border-box; display: flex; align-items: center; gap: 8px; height: 100%; padding-inline: 14px; font-size: 1.0625rem; list-style: none; cursor: pointer; }
 .project-more summary::-webkit-details-marker { display: none; }
 .project-more summary::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
-.project-more-list { position: absolute; z-index: 3; left: 0; bottom: calc(100% + 6px); display: grid; min-width: 14em; padding: 6px; background: var(--color-white); border-radius: 10px; box-shadow: 0 8px 28px color-mix(in srgb, var(--color-blue) 24%, transparent); }
+.project-more-list { position: absolute; z-index: 3; right: 0; bottom: calc(100% + 6px); display: grid; min-width: 14em; padding: 6px; background: var(--color-white); border-radius: 10px; box-shadow: 0 8px 28px color-mix(in srgb, var(--color-blue) 24%, transparent); }
 .project-more-list button { min-height: 44px; padding: 0 12px; font: inherit; text-align: left; color: var(--color-blue); background: none; border: 0; border-radius: 6px; }
 @media (hover: hover) { .project-more-list button:hover { background: var(--color-blue-10); } }
 .project-new { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; align-content: center; gap: 4px 12px; min-height: 64px; box-sizing: border-box; padding: 12px 16px; color: var(--color-blue); text-align: center; text-decoration: none; border: 2px dashed var(--color-blue); border-radius: 4px; }
@@ -1215,7 +1217,7 @@ body.has-appointment { overflow: hidden; }
 .home-app :is(.home-block, .home-advice) h2 { margin: 0; color: var(--color-blue); font-size: clamp(2rem, 3.6vw, 3.4rem); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
 .home-app .home-block > p { margin: 12px 0 0; max-width: 36rem; font-size: 1.125rem; }
 .home-app .home-jobs-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 32px; }
-.home-app .home-jobs-grid a { box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-width: 0; min-height: 190px; padding: 26px; color: var(--color-text); text-decoration: none; border-radius: 14px; }
+.home-app .home-jobs-grid a { box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; min-height: 220px; padding: 26px; color: var(--color-text); text-decoration: none; border-radius: 14px; }
 .home-app [data-job="muur-schilderen"] { background: var(--color-product-paint-salie); }
 .home-app [data-job="laminaat-leggen"] { background: color-mix(in srgb, var(--color-product-paint-oker) 62%, var(--color-product-paint-poederroze)); }
 .home-app [data-job="rek-ophangen"] { background: var(--color-blue-20); }
@@ -1270,10 +1272,10 @@ body.has-appointment { overflow: hidden; }
 .plan-app .plan-overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; margin: 12px 0 32px; }
 .plan-app .plan-overview > * { min-width: 0; }
 .plan-app .plan-visual { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.plan-app .plan-angles { order: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-content: start; }
-.plan-app .plan-angles button { box-sizing: border-box; min-width: 0; min-height: 48px; padding: 8px 2px; font: inherit; font-size: 0.8125rem; color: var(--color-blue); background: var(--color-white); border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
+.plan-app .plan-angles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--color-white); border-radius: 12px; }
+.plan-app .plan-angles button { box-sizing: border-box; min-width: 0; min-height: 44px; padding: 4px 2px; font: inherit; font-size: 0.9375rem; color: var(--color-blue); background: none; border: 0; border-radius: 8px; cursor: pointer; }
 @media (hover: hover) { .plan-app .plan-angles button:hover { background: var(--color-blue-10); } }
-.plan-app .plan-angles button[aria-pressed="true"] { border-color: var(--color-blue); font-weight: 700; }
+.plan-app .plan-angles button[aria-pressed="true"] { background: var(--color-blue); color: var(--color-white); font-weight: 700; }
 .plan-app .plan-visual .room-panel { position: relative; order: 0; box-sizing: border-box; width: 100%; aspect-ratio: 1; max-height: 74svh; margin: 0; padding: 0; overflow: hidden; background: var(--color-white); border: 0; border-radius: 16px; }
 .plan-app .plan-visual .room-stage { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; aspect-ratio: auto; background: none; border-radius: 0; }
 .plan-app .plan-visual .room-caption { display: none; }
@@ -1302,9 +1304,6 @@ body.has-appointment { overflow: hidden; }
 }
 @media (min-width: 1024px) {
   .plan-app .plan-overview { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
-  .plan-app .plan-visual { grid-template-columns: 104px minmax(0, 1fr); gap: 20px; align-items: start; }
-  .plan-app .plan-angles { order: 0; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .plan-app .plan-angles button { aspect-ratio: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-app *, .plan-app * { transition: none !important; }
@@ -1415,7 +1414,8 @@ body.has-dialog { overflow: hidden; }
 /* US-02.9 mood photos: the job tiles get a photo with a dark blue fade, so white text stays readable. */
 .home-app .home-jobs-grid a { position: relative; isolation: isolate; overflow: hidden; color: var(--color-white); }
 .home-app .home-jobs-grid .job-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-.home-app .home-jobs-grid a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(color-mix(in srgb, var(--color-blue) 78%, transparent), color-mix(in srgb, var(--color-blue) 52%, transparent) 50%, color-mix(in srgb, var(--color-blue) 82%, transparent)); }
+.home-app .home-jobs-grid a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, color-mix(in srgb, var(--color-blue) 90%, transparent), color-mix(in srgb, var(--color-blue) 78%, transparent) 100px, transparent 180px); }
+.job-photo, .home-project img, .inspire-photo, .project-photo { filter: var(--photo-tone); }
 .home-app .home-jobs-grid h3, .home-app .home-jobs-grid .job-meta { color: var(--color-white); }
 .home-app .home-jobs-grid .job-arrow { color: var(--color-blue); }
 .inspire-visuals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
