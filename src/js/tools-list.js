@@ -3,14 +3,18 @@
 // A big tool is worth renting instead of buying.
 const tool = (id, name, why, priority, levels, big = false) => ({ id, name, why, priority, levels, big, rentable: big });
 
+// Already in the material of the job (planner-logic.js), so no list of tools shows it.
+// It stays here because a cart from before can still hold it.
+const NOBODY = '';
+
 const TOOLS = {
   'muur-schilderen': [
-    tool('verfroller', 'Verfroller met rolsteel', 'Brengt de verf snel en gelijkmatig aan op grote vlakken.', 'essentieel', 'BGV'),
+    tool('verfroller', 'Verfroller met rolsteel', 'Brengt de verf snel en gelijkmatig aan op grote vlakken.', 'essentieel', NOBODY),
     tool('hoekkwast', 'Hoekkwast', 'Voor de randen, hoeken en alles wat de roller niet haalt.', 'essentieel', 'BGV'),
     tool('verfbak', 'Verfbak met rooster', 'Zo neemt je roller precies genoeg verf op en druipt er niets.', 'essentieel', 'BGV'),
-    tool('afdekfolie', 'Afdekfolie', 'Houdt vloer en meubels vrij van spatten.', 'essentieel', 'BGV'),
+    tool('afdekfolie', 'Afdekfolie', 'Houdt vloer en meubels vrij van spatten.', 'essentieel', NOBODY),
     tool('schuurblok', 'Schuurblok met schuurpapier', 'Een licht opgeruwde muur laat de verf beter hechten.', 'essentieel', 'BGV'),
-    tool('afplaktape', 'Schilderstape', 'Voor scherpe randen bij plinten, stopcontacten en het plafond.', 'essentieel', 'BG'),
+    tool('afplaktape', 'Schilderstape', 'Voor scherpe randen bij plinten, stopcontacten en het plafond.', 'essentieel', NOBODY),
     tool('vulmes', 'Vulmes en plamuur', 'Maak gaatjes en barsten dicht voor je schildert.', 'essentieel', 'BG'),
     tool('trapladder', 'Trapladder', 'Zo kom je veilig en zonder te rekken bij de bovenkant.', 'nice', 'BG'),
     tool('verflat', 'Verfroerder en roerhoutjes', 'Goed roeren zorgt voor dezelfde kleur over de hele muur.', 'nice', 'B'),
@@ -34,7 +38,7 @@ const TOOLS = {
   'badkamer-betegelen': [
     tool('tegelsnijder', 'Tegelsnijder', 'Breekt tegels recht en schoon op maat. Je kunt hem per dag huren.', 'essentieel', 'BGV', true),
     tool('lijmkam', 'Lijmkam', 'Trekt de lijm in gelijke ribbels, voor een stevige hechting.', 'essentieel', 'BGV'),
-    tool('tegelkruisjes', 'Tegelkruisjes', 'Houden de voegen overal even breed.', 'essentieel', 'BGV'),
+    tool('tegelkruisjes', 'Tegelkruisjes', 'Houden de voegen overal even breed.', 'essentieel', NOBODY),
     tool('tegelwaterpas', 'Waterpas', 'Zonder rechte eerste rij loopt de hele wand scheef.', 'essentieel', 'BGV'),
     tool('voegrubber', 'Voegrubber', 'Perst de voegspecie diep in de voegen.', 'essentieel', 'BGV'),
     tool('spons', 'Spons en emmer', 'Maakt de tegels schoon voordat de lijm of voeg opdroogt.', 'essentieel', 'BGV'),

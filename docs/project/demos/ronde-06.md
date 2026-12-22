@@ -1,11 +1,11 @@
 # Demo ronde 06
 
 **Datum:** 2026-12-22 (bijgewerkt voor de review op zondag 27 december; eerste versie van 18 december)
-**Teststatus:** 2363 groen, 0 rood
+**Teststatus:** 2377 groen, 0 rood
 **Status:** alles is gepusht en staat online.
 
 **Doel van deze ronde:** Het hele verhaal werkt, van de home tot "alles in je kar", en we kunnen het aan de jury tonen (zie `docs/project/rondes/ronde-06.md`).
-**Doel gehaald?** Dat beslist de review op 27 december. Op 22 december is de route hieronder één keer helemaal doorlopen op gsm-formaat (375 px, in Chrome op de laptop) en alles werkte, op één punt na: zie "Bekend probleem". Nog nooit gedaan: een echte gsm en Safari.
+**Doel gehaald?** Dat beslist de review op 27 december. Op 22 december is de hoofdlijn van de route hieronder doorlopen op gsm-formaat (375 px, in een browser op de laptop) en alles werkte. Meubels plaatsen en het mandje omhoog vegen zijn toen niet nagespeeld. Daarbij bleken sommige spullen dubbel in de lijst te staan (materiaal en gereedschap); dat is dezelfde dag hersteld. Nog nooit gedaan: een echte gsm en Safari.
 
 ## De demo-route met Emma (ongeveer 5 minuten)
 
@@ -13,17 +13,13 @@
 - Gebruik een privévenster, dan staan er geen antwoorden van het oefenen in.
 
 1. **Home.** Klik op het profiel-icoon en kies Emma. Haar klus staat al ingevuld. Klik op "Maak mijn plan".
-2. **Klusplanner.** Kies "Beginner". Draai de kamer, kies een kleur en zet via "Richt je kamer in" een zetel neer. Ga met "Volgende" door de vragen.
+2. **Klusplanner.** Kies "Beginner". Draai de kamer, kies een kleur en zet via "Richt je kamer in" een zetel neer. Ga met "Volgende" door de vragen en sluit af met "Bekijk mijn klusplan".
 3. **Mijn klusplan.** Toon de maten, de richtprijs en het materiaal. Leg een stuk gereedschap in het mandje en open het mandje onderaan (op gsm: veeg omhoog).
 4. **Winkelmandje.** Pas een aantal aan en klik op "Ik ga bestellen". Je krijgt een waarschuwing over essentieel gereedschap. Kies "Leg alles in mandje" en bestel. Je komt op de bedankpagina.
-5. **In de winkel (gsm).** Open het mandje-icoon en kies "Scan een product". Doe eerst "Voorbeeldscan: verkeerd product" ("Klopt niet"), dan "Scan opnieuw" en "Voorbeeldscan: juiste product". Bevestig met "Ja, in mijn kar". De teller loopt op. Na het laatste product zie je "Reken mijn lijst af" (concept, je betaalt niets).
+5. **In de winkel (gsm).** Open het mandje-icoon en kies "Scan een product". Doe eerst "Voorbeeldscan: verkeerd product" ("Klopt niet"), dan "Scan opnieuw" en "Voorbeeldscan: juiste product". Bevestig met "Ja, in mijn kar". De teller loopt op. Ga verder met "Volgend product" en "Scan dit product". Na het laatste product zie je "Reken mijn lijst af" (concept, je betaalt niets).
 6. **Zoeken.** Klik op het vergrootglas en typ "laminaat" of je gemeente.
 
 De camera werkt niet op Ilians gsm, dus "Voorbeeldscan" is de vaste weg.
-
-## Bekend probleem
-
-Sommige spullen staan twee keer op de lijst: als materiaal en nog eens als gereedschap. Bij schilderen zijn dat de verfroller, de afdekfolie en de tape; bij tegelen de tegelkruisjes. De waarschuwing zegt daardoor dat je afdekfolie mist, terwijl ze al in je mandje ligt. Ilian beslist of we dit herstellen.
 
 ## Wat is nieuw sinds 20 december
 
@@ -61,11 +57,10 @@ De kamer staat nu standaard aan op de klusplanner. Wil je de oude kamer zien? Vo
 ## Welke feedback is nodig
 
 1. **Test op je eigen gsm (nog nooit gedaan).** Loop de route hierboven één keer. Let op: draaien en zoomen met twee vingers, snelheid, het mandje omhoog vegen, en of niets over elkaar ligt.
-2. **Dubbele spullen** in het mandje: herstellen?
-3. **Beeldbronnen:** welke bron hebben de expertfoto's en de poster, en is een bronvermelding nodig?
-4. **HUBO Vision:** wat doet de bril, wat is de huurprijs, hoe heet de expert? Zonder antwoord blijft het weg.
-5. **Storymap:** wat komt er in de lege cel Sale/Cool?
-6. **Plan zonder niveau:** het materiaal rekent dan met Gemiddeld, het gereedschap met Beginner. Kies één niveau.
+2. **Beeldbronnen:** welke bron hebben de expertfoto's en de poster, en is een bronvermelding nodig?
+3. **HUBO Vision:** wat doet de bril, wat is de huurprijs, hoe heet de expert? Zonder antwoord blijft het weg.
+4. **Storymap:** wat komt er in de lege cel Sale/Cool?
+5. **Plan zonder niveau:** het materiaal rekent dan met Gemiddeld, het gereedschap met Beginner. Kies één niveau.
 
 ## Drie vragen voor Ilian
 

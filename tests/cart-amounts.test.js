@@ -123,10 +123,10 @@ describe('amounts in the cart', () => {
     expect(total(w)).toBe('€ 141,10');
   });
   it('a tool you remove and add again starts at one', async () => {
-    const w = await open(['tool:verfroller']);
+    const w = await open(['tool:hoekkwast']);
     $(w, '.cart-group-buy .amount-plus').click();
     $(w, '.cart-group-buy .cart-remove').click();
-    $$(w, '.cart-tip').find((li) => flat(li.textContent).includes('Verfroller met rolsteel')).querySelector('.cart-add').click();
+    $$(w, '.cart-tip').find((li) => flat(li.textContent).includes('Hoekkwast')).querySelector('.cart-add').click();
     expect(amount($(w, '.cart-group-buy .cart-line'))).toBe('1');
   });
   it('every control says which item it is for', async () => {
