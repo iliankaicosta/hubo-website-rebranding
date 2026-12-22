@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
+import { savedOrder } from './helpers/saved-order.js';
 
 const root = process.cwd();
 const read = (f) => readFileSync(resolve(root, 'src', f), 'utf8');
@@ -88,13 +89,11 @@ describe('the cart page', () => {
     button.click();
     expect(flat($(w, '.cart-group-rent').textContent)).toContain('Excentrische schuurmachine');
   });
-  it('the order button confirms the demo order for the chosen store', async () => {
+  it('the order button keeps the order for the chosen store', async () => {
     const w = await open();
     $(w, 'button.cart-order').click();
     $(w, '.check-anyway').click(); // essential tools are missing in this cart: order anyway
-    const text = flat($(w, '.cart-order-status').textContent);
-    expect(text).toContain('HUBO Wilrijk');
-    expect(text).toMatch(/demo/i);
+    expect(savedOrder(w.localStorage).storeId).toBe('wilrijk');
   });
   it('without a plan and tools it says the cart is empty and points to the planner', async () => {
     const w = await open({ withPlan: false });

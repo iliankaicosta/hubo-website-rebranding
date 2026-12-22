@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
+import { savedTotal } from './helpers/saved-order.js';
 
 const root = process.cwd();
 const read = (f) => readFileSync(resolve(root, 'src', f), 'utf8');
@@ -174,7 +175,7 @@ describe('other screens follow the amounts', () => {
     expect(flat($(w, '.plan-order-note').textContent)).toContain('€ 176,65');
     $(w, 'button.plan-order').click();
     $(w, '.check-anyway').click(); // essential tools are missing in this cart: order anyway
-    expect(flat($(w, '.plan-order-status').textContent)).toContain('€ 176,65');
+    expect(savedTotal(w.localStorage)).toBe('€ 176,65');
   });
 });
 
@@ -186,8 +187,13 @@ describe('ordering', () => {
     line(w, PAINT).querySelector('.amount-plus').click();
     expect(flat($(w, '.cart-bar-total').textContent)).toContain('€ 176,65');
   });
-  it('confirms with "Besteld" and a check; a later change clears the old confirmation', async () => {
+  it('without room to keep the order it confirms with "Besteld" and a check; a later change clears that', async () => {
     const w = await open();
+    const set = w.Storage.prototype.setItem;
+    w.Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith('hubo-bestelling:')) throw new Error('full');
+      set.call(this, key, value);
+    };
     const button = $(w, '.cart-order');
     button.click();
     $(w, '.check-anyway').click(); // essential tools are missing in this cart: order anyway

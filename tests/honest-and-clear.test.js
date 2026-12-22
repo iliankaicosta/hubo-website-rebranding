@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
+import { savedTotal } from './helpers/saved-order.js';
 import { buildMaterials } from '../src/js/planner-logic.js';
 
 const root = process.cwd();
@@ -74,11 +75,8 @@ describe('one honest sentence instead of labels everywhere (A5)', () => {
     expect(read('js/producten-page.js')).not.toContain('voorbeeldprijs');
     expect(read('producten.html')).not.toContain('voor de demo');
   });
-  it('ordering still says that nothing is really ordered', async () => {
-    const w = await klusplan();
-    w.document.querySelector('.plan-order').click();
-    w.document.querySelector('.check-anyway').click();
-    expect(text(w, '.plan-order-status')).toContain('Dit is een demo');
+  it('the thank-you page still says that nothing is really ordered', async () => {
+    expect(read('js/bedankt.js')).toContain('Dit is een demo: er wordt niets echt besteld of betaald.');
   });
 });
 
@@ -125,7 +123,7 @@ describe('one price (B1)', () => {
     expect(rest).toEqual([first]);
     w.document.querySelector('.plan-order').click();
     w.document.querySelector('.check-anyway').click();
-    expect(text(w, '.plan-order-status')).toContain(first);
+    expect(savedTotal(w.localStorage)).toBe(first);
   });
   it('Mijn projecten shows that same price for your own plan', async () => {
     const plan = await klusplan({ cart: ['tool:meetlint'] });
@@ -147,7 +145,7 @@ describe('review of round 1', () => {
     expect(text(w, '.plan-tool-tiles')).not.toContain('Verfroller');
     w.document.querySelector('.plan-order').click();
     w.document.querySelector('.check-anyway').click();
-    expect(text(w, '.plan-order-status')).toContain(cost);
+    expect(savedTotal(w.localStorage)).toBe(cost);
   });
   it('the note under the price is also true when you took materials out', async () => {
     expect(text(await klusplan(), '.plan-price-note')).toBe('Materiaal, zonder gereedschap');

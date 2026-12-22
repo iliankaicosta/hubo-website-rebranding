@@ -1,9 +1,8 @@
-// The (demo) order: kept on this device per profile, confirmed on the button, then shown on the thank-you page.
+// The (demo) order: kept on this device per profile and shown on the thank-you page.
 import { getStoredProfileId } from './profile.js';
 import { confirmButton } from './confirm-button.js';
 
 export const THANKS_PAGE = 'bedankt.html';
-const CONFIRM_MS = 700; // long enough to see the check on the button
 const keyOf = (storage) => `hubo-bestelling:${getStoredProfileId(storage) ?? 'gast'}`;
 const isLine = (line) => line && ['id', 'name'].every((key) => typeof line[key] === 'string') && Number.isFinite(line.lineTotal) && Number.isFinite(line.quantity);
 
@@ -31,13 +30,17 @@ export function orderFrom({ materials, tools, loose = [], total, store, plan, ex
   };
 }
 
+// Goes straight to the thank-you page: that page is the confirmation.
 export function placeOrder({ document, storage, order, store, buttons, statuses, navigate }) {
-  let kept = true;
-  try { storage.setItem(keyOf(storage), JSON.stringify(order)); } catch { kept = false; }
-  for (const button of buttons) confirmButton(button, 'Besteld');
-  const total = `€ ${order.total.toFixed(2).replace('.', ',')}`;
-  for (const status of statuses) status.textContent = `Je bestelling van ${total} staat klaar om af te halen${store ? ` in HUBO ${store.name}` : ' in de winkel'}. Dit is een demo: er wordt niets echt besteld of betaald.`;
-  if (!kept) return; // without storage the thank-you page has nothing to show: the message here is the confirmation
+  try {
+    storage.setItem(keyOf(storage), JSON.stringify(order));
+  } catch {
+    // Without storage the thank-you page has nothing to show, so the confirmation comes here.
+    for (const button of buttons) confirmButton(button, 'Besteld');
+    const total = `€ ${order.total.toFixed(2).replace('.', ',')}`;
+    for (const status of statuses) status.textContent = `Je bestelling van ${total} staat klaar om af te halen${store ? ` in HUBO ${store.name}` : ' in de winkel'}. Dit is een demo: er wordt niets echt besteld of betaald.`;
+    return;
+  }
   const go = navigate ?? ((url) => document.defaultView.location.assign(url));
-  document.defaultView.setTimeout(() => go(THANKS_PAGE), CONFIRM_MS);
+  go(THANKS_PAGE);
 }

@@ -145,11 +145,27 @@ describe.each([['klusplan', '.plan-order'], ['winkelmandje', '.cart-order']])('t
     await wait(900);
     expect(went).toEqual(['bedankt.html']);
   });
-  it('orders at once when everything essential is arranged', async () => {
-    const { w } = await open(page, { owned: ESSENTIAL });
+  // Changed 22 Dec (Ilian): no confirmation in between, the thank-you page is the confirmation.
+  it('goes straight to the thank-you page when everything essential is arranged', async () => {
+    const { w, went } = await open(page, { owned: ESSENTIAL });
+    const status = page === 'klusplan' ? '.plan-order-status' : '.cart-order-status';
     $(w, button).click();
+    expect(went).toEqual(['bedankt.html']);
     expect($(w, 'dialog.order-check')).toBeNull();
+    expect(flat($(w, button).textContent)).toBe('Ik ga bestellen');
+    expect(flat($(w, status).textContent)).toBe('');
+  });
+  it('confirms on this page when the browser cannot keep the order for the next page', async () => {
+    const { w, went } = await open(page, { owned: ESSENTIAL });
+    const set = w.Storage.prototype.setItem;
+    w.Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith('hubo-bestelling:')) throw new Error('full');
+      set.call(this, key, value);
+    };
+    $(w, button).click();
+    expect(went).toEqual([]);
     expect(flat($(w, button).textContent)).toBe('Besteld');
+    expect(flat($(w, page === 'klusplan' ? '.plan-order-status' : '.cart-order-status').textContent)).toMatch(/HUBO Wilrijk.*demo/);
   });
 });
 

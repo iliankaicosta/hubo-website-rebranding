@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
+import { savedOrder, savedTotal } from './helpers/saved-order.js';
 
 const root = process.cwd();
 const read = (f) => readFileSync(resolve(root, 'src', f), 'utf8');
@@ -153,17 +154,15 @@ describe('feedback 20 dec (second round): order button', () => {
     const w = await open();
     expect(flat($(w, 'button.tool-have').textContent)).toBe('Heb ik al');
   });
-  it('has a "Ik ga bestellen" button after the tools that confirms the demo order for the chosen store', async () => {
+  it('has a "Ik ga bestellen" button after the tools that keeps the order for the chosen store', async () => {
     const w = await open({ cart: ['tool:verfroller'] });
     const button = $$(w, '.plan-tray button').find((b) => flat(b.textContent) === 'Ik ga bestellen');
     expect(button).toBeTruthy();
     expect(flat($(w, '.plan-order-status').textContent)).toBe(''); // a live region that is still empty
     button.click();
     $(w, '.check-anyway').click();
-    const text = flat($(w, '.plan-order-status').textContent);
-    expect(text).toContain('HUBO Wilrijk');
-    expect(text).toContain('€ 128,65');
-    expect(text).toMatch(/demo/i);
+    expect(savedOrder(w.localStorage).storeId).toBe('wilrijk');
+    expect(savedTotal(w.localStorage)).toBe('€ 128,65');
     expect($(w, '.plan-order-status').getAttribute('role')).toBe('status');
   });
 });

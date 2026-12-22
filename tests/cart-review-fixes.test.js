@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
+import { savedTotal } from './helpers/saved-order.js';
 
 const root = process.cwd();
 const read = (f) => readFileSync(resolve(root, 'src', f), 'utf8');
@@ -34,7 +35,7 @@ describe('an example project on Mijn klusplan', () => {
     expect(button.disabled).toBe(false);
     button.click();
     w.document.querySelector('.check-anyway').click();
-    expect(flat(w.document.querySelector('.plan-order-status').textContent)).toContain(total);
+    expect(savedTotal(w.localStorage)).toBe(total);
   });
 });
 
