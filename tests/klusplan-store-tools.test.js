@@ -171,10 +171,7 @@ describe('feedback 20 dec (second round): order button', () => {
 describe('consistent drop-downs and filters (feedback 21 dec)', () => {
   const css = read('css/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
   it('the store drop-down uses the same style as the one on Winkels en advies', () => {
-    expect(css).toMatch(/\.specialist-field select,\s*\.select-wrap select\s*\{[^}]*appearance:\s*none/);
-  });
-  it('the "Alleen in mijn winkel" box lines up with the other filters', () => {
-    expect(css).toMatch(/\.specialist-filters \.choice[^{]*\{[^}]*margin-bottom:\s*0/);
+    expect(css).toMatch(/\.select-wrap select\s*\{[^}]*appearance:\s*none/);
   });
 });
 

@@ -160,7 +160,7 @@ describe('local partners data', () => {
     const list = loadPartners();
     expect(list.length).toBeGreaterThanOrEqual(100);
     for (const p of list) {
-      expect(p.id && p.name && p.trade && p.city, p.id).toBeTruthy();
+      expect(p.id && p.trade && p.city, p.id).toBeTruthy();
       expect(typeof p.lat).toBe('number');
       expect(typeof p.lon).toBe('number');
       expect(Array.isArray(p.tools) && p.tools.length > 0, p.id).toBe(true);
@@ -176,11 +176,11 @@ describe('the winkel page', () => {
     expect(html).toMatch(/<link[^>]+href="vendor\/leaflet\/leaflet\.css"/);
   });
 
-  it('TC-04.3.b: shows a map with one marker and one list item per store', async () => {
+  it('TC-04.3.b: shows a map with one marker per store and a short list', async () => {
     const { w, fake } = await open();
     expect($(w, '#store-map-leaflet')).toBeTruthy();
     expect(fake.storeMarkers()).toHaveLength(160);
-    expect(listItems(w)).toHaveLength(160);
+    expect(listItems(w)).toHaveLength(4); // changed 22 Dec: the rest is behind "Toon meer winkels"
   });
 
   it('TC-04.3.b: the map has a text alternative and credits OpenStreetMap', async () => {
@@ -194,6 +194,7 @@ describe('the winkel page', () => {
     const { w, fake } = await open();
     const { routeUrl } = await load('store-locator.js');
     const mechelen = stores.find((s) => s.id === 'mechelen');
+    search(w, '2800');
     const item = listItems(w).find((b) => flat(b.textContent).includes('Mechelen') && flat(b.textContent).includes('2800'));
     item.click();
     const card = flat($(w, 'main .store-card').textContent);

@@ -62,22 +62,8 @@ describe('local partners', () => {
     expect(popup).toBeTruthy();
     const box = w.document.createElement('div');
     box.append(typeof popup.content === 'function' ? popup.content() : popup.content);
-    expect(flat(box.textContent)).toContain(partners[0].name);
-    expect(flat(box.textContent)).toContain(partners[0].trade);
+    expect(flat(box.querySelector('strong').textContent)).toBe(`${partners[0].trade} in ${partners[0].city}`);
     expect(flat(box.textContent)).toContain(partners[0].offers[0]);
-  });
-});
-
-describe('local handymen under the HUBO experts', () => {
-  it('shows each with city and expertise', async () => {
-    const { w } = await open();
-    expect(flat(w.document.querySelector('.winkel-pros h2').textContent)).toBe('Lokale klussers in de buurt');
-    const cards = [...w.document.querySelectorAll('.winkel-pros .pro-list > li')];
-    expect(cards).toHaveLength(6);
-    cards.forEach((card, i) => {
-      expect(flat(card.textContent)).toContain(data.professionals[i].city);
-      expect(card.querySelectorAll('.pro-skills li').length).toBeGreaterThan(1);
-    });
   });
 });
 
@@ -85,14 +71,10 @@ const km = (a, b) => Math.hypot((a.lat - b.lat) * 111, (a.lon - b.lon) * 70);
 const near = (lat, lon, radius) => partners.filter((p) => km(p, { lat, lon }) <= radius);
 
 describe('many local partners, above all in the cities (feedback 21 dec)', () => {
-  it('there are at least 100, each with its own id and name, marked as example', () => {
+  it('there are at least 100, each with its own id, marked as example', () => {
     expect(partners.length).toBeGreaterThanOrEqual(100);
     expect(new Set(partners.map((p) => p.id)).size).toBe(partners.length);
-    expect(new Set(partners.map((p) => p.name)).size).toBe(partners.length);
     expect(partners.every((p) => p.example === true)).toBe(true);
-  });
-  it('every name says it is an example, so none passes for a real business', () => {
-    for (const p of partners) expect(p.name).toMatch(/\(voorbeeld\)$/);
   });
   it('the big cities have several close by', () => {
     for (const [name, lat, lon] of [['Antwerpen', 51.2194, 4.4025], ['Brussel', 50.8503, 4.3517], ['Gent', 51.0543, 3.7174], ['Luik', 50.6326, 5.5797], ['Charleroi', 50.4108, 4.4446]]) {
@@ -106,23 +88,29 @@ describe('many local partners, above all in the cities (feedback 21 dec)', () =>
   });
 });
 
-describe('a website for every local business', () => {
+// Changed 22 Dec (round 3, A4): no invented business names any more, so no "website" either but a page about the help.
+describe('a page about every kind of help', () => {
   const site = async (id) => {
     const w = new JSDOM(read('klusser.html'), { url: `http://localhost/klusser.html?id=${id}` }).window;
     await (await load('klusser.js')).initKlusserPage({ document: w.document, data, partners, search: w.location.search });
     return flat(w.document.querySelector('main').textContent);
   };
-  it('each handyman in the list links to its own page', async () => {
+  it('each kind of help links to the closest one', async () => {
     const { w } = await open();
-    const links = [...w.document.querySelectorAll('.winkel-pros .pro-list > li a.pro-site')];
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(data.professionals.map((p) => `klusser.html?id=${p.id}`));
+    const links = [...w.document.querySelectorAll('.pro-list > li a.pro-site')];
+    expect(links).toHaveLength(6);
+    links.forEach((a, i) => {
+      const partner = partners.find((p) => a.getAttribute('href') === `klusser.html?id=${p.id}`);
+      expect(partner.trade).toBe(data.professionals[i].trade);
+      expect(flat(a.textContent)).toBe('Meer over deze hulp');
+    });
   });
-  it('the page shows the business and says it is a fictitious example', async () => {
-    const text = await site('v1');
-    expect(text).toContain(data.professionals[0].name);
+  it('the page names the trade and the place, and says it is an example', async () => {
+    const painter = partners.find((p) => p.trade === 'Schilder');
+    const text = await site(painter.id);
+    expect(text).toContain(`Schilder in ${painter.city}`);
     expect(text).toContain(data.professionals[0].skills[0]);
-    expect(text).toMatch(/verzonnen/i);
-    expect(await site(partners[20].id)).toContain(partners[20].name);
+    expect(text).toMatch(/voorbeeld/i);
     expect(await site('nope')).toContain('niet gevonden');
   });
 });

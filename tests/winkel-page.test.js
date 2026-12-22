@@ -24,7 +24,13 @@ async function open({ profile, storage } = {}) {
   return w;
 }
 
-const chooseStore = (w, id) => $(w, `main ul.store-list button[data-store="${id}"]`).click();
+// Changed 22 Dec (round 3, B3): the list starts short, so look the store up first.
+const chooseStore = (w, id) => {
+  const input = $(w, '#store-search');
+  input.value = stores.find((s) => s.id === id).name;
+  input.dispatchEvent(new w.Event('input', { bubbles: true }));
+  $(w, `main ul.store-list button[data-store="${id}"]`).click();
+};
 const chosenStore = (w) => $(w, 'main ul.store-list button[aria-pressed="true"]')?.dataset.store;
 const storeCard = (w) => flat($(w, 'main .store-card')?.textContent);
 const advisorCards = (w) => $$(w, 'main .advisor-card');
@@ -98,9 +104,9 @@ describe('the page winkel.html', () => {
 });
 
 describe('the store choice', () => {
-  it('lists every real store as a choice button', async () => {
+  it('lists your store and the closest ones as choice buttons', async () => {
     const w = await open();
-    expect($$(w, 'main ul.store-list button')).toHaveLength(stores.length);
+    expect($$(w, 'main ul.store-list button')).toHaveLength(4);
   });
 
   it.each(data.stores)('TC-04.1.a: choosing $name shows its address and opening hours', async (store) => {
@@ -296,28 +302,6 @@ describe('making an appointment', () => {
     confirm(w, 'Ja, deel mijn plan');
     expect(storage.setItem).not.toHaveBeenCalled();
     expect(storage.removeItem).not.toHaveBeenCalled();
-  });
-});
-
-describe('the professionals nearby', () => {
-  it('TC-04.1.g: shows the local handymen from the mockdata, each with specialty and distance in km', async () => {
-    expect(data.professionals).toHaveLength(6); // six since 21 dec (Ilian: develop the local handymen further)
-    const w = await open();
-    const items = $$(w, 'main .pro-list > li');
-    expect(items).toHaveLength(6);
-    data.professionals.forEach((pro, i) => {
-      const text = flat(items[i].textContent);
-      expect(text).toContain(pro.name);
-      expect(text).toContain(pro.specialty);
-      expect(text).toContain(`${String(pro.distanceKm).replace('.', ',')} km`);
-    });
-  });
-
-  it('TC-04.1.g: says visibly that the professionals are examples', async () => {
-    const w = await open();
-    const list = $(w, 'main .pro-list');
-    const section = list?.closest('section') ?? list?.parentElement;
-    expect(flat(section?.textContent)).toMatch(/voorbeeld/i);
   });
 });
 

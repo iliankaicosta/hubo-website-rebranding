@@ -1,4 +1,4 @@
-// Example "website" of a local business (feedback 21 dec). Every business here is fictitious.
+// What a kind of local help does (round 3, A4): a trade in a place, without an invented business name.
 export async function initKlusserPage({ document, data, partners = [], search = '' }) {
   const main = document.getElementById('inhoud');
   const el = (tag, props = {}, ...children) => {
@@ -12,19 +12,21 @@ export async function initKlusserPage({ document, data, partners = [], search = 
   const list = (title, items = []) => (items.length ? [el('h2', {}, title), el('ul', {}, ...items.map((item) => el('li', {}, item)))] : []);
 
   const id = new URLSearchParams(search).get('id');
-  const business = [...data.professionals, ...partners].find((b) => b.id === id);
-  if (!business) {
-    main.replaceChildren(el('h1', {}, 'Deze zaak is niet gevonden'), el('p', {}, back));
+  const partner = partners.find((p) => p.id === id);
+  if (!partner) {
+    main.replaceChildren(el('h1', {}, 'Deze hulp is niet gevonden'), el('p', {}, back));
     return;
   }
-  document.title = business.name;
+  const kind = data.professionals.find((p) => p.trade === partner.trade);
+  const title = `${partner.trade} in ${partner.city}`;
+  document.title = `${title} | HUBO`;
   main.replaceChildren(
-    el('h1', {}, business.name),
-    el('p', {}, `${business.specialty ?? business.trade} in ${business.city}`),
-    el('p', { className: 'klusser-note' }, 'Deze zaak is verzonnen. Je kunt hier niets bestellen of boeken.'),
-    ...list('Waarmee we helpen', business.skills),
-    ...list('Bij ons kun je terecht voor', business.offers),
-    ...list('Materieel', business.tools),
+    el('h1', {}, title),
+    ...(kind ? [el('p', {}, kind.specialty)] : []),
+    el('p', { className: 'klusser-note' }, 'Dit is een voorbeeld: je kunt hier niets bestellen of boeken.'),
+    ...list('Waarmee je hulp krijgt', kind?.skills),
+    ...list('Je kunt er terecht voor', partner.offers),
+    ...list('Materieel', partner.tools),
     el('p', {}, back)
   );
 }

@@ -6,9 +6,9 @@ import { JSDOM } from 'jsdom';
 
 const read = (f) => readFileSync(resolve(process.cwd(), 'src', f), 'utf8');
 const css = read('css/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
-const CARDS = ['.plan-section', '.project-card', '.inspire-card', '.product-card', '.store-card', '.advisor-card', '.specialist-card', '.specialist-stores-panel', '.klusser-note', '.home-project'];
+const CARDS = ['.plan-section', '.project-card', '.inspire-card', '.product-card', '.store-card', '.advisor-card', '.klusser-note', '.home-project'];
 // Parts inside a card: no box of their own, only space or a thin line between them.
-const PARTS = ['.plan-card', '.tool-item', '.specialist-store-option', '.plan-tool-tile'];
+const PARTS = ['.plan-card', '.tool-item', '.plan-tool-tile'];
 
 const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
 const shared = rules.find(({ selector }) => selector.startsWith(':is(.plan-section, .project-card'));

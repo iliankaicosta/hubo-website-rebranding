@@ -26,7 +26,7 @@ describe('press feedback', () => {
     expect(rule, 'an :active rule').toBeTruthy();
     expect(rule[2]).toMatch(/scale:\s*0?\.97/);
     expect(rule[2]).not.toMatch(/transform/); // a separate property, so it never replaces a control's own transform
-    for (const sel of ['button', '.btn-start', '.choice', '.product-card', '.plan-tool-tile', '.specialist-card']) {
+    for (const sel of ['button', '.btn-start', '.choice', '.product-card', '.plan-tool-tile']) {
       expect(rule[1], sel).toContain(sel);
     }
   });

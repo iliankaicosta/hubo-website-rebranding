@@ -1,11 +1,11 @@
-// Page "Winkels en advies" (US-04.1, US-04.3, US-04.4): store map, advisors, specialists, a concept appointment and professionals nearby.
+// Page "Winkels en advies" (US-04.1, US-04.3, US-04.4): store map, advisors, advice per trade, a concept appointment and help nearby.
 import { findProfile, getStoredProfileId } from './profile.js';
 import { closeOnOutsideClick } from './dismiss-outside.js';
-import { createStoreLocator, routeButton } from './store-locator-view.js';
-import { openStatus, weekHours } from './store-locator.js';
+import { createStoreLocator } from './store-locator-view.js';
+import { distanceKm, kmText, nearest } from './store-locator.js';
 import { getMyStore, setMyStore, resolveMyStore } from './my-store.js';
 import { initFooterStore } from './footer-store.js';
-import { TRADES, filterSpecialists, orderSpecialists, initials } from './specialists.js';
+import { adviceNear } from './specialists.js';
 
 const HOURS = ['10:00', '11:30', '14:00', '16:30'];
 const NO_SHARE = 'Nee, alleen de afspraak';
@@ -147,157 +147,80 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
     return card;
   }
 
-  function siteLink(pro) {
-    const a = el('a', { className: 'pro-site' }, 'Bekijk website');
-    a.setAttribute('href', `klusser.html?id=${pro.id}`);
-    a.setAttribute('aria-label', `Bekijk de website van ${pro.name}`);
-    return a;
+  // Everything below the map is measured from your own store.
+  const view = { tab: 0, recommendedTrade: undefined, update: null };
+  const home = () => resolveMyStore(storage, data, stores);
+
+  // Kinds of help, with the closest place on the map; no invented business names (round 3, A4).
+  function helpList() {
+    return el('ul', { className: 'pro-list' }, ...data.professionals.map((pro) => {
+      const from = home();
+      const closest = nearest(partners.filter((p) => p.trade === pro.trade), from);
+      const link = closest && el('a', { className: 'pro-site', href: `klusser.html?id=${closest.id}` }, 'Meer over deze hulp');
+      link?.setAttribute('aria-label', `Meer over deze hulp: ${pro.trade} in ${closest.city}`);
+      return el('li', {},
+        el('h3', {}, `${pro.trade} in de buurt`),
+        el('p', { className: 'pro-specialty' }, pro.specialty),
+        el('ul', { className: 'pro-skills' }, ...pro.skills.map((skill) => el('li', {}, skill))),
+        ...(closest ? [el('p', { className: 'pro-distance' }, `Dichtstbij: ${closest.city}, ${kmText(distanceKm(from, closest))}`), link] : []));
+    }));
   }
 
-  function professionals() {
-    return el(
-      'section',
-      { className: 'winkel-section winkel-pros' },
-      el('h2', {}, 'Lokale klussers in de buurt'),
-      el('p', {}, 'Lukt het zelf niet, of wil je hulp bij een deel van de klus?'),
-      el('ul', { className: 'pro-list' }, ...data.professionals.map((pro) => el(
-        'li', {},
-        el('strong', {}, pro.name),
-        el('span', {}, pro.specialty),
-        el('span', { className: 'pro-distance' }, `${pro.city}, ${String(pro.distanceKm).replace('.', ',')} km`),
-        siteLink(pro),
-        el('ul', { className: 'pro-skills' }, ...(pro.skills ?? []).map((skill) => el('li', {}, skill)))
-      )))
-    );
+  function adviceList() {
+    const from = home();
+    return el('ul', { className: 'trade-list' }, ...adviceNear(specialists, stores, from, view.recommendedTrade).map((t) => {
+      const where = !t.store ? []
+        : t.store === from ? [el('span', { className: 'trade-where is-mine' }, `In HUBO ${t.store.name}`)]
+          : [button('trade-where', `HUBO ${t.store.name}, ${kmText(t.km)}`, () => locator?.select(t.store.id, { scroll: true }))];
+      return el('li', {}, el('h4', {}, t.label), el('p', { className: 'trade-help' }, t.help), ...where);
+    }));
   }
 
-  const storeName = (id) => (stores.find((s) => s.id === id) ?? data.stores.find((s) => s.id === id))?.name ?? id;
-
-  // The specialists follow the store chosen on the map; the filters survive choosing another profile.
-  const view = { trade: '', onlyMine: false, storeId: data.stores[0].id, recommendedTrade: undefined, update: null };
-
-  function specialistCard(specialist) {
-    const picture = specialist.photo
-      ? el('img', { src: specialist.photo, alt: '', className: 'specialist-photo' })
-      : el('span', { className: 'specialist-initials', textContent: initials(specialist.name) });
-    picture.setAttribute('aria-hidden', 'true');
-    // The name is the button; its ::after stretches over the whole card, so the card is clickable too.
-    const open = el('button', { type: 'button', className: 'specialist-open' }, specialist.name);
-    open.setAttribute('aria-expanded', 'false');
-    open.addEventListener('click', () => view.openPanel?.(specialist));
-    const card = el(
-      'article',
-      { className: 'specialist-card' },
-      picture,
-      el('h3', {}, open),
-      el('p', { className: 'specialist-trade' }, TRADES[specialist.trade]),
-      el('p', { className: 'specialist-stores' }, `Te vinden in: ${specialist.storeIds.map(storeName).join(', ')}`),
-      el('span', { className: 'specialist-more' }, 'Bekijk winkels')
-    );
-    card.dataset.specialist = specialist.id;
-    return card;
-  }
-
-  // One store of a specialist: where to find them, today's hours and the two actions.
-  function storeOption(id, onPick) {
-    const store = stores.find((s) => s.id === id);
-    if (!store) return el('div', { className: 'specialist-store-option' }, el('strong', {}, storeName(id)));
-    const today = new Date();
-    const row = weekHours(store).find((r) => r.index === today.getDay());
-    const status = openStatus(store, today);
-    const pick = button('store-pick btn-secondary', 'Kies deze winkel', () => onPick(store));
-    return el('div', { className: 'specialist-store-option' },
-      el('strong', { className: 'specialist-store-name' }, `HUBO ${store.name}`),
-      el('span', {}, `${store.street}, ${store.postalCode} ${store.city}`),
-      el('span', { className: `store-status ${status.open ? 'is-open' : 'is-closed'}` }, status.label),
-      el('span', { className: 'specialist-store-hours' }, `Vandaag: ${row.text}`),
-      el('span', { className: 'specialist-store-actions' }, pick, routeButton(document, store)));
-  }
-
-  function specialistsBlock() {
-    const tradeSelect = el('select', { id: 'specialist-trade' },
-      el('option', { value: '' }, 'Alle vakgebieden'),
-      ...Object.entries(TRADES).map(([value, label]) => el('option', { value, selected: value === view.trade }, label)));
-    const onlyMine = el('input', { type: 'checkbox', id: 'specialist-mine', checked: view.onlyMine });
-    const storeHint = el('span', { className: 'specialist-store' });
-    const change = el('button', { type: 'button', className: 'specialist-change btn-secondary' }, 'Andere winkel kiezen');
-    change.addEventListener('click', () => locator?.chooseAnother());
-    const grid = el('div', { className: 'specialist-grid' });
-    const status = el('p', { className: 'specialist-status', role: 'status' });
-    const filters = el('div', { className: 'specialist-filters' },
-      el('div', { className: 'specialist-field' }, el('label', { htmlFor: 'specialist-trade' }, 'Vakgebied'), el('div', { className: 'select-wrap' }, tradeSelect)),
-      el('div', { className: 'specialist-field specialist-check' }, el('label', { className: 'choice', htmlFor: 'specialist-mine' }, onlyMine, el('span', {}, 'Alleen in mijn winkel'))),
-      el('div', { className: 'specialist-field specialist-chosen' }, storeHint, change));
-
-    // The panel with the stores of one specialist sits between the filters and the cards.
-    let panel = null;
-    let openFor = null;
-    const cardButton = (id) => grid.querySelector(`[data-specialist="${id}"] .specialist-open`);
-    function closePanel({ refocus = true } = {}) {
-      if (!panel) return;
-      panel.remove();
-      panel = null;
-      for (const b of grid.querySelectorAll('.specialist-open')) b.setAttribute('aria-expanded', 'false');
-      if (refocus) cardButton(openFor)?.focus();
-      openFor = null;
+  // Two tabs: one tab stop, arrow keys move between them.
+  function tabbed(...parts) {
+    const tabs = parts.map(({ label }, i) => {
+      const tab = button('', label, () => show(i));
+      tab.id = `winkel-tab-${i}`;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', `winkel-panel-${i}`);
+      return tab;
+    });
+    const panels = parts.map(({ content }, i) => {
+      const panel = el('div', { id: `winkel-panel-${i}`, className: 'winkel-panel' }, ...content);
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', `winkel-tab-${i}`);
+      return panel;
+    });
+    function show(index) {
+      view.tab = index;
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        panels[i].hidden = i !== index;
+      });
     }
-    view.openPanel = (specialist) => {
-      closePanel({ refocus: false });
-      openFor = specialist.id;
-      const heading = el('h4', { id: 'specialist-panel-title', tabIndex: -1 }, `${specialist.name} is te vinden in`);
-      const close = el('button', { type: 'button', className: 'specialist-panel-close', title: 'Sluit' }, '×');
-      close.setAttribute('aria-label', 'Sluit de winkels van deze specialist');
-      close.addEventListener('click', () => closePanel());
-      panel = el('section', { className: 'specialist-stores-panel' },
-        el('div', { className: 'specialist-panel-head' }, heading, close),
-        ...specialist.storeIds.map((id) => storeOption(id, (store) => {
-          locator?.select(store.id, { scroll: true, choose: true });
-          closePanel({ refocus: false });
-        })));
-      panel.setAttribute('aria-labelledby', 'specialist-panel-title');
-      filters.after(panel);
-      cardButton(specialist.id)?.setAttribute('aria-expanded', 'true');
-      heading.focus();
-    };
-
-    function update() {
-      view.trade = tradeSelect.value;
-      view.onlyMine = onlyMine.checked;
-      storeHint.textContent = `Gekozen winkel: ${storeName(view.storeId)}`;
-      const shown = orderSpecialists(
-        filterSpecialists(specialists, { trade: view.trade, storeId: view.onlyMine ? view.storeId : undefined }),
-        { recommendedTrade: view.recommendedTrade, storeId: view.storeId }
-      );
-      grid.replaceChildren(...shown.map(specialistCard));
-      if (panel) cardButton(openFor)?.setAttribute('aria-expanded', 'true');
-      status.textContent = shown.length ? `${shown.length} ${shown.length === 1 ? 'specialist' : 'specialisten'}` : 'Geen specialisten gevonden. Probeer een ander vakgebied of een andere winkel.';
-    }
-    view.closePanel = () => { if (panel) closePanel(); };
-    tradeSelect.addEventListener('change', update);
-    onlyMine.addEventListener('change', update);
-    view.update = update;
-    update();
-
-    return el(
-      'div',
-      { className: 'specialists' },
-      el('h3', {}, 'Specialisten per vakgebied'),
-      status,
-      filters,
-      grid
-    );
+    const bar = el('div', { className: 'winkel-tabs' }, ...tabs);
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-labelledby', 'winkel-help-title');
+    bar.addEventListener('keydown', (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      show((view.tab + step + tabs.length) % tabs.length);
+      tabs[view.tab].focus();
+    });
+    show(view.tab);
+    return [bar, ...panels];
   }
 
   // The map is built once; choosing a profile only moves the chosen store.
   const locator = stores.length
     ? createStoreLocator({
-      document, stores, partners, L, mineId: getMyStore(storage),
+      document, stores, partners, L, mineId: getMyStore(storage), homeId: home()?.id,
       onSelect: (store, { chosen } = {}) => {
-        view.storeId = store.id;
-        if (chosen) {
-          setMyStore(storage, store.id, document);
-          initFooterStore(document, storage, data, stores);
-        }
+        if (!chosen) return;
+        setMyStore(storage, store.id, document);
+        initFooterStore(document, storage, data, stores);
         view.update?.();
       },
     })
@@ -313,20 +236,26 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
     const advisors = [...data.advisors].sort((a, b) => (b.id === id) - (a.id === id));
     const recommended = advisors.find((a) => a.id === id);
     view.recommendedTrade = recommended?.trade;
-    view.update = null;
+    const trades = el('div', { className: 'trades' });
+    const help = el('div', { className: 'help' });
+    view.update = () => {
+      trades.replaceChildren(...(specialists.length ? [el('h3', {}, 'Advies per vakgebied'), adviceList()] : []));
+      help.replaceChildren(helpList());
+    };
+    view.update();
     root.replaceChildren(
       ...(locator ? [locator.section] : []),
-      el('section', { className: 'winkel-section winkel-advisors' },
-        el('h2', {}, 'Jouw adviseurs'),
-        el('div', { className: 'advisor-grid' }, ...advisors.map((a) => advisorCard(a, a.id === id))),
-        ...(specialists.length ? [specialistsBlock()] : [])),
-      professionals()
+      el('section', { className: 'winkel-section winkel-help' },
+        el('h2', { id: 'winkel-help-title' }, 'Hulp bij je klus'),
+        ...tabbed(
+          { label: 'Advies in de winkel', content: [el('div', { className: 'advisor-grid' }, ...advisors.map((a) => advisorCard(a, a.id === id))), trades] },
+          { label: 'Hulp aan huis', content: [el('p', {}, 'Lukt het zelf niet, of wil je hulp bij een deel van de klus?'), help] }
+        ))
     );
     if (locator) {
-      const first = linked ?? resolveMyStore(storage, data, stores)?.id ?? data.stores[0].id;
-      locator.setMine(getMyStore(storage));
-      view.storeId = first;
-      view.update?.();
+      const homeId = home()?.id ?? data.stores[0].id;
+      const first = linked ?? homeId;
+      locator.setMine(getMyStore(storage), homeId);
       // A map that cannot start must not take the rest of the page with it.
       try {
         locator.start();
@@ -344,11 +273,6 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
   // The header buttons store the profile in their own handler first.
   document.addEventListener('click', (event) => {
     if (event.target.closest?.('header button[data-profile]')) render();
-  }, { signal: listener.signal });
-  // Escape closes the specialist panel, but not while the appointment window is open (that has its own Escape).
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || document.body.classList.contains('has-appointment')) return;
-    view.closePanel?.();
   }, { signal: listener.signal });
 }
 

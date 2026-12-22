@@ -120,38 +120,4 @@ describe('TC-04.5.b: "Kies deze winkel" chooses the store', () => {
     expect(call.arg?.behavior).toBe('smooth');
     expect(w.document.activeElement).toBe(before);
   });
-
-  it('shows the chosen store in the specialist bar as "Gekozen winkel: <naam>"', async () => {
-    const { w, fake } = await open();
-    const mk = markerOf(fake, 'aalst');
-    mk.fire('click');
-    mk.popupElement().querySelector('button.store-pick').click();
-    expect(flat($(w, '.specialist-store').textContent)).toBe(`Gekozen winkel: ${stores.find((s) => s.id === 'aalst').name}`);
-  });
-});
-
-describe('TC-04.5.c: the specialist bar offers another store', () => {
-  it('shows "Gekozen winkel" and the button "Andere winkel kiezen"', async () => {
-    const { w } = await open();
-    expect(flat($(w, '.specialists .specialist-store').textContent)).toMatch(/^Gekozen winkel: \S/);
-    expect(flat($(w, '.specialists button.specialist-change')?.textContent)).toBe('Andere winkel kiezen');
-  });
-
-  it('scrolls to the map and puts the focus on the search field', async () => {
-    const { w, scrolled } = await open();
-    scrolled.length = 0;
-    $(w, 'button.specialist-change').click();
-    expect(w.document.activeElement).toBe($(w, '#store-search'));
-    const toMap = scrolled.find((s) => s.el === $(w, '#kluspartners') || s.el === $(w, '#store-map-leaflet') || s.el.contains($(w, '#store-map-leaflet')));
-    expect(toMap, 'scrollIntoView on the map or its section').toBeTruthy();
-  });
-
-  it('keeps vakgebied, "Alleen in mijn winkel" and the chosen store together in .specialist-filters', async () => {
-    const { w } = await open();
-    const bar = $(w, '.specialist-filters');
-    expect(bar, '.specialist-filters').not.toBeNull();
-    expect(bar.querySelector('select#specialist-trade')).not.toBeNull();
-    expect(bar.querySelector('input#specialist-mine')).not.toBeNull();
-    expect(bar.querySelector('.specialist-store')).not.toBeNull();
-  });
 });
