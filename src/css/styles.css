@@ -55,6 +55,9 @@
   --card-bg: var(--color-white);
   --card-radius: 14px;
 
+  /* The page behind every pop-up: one neutral grey. */
+  --scrim: color-mix(in srgb, var(--color-black) 45%, transparent);
+
   /* Layers that float over the page: solid here, see-through below where the browser and the visitor allow it. */
   --layer-bg: var(--color-white);
   --layer-blur: none;
@@ -514,7 +517,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .advisor-fab[data-new]::after { content: ""; position: absolute; top: -4px; right: -4px; box-sizing: border-box; width: 14px; height: 14px; background: var(--color-red); border: 2px solid var(--color-white); border-radius: 50%; }
 .advisor-fab:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 3px; }
 /* Dimmed layer behind a pop-up; a tap on it closes the pop-up (US-01.9). Under the header and the advisor button (10). */
-.popup-scrim { position: fixed; inset: 0; z-index: 9; background: color-mix(in srgb, var(--color-blue) 35%, transparent); }
+.popup-scrim { position: fixed; inset: 0; z-index: 9; background: var(--scrim); }
 .advisor-popup, .advisor-popup-leaving { transform-origin: bottom right; opacity: 0; transform: scale(.94); filter: blur(6px); transition: opacity .2s ease-out, transform .2s ease-out, filter .2s ease-out, display .2s allow-discrete; position: fixed; z-index: 11; right: 16px; bottom: 120px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; width: min(22rem, calc(100vw - 32px)); max-height: calc(100dvh - 144px); padding: 16px; overflow-y: auto; overscroll-behavior: contain; color: var(--color-blue); background: var(--layer-bg); backdrop-filter: var(--layer-blur); border-radius: 14px; box-shadow: var(--layer-edge), 0 12px 32px color-mix(in srgb, var(--color-blue) 30%, transparent); }
 .advisor-popup { opacity: 1; transform: none; filter: none; }
 .advisor-popup-leaving { pointer-events: none; }
@@ -554,7 +557,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .paint-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
 .paint-more { box-sizing: border-box; min-height: 44px; padding: 0 12px; font: inherit; font-size: 0.875rem; font-weight: 700; color: var(--color-blue); background: transparent; border: 0; border-radius: 6px; text-decoration: underline; cursor: pointer; }
 @media (hover: hover) { .paint-more:hover { background: var(--color-blue-10); } }
-.paint-backdrop { position: fixed; z-index: 40; inset: 0; background: color-mix(in srgb, var(--color-blue) 55%, transparent); }
+.paint-backdrop { position: fixed; z-index: 40; inset: 0; background: var(--scrim); }
 .paint-dialog { position: fixed; z-index: 41; top: 50%; left: 50%; display: flex; flex-direction: column; box-sizing: border-box; width: min(28rem, calc(100vw - 32px)); max-height: 80dvh; transform: translate(-50%, -50%); background: var(--layer-bg); backdrop-filter: var(--layer-blur); color: var(--color-blue); border-radius: 16px; box-shadow: var(--layer-edge), 0 12px 32px color-mix(in srgb, var(--color-blue) 30%, transparent); }
 .paint-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 8px; }
 .paint-title { margin: 0; font-size: 1.25rem; }
@@ -906,7 +909,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .select-wrap::after { content: ''; position: absolute; top: 50%; right: 16px; width: 14px; height: 14px; margin-top: -7px; background: var(--color-blue); pointer-events: none; -webkit-mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNCAxNCI+PHBhdGggZD0iTTIgNC41bDUgNSA1LTUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+") center / contain no-repeat; mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNCAxNCI+PHBhdGggZD0iTTIgNC41bDUgNSA1LTUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+") center / contain no-repeat; }
 .select-wrap select { box-sizing: border-box; appearance: none; -webkit-appearance: none; width: 100%; height: 44px; min-height: 44px; padding: 6px 2.75rem 6px 12px; font: inherit; cursor: pointer; color: var(--color-text); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 8px; }
 body.has-appointment { overflow: hidden; }
-.appointment-overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 8px; background: color-mix(in srgb, var(--color-blue) 55%, transparent); }
+.appointment-overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 8px; background: var(--scrim); }
 .appointment { box-sizing: border-box; width: 100%; max-width: 32rem; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 20px 16px; background: var(--color-white); color: var(--color-text); border-radius: 12px; }
 .appointment h2 { margin: 0 0 12px; color: var(--color-blue); }
 .appointment h2:focus { outline: none; }
@@ -1847,7 +1850,7 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
 .planner-note { display: block; margin-top: 8px; font-size: 0.875rem; }
 /* The check before ordering: which essential tools are missing (feedback 21 dec, round 4). */
 .site-dialog { box-sizing: border-box; width: min(40rem, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 24px; overflow-y: auto; color: var(--color-text); background: var(--color-white); border: 0; border-radius: var(--card-radius); box-shadow: 0 16px 48px color-mix(in srgb, var(--color-black) 28%, transparent); }
-.site-dialog::backdrop { background: color-mix(in srgb, var(--color-black) 45%, transparent); }
+.site-dialog::backdrop { background: var(--scrim); }
 .site-dialog h2:focus { outline: none; }
 .site-dialog h2 { margin: 0 44px 8px 0; color: var(--color-blue); font-size: 1.5rem; line-height: 1.15; }
 .site-dialog [hidden] { display: none; }
@@ -1905,7 +1908,7 @@ main[data-page="bedankt"] { box-sizing: border-box; max-width: 60rem; margin: 0 
 .search-panel.is-open { display: block; opacity: 1; transform: none; filter: none; pointer-events: auto; }
 .search-panel .search.search { padding: 0; background: none; }
 .search-panel .search input { background: var(--color-blue-10); }
-.search-panel .search-results { position: static; flex-basis: 100%; max-height: min(32rem, calc(100dvh - 180px)); margin-top: 8px; padding: 0; background: none; border-radius: 0; box-shadow: none; }
+.search-panel .search-results { position: static; flex-basis: 100%; max-height: min(32rem, calc(100dvh - 196px)); margin-top: 8px; padding: 0; background: none; border-radius: 0; box-shadow: none; }
 .site-header.site-header .search-panel .product-photo { width: 56px; height: 44px; }
 @media (max-width: 63.99em) {
   .js .search-menu { grid-area: search; }
@@ -1917,3 +1920,14 @@ main[data-page="bedankt"] { box-sizing: border-box; max-width: 60rem; margin: 0 
 @media (max-width: 899px) { .js .planner-app:has(.planner) :is(.search-panel, .store-panel) { left: 8px; width: min(30rem, calc(100vw - 16px)); } }
 /* On phones this header lies low; with a panel open it comes above the dimmed layer, or you could not tap in the panel. */
 .planner-app:has(.planner) .site-header.site-header:has([aria-expanded="true"]) { z-index: 10; }
+.search-panel .search input:focus-visible { outline: 2px solid var(--color-blue); outline-offset: -2px; }
+
+/* The panels under the header float free of it: as much space above as beside them. */
+.site-header { --panel-gap: 8px; }
+@media (min-width: 64em) { .site-header { --panel-gap: 16px; } }
+.js .site-header :is(.search-panel, .store-panel), .js .profile-menu.is-ready .profile-panel { top: calc(100% + 1px + var(--panel-gap)); right: var(--panel-gap); } /* 1px: the line under the header */
+
+/* The check before ordering: you see at once which button you pressed. In the cart is solid blue, "Heb ik al" is light. */
+.check-options .tool-action { position: relative; }
+.check-options .check-own[aria-pressed="true"] { color: var(--color-blue); background: var(--color-blue-10); }
+.check-options .tool-action[aria-pressed="true"]::after { content: "\2713" / ""; position: absolute; top: -10px; right: -8px; display: grid; place-items: center; box-sizing: border-box; width: 24px; height: 24px; font-size: 0.875rem; line-height: 1; color: var(--color-white); background: var(--color-blue); border: 2px solid var(--color-white); border-radius: 50%; }
