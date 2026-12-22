@@ -410,6 +410,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
   function visual(plan) {
     const panel = createRoomPanel(document, { final: true, color: plan.color });
     panel.update(formatMeters(plan.width), formatMeters(plan.height), plan.project);
+    panel.setFinish(plan.answer4);
     const angles = el('div', { className: 'plan-angles', role: 'group' });
     angles.setAttribute('aria-label', 'Hoek');
     const show = (angle) => {

@@ -22,10 +22,21 @@ export function hiddenWalls(yaw) {
     .map(([name]) => name);
 }
 
-// What the job changes in the room: the back wall, the floor and an optional shelf.
-export function surfacesFor({ projectId, paintHex = null, pattern = 'recht' }) {
+// What the job changes in the room: all four walls, the floor and an optional shelf.
+// finish: the answer of step 4; paint can be satin, tiles have a colour for the joints.
+// People may also type their own answer ("zwarte voegen"), so the word itself counts.
+const FINISHES = ['zijdeglans', 'mat', 'wit', 'grijs', 'zwart'];
+export const finishOf = (answer) => FINISHES.find((name) => new RegExp(`\\b${name}`, 'i').test(answer ?? '')) ?? '';
+const GROUTS = ['wit', 'grijs', 'zwart'];
+export function surfacesFor({ projectId, paintHex = null, pattern = 'recht', finish = '' }) {
+  const chosen = finishOf(finish);
+  const walls = () => {
+    if (projectId === 'muur-schilderen' && paintHex) return { kind: 'paint', color: paintHex, satin: chosen === 'zijdeglans' };
+    if (projectId === 'badkamer-betegelen') return { kind: 'tiles', grout: GROUTS.includes(chosen) ? chosen : 'grijs' };
+    return { kind: 'wall' };
+  };
   return {
-    back: projectId === 'muur-schilderen' && paintHex ? { kind: 'paint', color: paintHex } : projectId === 'badkamer-betegelen' ? { kind: 'tiles' } : { kind: 'wall' },
+    walls: walls(),
     floor: projectId === 'laminaat-leggen' ? { kind: 'planks', pattern: pattern === 'visgraat' ? 'visgraat' : 'recht' } : { kind: 'floor' },
     shelf: projectId === 'rek-ophangen',
   };

@@ -32,10 +32,10 @@ describe('walls between the viewer and the room are hidden', () => {
 });
 
 describe('what each job shows in the room', () => {
-  it('painting colours the back wall with the chosen paint', async () => {
+  it('painting colours every wall with the chosen paint (Ilian, 22 dec)', async () => {
     const { surfacesFor } = await scene();
     const s = surfacesFor({ projectId: 'muur-schilderen', paintHex: '#8fa88b', pattern: 'recht' });
-    expect(s.back).toEqual({ kind: 'paint', color: '#8fa88b' });
+    expect(s.walls).toEqual({ kind: 'paint', color: '#8fa88b', satin: false });
     expect(s.floor.kind).toBe('floor');
   });
   it('laminate shows planks in the chosen pattern', async () => {
@@ -43,9 +43,20 @@ describe('what each job shows in the room', () => {
     expect(surfacesFor({ projectId: 'laminaat-leggen', pattern: 'visgraat' }).floor).toEqual({ kind: 'planks', pattern: 'visgraat' });
     expect(surfacesFor({ projectId: 'laminaat-leggen', pattern: 'recht' }).floor).toEqual({ kind: 'planks', pattern: 'recht' });
   });
-  it('tiling shows tiles on the back wall', async () => {
+  it('a satin finish is another paint than matt', async () => {
     const { surfacesFor } = await scene();
-    expect(surfacesFor({ projectId: 'badkamer-betegelen' }).back.kind).toBe('tiles');
+    const walls = (finish) => surfacesFor({ projectId: 'muur-schilderen', paintHex: '#8fa88b', finish }).walls;
+    expect(walls('Mat').satin).toBe(false);
+    expect(walls('Zijdeglans').satin).toBe(true);
+  });
+  it('the joints get the chosen colour', async () => {
+    const { surfacesFor } = await scene();
+    const grout = (finish) => surfacesFor({ projectId: 'badkamer-betegelen', finish }).walls.grout;
+    expect(['Wit', 'Grijs', 'Zwart', 'zwarte voegen', '', null, 'constructor'].map(grout)).toEqual(['wit', 'grijs', 'zwart', 'zwart', 'grijs', 'grijs', 'grijs']);
+  });
+  it('tiling shows tiles on every wall', async () => {
+    const { surfacesFor } = await scene();
+    expect(surfacesFor({ projectId: 'badkamer-betegelen' }).walls.kind).toBe('tiles');
   });
   it('a shelf job puts a shelf on the back wall', async () => {
     const { surfacesFor } = await scene();

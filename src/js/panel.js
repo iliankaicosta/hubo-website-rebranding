@@ -1,5 +1,6 @@
 // Live drawing of the wall or floor next to the size fields (US-03.3, US-03.11).
 import { parseMeters, formatMeters, secondSizeName } from './planner-logic.js';
+import { finishOf } from './room-scene.js';
 import { PAINT_COLORS, PAINT_PALETTE, DEFAULT_PAINT_COLOR, paintHex } from './paint-colors.js';
 import { createRoom3d } from './room3d.js';
 import { createScan } from './room-scan.js';
@@ -173,7 +174,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   element.toggleAttribute('data-final', final);
   // A quick choice takes its colour from the tokens in styles.css; any other colour is set inline.
   // An optional extra view (the WebGL room) gets the full state after every change.
-  const view = { target: null, state: { yaw: 0, size: null, projectId: '', paintHex: null, pattern: 'recht', top: false, topSeq: 0 } };
+  const view = { target: null, state: { yaw: 0, size: null, projectId: '', paintHex: null, pattern: 'recht', finish: '', top: false, topSeq: 0 } };
   const render = (change) => {
     Object.assign(view.state, change);
     view.target?.render({ ...view.state });
@@ -245,6 +246,13 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     if (pattern === 'visgraat') layer.append(createHerringbone(document));
   };
   setPattern('recht');
+  // The answer of step 4 (matt or satin paint, the colour of the joints), visible on the walls.
+  const setFinish = (finish = '') => {
+    render({ finish });
+    const name = finishOf(finish);
+    if (name) element.setAttribute('data-finish', name);
+    else element.removeAttribute('data-finish');
+  };
   const selectColor = (id) => {
     applyColor(id);
     controls?.colors.sync(id);
@@ -314,7 +322,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   // Look at the room from above (the realistic room tilts all the way; the CSS room uses [data-top]).
   const setTop = (top) => render({ top: Boolean(top), topSeq: view.state.topSeq + 1 });
 
-  return { element, update, setPattern, setTop, turnTo: room.turnTo, cancelScan: () => scan?.cancel(), attachView, stage, tools };
+  return { element, update, setPattern, setFinish, setTop, turnTo: room.turnTo, cancelScan: () => scan?.cancel(), attachView, stage, tools };
 }
 
 // Real herringbone: planks of 1 x PLANK_LENGTH cells, alternately horizontal and vertical in a staircase,

@@ -8,8 +8,9 @@ import { foldRoom, spanOnStage } from '../src/js/room-fold.js';
 
 const css = readFileSync(resolve(process.cwd(), 'src/css/styles.css'), 'utf8');
 
-function setup({ svh = 660, coarse = true } = {}) {
-  const w = new JSDOM('<div class="planner-stage"><div class="room-stage" tabindex="0"><button>Kies</button></div><div class="room-tools"><button>Zoom in</button></div><div class="paint-colors"><button>Salie</button></div></div>', { pretendToBeVisual: true }).window;
+function setup({ svh = 660, coarse = true, kept = null } = {}) {
+  const w = new JSDOM('<div class="planner-stage"><div class="room-stage" tabindex="0"><button>Kies</button></div><div class="room-tools"><button>Zoom in</button></div><div class="paint-colors"><button>Salie</button></div></div>', { pretendToBeVisual: true, url: 'http://localhost/' }).window;
+  if (kept) w.sessionStorage.setItem('hubo-screen', JSON.stringify(kept));
   const screen = { svh };
   Object.defineProperty(w.HTMLElement.prototype, 'offsetHeight', { get() { return this.style.height === '100svh' ? screen.svh : 0; } });
   w.matchMedia = () => ({ matches: coarse });
@@ -20,7 +21,8 @@ function setup({ svh = 660, coarse = true } = {}) {
   foldRoom({ win: w, stage, room, signal: stop.signal });
   const scroll = (top) => { html.scrollTop = top; w.dispatchEvent(new w.Event('scroll')); };
   const resize = (width, height) => { w.innerWidth = width; screen.svh = height; w.dispatchEvent(new w.Event('resize')); };
-  return { w, stage, room, scroll, stop, html, resize };
+  const again = (height) => { screen.svh = height; foldRoom({ win: w, stage, room, signal: stop.signal }); };
+  return { w, stage, room, scroll, stop, html, resize, again };
 }
 
 // Changed 22 Dec (late): the browser scrolls everything itself; a script that follows the scroll always lags behind.
@@ -29,7 +31,7 @@ describe('scrolling', () => {
     const { stage, room, scroll } = setup();
     const shown = () => Number(stage.style.getPropertyValue('--tools'));
     expect(shown()).toBe(1);
-    scroll(30);
+    scroll(12);
     expect(shown()).toBeGreaterThan(0.3);
     expect(shown()).toBeLessThan(0.9);
     scroll(300);
@@ -70,6 +72,25 @@ describe('the room keeps its size', () => {
     resize(1024, 760);
     expect(html.style.getPropertyValue('--screen')).toBe('660px');
   });
+  it('also when the planner starts again or the page opens while that bar is folded away', () => {
+    const { html, again } = setup();
+    again(760);
+    expect(html.style.getPropertyValue('--screen')).toBe('660px');
+    const opened = setup({ svh: 760, kept: { 1024: 660 } });
+    expect(opened.html.style.getPropertyValue('--screen')).toBe('660px');
+  });
+  it('but a really low window (split screen) does not stay', () => {
+    const { html, again } = setup();
+    again(330);
+    expect(html.style.getPropertyValue('--screen')).toBe('330px');
+    again(660);
+    expect(html.style.getPropertyValue('--screen')).toBe('660px');
+    expect(html.hasAttribute('data-low')).toBe(false);
+  });
+  it('without a measured screen the size follows the width, never the height that a browser changes', () => {
+    expect(css).not.toMatch(/--screen, 100svh/);
+    expect(css).toMatch(/--room-full: clamp\(110px, calc\(var\(--screen, 165vw\) - 486px\), calc\(var\(--screen, 165vw\) \* \.46\)\)/);
+  });
   it('and measures again when you turn the phone', () => {
     const { html, resize } = setup();
     resize(800, 390);
@@ -80,6 +101,18 @@ describe('the room keeps its size', () => {
     const { html, resize } = setup({ coarse: false });
     resize(1024, 760);
     expect(html.style.getPropertyValue('--screen')).toBe('760px');
+  });
+});
+
+describe('the buttons leave together (Ilian, 22 dec, 23.10 h)', () => {
+  it('all of them are gone after a short scroll', () => {
+    const { stage, scroll } = setup();
+    scroll(24);
+    expect(stage.hasAttribute('data-folded')).toBe(true);
+  });
+  it('every button of the room fades, also the scan, the save button and the ones at the top', () => {
+    const rule = css.match(/:is\(([^{}]*)\) \{ opacity: var\(--tools, 1\); \}/)[1];
+    for (const part of ['.room-axes', '.room-turns', '.room-furnish', '.room-scan', '.paint-pause', '.planner-view', '.planner-save']) expect(rule).toContain(part);
   });
 });
 
@@ -148,10 +181,10 @@ describe('the styles on a phone', () => {
   });
   it('the pinned room can still be turned: nothing lies over it', () => {
     expect(phone).not.toMatch(/data-folded\]::after/);
-    expect(phone).toMatch(/\.planner-stage\[data-folded\] :is\(\.room-turns, \.room-furnish, \.room-scan, \.planner-save\)[^{]*\{ pointer-events: none; \}/);
+    expect(phone).toMatch(/\.planner-stage\[data-folded\] :is\([^{]*\.room-turns, \.room-furnish, \.room-scan,[^{]*\{ pointer-events: none; \}/);
   });
   it('measures with the fixed height of the screen', () => {
-    expect(phone).toMatch(/--room-full: clamp\(110px, calc\(var\(--screen, 100svh\) - \d+px\), calc\(var\(--screen, 100svh\) \* \.46\)\)/);
+    expect(phone).toMatch(/--room-full: clamp\(110px, calc\(var\(--screen, 165vw\) - \d+px\), calc\(var\(--screen, 165vw\) \* \.46\)\)/);
   });
   it('on a small iPhone the buttons do not overlap: no arrows in step 2, a higher room in the other steps', () => {
     expect(phone).toMatch(/:root\[data-low\] \.planner-app \.is-sizes \.planner-stage :is\(\.room-axes, \.room-turns\) \{ display: none; \}/);

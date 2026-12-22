@@ -119,11 +119,11 @@ function plankTextures(document, pattern) {
 }
 
 // Square tiles with joints, slightly different per tile; the joints sink in the bump map.
-function tileTextures(document) {
+function tileTextures(document, groutColor) {
   const tiles = 4;
   const grout = 5;
   const map = canvasTexture(document, 512, (ctx, size) => {
-    ctx.fillStyle = token(document, '--color-room-floor-seam', '#cfb18b');
+    ctx.fillStyle = groutColor;
     ctx.fillRect(0, 0, size, size);
     const t = size / tiles;
     for (let i = 0; i < tiles; i += 1) {
@@ -146,8 +146,12 @@ function tileTextures(document) {
     },
     { data: true }
   );
-  return { map, bump, bumpScale: 3, roughness: 0.18 };
+  return { map, bump, bumpScale: 0.8, roughness: 0.18 };
 }
+
+// Paint on the walls: how rough, how much plaster you see and how much of the room it reflects.
+const MATT = { roughness: 0.95, bumpScale: 0.35 };
+const SATIN = { roughness: 0.3, bumpScale: 0.06, reflection: 0.6 };
 
 // Fine plaster for walls and ceiling: no colour (the paint gives that), only a soft, uneven surface.
 function plasterBump(document) {
@@ -289,7 +293,6 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
   const plaster = plasterBump(document);
   const materials = {
     wall: new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.95, bumpMap: plaster, bumpScale: 0.35 }),
-    back: new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.95, bumpMap: plaster, bumpScale: 0.35 }),
     floor: new THREE.MeshStandardMaterial({ roughness: 0.6 }),
     ceiling: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, bumpMap: plaster, bumpScale: 0.25 }),
     wood: new THREE.MeshStandardMaterial({ color: token(document, '--color-room-wood', '#b98d5e'), roughness: 0.55 }),
@@ -301,7 +304,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     shade: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe2b8, emissiveIntensity: 0.6, roughness: 0.6, side: THREE.DoubleSide }),
   };
   // Textures are drawn the first time a job needs them, then kept.
-  const makers = { recht: () => plankTextures(document, 'recht'), visgraat: () => plankTextures(document, 'visgraat'), tiles: () => tileTextures(document), plain: () => plainFloorTextures(document) };
+  const makers = { recht: () => plankTextures(document, 'recht'), visgraat: () => plankTextures(document, 'visgraat'), 'tiles-wit': () => tileTextures(document, token(document, '--color-room-grout-wit', '#e9e7e2')), 'tiles-grijs': () => tileTextures(document, token(document, '--color-room-grout-grijs', '#85888c')), 'tiles-zwart': () => tileTextures(document, token(document, '--color-room-grout-zwart', '#26282b')), plain: () => plainFloorTextures(document) };
   const made = {};
   const lookOf = (name) => {
     if (!made[name]) {
@@ -337,21 +340,28 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
       mesh.receiveShadow = true;
       return mesh;
     };
+    // All walls share one material; the texture runs on per meter, so a tile is as big on a short wall.
+    const wallPlane = (w, h) => {
+      const mesh = plane(w, h, materials.wall);
+      const { uv } = mesh.geometry.attributes;
+      for (let i = 0; i < uv.count; i += 1) uv.setX(i, uv.getX(i) * (w / W));
+      return mesh;
+    };
     // Inner sides face into the room.
     const floor = plane(W, D, materials.floor);
     floor.rotation.x = -Math.PI / 2;
     const ceiling = plane(W, D, materials.ceiling);
     ceiling.rotation.x = Math.PI / 2;
     ceiling.position.y = H;
-    const back = plane(W, H, materials.back);
+    const back = wallPlane(W, H);
     back.position.set(0, H / 2, -D / 2);
-    const front = plane(W, H, materials.wall);
+    const front = wallPlane(W, H);
     front.rotation.y = Math.PI;
     front.position.set(0, H / 2, D / 2);
-    const left = plane(D, H, materials.wall);
+    const left = wallPlane(D, H);
     left.rotation.y = Math.PI / 2;
     left.position.set(-W / 2, H / 2, 0);
-    const right = plane(D, H, materials.wall);
+    const right = wallPlane(D, H);
     right.rotation.y = -Math.PI / 2;
     right.position.set(W / 2, H / 2, 0);
     on('floor', floor);
@@ -360,7 +370,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     on('front', front);
     on('left', left);
     on('right', right);
-    for (const material of [materials.wall, materials.back, materials.ceiling]) material.bumpMap.repeat.set(2, 2);
+    for (const material of [materials.wall, materials.ceiling]) material.bumpMap.repeat.set(2, 2);
 
     // Skirting boards along the walls.
     const skirt = 0.08;
@@ -1089,18 +1099,24 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
       firstBuild = false;
     }
     const look = surfacesFor(state);
-    const tiled = look.back.kind === 'tiles';
-    const tiles = tiled ? lookOf('tiles') : null;
-    materials.back.map = tiled ? tiles.map : null;
-    materials.back.bumpMap = tiled ? tiles.bump : plaster;
-    materials.back.bumpScale = tiled ? tiles.bumpScale : 0.35;
-    materials.back.roughness = tiled ? tiles.roughness : 0.95;
-    materials.back.color.set(look.back.kind === 'paint' ? look.back.color : tiled ? 0xffffff : wallColor);
-    if (tiled) setRepeat(tiles, dims.width / 1.2, dims.height / 1.2);
+    const { walls } = look;
+    const tiles = walls.kind === 'tiles' ? lookOf(`tiles-${walls.grout}`) : null;
+    // Matt paint swallows the light and shows the plaster; satin is smoother and reflects the window and the lamp.
+    const plain = walls.satin ? SATIN : MATT;
+    Object.assign(materials.wall, {
+      map: tiles?.map ?? null,
+      bumpMap: tiles?.bump ?? plaster,
+      bumpScale: tiles?.bumpScale ?? plain.bumpScale,
+      roughness: tiles?.roughness ?? plain.roughness,
+      envMap: walls.satin ? scene.environment : null,
+      envMapIntensity: walls.satin ? SATIN.reflection : 1,
+    });
+    materials.wall.color.set(walls.kind === 'paint' ? walls.color : tiles ? 0xffffff : wallColor);
+    if (tiles) setRepeat(tiles, dims.width / 1.2, dims.height / 1.2);
     const floorLook = lookOf(look.floor.kind === 'planks' ? look.floor.pattern : 'plain');
     setRepeat(floorLook, dims.width / (PLANK_CELLS * PLANK_WIDTH), dims.depth / (PLANK_CELLS * PLANK_WIDTH));
     Object.assign(materials.floor, { map: floorLook.map, bumpMap: floorLook.bump, bumpScale: floorLook.bumpScale, roughness: floorLook.roughness });
-    materials.back.needsUpdate = true;
+    materials.wall.needsUpdate = true;
     materials.floor.needsUpdate = true;
     shelfOn = look.shelf;
     request();

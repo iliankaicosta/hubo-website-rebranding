@@ -395,9 +395,12 @@ export function initPlanner({ document, data, search = '', container }) {
     win.history.scrollRestoration = 'manual'; // Back and forward also start a step at the top
     main.append(app.rail);
   }
-  const syncPattern = () => roomPanel.setPattern(state.answer4 === HERRINGBONE_OPTION ? 'visgraat' : 'recht');
+  const syncFinish = () => {
+    roomPanel.setPattern(state.answer4 === HERRINGBONE_OPTION ? 'visgraat' : 'recht');
+    roomPanel.setFinish(state.answer4);
+  };
   function showRoom() {
-    syncPattern();
+    syncFinish();
     const example = app && !state.sizesStarted;
     roomPanel.update(example ? EXAMPLE_ROOM.width : state.width, example ? EXAMPLE_ROOM.height : state.height, state.project || (app ? EXAMPLE_ROOM.project : ''));
   }
@@ -605,7 +608,7 @@ export function initPlanner({ document, data, search = '', container }) {
       body = [
         radios('antwoord4', q, state.answer4, (v) => {
           state.answer4 = v;
-          syncPattern();
+          syncFinish();
         }),
         el(
           'div',

@@ -8,9 +8,9 @@ import { showPage } from './show-page.js';
 
 // Example room per job: width and height of the wall or width and length of the floor, in meters.
 const EXAMPLES = {
-  'muur-schilderen': { size: ['5', '3'], alt: 'Kamer met een pas geschilderde blauwe muur', photoAlt: 'Woonkamer met blauw geschilderde muren' },
+  'muur-schilderen': { size: ['5', '3'], alt: 'Kamer met pas geschilderde blauwe muren', photoAlt: 'Woonkamer met blauw geschilderde muren' },
   'laminaat-leggen': { size: ['5', '4'], alt: 'Kamer met een nieuwe laminaatvloer', photoAlt: 'Woonkamer met een lichte houten vloer' },
-  'badkamer-betegelen': { size: ['4', '2,6'], alt: 'Ruimte met een pas betegelde lichte wand', photoAlt: 'Badkamer met witte tegels' },
+  'badkamer-betegelen': { size: ['4', '2,6'], alt: 'Ruimte met pas betegelde lichte wanden', photoAlt: 'Badkamer met witte tegels' },
   'rek-ophangen': { size: ['5', '3'], alt: 'Kamer met een vrije muur voor een wandrek', photoAlt: 'Houten wandrek met een plant en een glazen pot' },
 };
 
