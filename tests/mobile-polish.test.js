@@ -43,7 +43,7 @@ describe('home benefits on phones', () => {
   it('uses small text for the benefits on phones', () => {
     const body = rules(phone).filter((r) => r.sels.some((s) => /\.home-usps( li)?$/.test(s))).map((r) => r.body).join(';');
     const m = body.match(/font-size:\s*([\d.]+)rem/);
-    expect(m && parseFloat(m[1]) <= 0.8125).toBe(true);
+    expect(m && parseFloat(m[1])).toBe(0.875); // changed 22 Dec (C9): 14 px is the smallest text on the site
   });
   it('lets the benefit list fill the width so it stays centred on phones', () => {
     const body = rules(phone).filter((r) => r.sels.some((s) => s.endsWith('.home-usps'))).map((r) => r.body).join(';');
