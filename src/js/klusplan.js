@@ -6,7 +6,7 @@ import { createRoomPanel } from './panel.js';
 import { attachWebglRoom } from './room-attach.js';
 import { keepOnly } from './room-lifecycle.js';
 import { START_YAW } from './room3d.js';
-import { productPhoto, toolPhoto, TOOL_PHOTO_CREDIT } from './product-photo.js';
+import { productPhoto, toolPhoto } from './product-photo.js';
 import { toolsFor, toolCartId } from './tools-list.js';
 import { resolveMyStore, setMyStore, STORE_CHANGED } from './my-store.js';
 import { stockAt } from './store-stock.js';
@@ -377,8 +377,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
         el('div', { className: 'essentials-head' }, el('h3', {}, 'Essentieel'), count),
         el('p', { className: 'essentials-why' }, 'Zonder deze stukken lukt de klus niet goed. Kies bij elk: in je mandje, of je hebt het al.'),
         list(essential))] : []),
-      ...(handy.length ? [el('h3', {}, 'Handig om te hebben'), list(handy)] : []),
-      el('p', { className: 'photo-credit' }, TOOL_PHOTO_CREDIT)
+      ...(handy.length ? [el('h3', {}, 'Handig om te hebben'), list(handy)] : [])
     );
   }
 

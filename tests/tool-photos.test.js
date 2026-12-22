@@ -32,10 +32,4 @@ describe('no template visuals (feedback 21 dec)', () => {
   });
 });
 
-describe('photo credit', () => {
-  it('the pages with tool photos say where they come from', () => {
-    for (const file of ['js/klusplan.js', 'js/winkelmandje.js']) {
-      expect(readFileSync(resolve(root, 'src', file), 'utf8'), file).toContain('TOOL_PHOTO_CREDIT');
-    }
-  });
-});
+// Changed 22 Dec (feedback, point 10): the photo sources stand in the footer only, see one-disclaimer.test.js.

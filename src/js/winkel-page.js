@@ -97,10 +97,9 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
     }
 
     function done() {
-      show('Je afspraak staat klaar (concept)',
+      show('Je afspraak staat klaar',
         el('p', {}, `${answers.dag} om ${answers.uur}, met ${advisor.name} in ${store.name}.`),
         el('p', {}, answers.delen === SHARE ? 'Je klusplan is gedeeld.' : 'Je klusplan is niet gedeeld.'),
-        el('p', {}, 'Dit is een demo: er wordt geen echte afspraak gemaakt.'),
         actions(button('btn-primary', 'Sluiten', close)));
     }
 

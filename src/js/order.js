@@ -38,7 +38,7 @@ export function placeOrder({ document, storage, order, store, buttons, statuses,
     // Without storage the thank-you page has nothing to show, so the confirmation comes here.
     for (const button of buttons) confirmButton(button, 'Besteld');
     const total = `€ ${order.total.toFixed(2).replace('.', ',')}`;
-    for (const status of statuses) status.textContent = `Je bestelling van ${total} staat klaar om af te halen${store ? ` in HUBO ${store.name}` : ' in de winkel'}. Dit is een demo: er wordt niets echt besteld of betaald.`;
+    for (const status of statuses) status.textContent = `Je bestelling van ${total} staat klaar om af te halen${store ? ` in HUBO ${store.name}` : ' in de winkel'}.`;
     return;
   }
   const go = navigate ?? ((url) => document.defaultView.location.assign(url));

@@ -165,7 +165,7 @@ describe.each([['klusplan', '.plan-order'], ['winkelmandje', '.cart-order']])('t
     $(w, button).click();
     expect(went).toEqual([]);
     expect(flat($(w, button).textContent)).toBe('Besteld');
-    expect(flat($(w, page === 'klusplan' ? '.plan-order-status' : '.cart-order-status').textContent)).toMatch(/HUBO Wilrijk.*demo/);
+    expect(flat($(w, page === 'klusplan' ? '.plan-order-status' : '.cart-order-status').textContent)).toMatch(/HUBO Wilrijk/);
   });
 });
 
@@ -227,7 +227,6 @@ describe('the thank-you page', () => {
     expect(text).toContain(total);
     expect(text).toContain('Vloerzaag');
     expect(text).toMatch(/huur, 1 dag/i);
-    expect(text).toContain('Dit is een demo');
     expect($(w, 'main a.btn-primary').getAttribute('href')).toBe('klusplan.html#stappen');
   });
   it('without an order, or with a broken one, it leads to the cart', async () => {
@@ -270,7 +269,7 @@ describe('review of round 4', () => {
     w.Storage.prototype.setItem = () => { throw new Error('full'); };
     $(w, '.cart-order').click();
     await wait(900);
-    expect(flat($(w, '.cart-order-status').textContent)).toContain('Dit is een demo');
+    expect(flat($(w, '.cart-order-status').textContent)).toContain("staat klaar om af te halen");
     expect(went).toEqual([]);
   });
 });

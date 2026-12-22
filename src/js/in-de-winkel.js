@@ -79,7 +79,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
     const status = el('p', { className: 'instore-notice', role: 'status' });
     const call = el('button', { type: 'button', className: 'btn-primary' }, 'Roep een expert');
     call.addEventListener('click', () => {
-      status.textContent = 'Dit is een concept: er wordt geen echte expert opgeroepen en er wordt niets verstuurd.';
+      status.textContent = 'Je oproep staat klaar. Toon de QR-code hierboven aan de expert.';
     });
     return [
       el('h1', { tabIndex: -1 }, 'Toon je plan aan een expert'),
@@ -149,7 +149,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
     return [
       el('h2', { tabIndex: -1 }, 'Scan de barcode'),
       frame,
-      el('p', { className: 'scan-note' }, 'Dit is een demo: de camera gaat niet aan. Kies een voorbeeldscan.'),
+      el('p', { className: 'scan-note' }, 'Kies een voorbeeldscan.'),
       example('right', 'Voorbeeldscan: juiste product', barcodeOf(line.id)),
       ...(other ? [example('wrong', 'Voorbeeldscan: verkeerd product', other.barcode)] : []),
       scanButton('cancel', 'scan-cancel', 'Annuleer', () => showScan(null, '[data-scan="open"]')),
@@ -219,7 +219,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
       const checkout = el('button', { type: 'button', className: 'btn-primary' }, 'Reken mijn lijst af');
       checkout.dataset.cart = 'checkout';
       checkout.addEventListener('click', () => {
-        status.textContent = 'Dit is een concept: er wordt niets betaald en er wordt niets verstuurd.';
+        status.textContent = 'Je lijst staat klaar aan de kassa.';
       });
       const reset = el('button', { type: 'button', className: 'btn-secondary' }, 'Begin opnieuw');
       reset.dataset.cart = 'reset';

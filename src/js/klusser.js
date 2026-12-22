@@ -23,7 +23,6 @@ export async function initKlusserPage({ document, data, partners = [], search = 
   main.replaceChildren(
     el('h1', {}, title),
     ...(kind ? [el('p', {}, kind.specialty)] : []),
-    el('p', { className: 'klusser-note' }, 'Dit is een voorbeeld: je kunt hier niets bestellen of boeken.'),
     ...list('Waarmee je hulp krijgt', kind?.skills),
     ...list('Je kunt er terecht voor', partner.offers),
     ...list('Materieel', partner.tools),

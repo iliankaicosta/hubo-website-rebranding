@@ -6,7 +6,7 @@ import { JSDOM } from 'jsdom';
 
 const read = (f) => readFileSync(resolve(process.cwd(), 'src', f), 'utf8');
 const css = read('css/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
-const CARDS = ['.plan-section', '.project-card', '.inspire-card', '.product-card', '.store-card', '.advisor-card', '.klusser-note', '.home-project'];
+const CARDS = ['.plan-section', '.project-card', '.inspire-card', '.product-card', '.store-card', '.advisor-card', '.home-project'];
 // Parts inside a card: no box of their own, only space or a thin line between them.
 const PARTS = ['.plan-card', '.tool-item', '.plan-tool-tile'];
 

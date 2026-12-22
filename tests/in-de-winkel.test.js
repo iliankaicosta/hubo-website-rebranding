@@ -174,14 +174,14 @@ describe('screen 1: show the plan to an expert', () => {
     expect(sizes(w)).toBe('');
   });
 
-  it('TC-05.1.c: "Roep een expert" shows a concept confirmation and sends nothing', async () => {
+  it('TC-05.1.c: "Roep een expert" shows a confirmation and sends nothing', async () => {
     const w = await open({ profile: 'karim' });
     const sent = vi.fn();
     w.fetch = sent;
     vi.stubGlobal('fetch', sent);
     expect(main(w).textContent).not.toMatch(/concept/i);
     find(w, 'main button', 'Roep een expert').click();
-    expect(flat(visible(w, 'main [role="status"]').map((el) => el.textContent).join(' '))).toMatch(/concept/i);
+    expect(flat(visible(w, 'main [role="status"]').map((el) => el.textContent).join(' '))).toMatch(/oproep staat klaar/i);
     expect(sent).not.toHaveBeenCalled();
   });
 

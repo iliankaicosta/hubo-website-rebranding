@@ -1,7 +1,7 @@
 // Page "Bedankt": what you ordered, where you pick it up and what you can do now.
 import { loadOrder } from './order.js';
 import { daysText } from './cart-contents.js';
-import { productPhoto, toolPhoto, TOOL_PHOTO_CREDIT } from './product-photo.js';
+import { productPhoto, toolPhoto } from './product-photo.js';
 import { openStatus } from './store-locator.js';
 import { actionIcon } from './action-icons.js';
 
@@ -43,7 +43,6 @@ export function initThanksPage({ document, storage, stores = [] }) {
         check,
         el('h1', {}, 'Bedankt voor je bestelling!'),
         el('p', {}, store ? `Je haalt alles af in HUBO ${store.name}.` : 'Je haalt alles af in je HUBO-winkel.'),
-        el('p', { className: 'thanks-demo' }, 'Dit is een demo: er wordt niets echt besteld of betaald.'),
         el('p', { className: 'thanks-actions' },
           order.project ? link(planUrl, 'btn-primary', 'Bekijk hoe je begint') : link('klusplanner.html', 'btn-primary', 'Start een project'),
           link('mijn-projecten.html', 'btn-secondary', 'Mijn projecten'))),
@@ -60,8 +59,7 @@ export function initThanksPage({ document, storage, stores = [] }) {
             el('p', {}, openStatus(store, new Date()).label),
             link(`winkel.html?winkel=${encodeURIComponent(store.id)}`, 'thanks-store-link', 'Bekijk de winkel'),
           ] : [link('winkel.html', 'thanks-store-link', 'Kies je winkel')]),
-          ...(order.lines.some((l) => l.days) ? [el('p', { className: 'thanks-rent' }, 'Gehuurd gereedschap haal je op aan de balie en breng je daar ook terug.')] : []))),
-      ...(order.lines.some((l) => l.tool) ? [el('p', { className: 'photo-credit' }, TOOL_PHOTO_CREDIT)] : []));
+          ...(order.lines.some((l) => l.days) ? [el('p', { className: 'thanks-rent' }, 'Gehuurd gereedschap haal je op aan de balie en breng je daar ook terug.')] : []))));
   }
   render();
   // Runs after the profile menu's own handler on the button, so the new profile is already stored.

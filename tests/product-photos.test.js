@@ -34,8 +34,5 @@ describe('US-02.8 product photos', () => {
     expect(source('js/in-de-winkel.js')).toContain('productPhoto(document, item.id)');
   });
 
-  it('TC-02.8.e: the products page credits the source of the photos', () => {
-    const d = new JSDOM(read('producten.html')).window.document;
-    expect(d.querySelector('.photo-credit')?.textContent).toMatch(/hubo\.be.*schoolproject/);
-  });
+  // Changed 22 Dec (feedback, point 10): the photo sources stand in the footer only, see one-disclaimer.test.js.
 });

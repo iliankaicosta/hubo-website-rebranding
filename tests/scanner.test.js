@@ -55,11 +55,11 @@ describe('US-05.4: opening the scanner', () => {
     expect(visible(w, 'main button').map((b) => flat(b.textContent))).toContain('Volgend product');
   });
 
-  it('replaces the product card and its buttons with a viewfinder and two example scans, marked as a demo', async () => {
+  it('replaces the product card and its buttons with a viewfinder and two example scans', async () => {
     const w = await route();
     click(w, 'open');
     expect(one(w, '.scan-panel .scan-viewfinder')).toBeDefined();
-    expect(text(w, '.scan-panel')).toMatch(/demo/i);
+    expect(text(w, '.scan-panel')).toMatch(/kies een voorbeeldscan/i);
     expect(text(w, '[data-scan="right"]')).toBe('Voorbeeldscan: juiste product');
     expect(text(w, '[data-scan="wrong"]')).toBe('Voorbeeldscan: verkeerd product');
     expect(one(w, '.route-next')).toBeUndefined();

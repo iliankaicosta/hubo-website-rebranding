@@ -239,7 +239,7 @@ describe('making an appointment', () => {
     expect(next).toHaveLength(1);
   });
 
-  it('TC-04.1.c: confirming shows a concept confirmation with the chosen day, hour and advisor', async () => {
+  it('TC-04.1.c: confirming shows a confirmation with the chosen day, hour and advisor', async () => {
     const w = await open();
     book(w, 'a1');
     const day = radios(w, 'dag')[1];
@@ -248,7 +248,7 @@ describe('making an appointment', () => {
     hour.click();
     const chosen = [labelOf(day), labelOf(hour)];
     const text = confirm(w);
-    expect(text).toMatch(/concept/i);
+    expect(text).toMatch(/afspraak staat klaar/i);
     for (const part of [...chosen, 'Sofie']) expect(text).toContain(part);
   });
 

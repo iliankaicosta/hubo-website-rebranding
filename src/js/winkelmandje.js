@@ -12,7 +12,7 @@ import { setMaterialAmount, setToolAmount, maxAmount, MAX_RENT_DAYS } from './ca
 import { setLoose } from './loose-products.js';
 import { actionIcon } from './action-icons.js';
 import { resetButton } from './confirm-button.js';
-import { productPhoto, toolPhoto, TOOL_PHOTO_CREDIT } from './product-photo.js';
+import { productPhoto, toolPhoto } from './product-photo.js';
 import { resolveMyStore, STORE_CHANGED } from './my-store.js';
 
 const ORDER = 'Ik ga bestellen';
@@ -306,7 +306,6 @@ export async function initCartPage({ document, data, storage, stores = [], navig
         el('h2', {}, 'Aangeraden gereedschap'),
         el('ul', { className: 'cart-tip-grid' }, ...tipCards),
         ...(!moreTips && tips.length > FIRST_TIPS ? [more] : []))] : []),
-      el('p', { className: 'photo-credit' }, TOOL_PHOTO_CREDIT),
       // On a phone the summary sits below the list: this bar keeps the total and the button in reach.
       el('div', { className: 'cart-bar' },
         barStatus,

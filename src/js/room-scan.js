@@ -31,7 +31,7 @@ export function createScan(document, { figure, room, onDone }) {
     end();
     const sizes = onDone();
     button.textContent = 'Scan opnieuw';
-    status.textContent = `Klaar: ${sizes} m. Dit zijn voorbeeldmaten, meet zelf na.`;
+    status.textContent = `Klaar: ${sizes} m. Meet zelf nog even na.`;
     timer = win.setTimeout(() => (status.textContent = ''), MESSAGE_MS);
   }
 

@@ -341,7 +341,7 @@ describe('scanning the room (TC-03.12.c, TC-03.12.e)', () => {
     const w = await start();
     scan(w);
     await wait(10000);
-    expect($$(w, '[role="status"]').map((el) => flat(el.textContent)).join(' ')).toMatch(/voorbeeldmaten/i);
+    expect($$(w, '[role="status"]').map((el) => flat(el.textContent)).join(' ')).toMatch(/meet zelf nog even na/i);
   });
 
   it('with reduced motion the example sizes are there right away, without scanning', async () => {

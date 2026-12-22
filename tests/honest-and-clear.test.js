@@ -66,7 +66,7 @@ describe('facts instead of invented quotes on the home (A3)', () => {
 describe('one honest sentence instead of labels everywhere (A5)', () => {
   it.each(pages)('%s says in the footer that this is a school project with examples', (page) => {
     const doc = new JSDOM(read(page)).window.document;
-    expect(flat(doc.querySelector('.site-footer .footer-note')?.textContent)).toBe("Dit is een schoolproject. Prijzen, voorraad, foto's, personen en lokale zaken zijn voorbeelden.");
+    expect(flat(doc.querySelector('.site-footer .footer-note')?.textContent)).toBe("Dit is een schoolproject: er wordt niets echt besteld, betaald of verstuurd. Prijzen, voorraad, foto's, personen en lokale zaken zijn voorbeelden. Foto's: hubo.be en Unsplash.");
     expect(doc.querySelector('.store-note')).toBeNull();
   });
   it('products and the plan no longer repeat it', async () => {
@@ -75,9 +75,7 @@ describe('one honest sentence instead of labels everywhere (A5)', () => {
     expect(read('js/producten-page.js')).not.toContain('voorbeeldprijs');
     expect(read('producten.html')).not.toContain('voor de demo');
   });
-  it('the thank-you page still says that nothing is really ordered', async () => {
-    expect(read('js/bedankt.js')).toContain('Dit is een demo: er wordt niets echt besteld of betaald.');
-  });
+  // Changed 22 Dec (feedback, point 10): these notes stand in the footer only, see one-disclaimer.test.js.
 });
 
 describe('no assumed saving (A7)', () => {
@@ -149,11 +147,6 @@ describe('review of round 1', () => {
   });
   it('the note under the price is also true when you took materials out', async () => {
     expect(text(await klusplan(), '.plan-price-note')).toBe('Materiaal, zonder gereedschap');
-  });
-  it('the planner hides the footer, so it says itself that prices and the room scan are examples', async () => {
-    const w = new JSDOM(read('klusplanner.html'), { url: 'http://localhost/klusplanner.html' }).window;
-    await (await load('planner.js')).initPlanner({ document: w.document, data, storage: w.localStorage, search: '' });
-    expect(text(w, '.planner .planner-note')).toBe('Schoolproject: de prijzen en de kamerscan zijn voorbeelden.');
   });
 });
 

@@ -232,13 +232,12 @@ describe('US-05.5: the list is ready', () => {
     expect(one(w, '[data-cart="reset"]')).toBeDefined();
   });
 
-  it('TC-05.5.c: "Reken mijn lijst af" shows a draft notice and no payment form', async () => {
+  it('TC-05.5.c: "Reken mijn lijst af" says the list is ready and no payment form', async () => {
     const w = await route({ cart: all });
     click(w, '[data-cart="checkout"]');
     const notice = one(w, '[role="status"]:not(:empty)');
     expect(notice, 'a status message').toBeDefined();
-    expect(flat(notice.textContent)).toMatch(/concept/i);
-    expect(flat(notice.textContent)).toMatch(/niets.*betaald/i);
+    expect(flat(notice.textContent)).toMatch(/klaar aan de kassa/i);
     expect(visible(w, 'main form, main input, main textarea, main select')).toHaveLength(0);
   });
 

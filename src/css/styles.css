@@ -1327,7 +1327,7 @@ body.has-appointment { overflow: hidden; }
 }
 
 /* Cards (round 2, C2): the look is only written down here; each card adds its own layout. */
-:is(.plan-section, .project-card, .inspire-card, .product-card, .store-card, .advisor-card, .klusser-note, .home-project) { background: var(--card-bg); border: 0; border-radius: var(--card-radius); }
+:is(.plan-section, .project-card, .inspire-card, .product-card, .store-card, .advisor-card, .home-project) { background: var(--card-bg); border: 0; border-radius: var(--card-radius); }
 .has-cards { background: var(--color-paper); }
 
 /* One design for the whole site (US-02.7). Everything is scoped to body.site-app; the klusplanner keeps its own design. */
@@ -1423,7 +1423,6 @@ body.has-appointment { overflow: hidden; }
 .route-next .product-photo { width: 100%; height: auto; max-height: 220px; }
 .route-list .product-photo { width: 56px; height: 42px; flex: none; align-self: center; }
 .route-list li .product-photo + span { flex: 1; }
-.photo-credit { font-size: 0.875rem; color: var(--color-text); }
 body.has-dialog { overflow: hidden; }
 
 /* US-02.9 mood photos: the job tiles get a photo with a dark blue fade, so white text stays readable. */
@@ -1749,7 +1748,6 @@ button.trade-where { text-decoration: underline; text-underline-offset: 3px; cur
 .map-legend .legend-mark { display: inline-block; flex: none; width: 16px; height: 16px; }
 .partner-popup p { margin: 4px 0; }
 main[data-page="klusser"] { box-sizing: border-box; max-width: 48rem; margin: 0 auto; padding: 16px; }
-.site-app:not(.home-app) main > .klusser-note { padding: 12px 16px; }
 /* Page Winkelmandje and its button in the cart panel (feedback 21 dec). */
 .store-cart-link { display: block; margin: 8px 0; text-align: center; }
 main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margin: 0 auto; padding: 16px; }
@@ -1864,7 +1862,6 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
 @media (max-width: 389px) {
   .planner-app .advisor-fab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
-.planner-note { display: block; margin-top: 8px; font-size: 0.875rem; }
 /* The check before ordering: which essential tools are missing (feedback 21 dec, round 4). */
 .site-dialog { box-sizing: border-box; width: min(40rem, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 24px; overflow-y: auto; color: var(--color-text); background: var(--color-white); border: 0; border-radius: var(--card-radius); box-shadow: 0 16px 48px color-mix(in srgb, var(--color-black) 28%, transparent); }
 .site-dialog::backdrop { background: var(--scrim); }
@@ -1899,7 +1896,6 @@ main[data-page="bedankt"] { box-sizing: border-box; max-width: 60rem; margin: 0 
 .thanks-head h1 { margin: 12px 0 8px; color: var(--color-blue); line-height: 1.1; text-wrap: balance; }
 .thanks-head p { margin: 4px 0; }
 .thanks-check { box-sizing: border-box; width: 72px; height: 72px; padding: 16px; color: var(--color-white); background: var(--color-blue); border-radius: 50%; }
-.thanks-demo { font-size: 0.9375rem; }
 .thanks-head .thanks-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
 .thanks-layout { display: grid; gap: 16px; align-items: start; }
 .thanks-layout > section { padding: 20px; background: var(--card-bg); border-radius: var(--card-radius); }

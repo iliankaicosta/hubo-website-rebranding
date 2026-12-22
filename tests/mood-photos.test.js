@@ -33,7 +33,5 @@ describe('US-02.9 mood photos', () => {
     expect(exists(src)).toBe(true);
   });
 
-  it('TC-02.9.c: Inspiratie credits Unsplash', () => {
-    expect(page('inspiratie.html').querySelector('.photo-credit')?.textContent).toMatch(/Unsplash/);
-  });
+  // Changed 22 Dec (feedback, point 10): the photo sources stand in the footer only, see one-disclaimer.test.js.
 });

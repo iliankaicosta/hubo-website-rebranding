@@ -521,15 +521,4 @@ describe('Level time in minutes', () => {
   });
 });
 
-// ---------- Home: Unsplash credit ----------
-describe('Home: photo credit (ronde 6 story 5: "Unsplash ook op de home")', () => {
-  it('has a small line "Sfeerfoto\'s: Unsplash" (only the mood photos are known to come from there) with a safe link to unsplash.com', () => {
-    const d = win('index.html').document;
-    const credit = d.querySelector('.photo-credit');
-    expect(credit, '.photo-credit on the home').not.toBeNull();
-    expect(flat(credit.textContent)).toMatch(/Sfeerfoto's: Unsplash/);
-    const link = credit.querySelector('a[href^="https://unsplash.com"]');
-    expect(link, 'link to unsplash.com').not.toBeNull();
-    expect(link.getAttribute('rel')).toMatch(/noopener/);
-  });
-});
+// Changed 22 Dec (feedback, point 10): the photo sources stand in the footer only, see one-disclaimer.test.js.

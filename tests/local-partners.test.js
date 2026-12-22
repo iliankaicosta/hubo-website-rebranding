@@ -105,12 +105,11 @@ describe('a page about every kind of help', () => {
       expect(flat(a.textContent)).toBe('Meer over deze hulp');
     });
   });
-  it('the page names the trade and the place, and says it is an example', async () => {
+  it('the page names the trade and the place', async () => {
     const painter = partners.find((p) => p.trade === 'Schilder');
     const text = await site(painter.id);
     expect(text).toContain(`Schilder in ${painter.city}`);
     expect(text).toContain(data.professionals[0].skills[0]);
-    expect(text).toMatch(/voorbeeld/i);
     expect(await site('nope')).toContain('niet gevonden');
   });
 });

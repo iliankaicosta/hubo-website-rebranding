@@ -7,7 +7,6 @@ export function productPhoto(document, id) {
   return img;
 }
 
-export const TOOL_PHOTO_CREDIT = "Foto's van gereedschap: hubo.be en eigen 3D-beelden, gebruikt voor een schoolproject.";
 
 // Tools that share a picture with the same tool of another job.
 const TOOL_ALIAS = { tegelwaterpas: 'waterpas', rekwaterpas: 'waterpas', rekmeetlint: 'meetlint', 'kniebeschermers-tegels': 'kniebeschermers' };
