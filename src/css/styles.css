@@ -642,14 +642,11 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .projects-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .project-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 12px; overflow-wrap: anywhere; }
 .project-photo-wrap { position: relative; width: 100%; }
-.project-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
+.project-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
 .project-card h3 { margin: 0; color: var(--color-blue); }
 .project-card p { margin: 0; }
 .project-meta { font-size: 0.875rem; }
 .project-status { padding: 6px 12px; background: var(--color-blue-10); border: 1px solid var(--color-blue-20); border-radius: 999px; }
-.project-progress { display: flex; gap: 4px; width: 100%; }
-.project-progress span { flex: 1; height: 8px; border-radius: 4px; background: var(--color-blue-20); }
-.project-progress span.is-done { background: var(--color-blue); }
 .project-step { font-size: 0.875rem; }
 .project-progress-line { display: flex; justify-content: space-between; width: 100%; font-size: 0.875rem; }
 .project-bar { width: 100%; height: 8px; overflow: hidden; background: var(--color-blue-20); border-radius: 4px; }
@@ -667,7 +664,14 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .project-stuck-form input { min-height: 44px; padding: 0 12px; font: inherit; border: 2px solid var(--color-blue); border-radius: 4px; }
 .project-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: auto; padding-top: 4px; }
 .project-actions button, .project-actions a { cursor: pointer; }
-.project-new { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-height: 120px; padding: 16px; color: var(--color-blue); text-align: center; text-decoration: none; border: 2px dashed var(--color-blue); border-radius: 4px; }
+.project-more { position: relative; }
+.project-more summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; }
+.project-more summary::-webkit-details-marker { display: none; }
+.project-more summary::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
+.project-more-list { position: absolute; z-index: 3; left: 0; bottom: calc(100% + 6px); display: grid; min-width: 14em; padding: 6px; background: var(--color-white); border-radius: 10px; box-shadow: 0 8px 28px color-mix(in srgb, var(--color-blue) 24%, transparent); }
+.project-more-list button { min-height: 44px; padding: 0 12px; font: inherit; text-align: left; color: var(--color-blue); background: none; border: 0; border-radius: 6px; }
+@media (hover: hover) { .project-more-list button:hover { background: var(--color-blue-10); } }
+.project-new { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; align-content: center; gap: 4px 12px; min-height: 64px; box-sizing: border-box; padding: 12px 16px; color: var(--color-blue); text-align: center; text-decoration: none; border: 2px dashed var(--color-blue); border-radius: 4px; }
 .project-new strong { font-family: var(--font-heading); font-weight: 900; font-size: 1.125rem; }
 .projects-profiles { display: flex; flex-wrap: wrap; gap: 12px; }
 .projects-profiles button { cursor: pointer; }

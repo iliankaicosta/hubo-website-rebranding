@@ -26,7 +26,7 @@ export async function initProjectsPage({ document, data, storage }) {
   // After a re-render the button that was pressed is gone: keep keyboard focus on the card.
   function focusCard(id) {
     const node = main.querySelector(`article.project-card[data-project="${id}"]`);
-    (node?.querySelector('.project-actions button') ?? node)?.focus();
+    (node?.querySelector('.project-more summary') ?? node)?.focus();
   }
   let asking = null; // id of the card that asks for a reason
 
@@ -54,19 +54,31 @@ export async function initProjectsPage({ document, data, storage }) {
     return [form, confirm, cancel];
   }
 
-  function actions(item) {
+  // Everything but the main button sits behind "Meer", so a card asks one thing at a time.
+  function moreMenu(title, buttons) {
+    const summary = el('summary', { className: 'btn-secondary' }, 'Meer');
+    summary.setAttribute('aria-label', `Meer, ${title}`);
+    const menu = el('details', { className: 'project-more' }, summary, el('div', { className: 'project-more-list' }, ...buttons));
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      summary.focus();
+    });
+    return menu;
+  }
+
+  function moreActions(item) {
     const id = item.projectId;
     const act = (text, className, onClick) => {
       const button = el('button', { type: 'button', className }, text);
       button.addEventListener('click', onClick);
       return button;
     };
-    if (item.status === 'afgerond') return [act('Heropen', 'btn-secondary project-reopen', () => change(id, { status: 'lopend', progress: 90, finalCost: undefined }))];
-    if (item.status === 'vastgelopen') return [act('Toch weer verder', 'btn-secondary', () => change(id, { status: 'lopend', stuckReason: null }))];
-    if (asking === id) return stuckForm(id);
+    if (item.status === 'afgerond') return [act('Heropen', 'project-reopen', () => change(id, { status: 'lopend', progress: 90, finalCost: undefined }))];
+    if (item.status === 'vastgelopen') return [act('Toch weer verder', '', () => change(id, { status: 'lopend', stuckReason: null }))];
     return [
-      act('Markeer als afgerond', 'btn-secondary project-finish', () => change(id, { status: 'afgerond', progress: 100, finalCost: costOf(item, data, storage) })),
-      act('Meld vastgelopen', 'btn-secondary', () => { asking = id; render(); main.querySelector(`#reden-${id}`)?.focus(); }),
+      act('Markeer als afgerond', 'project-finish', () => change(id, { status: 'afgerond', progress: 100, finalCost: costOf(item, data, storage) })),
+      act('Meld vastgelopen', '', () => { asking = id; render(); main.querySelector(`#reden-${id}`)?.focus(); }),
     ];
   }
 
@@ -78,7 +90,6 @@ export async function initProjectsPage({ document, data, storage }) {
     let step = 'Plan klaar';
     let label = 'Bekijk mijn klusplan';
     let href = item.own ? 'klusplan.html' : `klusplan.html?voorbeeld=${id}`;
-    const extra = [];
     if (item.status === 'afgerond') {
       step = item.statusLabel ?? 'Afgerond';
       label = 'Bekijk plan opnieuw';
@@ -87,9 +98,6 @@ export async function initProjectsPage({ document, data, storage }) {
       step = `Planner bezig: stap ${stepNumber} van ${TOTAL_STEPS}`;
       label = 'Hervat';
       href = `klusplanner.html?hervat=${id}#stap-${stepNumber}`;
-      const bar = el('div', { className: 'project-progress' }, ...Array.from({ length: TOTAL_STEPS }, (_, i) => el('span', { className: i < stepNumber - 1 ? 'is-done' : '' })));
-      bar.setAttribute('aria-hidden', 'true');
-      extra.push(bar);
     }
     const area = ((answers.width * answers.height) / 10000).toFixed(1).replace('.', ',');
     const [key, statusText] = STATUS[item.status] ?? STATUS.lopend;
@@ -107,12 +115,13 @@ export async function initProjectsPage({ document, data, storage }) {
       el('p', { className: 'project-meta' }, `${shortName(job.name)}, ${area} m²`),
       el('p', { className: 'project-status' }, statusText),
       el('p', { className: 'project-step' }, step),
-      ...extra,
       el('div', { className: 'project-progress-line' }, el('span', {}, 'Voortgang'), el('strong', { className: 'project-progress-value' }, `${progress}%`)),
       bar,
       el('dl', { className: 'project-facts' }, fact('project-cost', 'Totale kost', totalCost(item, data, storage)), fact('project-leftover', 'Overschot', leftoverText(item))),
       ...(item.status === 'vastgelopen' ? [el('p', { className: 'project-stuck-reason' }, item.stuckReason), el('a', { href: 'winkel.html', className: 'project-help' }, 'Vraag hulp van een expert')] : []),
-      el('div', { className: 'project-actions' }, el('a', { href, className: primary ? 'btn-primary' : 'btn-secondary' }, label), ...actions(item))
+      el('div', { className: 'project-actions' }, ...(asking === id
+        ? stuckForm(id)
+        : [el('a', { href, className: primary ? 'btn-primary' : 'btn-secondary' }, label), moreMenu(title, moreActions(item))]))
     );
     node.dataset.status = key;
     node.dataset.project = id;
@@ -161,6 +170,9 @@ export async function initProjectsPage({ document, data, storage }) {
   listeners.get(document)?.abort();
   const listener = new document.defaultView.AbortController();
   listeners.set(document, listener);
+  document.addEventListener('click', (event) => {
+    for (const menu of main.querySelectorAll('.project-more[open]')) if (!menu.contains(event.target)) menu.open = false;
+  }, { signal: listener.signal });
   // Header buttons store the profile in their own handler first; the buttons on this page store it here.
   document.addEventListener('click', (event) => {
     const button = event.target.closest?.('button[data-profile]');
