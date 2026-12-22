@@ -413,7 +413,7 @@ export function fitLayout(wished, dims) {
   return wished.filter((item) => standing.has(item.uid)).map((item) => standing.get(item.uid));
 }
 
-const SPOT = ['wall', 'along', 'lift', 'x', 'z', 'rot'];
+const SPOT = ['wall', 'along', 'lift', 'x', 'z'];
 // Your change (before -> after, as shown in the room) written into the wished pieces. Hidden pieces stay, and a
 // piece only gets a new spot when you moved it yourself, not when a wall had pushed it.
 export function keepWishes(wished, before, after) {
@@ -422,7 +422,10 @@ export function keepWishes(wished, before, after) {
     .map((item) => {
       const [old, now] = [find(before, item.uid), find(after, item.uid)];
       if (!old || old === now) return item;
-      const movedByYou = SPOT.some((key) => old[key] !== now[key]);
+      const differs = (a, b) => SPOT.some((key) => a[key] !== b[key]);
+      // Another size or a turn can shift a piece along the wall that pushed it: that is not moving it yourself.
+      const reshaped = old.size !== now.size || old.rot !== now.rot;
+      const movedByYou = differs(old, now) && !(reshaped && differs(item, old));
       return movedByYou ? now : { ...now, ...Object.fromEntries(SPOT.filter((key) => key in item).map((key) => [key, item[key]])) };
     });
   return [...kept, ...after.filter((item) => !find(wished, item.uid))];

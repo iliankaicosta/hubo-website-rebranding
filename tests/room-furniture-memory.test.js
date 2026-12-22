@@ -70,6 +70,15 @@ describe('changes you make while the room is small', () => {
     const kept = logic.keepWishes(wished, layout, logic.recolor(layout, 'plant-2', 'zwart'));
     expect(kept[1]).toEqual({ ...wished[1], color: 'zwart' });
   });
+  it('another size or a turn does not either, but in a room where nothing was pushed the new spot counts', async () => {
+    const { logic, wished, layout } = await setup();
+    const { x, z } = wished[1];
+    expect(logic.keepWishes(wished, layout, logic.resize(layout, 'plant-2', 2, small))[1]).toMatchObject({ x, z, size: 2 });
+    expect(logic.keepWishes(wished, layout, logic.turn(layout, 'plant-2', small))[1]).toMatchObject({ x, z, rot: 90 });
+    const bigger = logic.resize(wished, 'plant-2', 2, ROOM);
+    expect(bigger[1].x).not.toBe(x);
+    expect(logic.keepWishes(wished, wished, bigger)).toEqual(bigger);
+  });
   it('a removed piece stays away and a new one is added', async () => {
     const { logic, wished, layout } = await setup();
     expect(uids(logic.keepWishes(wished, layout, logic.removePiece(layout, 'plant-2')))).toEqual(['hogekast-1', 'zetel-3']);
