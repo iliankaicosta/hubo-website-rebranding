@@ -1,5 +1,5 @@
 // Page "Mijn klusplan" (US-03.5): summary of the answers and the material list.
-import { buildMaterials, levelPlan, formatMeters } from './planner-logic.js';
+import { buildMaterials, levelPlan, formatMeters, areaLabel, isForOneWall } from './planner-logic.js';
 import { loadPlan } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { createRoomPanel } from './panel.js';
@@ -432,7 +432,10 @@ export async function initKlusplan({ document, data, storage, search = '', store
     return el('div', { className: 'plan-visual' }, angles, panel.element);
   }
 
-  const priceNote = (price) => (price.tools ? `Materiaal ${euro(price.materials)} · gereedschap ${euro(price.tools)}` : 'Materiaal, zonder gereedschap');
+  const priceNote = (price) => {
+    const material = isForOneWall(view.plan.project) ? 'Materiaal voor 1 muur' : 'Materiaal';
+    return price.tools ? `${material} ${euro(price.materials)} · gereedschap ${euro(price.tools)}` : `${material}, zonder gereedschap`;
+  };
 
   function side(price, advisor) {
     return el(
@@ -544,7 +547,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
     view = { plan, lines, store };
     const price = currentPrice();
     const level = plan.level || 'Beginner';
-    const chips = [`${areaM2.toFixed(1).replace('.', ',')} m²`, plan.answer3, plan.answer4, level, plan.level && levelPlan(plan.project, plan.level).time].filter(Boolean);
+    const chips = [areaLabel(plan.project, areaM2), plan.answer3, plan.answer4, level, plan.level && levelPlan(plan.project, plan.level).time].filter(Boolean);
     return [
       el('h1', {}, `Jouw klusplan: ${project.name.replace(/^Een /, '').toLowerCase()}`),
       el('ul', { className: 'plan-chips' }, ...chips.map((chip) => el('li', {}, chip))),

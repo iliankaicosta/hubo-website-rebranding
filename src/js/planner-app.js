@@ -1,6 +1,6 @@
 // The full-screen app screen of the klusplanner page (US-03.13): stage with the room, price, view and save
 // controls, and the rail with the steps. The planner itself stays in planner.js.
-import { buildMaterials, parseMeters, getStepQuestions } from './planner-logic.js';
+import { buildMaterials, parseMeters, getStepQuestions, isForOneWall } from './planner-logic.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const MESSAGE_MS = 4500;
@@ -41,7 +41,8 @@ export function createAppScreen(document, { room, state, data, check, allowedSte
   };
 
   const amount = el('strong');
-  const price = el('p', { className: 'planner-price' }, amount, el('small', {}, 'richtprijs'));
+  const priceNote = el('small', {}, 'richtprijs');
+  const price = el('p', { className: 'planner-price' }, amount, priceNote);
 
   const view = el('div', { className: 'planner-view', role: 'group' });
   view.setAttribute('aria-label', 'Weergave');
@@ -96,6 +97,7 @@ export function createAppScreen(document, { room, state, data, check, allowedSte
     });
     const known = current.project && current.sizesStarted && !check(2);
     price.hidden = !known;
+    priceNote.textContent = isForOneWall(current.project) ? 'richtprijs, 1 muur' : 'richtprijs';
     amount.textContent = known
       ? `€ ${buildMaterials(current.project, parseMeters(current.width), parseMeters(current.height), data, current.level).total.toFixed(2).replace('.', ',')}`
       : '';

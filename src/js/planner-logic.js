@@ -26,6 +26,13 @@ export function secondSizeName(projectId) {
   return HEIGHT_PROJECTS.includes(projectId) ? 'hoogte' : 'lengte';
 }
 
+// The room shows paint and tiles on every wall, but sizes, materials and price are for one wall (Ilian, 23 dec).
+export const isForOneWall = (projectId) => ['muur-schilderen', 'badkamer-betegelen'].includes(projectId);
+export function areaLabel(projectId, areaM2) {
+  const area = `${areaM2.toFixed(1).replace('.', ',')} m²`;
+  return isForOneWall(projectId) ? `1 muur: ${area}` : area;
+}
+
 // "tussen 0,5 en 20 m", for explanations and error messages.
 export function sizeLimitsText() {
   const meters = (cm) => String(cm / 100).replace('.', ',');

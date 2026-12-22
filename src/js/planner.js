@@ -12,7 +12,7 @@ import { isPaintColor } from './paint-colors.js';
 import { tipIcon } from './tip-icons.js';
 import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
 import { growFrom } from './grow-from.js';
-import { advisorTips, advisorTipCards, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
+import { advisorTips, advisorTipCards, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, isForOneWall, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
 import { showPage } from './show-page.js';
 
 const TOTAL_STEPS = 4;
@@ -614,7 +614,7 @@ export function initPlanner({ document, data, search = '', container }) {
           'div',
           { id: 'plan-result', className: 'plan-result' },
           el('h3', {}, 'Dit heb je nodig'),
-          el('p', {}, `Voor ${plan.areaM2.toFixed(1).replace('.', ',')} m²: ${plan.quantity} ${UNIT_TEXT[plan.unit]}`)
+          el('p', {}, `Voor ${isForOneWall(state.project) ? '1 muur van ' : ''}${plan.areaM2.toFixed(1).replace('.', ',')} m²: ${plan.quantity} ${UNIT_TEXT[plan.unit]}`)
         ),
         planLink(),
       ];

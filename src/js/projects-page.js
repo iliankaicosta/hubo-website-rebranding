@@ -1,6 +1,7 @@
 // Page "Mijn projecten" (US-03.8): running and finished jobs of the active profile, plus the visitor's own work.
 import { getStoredProfileId, setStoredProfileId } from './profile.js';
 import { STATUS, loadProjects, saveChange, costOf, totalCost, leftoverText, progressOf, progressBar } from './project-state.js';
+import { areaLabel } from './planner-logic.js';
 import { showPage } from './show-page.js';
 
 const TOTAL_STEPS = 4;
@@ -100,7 +101,7 @@ export async function initProjectsPage({ document, data, storage }) {
       label = 'Hervat';
       href = `klusplanner.html?hervat=${id}#stap-${stepNumber}`;
     }
-    const area = ((answers.width * answers.height) / 10000).toFixed(1).replace('.', ',');
+    const area = areaLabel(job.id, (answers.width * answers.height) / 10000);
     const [key, statusText] = STATUS[item.status] ?? STATUS.lopend;
     const title = item.title ?? shortName(job.name);
     const progress = progressOf(item);
@@ -113,7 +114,7 @@ export async function initProjectsPage({ document, data, storage }) {
       { className: 'project-card' },
       el('div', { className: 'project-photo-wrap' }, el('a', { className: 'project-photo-link', href, tabIndex: -1 }, photo)),
       el('h3', {}, title),
-      el('p', { className: 'project-meta' }, `${shortName(job.name)}, ${area} m²`),
+      el('p', { className: 'project-meta' }, `${shortName(job.name)}, ${area}`),
       el('p', { className: 'project-status' }, statusText),
       el('p', { className: 'project-step' }, step),
       el('div', { className: 'project-progress-line' }, el('span', {}, 'Voortgang'), el('strong', { className: 'project-progress-value' }, `${progress}%`)),

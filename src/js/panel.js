@@ -1,5 +1,5 @@
 // Live drawing of the wall or floor next to the size fields (US-03.3, US-03.11).
-import { parseMeters, formatMeters, secondSizeName } from './planner-logic.js';
+import { parseMeters, formatMeters, secondSizeName, areaLabel } from './planner-logic.js';
 import { finishOf } from './room-scene.js';
 import { PAINT_COLORS, PAINT_PALETTE, DEFAULT_PAINT_COLOR, paintHex } from './paint-colors.js';
 import { createRoom3d } from './room3d.js';
@@ -308,7 +308,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     room.show(width, height, !isWall);
     const areaText = `${((width * height) / 10000).toFixed(1).replace('.', ',')} m²`;
     size.textContent = `${formatMeters(width)} × ${formatMeters(height)} m`;
-    area.textContent = areaText;
+    area.textContent = areaLabel(projectId, (width * height) / 10000);
     description.textContent = `Je ${surface} is ${formatMeters(width)} m breed en ${formatMeters(height)} m ${isWall ? 'hoog' : 'lang'}. Dat is ${areaText}.${projectId === 'rek-ophangen' ? ' Op de muur hangt een houten rek op twee consoles.' : ''}`;
   }
 

@@ -1121,7 +1121,7 @@ body.has-appointment { overflow: hidden; }
 .planner-app .room-panel[data-top] .room-turns { visibility: hidden; }
 .planner-app .planner-price { position: absolute; z-index: 3; top: 16px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; box-sizing: border-box; min-height: 56px; margin: 0; padding: 6px 16px; background: var(--color-white); border-radius: 8px; pointer-events: none; }
 .planner-app .planner-price strong { font-family: var(--font-heading); font-weight: 900; font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.planner-app .planner-price small { font-size: 0.875rem; color: var(--color-blue); }
+.planner-app .planner-price small { white-space: nowrap; font-size: 0.875rem; color: var(--color-blue); }
 .planner-app .planner-stage .room-caption { position: absolute; z-index: 2; right: 16px; bottom: 16px; flex-direction: column; align-items: flex-end; justify-content: center; gap: 0; box-sizing: border-box; min-height: 60px; margin: 0; padding: 8px 14px; font-size: 0.875rem; background: var(--color-white); border-radius: 8px; pointer-events: none; }
 .planner-app .planner-stage .room-caption:has(.room-size:empty) { display: none; }
 .planner-app .planner-stage .paint-colors { position: absolute; z-index: 2; left: 16px; bottom: 86px; flex-wrap: nowrap; gap: 2px; margin: 0; padding: 4px; background: var(--color-white); border-radius: 8px; }

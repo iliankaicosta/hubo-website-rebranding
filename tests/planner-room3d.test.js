@@ -322,8 +322,8 @@ describe('scanning the room (TC-03.12.c, TC-03.12.e)', () => {
   });
 
   it.each([
-    ['muur-schilderen', 'hoogte', '2,60', '10,9 m²'],
-    ['badkamer-betegelen', 'hoogte', '2,60', '10,9 m²'],
+    ['muur-schilderen', 'hoogte', '2,60', '1 muur: 10,9 m²'],
+    ['badkamer-betegelen', 'hoogte', '2,60', '1 muur: 10,9 m²'],
     ['rek-ophangen', 'hoogte', '2,60', '10,9 m²'],
     ['laminaat-leggen', 'lengte', '3,50', '14,7 m²'],
   ])('after the scan %s shows 4,20 by %s in fields, sliders, caption and area', async (project, second, value, area) => {
