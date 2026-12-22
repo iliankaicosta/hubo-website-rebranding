@@ -53,7 +53,11 @@ export function createAppScreen(document, { room, state, data, check, allowedSte
     const b = el('button', { type: 'button' }, icon(document, name));
     b.dataset.view = id;
     b.setAttribute('aria-label', label);
-    b.addEventListener('click', () => showView(id));
+    b.addEventListener('click', () => {
+      showView(id);
+      // A phone shows only the other view as a button: keep the focus on what is there.
+      view.querySelector(win.matchMedia?.('(max-width: 899px)').matches ? '[aria-pressed="false"]' : '[aria-pressed="true"]').focus();
+    });
     view.append(b);
   }
   showView('3d');

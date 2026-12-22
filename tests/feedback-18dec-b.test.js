@@ -41,10 +41,9 @@ const phone = media('@media (max-width: 899px)');
 
 describe('planner on phones: save button in the bottom right corner (punt 1)', () => {
   it('puts the save button at the bottom right of the room, not at the top', () => {
-    expect(decl(phone, '.planner-save', 'bottom')).not.toBeNull();
-    expect(decl(phone, '.planner-save', 'right')).not.toBeNull();
-    const top = decl(phone, '.planner-save', 'top');
-    expect(top === null || top === 'auto').toBe(true);
+    // Changed 22 Dec: measured from the height of the room, so it stays there while the room shrinks.
+    expect(decl(phone, '.planner-save', 'top')).toBe('calc(var(--room-full) - 52px)');
+    expect(decl(phone, '.planner-save', 'right')).toBe('8px');
     expect(decl(phone, '.planner-save', 'left')).toBe('auto');
   });
 

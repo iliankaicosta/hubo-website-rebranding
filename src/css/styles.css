@@ -269,7 +269,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .field label { font-weight: 700; }
 .field input, .field select { box-sizing: border-box; min-height: 48px; padding: 0 12px; font: inherit; color: var(--color-text); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; }
 .planner fieldset { margin: 0 0 16px; padding: 0; border: 0; }
-.planner legend { margin-bottom: 8px; font-weight: 700; }
+.planner legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
 .choice { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .choice input { width: 24px; height: 24px; accent-color: var(--color-blue); }
 .form-alert:not(:empty) { margin-bottom: 16px; padding: 12px; color: var(--color-red); font-weight: 700; border: 2px solid var(--color-accent); border-radius: 4px; }
@@ -1149,37 +1149,54 @@ body.has-appointment { overflow: hidden; }
   .planner-app .is-sizes .planner-main > h2 { margin-top: 20px; }
   .planner-app .planner-main, .planner-app .planner-side { flex: none; }
   .planner-app .is-sizes .size-row { margin-bottom: 4px; }
-  /* The header stays visible while scrolling (Ilian, 20 dec); the room is pinned right under it. */
-  .planner-app { --planner-header: 64px; }
-  /* Scrolling to the furniture part stops below the pinned header and room, not behind them. */
-  .planner-app .room-furniture { scroll-margin-top: calc(var(--planner-header) + 40svh + 124px); }
-  /* On the phone layout the button sits in the bottom left corner of the room. */
-  .planner-app .room-furnish { top: auto; left: 8px; bottom: 8px; min-height: 44px; font-size: .9rem; }
-  .planner-app .planner-stage { position: sticky; top: var(--planner-header); z-index: 3; order: -2; right: auto; bottom: auto; height: calc(40svh + 116px); display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 8px; box-sizing: border-box; padding-bottom: 8px; background: var(--color-white); }
+  /* The header stays visible while scrolling (Ilian, 20 dec); the room is pinned right under it.
+     The room is as high as the screen allows with both sizes of step 2 in view (Ilian, 22 dec); 388px is all the rest. */
+  .planner-app {
+    --planner-header: 64px;
+    --stage-bar: 0px;
+    --room-full: clamp(170px, calc(100svh - 388px - var(--stage-bar)), 46svh);
+    --stage-full: calc(var(--room-full) + var(--stage-bar));
+    --room-small: clamp(112px, 20svh, 150px);
+  }
+  .planner-app:has(.paint-colors:not([hidden])) { --stage-bar: 52px; }
+  /* Scrolling to the furniture part stops below the pinned header and the small room, not behind them. */
+  .planner-app .room-furniture { scroll-margin-top: calc(var(--planner-header) + var(--room-small) + 12px); }
+  /* The room shrinks with the scroll (room-fold.js); the margin takes over the lost height, so the page does not jump. */
+  .planner-app .planner-stage { position: sticky; top: var(--planner-header); z-index: 3; order: -2; right: auto; bottom: auto; flex: none; height: max(var(--room-small), calc(var(--stage-full) - var(--scrolled, 0px))); margin-bottom: min(var(--scrolled, 0px), calc(var(--stage-full) - var(--room-small))); background: var(--color-white); overflow-anchor: none; }
   .planner-app .planner-stage .room-panel { display: contents; }
-  .planner-app .planner-stage .room-stage { position: relative; inset: auto; flex: 1 0 100%; height: 40svh; min-height: 40svh; }
-  .planner-app .planner-rail { position: static; order: -1; flex: none; width: auto; height: 76px; flex-direction: row; gap: 2px; padding: 6px; overflow: hidden; border-left: 0; border-bottom: 1px solid var(--color-blue-10); }
-  .planner-app .planner-rail button { flex: 1 1 0; justify-content: center; gap: 2px; min-height: 44px; padding: 4px 0; font-size: 0.875rem; }
-  /* The same header as on the other pages (Ilian, 22 dec): it only has to stay under an open pop-up. */
+  .planner-app .planner-stage .room-stage { inset: 0 0 auto; height: var(--room-full); min-height: 0; transform-origin: top center; }
+  .planner-app .planner-rail { position: static; order: -1; flex: none; width: auto; height: 60px; flex-direction: row; gap: 2px; padding: 4px 6px; overflow: hidden; border-left: 0; border-bottom: 1px solid var(--color-blue-10); }
+  .planner-app .planner-rail button { flex: 1 1 0; justify-content: center; gap: 0; min-height: 44px; padding: 2px 0; font-size: 0.875rem; }
+  /* The same header as on the other pages (Ilian, 22 dec). */
   .planner-app:has(.planner) .site-header { position: sticky; top: 0; z-index: 5; }
-  .planner-app .planner-price { top: 8px; right: 8px; min-height: 48px; padding: 4px 10px; }
-  .planner-app .planner-price strong { font-size: 1.125rem; }
+  /* The price stands next to the pinned button for the next step. */
+  .planner-app .planner-price { position: fixed; top: auto; right: auto; left: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); align-items: flex-start; min-height: 52px; padding: 0; background: none; }
+  .planner-app .planner-price strong { font-size: 1.25rem; }
+  .planner-app:has(.planner-price:not([hidden])) { --next-left: 136px; }
   .planner-app .planner-stage .room-caption { display: none; }
-  /* Controls form a white bar under the room instead of floating over it. */
-  .planner-app .planner-view, .planner-app .planner-stage .paint-colors { position: static; flex: none; margin: 0 0 0 8px; gap: 2px; padding: 3px; }
+  /* The buttons stand on the edges of the room; a job with colours has a row for them under it. */
   .planner-app .planner-stage .room-turns { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; gap: 0; padding: 0 8px; background: none; pointer-events: none; }
   .planner-app .planner-stage .room-turn { pointer-events: auto; border-radius: 50%; }
   .planner-app .planner-view button, .planner-app .planner-stage .room-turn { width: 44px; height: 44px; }
-  .planner-app .planner-stage .paint-colors button[data-paint] { width: 44px; height: 44px; }
-  .planner-app .planner-stage .paint-colors button[data-paint]::before { width: 28px; height: 28px; }
-  .planner-app .planner-save { position: absolute; right: 8px; left: auto; bottom: 124px; top: auto; min-width: 44px; height: 44px; margin: 0; padding: 0; }
+  .planner-app .planner-view { left: 8px; top: 8px; bottom: auto; padding: 0; }
+  .planner-app .planner-view button[aria-pressed="true"] { display: none; }
+  .planner-app .planner-stage .room-axes { top: 4px; padding: 0; }
+  .planner-app .planner-stage .paint-pause { right: 8px; top: 8px; width: 44px; height: 44px; }
+  .planner-app .room-furnish { top: auto; left: 8px; bottom: 8px; min-height: 44px; font-size: .9rem; }
+  .planner-app .planner-save { left: auto; right: 8px; top: calc(var(--room-full) - 52px); bottom: auto; min-width: 44px; height: 44px; margin: 0; padding: 0; }
   .planner-app .planner-save span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .planner-app .planner-stage .paint-colors { display: grid; grid-template-columns: repeat(5, 44px); gap: 0; padding: 2px; }
-  .planner-app .planner-stage .paint-more { grid-column: 1 / -1; }
-  .planner-app .planner-stage .paint-pause { right: 8px; top: 62px; width: 44px; height: 44px; }
-  .planner-app .planner-stage .room-scan.room-scan:not([hidden]) { display: grid; place-items: center; place-content: center; left: auto; right: 8px; bottom: auto; top: 162px; box-sizing: border-box; width: 44px; height: 44px; min-height: 44px; padding: 0; overflow: hidden; font-size: 0; }
+  .planner-app .planner-stage .room-scan.room-scan:not([hidden]) { display: grid; place-items: center; place-content: center; left: auto; right: 60px; bottom: auto; top: calc(var(--room-full) - 52px); box-sizing: border-box; width: 44px; height: 44px; min-height: 44px; padding: 0; overflow: hidden; font-size: 0; }
   .planner-app .planner-stage .room-scan.room-scan::before { content: ""; width: 24px; height: 24px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .planner-app .planner-stage .paint-colors { left: 0; right: 0; top: calc(var(--room-full) + 4px); bottom: auto; display: flex; align-items: center; gap: 0; padding: 0 12px; }
+  .planner-app .planner-stage .paint-colors button[data-paint] { flex: none; width: 44px; height: 44px; }
+  .planner-app .planner-stage .paint-colors button[data-paint]::before { width: 28px; height: 28px; }
+  .planner-app .planner-stage .paint-more { margin-left: auto; white-space: nowrap; }
   .planner-app .planner-stage .room-status, .planner-app .planner-saved { left: 8px; top: 60px; max-width: calc(100% - 68px); }
+  /* Scrolled away: only the room is left. A layer over it lets your finger scroll the page instead of turning the room. */
+  .planner-stage :is(.room-axes, .room-turns, .paint-pause, .room-furnish, .room-scan, .piece-fan, .planner-view, .planner-save, .paint-colors) { transition: opacity .2s ease-out; }
+  .planner-app .planner-stage[data-folded] :is(.room-axes, .room-turns, .paint-pause, .room-furnish, .room-scan, .piece-fan, .planner-view, .planner-save, .paint-colors) { opacity: 0; pointer-events: none; }
+  .planner-stage[data-folded] .room-turn.room-turn { pointer-events: none; }
+  .planner-stage[data-folded]::after { content: ""; position: absolute; inset: 0; z-index: 5; }
   .planner-app .planner h2 { font-size: 1.5rem; }
   .planner-app .planner-advisor { margin-top: 20px; }
 }
@@ -1534,7 +1551,7 @@ body.has-dialog { overflow: hidden; }
 .piece-fan[data-docked] .fan-main.fan-close { border-radius: 0 8px 8px 0; }
 /* The colours, sizes or walls go to the top edge, over the view buttons, so they never cover the piece. */
 .piece-fan[data-docked] .fan-options { right: 0; top: 0; bottom: auto; flex-wrap: wrap; justify-content: center; border-radius: 8px; box-shadow: none; transform: none; pointer-events: auto; }
-.room-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving])) .room-furnish, .planner-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving])) .planner-save { visibility: hidden; }
+.room-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving])) .room-furnish, .planner-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving])) :is(.planner-save, .room-scan) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .piece-fan[data-opening] .fan-main { animation: none; } }
 
 /* "Richt je kamer in": the way from the room to the furniture part (feedback 20 dec). */
@@ -1855,7 +1872,7 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
 @media (max-width: 899px) {
   .planner-app { --next-bar: calc(76px + env(safe-area-inset-bottom)); }
   .planner-app .planner-nav::before { content: ""; position: fixed; z-index: 2; inset: auto 0 0; height: var(--next-bar); background: var(--color-white); border-top: 1px solid var(--color-blue-20); }
-  .planner-app .planner :is(.planner-nav .btn-primary, .plan-result + .btn-primary) { position: fixed; z-index: 2; left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; height: 52px; margin: 0; padding: 0 12px; white-space: nowrap; }
+  .planner-app .planner :is(.planner-nav .btn-primary, .plan-result + .btn-primary) { position: fixed; z-index: 2; left: var(--next-left, 16px); right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; height: 52px; margin: 0; padding: 0 12px; white-space: nowrap; }
   .planner-app .planner-nav .btn-secondary { margin-bottom: 4px; }
   .planner-app .planner .form-alert:not(:empty) { position: fixed; z-index: 2; left: 0; right: 0; bottom: var(--next-bar); margin: 0; background: var(--color-white); border-width: 2px 0 0; border-radius: 0; }
 }

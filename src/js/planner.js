@@ -3,6 +3,7 @@ import { matchProjects } from './match-projects.js';
 import { createRoomPanel } from './panel.js';
 import { attachWebglRoom } from './room-attach.js';
 import { createAppScreen } from './planner-app.js';
+import { foldRoom } from './room-fold.js';
 import { loadPlan, saveDraft, loadDraft, clearDraft } from './plan-store.js';
 import { saveNewPlan } from './project-state.js';
 import { findProfile, getStoredProfileId } from './profile.js';
@@ -689,6 +690,7 @@ export function initPlanner({ document, data, search = '', container }) {
   hashListeners.get(win)?.abort();
   const listener = new win.AbortController();
   hashListeners.set(win, listener);
+  if (app) foldRoom({ win, stage: app.stage, room: roomPanel.element.querySelector('.room-stage'), signal: listener.signal });
   win.addEventListener('hashchange', onHashChange, { signal: listener.signal });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closePopup();
