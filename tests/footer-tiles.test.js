@@ -39,6 +39,7 @@ describe('your store in the footer', () => {
     expect(flat(lines[3])).toBe('Andere winkel kiezen');
   });
   it('keeps a focus ring you can see on the white card', () => {
-    expect(css).toMatch(/\.site-footer \.footer-store a:focus-visible, \.site-footer nav a\[href="klusplanner\.html"\]:focus-visible \{[^}]*outline/);
+    expect(css).toMatch(/\.site-footer \.footer-store a:focus-visible \{ outline: 3px solid var\(--color-blue\); outline-offset: 2px; \}/); // around the text, not through it
+    expect(css).toMatch(/\.site-footer nav a\[href="klusplanner\.html"\]:focus-visible \{ outline: 3px solid var\(--color-blue\); outline-offset: -5px; \}/);
   });
 });
