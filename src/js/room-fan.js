@@ -6,7 +6,7 @@ import { pieceOf } from './room-furniture.js';
 const WALL_NAMES = [['back', 'Achtermuur'], ['left', 'Linkermuur'], ['right', 'Rechtermuur'], ['front', 'Voormuur']];
 // In a small room (a phone, upright or on its side) a fan would cover the piece and the room: there the options
 // are a bar along the bottom edge (feedback 22 dec).
-export const barFits = (width, height) => width < 600 || height < 360;
+export const barFits = (width, height) => height < 360 || (width < 480 && height < 480);
 const RADIUS = 84; // px from the piece to the fan buttons
 const SPREAD = 160; // degrees over which the buttons fan out, centred above the piece
 

@@ -136,7 +136,9 @@ describe('out of the way', () => {
     const { barFits } = await import(/* @vite-ignore */ resolve(root, 'src/js/room-fan.js'));
     expect(barFits(375, 325)).toBe(true); // phone upright
     expect(barFits(812, 200)).toBe(true); // phone on its side
+    expect(barFits(430, 373)).toBe(true); // large phone
     expect(barFits(900, 800)).toBe(false); // laptop
+    expect(barFits(530, 768)).toBe(false); // small laptop: other buttons float along the bottom there
     fan.place(120, 80, 900);
     fan.dock(true);
     expect(fan.element.hasAttribute('data-docked')).toBe(true);
