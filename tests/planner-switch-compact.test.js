@@ -97,8 +97,9 @@ describe('3. sizes sit compact under the room on a phone', () => {
     expect(block).toMatch(/\.is-sizes \.size-row\s*{[^}]*order:\s*2/);
     expect(block).toMatch(/\.is-sizes \.planner-nav[^{]*{[^}]*order:\s*4/);
   });
-  it('puts label, slider and value on one row', () => {
-    expect(block).toMatch(/\.is-sizes \.size-row\s*{[^}]*display:\s*grid/);
-    expect(block).toMatch(/\.is-sizes \.size-head\s*{[^}]*display:\s*contents/);
+  // Changed 22 Dec (evening): like the iPhone timer, the tape on top and the name and the value on one row under it.
+  it('puts the name and the value on one row under the tape', () => {
+    expect(css).toMatch(/\n\.size-row \{[^}]*flex-direction: column-reverse/);
+    expect(css).toMatch(/\n\.size-head \{[^}]*justify-content: space-between/);
   });
 });

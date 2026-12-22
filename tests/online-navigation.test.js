@@ -136,6 +136,6 @@ describe('Review ronde 1: footer logo and menu without JavaScript', () => {
 
   it.each(htmlFiles)('%s sets the js class before the page is drawn', (file) => {
     const head = doc(file).head.innerHTML;
-    expect(head).toMatch(/classList\.add\(\s*['"]js['"]\s*\)/);
+    expect(head).toMatch(/classList\.add\(\s*['"]js['"]/);
   });
 });

@@ -8,6 +8,7 @@ import { renderStoreMap } from './store-map.js';
 import { loadCart, saveCart, clearCart } from './cart-store.js';
 import { planToOrder } from './cart-contents.js';
 import { looseLines } from './loose-products.js';
+import { showPage } from './show-page.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 const natural = (a, b) => String(a).localeCompare(String(b), 'nl', { numeric: true });
@@ -313,5 +314,6 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
       document.getElementById('inhoud').append(
         Object.assign(document.createElement('p'), { role: 'status', textContent: 'Je klusplan kan nu niet laden. Probeer het later opnieuw of vraag een medewerker.' })
       );
-    });
+    })
+    .finally(() => showPage(document));
 }

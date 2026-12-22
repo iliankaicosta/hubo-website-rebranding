@@ -4,6 +4,7 @@ import { createRoomPanel } from './panel.js';
 import { attachWebglRoom } from './room-attach.js';
 import { keepOnly } from './room-lifecycle.js';
 import { openDialog } from './dialog.js';
+import { showPage } from './show-page.js';
 
 // Example room per job: width and height of the wall or width and length of the floor, in meters.
 const EXAMPLES = {
@@ -97,5 +98,6 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
       document.getElementById('inhoud').append(
         Object.assign(document.createElement('p'), { role: 'status', textContent: 'De klussen kunnen nu niet laden. Probeer het later opnieuw.' })
       );
-    });
+    })
+    .finally(() => showPage(document));
 }

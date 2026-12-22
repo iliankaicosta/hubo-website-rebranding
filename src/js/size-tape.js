@@ -1,80 +1,248 @@
-// A tape measure to set a size with (feedback 22 dec): you pull it past a red line, like the wheel of the iPhone
-// timer. It is a normal scroll box with a stop on every mark, so a phone gives it its own smooth roll.
+// A tape measure to set a size with, in the style of the iPhone timer (feedback 22 dec): few marks, a pointer in
+// the middle and a roll that runs on. Hold it still and it opens up: from then on you pull per centimeter.
 // Keyboard and screen readers use the slider next to it, so the tape itself is hidden for them.
-import { releaseVelocity, projectedDistance } from './momentum.js';
+import { releaseVelocity } from './momentum.js';
 
-export const STEP_PX = 14; // width of one mark; the stylesheet uses the same number
-const METER_PX = 20 * STEP_PX;
+export const COARSE_PX = 1; // px per centimeter: a mark every 10 cm, 10 px apart
+export const FINE_PX = 10; // opened up: a mark every centimeter, 10 px apart
+export const HOLD_MS = 380;
+const STAY_OPEN_MS = 900; // after letting go, to pull once more per centimeter
+const STILL_PX = 4; // a finger is never completely still
+const ROLL_S = 0.2; // how long a roll keeps going: the distance is this many seconds of your speed
+const MAX_ROLL_PX = 240;
+const PAST_END_PX = 24; // how far the tape gives way past its ends
 
-// How far the tape rolls on after you let go of it with the mouse: vx is the speed of the mouse in px per second.
-export const rollOut = (vx) => Math.min(METER_PX, Math.max(-METER_PX, 0 - projectedDistance(vx)));
+const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
+const text = (cm) => String(cm / 100).replace('.', ',');
 
-export function createTape(document, { min, max, step, onPick }) {
+// The marks to draw: x from the left, and how visible the mark and its number are (0 to 1).
+export function marksInView({ pos, scale, width, min, max }) {
+  const fine = clamp((scale - 2) / 4, 0, 1);
+  const fineLabel = clamp((scale - 5) / 4, 0, 1);
+  const step = fine > 0 ? 1 : 10;
+  const reach = width / 2 / scale + step;
+  const marks = [];
+  const first = Math.ceil(Math.max(min, pos - reach) / step) * step;
+  for (let cm = first; cm <= Math.min(max, pos + reach); cm += step) {
+    marks.push({
+      cm,
+      x: width / 2 + (cm - pos) * scale,
+      strength: cm % 10 === 0 ? 1 : fine,
+      label: cm % 5 === 0 ? text(cm) : '',
+      labelStrength: cm % 50 === 0 ? 1 : cm % 5 === 0 ? fineLabel : 0,
+    });
+  }
+  return marks;
+}
+
+export function createTape(document, { min, max, onPick }) {
   const win = document.defaultView;
-  const last = (max - min) / step;
   const el = (tag, className, ...children) => {
     const node = Object.assign(document.createElement(tag), { className });
     node.append(...children);
     return node;
   };
-  const marks = Array.from({ length: last + 1 }, (_, i) => {
-    const cm = min + i * step;
-    const mark = el('i', 'tape-mark');
-    if (cm % 10 === 0) {
-      const meter = cm % 100 === 0;
-      mark.dataset.mark = meter ? 'meter' : 'ten';
-      mark.append(Object.assign(document.createElement('b'), { textContent: meter ? `${cm / 100} m` : String(cm % 100) }));
-    }
-    return mark;
-  });
-  const strip = el('div', 'tape-scroll', ...marks);
-  strip.tabIndex = -1;
-  const element = el('div', 'size-tape', strip);
+  const canvas = el('canvas', 'tape-marks');
+  const element = el('div', 'size-tape', canvas, el('span', 'tape-pointer'), el('span', 'tape-hint', 'Houd vast: preciezer'));
   element.setAttribute('aria-hidden', 'true');
+  const calm = () => Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
-  let shown = 0; // the mark under the red line
-  const markAt = (left) => Math.min(last, Math.max(0, Math.round(left / STEP_PX)));
-  const place = () => {
-    if (strip.clientWidth > 0) strip.scrollLeft = shown * STEP_PX;
-  };
-  function show(cm) {
-    shown = markAt(((cm - min) / step) * STEP_PX);
-    // Already there: leave it alone, or a roll that is still going would stop.
-    if (markAt(strip.scrollLeft) !== shown) place();
+  let picked = min; // the size as it stands in the field
+  let pos = min; // the centimeter under the pointer
+  let open = 0; // 0 = per 10 cm, 1 = per centimeter
+  let fine = false;
+  let roll = null; // { to, tau }: rolls on to a mark, slower and slower
+  let grab = null;
+  let holdTimer = 0;
+  let closeTimer = 0;
+  let frame = 0;
+  let last = 0;
+  let size = { width: 0, height: 0 };
+
+  const scale = () => COARSE_PX * (FINE_PX / COARSE_PX) ** open;
+  const step = () => (fine ? 1 : 10);
+  const nearest = (cm) => clamp(Math.round(cm / step()) * step(), min, max);
+
+  function pick() {
+    const cm = nearest(pos);
+    if (cm === picked) return;
+    picked = cm;
+    onPick(cm);
   }
-  strip.addEventListener('scroll', () => {
-    if (strip.clientWidth === 0) return; // not on the page (yet)
-    const mark = markAt(strip.scrollLeft);
-    if (mark === shown) return;
-    shown = mark;
-    onPick(min + mark * step);
-  }, { passive: true });
-  // The first time on the page, and after the screen turned.
-  if (win.ResizeObserver) new win.ResizeObserver(place).observe(strip);
 
-  // A finger scrolls the tape by itself; a mouse has to drag it.
-  strip.addEventListener('pointerdown', (down) => {
-    if (down.pointerType !== 'mouse' || down.button !== 0) return;
-    const start = strip.scrollLeft;
-    let samples = [{ t: down.timeStamp, x: down.clientX, y: 0 }];
-    strip.setPointerCapture(down.pointerId);
-    strip.toggleAttribute('data-dragging', true);
-    const stop = new win.AbortController();
-    strip.addEventListener('pointermove', (move) => {
-      samples = [...samples.slice(-9), { t: move.timeStamp, x: move.clientX, y: 0 }];
-      strip.scrollLeft = start - (move.clientX - down.clientX);
-    }, { signal: stop.signal });
-    const end = (up) => {
-      stop.abort();
-      strip.removeAttribute('data-dragging');
-      const { vx } = releaseVelocity(samples, up.timeStamp);
-      const left = markAt(strip.scrollLeft + rollOut(vx)) * STEP_PX;
-      const calm = win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      strip.scrollTo?.({ left, behavior: calm ? 'auto' : 'smooth' });
-    };
-    strip.addEventListener('pointerup', end, { signal: stop.signal });
-    strip.addEventListener('pointercancel', end, { signal: stop.signal });
+  function draw() {
+    const pen = size.width > 0 ? canvas.getContext?.('2d') : null;
+    if (!pen) return;
+    const ratio = win.devicePixelRatio || 1;
+    const { color, fontFamily } = win.getComputedStyle(element);
+    pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+    pen.clearRect(0, 0, size.width, size.height);
+    pen.fillStyle = color;
+    pen.textAlign = 'center';
+    pen.textBaseline = 'top';
+    pen.font = `700 13px ${fontFamily}`;
+    const top = 18;
+    for (const mark of marksInView({ pos, scale: scale(), width: size.width, min, max })) {
+      const bright = mark.cm <= picked ? 1 : 0.4;
+      pen.globalAlpha = bright * mark.strength;
+      pen.beginPath();
+      if (pen.roundRect) pen.roundRect(mark.x - 1.5, top, 3, size.height - top, 1.5);
+      else pen.rect(mark.x - 1.5, top, 3, size.height - top);
+      pen.fill();
+      if (mark.labelStrength > 0) {
+        pen.globalAlpha = mark.labelStrength * (mark.cm <= picked ? 1 : 0.65);
+        pen.fillText(mark.label, mark.x, 1);
+      }
+    }
+  }
+
+  function tick(time) {
+    frame = 0;
+    if (!element.isConnected) { // another step: the size stays as it was
+      roll = null;
+      watch?.abort();
+      return;
+    }
+    const dt = clamp(time - last, 1, 50);
+    last = time;
+    const goal = fine ? 1 : 0;
+    open += (goal - open) * (1 - Math.exp(-dt / 80));
+    if (Math.abs(goal - open) < 0.004 || calm()) open = goal;
+    if (roll) {
+      pos += (roll.to - pos) * (1 - Math.exp(-dt / roll.tau));
+      if (Math.abs(roll.to - pos) * scale() < 0.4 || calm()) pos = roll.to;
+      if (roll.picks) pick();
+      if (pos === roll.to) {
+        roll = null;
+        watch?.abort();
+        if (fine && !grab) closeSoon(); // only now, or the last bit of the roll would go per 10 cm
+      }
+    }
+    draw();
+    if (roll || open !== goal) move();
+  }
+  function move() {
+    if (frame) return;
+    frame = win.requestAnimationFrame(tick);
+  }
+  function wake() {
+    if (!frame) last = win.performance.now();
+    move();
+  }
+  // Any other tap or key while it rolls (such as "Volgende") counts with the size it was rolling to.
+  let watch = null;
+  const settle = (event) => {
+    if (!roll?.picks || !element.isConnected || element.contains(event.target)) return;
+    pos = roll.to;
+    pick();
+    wake();
+  };
+  const rollTo = (to, tau, picks) => {
+    roll = { to, tau, picks };
+    watch?.abort();
+    if (picks) {
+      watch = new win.AbortController();
+      for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, settle, { capture: true, signal: watch.signal });
+    }
+    wake();
+  };
+
+  function setFine(on) {
+    fine = on;
+    element.toggleAttribute('data-fine', on);
+    wake();
+  }
+  const closeSoon = () => {
+    win.clearTimeout(closeTimer);
+    closeTimer = win.setTimeout(() => setFine(false), STAY_OPEN_MS);
+  };
+  // The finger rests: open up around the size that is under the pointer now.
+  function waitForHold() {
+    win.clearTimeout(holdTimer);
+    if (fine) return;
+    holdTimer = win.setTimeout(() => {
+      if (!grab || !element.isConnected) return;
+      if (grab.moved) pick();
+      setFine(true);
+      rollTo(picked, 60, false);
+      grab = { ...grab, x: grab.lastX, from: picked, restX: grab.lastX };
+      win.navigator.vibrate?.(8);
+    }, HOLD_MS);
+  }
+
+  element.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || event.isPrimary === false) return;
+    try { element.setPointerCapture?.(event.pointerId); } catch { /* the pull still works inside the tape */ }
+    roll = null;
+    win.clearTimeout(closeTimer);
+    const x = event.clientX;
+    grab = { id: event.pointerId, x, lastX: x, restX: x, from: pos, start: picked, moved: false, samples: [{ t: event.timeStamp, x, y: 0 }] };
+    element.toggleAttribute('data-dragging', true);
+    waitForHold();
   });
+  element.addEventListener('pointermove', (event) => {
+    if (!grab || event.pointerId !== grab.id) return;
+    const x = event.clientX;
+    grab.lastX = x;
+    grab.samples = [...grab.samples.slice(-9), { t: event.timeStamp, x, y: 0 }];
+    if (Math.abs(x - grab.restX) > STILL_PX) {
+      grab.moved = true;
+      grab.restX = x;
+      waitForHold();
+    }
+    if (!grab.moved) return;
+    roll = null;
+    const asked = grab.from - (x - grab.x) / (fine ? FINE_PX : COARSE_PX);
+    const end = clamp(asked, min, max);
+    const over = (asked - end) * scale();
+    pos = end + (over / (1 + Math.abs(over) / PAST_END_PX)) / scale(); // past the end it gives way less and less
+    pick();
+    wake();
+  });
+  const letGo = (event) => {
+    if (!grab || event.pointerId !== grab.id) return;
+    const { moved, samples, start } = grab;
+    grab = null;
+    win.clearTimeout(holdTimer);
+    element.removeAttribute('data-dragging');
+    if (event.type === 'pointercancel' && picked !== start) { // the page scrolled: this was no pull
+      picked = start;
+      onPick(start);
+    }
+    if (!moved || event.type === 'pointercancel') {
+      rollTo(picked, 60, false); // a touch that stopped a roll, or the page that was scrolled
+      return;
+    }
+    const { vx } = releaseVelocity(samples, event.timeStamp);
+    const far = calm() ? 0 : clamp(-vx * ROLL_S, -MAX_ROLL_PX, MAX_ROLL_PX);
+    const to = nearest(pos + far / (fine ? FINE_PX : COARSE_PX));
+    rollTo(to, Math.abs(far) < 10 ? 70 : ROLL_S * 1000, true);
+  };
+  element.addEventListener('pointerup', letGo);
+  element.addEventListener('pointercancel', letGo);
 
-  return { element, show, place };
+  function show(cm) {
+    const to = clamp(cm, min, max);
+    if (to === picked) return; // its own size coming back: a roll that is still going goes on
+    picked = to;
+    if (size.width > 0 && !calm()) rollTo(to, 110, false);
+    else {
+      roll = null;
+      pos = to;
+      draw();
+    }
+  }
+
+  if (win.ResizeObserver) {
+    new win.ResizeObserver(() => {
+      size = { width: canvas.clientWidth, height: canvas.clientHeight };
+      const ratio = win.devicePixelRatio || 1;
+      canvas.width = Math.round(size.width * ratio);
+      canvas.height = Math.round(size.height * ratio);
+      draw();
+    }).observe(canvas);
+  }
+  document.fonts?.ready.then(draw); // the numbers in the HUBO letter
+
+  return { element, show, value: () => picked };
 }

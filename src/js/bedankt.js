@@ -4,6 +4,7 @@ import { daysText } from './cart-contents.js';
 import { productPhoto, toolPhoto } from './product-photo.js';
 import { openStatus } from './store-locator.js';
 import { actionIcon } from './action-icons.js';
+import { showPage } from './show-page.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 
@@ -72,5 +73,6 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
   fetch('data/stores.json')
     .then((response) => (response.ok ? response.json() : []))
     .catch(() => [])
-    .then((stores) => initThanksPage({ document, storage, stores }));
+    .then((stores) => initThanksPage({ document, storage, stores }))
+    .finally(() => showPage(document));
 }

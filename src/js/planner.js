@@ -13,6 +13,7 @@ import { tipIcon } from './tip-icons.js';
 import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
 import { growFrom } from './grow-from.js';
 import { advisorTips, advisorTipCards, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
+import { showPage } from './show-page.js';
 
 const TOTAL_STEPS = 4;
 
@@ -132,9 +133,9 @@ export function initPlanner({ document, data, search = '', container }) {
       // Nearest step, capped at the slider range; the field keeps the real value.
       slider.value = String(Math.min(SLIDER_MAX_CM, Math.max(SLIDER_MIN_CM, Math.round(cm / SLIDER_STEP) * SLIDER_STEP)));
       slider.setAttribute('aria-valuetext', `${meterText(cm)} meter`);
-      tape.show(Number(slider.value));
+      tape.show(cm); // the tape keeps every centimeter
     };
-    const tape = createTape(document, { min: SLIDER_MIN_CM, max: SLIDER_MAX_CM, step: SLIDER_STEP, onPick: (cm) => pick(cm) });
+    const tape = createTape(document, { min: SLIDER_MIN_CM, max: SLIDER_MAX_CM, onPick: (cm) => pick(cm) });
     const pick = (cm) => {
       input.value = formatMeters(cm);
       input.dispatchEvent(new win.Event('input', { bubbles: true })); // as if you typed it, so an error goes away too
@@ -744,5 +745,6 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
       document.getElementById('inhoud').append(
         Object.assign(document.createElement('p'), { role: 'status', textContent: 'De klusplanner kan nu niet laden. Probeer het later opnieuw of vraag een adviseur.' })
       );
-    });
+    })
+    .finally(() => showPage(document));
 }

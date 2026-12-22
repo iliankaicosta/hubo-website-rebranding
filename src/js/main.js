@@ -7,7 +7,7 @@ async function initProfile() {
     try { storage = window.localStorage; } catch { /* storage blocked: the profile is not remembered */ }
     initProfileMenu(document, storage, await loadData());
   } catch {
-    /* the header still works without the profile menu */
+    document.querySelector('.profile-menu')?.classList.add('is-failed'); // the header still works without the menu
   }
 }
 
@@ -37,7 +37,7 @@ async function initStore() {
     const stores = await fetch('data/stores.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
     initStoreMenu(document, storage, await loadData(), stores);
   } catch {
-    /* the header still works without the cart menu */
+    document.querySelector('.store-menu')?.classList.add('is-failed'); // the header still works without the menu
   }
 }
 
@@ -106,8 +106,26 @@ async function initFooter() {
   }
 }
 
+async function showHome() {
+  const { showPage } = await import('./show-page.js');
+  await profileReady.finally(() => showPage(document));
+}
+
+async function warmNextPages() {
+  try {
+    const { warmPages } = await import('./warm-pages.js');
+    await warmPages(document);
+  } catch {
+    /* the next page loads the normal way */
+  }
+}
+
+let profileReady;
 document.addEventListener('DOMContentLoaded', () => {
-  initProfile();
+  profileReady = initProfile();
+  // The home page has no script of its own: it is complete when the greeting is there.
+  if (document.body.classList.contains('home-app')) showHome().catch(() => {});
+  window.addEventListener('load', () => setTimeout(warmNextPages, 1500));
   initStore();
   initFooter();
   const search = document.querySelector('form.search');

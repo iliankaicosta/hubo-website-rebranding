@@ -1,4 +1,5 @@
 // What a kind of local help does (round 3, A4): a trade in a place, without an invented business name.
+import { showPage } from './show-page.js';
 export async function initKlusserPage({ document, data, partners = [], search = '' }) {
   const main = document.getElementById('inhoud');
   const el = (tag, props = {}, ...children) => {
@@ -41,5 +42,6 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
       document.getElementById('inhoud').append(
         Object.assign(document.createElement('p'), { role: 'status', textContent: 'Deze pagina kan nu niet laden. Probeer het later opnieuw.' })
       );
-    });
+    })
+    .finally(() => showPage(document));
 }

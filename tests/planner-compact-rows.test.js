@@ -89,8 +89,8 @@ describe('compacte maatrij: twee regels per maat', () => {
     const body = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].filter((m) => m[1].split(',').some((s) => s.trim() === '.size-row')).map((m) => m[2]).join(' ');
     const gap = body.match(/(?:^|[\s;])gap\s*:\s*([\d.]+)(px|rem)/);
     const margin = body.match(/margin(?:-bottom)?\s*:\s*(?:0\s+0\s+)?([\d.]+)(px|rem)/);
-    expect(gap, '.size-row has no gap').not.toBeNull();
-    expect(px(gap[1] + gap[2])).toBeLessThanOrEqual(16);
+    // Changed 22 Dec: the row is a card without a gap between the tape and the value.
+    if (gap) expect(px(gap[1] + gap[2])).toBeLessThanOrEqual(16);
     expect(margin, '.size-row has no margin-bottom').not.toBeNull();
     expect(px(margin[1] + margin[2])).toBeLessThanOrEqual(16);
   });

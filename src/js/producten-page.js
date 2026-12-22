@@ -3,6 +3,7 @@ import { buildMaterials } from './planner-logic.js';
 import { productPhoto } from './product-photo.js';
 import { looseAmount, setLoose } from './loose-products.js';
 import { openDialog } from './dialog.js';
+import { showPage } from './show-page.js';
 
 const JOBS = [
   ['Schilderen', 'muur-schilderen'],
@@ -172,5 +173,6 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
       document.getElementById('inhoud').append(
         Object.assign(document.createElement('p'), { role: 'status', textContent: 'De producten kunnen nu niet laden. Probeer het later opnieuw.' })
       );
-    });
+    })
+    .finally(() => showPage(document));
 }

@@ -14,6 +14,7 @@ import { actionIcon } from './action-icons.js';
 import { resetButton } from './confirm-button.js';
 import { productPhoto, toolPhoto } from './product-photo.js';
 import { resolveMyStore, STORE_CHANGED } from './my-store.js';
+import { showPage } from './show-page.js';
 
 const ORDER = 'Ik ga bestellen';
 const FIRST_TIPS = 3; // fewer choices first; the rest behind "Toon meer"
@@ -354,5 +355,6 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
       document.getElementById('inhoud').append(
         Object.assign(document.createElement('p'), { role: 'status', textContent: 'Je winkelmandje kan nu niet laden. Probeer het later opnieuw.' })
       );
-    });
+    })
+    .finally(() => showPage(document));
 }

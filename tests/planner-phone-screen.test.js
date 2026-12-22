@@ -117,7 +117,13 @@ describe('the next step (3, 4, 8)', () => {
   it('the error also goes away when you correct the size with the tape or the scan', async () => {
     for (const correct of [
       (w) => { const s = $(w, '#breedte-schuif'); s.value = '425'; s.dispatchEvent(new w.Event('input')); },
-      (w) => { const t = $(w, '.tape-scroll'); Object.defineProperty(t, 'clientWidth', { value: 240 }); t.scrollLeft = 1050; t.dispatchEvent(new w.Event('scroll')); },
+      (w) => {
+        for (const [type, x] of [['pointerdown', 200], ['pointermove', 100]]) {
+          const e = new w.Event(type, { bubbles: true });
+          Object.assign(e, { clientX: x, pointerId: 1, button: 0, isPrimary: true });
+          $(w, '.size-tape').dispatchEvent(e);
+        }
+      },
     ]) {
       const w = await planner();
       button(w, 'Volgende').click();

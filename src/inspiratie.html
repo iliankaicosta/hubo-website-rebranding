@@ -5,11 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#263573">
   <title>Inspiratie en uitleg | HUBO</title>
-  <script>document.documentElement.classList.add('js');</script>
+  <script>document.documentElement.classList.add('js', 'loading'); setTimeout(() => document.documentElement.classList.remove('loading'), 4000);</script>
   <link rel="stylesheet" href="https://use.typekit.net/okf7pkx.css">
   <link rel="stylesheet" href="css/styles.css">
   <!-- The import map must come before any module loads (Safari refuses it later), so it sits in the head. The 3D room itself loads after a click. -->
   <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
+  <!-- Everything this page needs, asked for at once, so it shows complete (tests/page-loading.test.js checks the list). -->
+  <link rel="preload" href="data/mockdata.json" as="fetch" crossorigin>
+  <link rel="preload" href="data/stores.json" as="fetch" crossorigin>
+  <link rel="modulepreload" href="js/inspiratie-page.js">
+  <link rel="modulepreload" href="js/panel.js">
+  <link rel="modulepreload" href="js/planner-logic.js">
+  <link rel="modulepreload" href="js/paint-colors.js">
+  <link rel="modulepreload" href="js/room3d.js">
+  <link rel="modulepreload" href="js/momentum.js">
+  <link rel="modulepreload" href="js/room-scene.js">
+  <link rel="modulepreload" href="js/room-scan.js">
+  <link rel="modulepreload" href="js/room-attach.js">
+  <link rel="modulepreload" href="js/room-lifecycle.js">
+  <link rel="modulepreload" href="js/dialog.js">
+  <link rel="modulepreload" href="js/show-page.js">
+  <link rel="modulepreload" href="js/profile-menu.js">
+  <link rel="modulepreload" href="js/grow-from.js">
+  <link rel="modulepreload" href="js/dismiss-outside.js">
+  <link rel="modulepreload" href="js/profile.js">
+  <link rel="modulepreload" href="js/store-menu.js">
+  <link rel="modulepreload" href="js/cart-store.js">
+  <link rel="modulepreload" href="js/cart-amounts.js">
+  <link rel="modulepreload" href="js/plan-store.js">
+  <link rel="modulepreload" href="js/cart-contents.js">
+  <link rel="modulepreload" href="js/tools-list.js">
+  <link rel="modulepreload" href="js/loose-products.js">
+  <link rel="modulepreload" href="js/my-store.js">
+  <link rel="modulepreload" href="js/site-search.js">
+  <link rel="modulepreload" href="js/store-locator.js">
+  <link rel="modulepreload" href="js/product-photo.js">
+  <link rel="modulepreload" href="js/header-search.js">
+  <link rel="modulepreload" href="js/menu-panel.js">
+  <link rel="modulepreload" href="js/footer-store.js">
 </head>
 <body class="site-app has-cards">
   <a href="#inhoud" class="skip-link">Naar de inhoud</a>

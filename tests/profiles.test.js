@@ -273,9 +273,12 @@ describe('US-03.7 review: no dead button when the script does not load', () => {
     expect(d.querySelector('.profile-menu').classList.contains('is-ready')).toBe(true);
   });
 
-  it('hides the toggle in the CSS until the menu is ready', () => {
-    const rule = rules.find((r) => hides(r) && r.sel.split(',').some((s) => /\.profile-menu:not\(\.is-ready\)[^,]*\.profile-toggle/.test(s)));
-    expect(rule, 'rule ".profile-menu:not(.is-ready) .profile-toggle { display: none }"').toBeTruthy();
+  // Changed 22 Dec (evening): with JavaScript the button is there from the start, so the header does not jump.
+  // Without JavaScript, or when the menu cannot start, there is no button.
+  it('hides the toggle in the CSS without JavaScript and when the menu cannot start', () => {
+    const rule = rules.find((r) => hides(r) && r.sel.includes('html:not(.js) .profile-menu:not(.is-ready)') && r.sel.includes('.profile-menu.is-failed') && r.sel.includes('.profile-toggle'));
+    expect(rule).toBeTruthy();
+    expect(readFileSync(resolve(src, 'js/main.js'), 'utf8')).toMatch(/profile-menu'\)\?\.classList\.add\('is-failed'\)/);
   });
 
   it('only collapses the panel under .is-ready', () => {

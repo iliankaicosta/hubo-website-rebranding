@@ -298,10 +298,14 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 /* Without JavaScript the panel is visible; it must not fade out in view when the page gets ready. */
 .js .profile-menu.is-ready .profile-panel:not(.has-opened) { transition: none !important; }
 .js .profile-menu.is-ready .profile-panel.is-open { display: flex; opacity: 1; transform: none; filter: none; pointer-events: auto; }
-.profile-menu:not(.is-ready) .profile-toggle, .profile-menu:not(.is-ready) .profile-switch, .profile-menu:not(.is-ready) .profile-switch-label { display: none; }
+:is(html:not(.js) .profile-menu:not(.is-ready), .profile-menu.is-failed) :is(.profile-toggle, .profile-switch, .profile-switch-label) { display: none; }
+/* While a page loads the header already has its final shape, and the content waits until it is complete. */
+.js .profile-menu:not(.is-ready, .is-failed) .profile-panel, .js .store-menu:not(.is-ready, .is-failed) .store-panel { display: none; }
+.js :is(main, .site-footer) { transition: opacity .18s ease-out; }
+.loading :is(main, .site-footer) { opacity: 0; }
 .profile-switch-label { margin: 0; font-weight: 700; color: var(--color-blue); }
 .js .store-menu { position: static; }
-.store-menu:not(.is-ready) { display: none; }
+:is(html:not(.js) .store-menu:not(.is-ready), .store-menu.is-failed) { display: none; }
 .store-toggle { display: grid; place-items: center; box-sizing: border-box; min-width: 48px; min-height: 48px; width: 48px; height: 48px; padding: 0; color: var(--color-blue); background: transparent; border: 0; border-radius: 50%; cursor: pointer; }
 .store-toggle[aria-expanded="true"] { background: var(--color-blue-10); }
 .store-toggle::before { content: ""; width: 28px; height: 28px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h3l2.5 12h11L21 7H6'/%3E%3Ccircle cx='9' cy='20' r='1.5'/%3E%3Ccircle cx='17' cy='20' r='1.5'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -330,31 +334,24 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 @media (min-width: 64em) { .store-link-scan { display: none; } }
 .store-title { margin: 0 0 2px; font-size: 1.125rem; font-weight: 700; color: var(--color-blue); }
 
-/* Size rows in step 2: label with the typed value on top, slider below. No box around the row. */
-.size-row { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
-.size-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.size-head label { font-weight: 700; }
+/* A size in step 2, in the style of the iPhone timer: the tape on top, the name and the size large under it. */
+.size-row { position: relative; display: flex; flex-direction: column-reverse; margin: 0 0 8px; padding: 10px 0 8px; overflow: hidden; color: var(--color-white); background: var(--color-blue); border-radius: 20px; }
+.size-row:has(.size-slider:focus-visible) { outline: 3px solid var(--color-blue); outline-offset: 3px; }
+.size-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 12px 0 16px; }
+.size-head label { padding-top: 4px; font-weight: 700; line-height: 1.2; }
+.size-control { display: flex; }
 /* The slider works for the keyboard and screen readers; what you see and pull is the tape measure over it. */
 .size-slider { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
-.size-tape { position: relative; box-sizing: border-box; flex: 1; min-width: 0; height: 52px; overflow: hidden; background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 8px; }
-.size-control:has(.size-slider:focus-visible) .size-tape { outline: 3px solid var(--color-blue); outline-offset: 2px; }
-/* The tape curves away at both ends, like on its roll. */
-.size-tape::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to right, var(--color-blue-20), transparent 28% 72%, var(--color-blue-20)); }
-/* The red pointer you read the size at; it stops above the numbers. */
-.size-tape::after { content: ""; position: absolute; z-index: 2; left: calc(50% - 7px); top: 0; width: 14px; height: 24px; background: var(--color-accent); clip-path: polygon(0 0, 100% 0, 58% 8px, 58% 100%, 42% 100%, 42% 8px); pointer-events: none; }
-.tape-scroll { display: flex; box-sizing: border-box; height: 100%; padding-inline: calc(50% - 7px); overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab; user-select: none; -webkit-user-select: none; }
-.tape-scroll::-webkit-scrollbar { display: none; }
-.tape-scroll[data-dragging] { scroll-snap-type: none; cursor: grabbing; }
-.tape-mark { position: relative; flex: none; width: 14px; height: 100%; scroll-snap-align: center; font-style: normal; }
-.tape-mark::before { content: ""; position: absolute; left: 6px; top: 0; width: 2px; height: 10px; background: var(--color-blue); }
-.tape-mark[data-mark]::before { height: 18px; }
-.tape-mark b { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font-size: 0.875rem; line-height: 1.2; font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--color-text); }
-.tape-mark[data-mark="meter"] b { font-weight: 700; color: var(--color-blue); }
-.size-type { display: flex; align-items: center; gap: 8px; flex: none; }
-.size-type input[type="text"] { box-sizing: border-box; width: 6.5em; min-height: 48px; padding: 0 8px; font: inherit; text-align: right; color: var(--color-text); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; }
-.size-type input[type="text"]:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
-.size-type .unit { font-weight: 700; }
-.size-control { position: relative; display: flex; align-items: center; }
+.size-tape { flex: 1; min-width: 0; height: 58px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.size-tape[data-dragging] { cursor: grabbing; }
+/* The marks fade away at both ends, like on the roll. */
+.tape-marks { display: block; width: 100%; height: 46px; pointer-events: none; -webkit-mask-image: linear-gradient(to right, transparent, black 22% 78%, transparent); mask-image: linear-gradient(to right, transparent, black 22% 78%, transparent); }
+.tape-pointer { display: block; width: 12px; height: 8px; margin: 4px auto 0; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); pointer-events: none; }
+.tape-hint { position: absolute; left: 16px; bottom: 9px; font-size: 0.875rem; line-height: 1.2; pointer-events: none; }
+.size-type { display: flex; align-items: center; gap: 6px; flex: none; }
+.size-type input[type="text"] { box-sizing: border-box; width: 3.4em; height: 44px; padding: 0 10px; font: inherit; font-size: 1.75rem; font-variant-numeric: tabular-nums; text-align: right; color: inherit; background: color-mix(in srgb, var(--color-white) 14%, transparent); border: 0; border-radius: 12px; }
+.size-type input[type="text"]:focus-visible { outline: 3px solid var(--color-white); outline-offset: -1px; }
+.size-type .unit { font-size: 1.25rem; font-weight: 700; }
 
 /* Paint animation for wall painting: the roller goes down a lane, then shifts one lane to the right. */
 .room-paint { position: absolute; inset: 0; overflow: hidden; }
@@ -734,7 +731,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .js .menu-toggle { place-content: center; }
   .js .profile-toggle { place-content: center; }
   .js .menu-toggle, .js .profile-toggle { display: grid; place-items: center; box-sizing: border-box; width: 48px; height: 48px; min-height: 48px; padding: 0; overflow: hidden; font-size: 0; color: var(--color-blue); background: transparent; border: 0; border-radius: 50%; }
-  .js .profile-menu:not(.is-ready) .profile-toggle { display: none; }
+  .js .profile-menu.is-failed .profile-toggle { display: none; }
   .js .menu-toggle[aria-expanded="true"], .js .profile-toggle[aria-expanded="true"] { background: var(--color-blue-10); }
   .js .menu-toggle::before, .js .profile-toggle::before { content: ""; width: 28px; height: 28px; background-color: currentColor; }
   .js .menu-toggle::before { mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -821,7 +818,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 @media (min-width: 64em) and (max-width: 99.99em) {
   .js .profile-toggle { display: grid; place-items: center; place-content: center; width: 48px; padding: 0; overflow: hidden; font-size: 0; border-radius: 50%; }
   .js .profile-toggle::before { content: ""; width: 26px; height: 26px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E") center / contain no-repeat; }
-  .js .profile-menu:not(.is-ready) .profile-toggle { display: none; }
+  .js .profile-menu.is-failed .profile-toggle { display: none; }
 }
 @media (min-width: 80em) {
   .site-header img { height: 40px; }
@@ -850,13 +847,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
   .is-sizes .klus-card, .is-sizes .size-intro { display: none; }
   .is-sizes .planner-main h2 { margin: 0; }
   .is-sizes .room-stage { order: 1; min-height: 200px; aspect-ratio: 3 / 2; }
-  .is-sizes .size-row { order: 2; display: grid; grid-template: "label value" auto "tape value" auto / minmax(0, 1fr) auto; align-items: end; gap: 4px 10px; margin: 0; }
-  .is-sizes .size-head { display: contents; }
-  .is-sizes .size-head label { grid-area: label; font-size: 0.875rem; line-height: 1.2; }
-  .is-sizes .size-control { grid-area: tape; }
-  .is-sizes .size-tape { height: 46px; }
-  .is-sizes .size-type { grid-area: value; gap: 6px; }
-  .is-sizes .size-type input[type="text"] { width: 4.25em; min-height: 46px; }
+  .is-sizes .size-row { order: 2; margin: 0; }
   .is-sizes .room-caption, .is-sizes .paint-colors, .is-sizes .room-scan { order: 3; margin: 0; }
   .is-sizes .form-alert, .is-sizes .planner-nav, .is-sizes .planner-furniture, .is-sizes .planner-help { order: 4; }
   .is-sizes .planner-advisor { order: 5; }
@@ -1060,6 +1051,7 @@ body.has-appointment { overflow: hidden; }
 
 /* The site header shrinks to a floating block with the logo and the profile button. */
 @media (min-width: 900px) {
+  .loading .planner-app .site-header { opacity: 0; } /* here it becomes a floating header: not first the wide one */
   .planner-app:has(.planner) .site-header.site-header { position: fixed; z-index: 10; top: 16px; left: 16px; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; padding: 4px 4px 4px 14px; border-radius: 10px; }
   .planner-app:has(.planner) .site-header.site-header :is(nav, .menu-toggle, .btn-start) { display: none; }
   .planner-app:has(.planner) .site-header.site-header .logo-link { display: flex; align-items: center; min-height: 48px; margin: 0; }
@@ -1094,7 +1086,7 @@ body.has-appointment { overflow: hidden; }
 .planner-app .choice:has(input:focus-visible) { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .planner-app .choice input { flex: none; width: 22px; height: 22px; margin: 0; }
 .planner-app .choice label { flex: 1; align-self: stretch; display: flex; align-items: center; padding: 10px 0; cursor: pointer; }
-.planner-app .planner :is(.field select, .size-type input[type="text"], .klus-card, .form-alert, .plan-result) { border-radius: 8px; }
+.planner-app .planner :is(.field select, .klus-card, .form-alert, .plan-result) { border-radius: 8px; }
 .planner-app .planner .klus-card { margin: 0 0 16px; }
 .planner-app .planner .plan-result { background: var(--color-paper); border: 0; border-radius: 10px; }
 .planner-app .size-row { margin-bottom: 16px; }
@@ -1157,30 +1149,43 @@ body.has-appointment { overflow: hidden; }
   .planner-app .planner-main { padding: 20px 16px 0; }
   .planner-app .planner-advisor { margin: 20px 16px 0; }
   .planner-app .is-sizes .planner-main > * { margin-inline: 16px; }
-  .planner-app .is-sizes .planner-main > h2 { margin: 16px 16px 10px; }
+  .planner-app .is-sizes .planner-main > h2 { margin: 12px 16px 8px; }
   .planner-app .planner-main, .planner-app .planner-side { flex: none; }
   .planner-app .is-sizes .size-row { margin-bottom: 8px; }
   /* The header stays visible while scrolling (Ilian, 20 dec); the room is pinned right under it.
-     The room is as high as the screen allows with both sizes of step 2 in view (Ilian, 22 dec); 408px is all the rest. */
+     The room is as high as the screen allows with both sizes of step 2 in view (Ilian, 22 dec); 460px is all the rest. Step 2 has no colours: that row makes way for the sizes. */
   .planner-app {
     --planner-header: 64px;
     --stage-bar: 0px;
-    --room-full: clamp(130px, calc(100svh - 408px - var(--stage-bar)), 46svh);
+    --room-full: clamp(122px, calc(100svh - 460px), 46svh);
     --stage-full: calc(var(--room-full) + var(--stage-bar));
-    --room-small: clamp(112px, 20svh, 150px);
+    --room-small: var(--room-full); /* the most the pinned room can cover once you scrolled */
   }
   .planner-app:has(.paint-colors:not([hidden])) { --stage-bar: 52px; }
-  /* A small iPhone (SE): step 2 is about the sizes, so the colours and the tilt buttons wait for the other steps. */
+  .planner-app.planner-app:has(.planner-columns.is-sizes) { --stage-bar: 0px; }
+  .planner-app .is-sizes .planner-stage .paint-colors.paint-colors { display: none; }
+  .planner-app .size-row { padding: 7px 0 4px; }
+  .planner-app .size-tape { height: 48px; }
+  .planner-app .tape-marks { height: 40px; }
+  .planner-app .tape-pointer { margin-top: 2px; }
+  .planner-app .size-head { min-height: 40px; }
+  .planner-app .size-type input[type="text"] { height: 40px; }
+  .planner-app .tape-hint { bottom: 6px; }
+  /* A small iPhone (SE): the tilt buttons wait for the other steps, and all gets a little lower. */
   @media (max-height: 620px) {
-    .planner-app.planner-app:has(.planner-columns.is-sizes) { --stage-bar: 0px; }
-    .planner-app .is-sizes .planner-stage .paint-colors.paint-colors, .planner-app .is-sizes .planner-stage .room-axes { display: none; }
+    .planner-app .is-sizes .planner-stage .room-axes { display: none; }
+    .planner-app.planner-app .is-sizes .planner-main > h2 { margin-block: 8px 6px; font-size: 1.25rem; }
+    .planner-app .size-row { padding: 5px 0 2px; }
+    .planner-app .size-tape { height: 42px; }
+    .planner-app .tape-marks { height: 34px; }
   }
   /* Scrolling to the furniture part stops below the pinned header and the small room, not behind them. */
   .planner-app .room-furniture { scroll-margin-top: calc(var(--planner-header) + var(--room-small) + 12px); }
-  /* The room shrinks with the scroll (room-fold.js); the margin takes over the lost height, so the page does not jump. */
-  .planner-app .planner-stage { position: sticky; top: var(--planner-header); z-index: 3; order: -2; right: auto; bottom: auto; flex: none; height: max(var(--room-small), calc(var(--stage-full) - var(--scrolled, 0px))); margin-bottom: min(var(--scrolled, 0px), calc(var(--stage-full) - var(--room-small))); background: var(--color-white); overflow-anchor: none; }
+  /* The space around the room goes with the scroll, the room keeps its size (room-fold.js); the margin takes over
+     the lost height, so the page does not jump. */
+  .planner-app .planner-stage { position: sticky; top: var(--planner-header); z-index: 3; order: -2; right: auto; bottom: auto; flex: none; --stage-small: var(--room-crop, var(--room-full)); height: max(var(--stage-small), calc(var(--stage-full) - var(--scrolled, 0px))); margin-bottom: min(var(--scrolled, 0px), calc(var(--stage-full) - var(--stage-small))); background: var(--color-white); overflow-anchor: none; }
   .planner-app .planner-stage .room-panel { display: contents; }
-  .planner-app .planner-stage .room-stage { inset: 0 0 auto; height: var(--room-full); min-height: 0; transform-origin: top center; }
+  .planner-app .planner-stage .room-stage { inset: 0 0 auto; height: var(--room-full); min-height: 0; translate: 0 calc(-1 * min(var(--room-top, 0px), var(--scrolled, 0px))); }
   .planner-app .planner-rail { position: static; order: -1; flex: none; width: auto; height: 60px; flex-direction: row; gap: 2px; padding: 4px 6px; overflow: hidden; border-left: 0; border-bottom: 1px solid var(--color-blue-10); }
   .planner-app .planner-rail button { flex: 1 1 0; justify-content: center; gap: 0; min-height: 44px; padding: 2px 0; font-size: 0.875rem; }
   /* The same header as on the other pages (Ilian, 22 dec). */

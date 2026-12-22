@@ -8,6 +8,7 @@ import { loadFurniture, saveFurniture } from './furniture-store.js';
 import { createPieceFan, barFits } from './room-fan.js';
 import { createFurniturePanel, createFurnishButton } from './room-furniture-ui.js';
 import { createResizer } from './room-lifecycle.js';
+import { spanOnStage } from './room-fold.js';
 import { startPress } from './room-press.js';
 import { createCoaster, releaseVelocity, rubberBand, pullPastEdge } from './momentum.js';
 import { roomDimensions, surfacesFor, plankRects, hiddenFaces, dragAngles, keyAngles, orientation, clampTilt, clampZoom, START_ZOOM, ZOOM_STEP, swipeZoomFactor, wheelZoomFactor, keyZoomFactor } from './room-scene.js';
@@ -804,6 +805,22 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   let disposed = false; // set by dispose(): the room is cleaned up and does nothing any more
   const frameTimes = [];
 
+  // Where the room stands on the stage, for the phone layout that cuts off the white space around it.
+  const corner = new THREE.Vector3();
+  let toldSpan = '';
+  function tellSpan() {
+    const ys = [];
+    for (const x of [-0.5, 0.5]) for (const y of [0, 1]) for (const z of [-0.5, 0.5]) {
+      corner.set(x * dims.width, y * dims.height, z * dims.depth);
+      ys.push(room.localToWorld(corner).project(camera).y);
+    }
+    const detail = spanOnStage(ys, stage.clientHeight);
+    const text = `${detail.top} ${detail.bottom} ${stage.clientHeight}`;
+    if (text === toldSpan) return;
+    toldSpan = text;
+    stage.dispatchEvent(new win.CustomEvent('room-span', { bubbles: true, detail }));
+  }
+
   function draw(now) {
     frameRequest = 0;
     const target = state.yaw * DEG;
@@ -831,6 +848,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     hideNearFaces();
     renderer.render(scene, camera);
     placeFan();
+    if (settled && shownYaw === target) tellSpan();
     // Frames per second while turning, as a measure for phones (read it in data-fps).
     frameTimes.push(now ?? win.performance.now());
     while (frameTimes.length && frameTimes[frameTimes.length - 1] - frameTimes[0] > 1000) frameTimes.shift();

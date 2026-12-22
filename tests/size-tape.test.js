@@ -1,85 +1,248 @@
-// Feedback 22 dec, points 6 and 7: the sizes are set with a tape measure you pull past a red line,
-// like the wheel of the iPhone timer. The slider underneath stays for the keyboard and screen readers.
+// The tape measure of step 2 in the style of the iPhone timer (feedback 22 dec, evening): few marks and numbers,
+// a roll that runs on, and hold it still to set the size per centimeter.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
-import { createTape, rollOut, STEP_PX } from '../src/js/size-tape.js';
+import { createTape, marksInView, HOLD_MS, COARSE_PX, FINE_PX } from '../src/js/size-tape.js';
 
 const root = process.cwd();
 const read = (f) => readFileSync(resolve(root, 'src', f), 'utf8');
 const css = read('css/styles.css');
 
-function tape(value = 400, width = 240) {
-  const w = new JSDOM('<main></main>', { pretendToBeVisual: true }).window;
-  const picked = [];
-  const t = createTape(w.document, { min: 50, max: 800, step: 5, onPick: (cm) => picked.push(cm) });
-  const strip = t.element.querySelector('.tape-scroll');
-  Object.defineProperty(strip, 'clientWidth', { get: () => width });
-  t.show(value);
-  w.document.querySelector('main').append(t.element);
-  t.place();
-  const pull = (left) => { strip.scrollLeft = left; strip.dispatchEvent(new w.Event('scroll')); };
-  return { w, t, strip, picked, pull };
+// A window whose clock only moves when the test says so.
+function clock(w) {
+  let now = 0;
+  let id = 0;
+  const frames = new Map();
+  const timers = new Map();
+  w.requestAnimationFrame = (fn) => { frames.set(++id, fn); return id; };
+  w.cancelAnimationFrame = (n) => frames.delete(n);
+  w.setTimeout = (fn, ms = 0) => { timers.set(++id, { fn, at: now + ms }); return id; };
+  w.clearTimeout = (n) => timers.delete(n);
+  w.performance.now = () => now;
+  return {
+    now: () => now,
+    run(ms) {
+      for (const end = now + ms; now < end;) {
+        now += 16;
+        for (const [n, t] of [...timers]) if (t.at <= now) { timers.delete(n); t.fn(); }
+        for (const [n, fn] of [...frames]) { frames.delete(n); fn(now); }
+      }
+    },
+  };
 }
 
-describe('the tape', () => {
-  it('puts the size under the red line', () => {
-    const { strip, t } = tape(400);
-    expect(strip.scrollLeft).toBe(70 * STEP_PX);
-    t.show(50);
-    expect(strip.scrollLeft).toBe(0);
+function finger(w, target, time) {
+  const fire = (type, x, y = 0) => {
+    const e = new w.Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperties(e, { clientX: { value: x }, clientY: { value: y }, pointerId: { value: 1 }, button: { value: 0 }, isPrimary: { value: true }, timeStamp: { value: time.now() } });
+    target.dispatchEvent(e);
+  };
+  return { down: (x) => fire('pointerdown', x), move: (x) => fire('pointermove', x), up: (x) => fire('pointerup', x), cancel: (x) => fire('pointercancel', x) };
+}
+
+function tape(value = 400) {
+  const w = new JSDOM('<main></main>', { pretendToBeVisual: true }).window;
+  const time = clock(w);
+  const picked = [];
+  const t = createTape(w.document, { min: 50, max: 800, onPick: (cm) => picked.push(cm) });
+  w.document.querySelector('main').append(t.element);
+  t.show(value);
+  return { w, t, picked, time, hand: finger(w, t.element, time) };
+}
+// Pull slowly and rest before letting go, so nothing rolls on.
+const pull = ({ hand, time }, by) => {
+  hand.down(200);
+  time.run(32);
+  hand.move(200 + by / 2);
+  time.run(32);
+  hand.move(200 + by);
+  time.run(160);
+  hand.up(200 + by);
+  time.run(1500);
+};
+
+describe('pulling the tape', () => {
+  it('goes per 10 cm: to the left is more, to the right is less', () => {
+    const a = tape(400);
+    pull(a, -30 * COARSE_PX);
+    expect(a.picked.at(-1)).toBe(430);
+    const b = tape(400);
+    pull(b, 50 * COARSE_PX);
+    expect(b.picked.at(-1)).toBe(350);
+    expect(b.picked.every((cm) => cm % 10 === 0)).toBe(true);
   });
-  it('pulling it picks the nearest mark, once per mark', () => {
-    const { pull, picked } = tape(400);
-    pull(71 * STEP_PX + 2);
-    pull(71 * STEP_PX + 3);
-    pull(74 * STEP_PX);
-    expect(picked).toEqual([405, 420]);
+  it('a quick flick rolls on in the same direction and ends on a mark', () => {
+    const s = tape(300);
+    s.hand.down(300);
+    for (const x of [280, 260, 240]) { s.time.run(16); s.hand.move(x); }
+    const atRelease = s.picked.at(-1);
+    s.hand.up(240);
+    s.time.run(4000);
+    expect(s.picked.at(-1)).toBeGreaterThan(atRelease + 20);
+    expect(s.picked.at(-1) % 10).toBe(0);
   });
-  it('stays inside its limits, also when iOS bounces', () => {
-    const { pull, picked } = tape(400);
-    pull(-40);
-    pull(99999);
-    expect(picked).toEqual([50, 800]);
+  it('a new touch stops the roll at once', () => {
+    const s = tape(200);
+    s.hand.down(300);
+    for (const x of [270, 240, 210]) { s.time.run(16); s.hand.move(x); }
+    s.hand.up(210);
+    s.time.run(48);
+    s.hand.down(200);
+    const count = s.picked.length;
+    s.time.run(200);
+    expect(s.picked).toHaveLength(count);
   });
-  it('showing the size it just picked does not stop the roll', () => {
-    const { t, strip, pull } = tape(400);
-    pull(71 * STEP_PX + 3);
-    t.show(405);
-    expect(strip.scrollLeft).toBe(71 * STEP_PX + 3);
+  it('stays inside its limits', () => {
+    const s = tape(780);
+    pull(s, -400);
+    expect(Math.max(...s.picked)).toBe(800);
+    const t = tape(70);
+    pull(t, 400);
+    expect(Math.min(...t.picked)).toBe(50);
   });
-  it('a size set from elsewhere picks nothing', () => {
-    const { t, strip, picked, w } = tape(400);
-    t.show(300);
-    strip.dispatchEvent(new w.Event('scroll'));
-    expect(picked).toEqual([]);
-  });
-  it('before it is on the page (no width) a scroll changes nothing', () => {
-    const { picked, pull } = tape(400, 0);
-    pull(0);
-    expect(picked).toEqual([]);
-  });
-  it('has a mark every 5 cm, a number every 10 cm and the meters in words of their own', () => {
-    const { t } = tape();
-    expect(t.element.querySelectorAll('.tape-mark')).toHaveLength(151);
-    const labels = [...t.element.querySelectorAll('.tape-mark b')].map((b) => b.textContent);
-    expect(labels.slice(0, 7)).toEqual(['50', '60', '70', '80', '90', '1 m', '10']);
-    expect(labels.at(-1)).toBe('8 m');
-  });
-  it('is hidden for screen readers and is no stop for the keyboard: they use the slider', () => {
-    const { t, strip } = tape();
-    expect(t.element.getAttribute('aria-hidden')).toBe('true');
-    expect(strip.tabIndex).toBe(-1);
+  it('touching it without pulling keeps an exact size, and so does scrolling the page over it', () => {
+    const s = tape(403);
+    s.hand.down(200);
+    s.time.run(48);
+    s.hand.up(200);
+    s.time.run(1000);
+    s.hand.down(200);
+    s.hand.cancel(200);
+    s.time.run(1000);
+    expect(s.picked).toEqual([]);
   });
 });
 
-describe('letting go with the mouse', () => {
-  it('rolls on in the same direction, at most one meter, so a quick pull stays in hand', () => {
-    expect(rollOut(0)).toBe(0);
-    expect(rollOut(-200)).toBeGreaterThan(50);
-    expect(rollOut(-9000)).toBe(20 * STEP_PX);
-    expect(rollOut(9000)).toBe(-20 * STEP_PX);
+describe('holding it still', () => {
+  it('opens the tape: from then on it goes per centimeter', () => {
+    const s = tape(400);
+    s.hand.down(200);
+    expect(s.t.element.hasAttribute('data-fine')).toBe(false);
+    s.time.run(HOLD_MS + 400);
+    expect(s.t.element.hasAttribute('data-fine')).toBe(true);
+    s.hand.move(200 - 3 * FINE_PX);
+    s.time.run(160);
+    s.hand.up(200 - 3 * FINE_PX);
+    s.time.run(3000);
+    expect(s.picked.at(-1)).toBe(403);
+    expect(s.t.element.hasAttribute('data-fine')).toBe(false);
+  });
+  it('works in the middle of a pull too: pull close, hold, set exactly', () => {
+    const s = tape(400);
+    s.hand.down(200);
+    s.hand.move(200 - 20 * COARSE_PX);
+    s.time.run(HOLD_MS + 400);
+    const x = 200 - 20 * COARSE_PX;
+    s.hand.move(x + 2 * FINE_PX);
+    s.time.run(160);
+    s.hand.up(x + 2 * FINE_PX);
+    s.time.run(3000);
+    expect(s.picked.at(-1)).toBe(418);
+  });
+  it('stays open for a moment, so you can pull again per centimeter', () => {
+    const s = tape(400);
+    s.hand.down(200);
+    s.time.run(HOLD_MS + 400);
+    s.hand.up(200);
+    s.time.run(300);
+    s.hand.down(200);
+    s.hand.move(200 - FINE_PX);
+    s.time.run(160);
+    s.hand.up(200 - FINE_PX);
+    s.time.run(3000);
+    expect(s.picked.at(-1)).toBe(401);
+  });
+  it('says what holding does', () => {
+    const { t } = tape();
+    expect(t.element.querySelector('.tape-hint').textContent).toBe('Houd vast: preciezer');
+  });
+});
+
+describe('found in the review of 22 dec', () => {
+  const flick = (s, xs) => {
+    s.hand.down(300);
+    for (const x of xs) { s.time.run(16); s.hand.move(x); }
+    s.hand.up(xs.at(-1));
+  };
+  it('a tap on another button (Volgende) while it rolls sets the final size at once, and nothing changes after it', () => {
+    const s = tape(300);
+    flick(s, [280, 260, 240]);
+    s.time.run(32);
+    s.w.document.body.dispatchEvent(new s.w.Event('pointerdown', { bubbles: true }));
+    const end = s.picked.at(-1);
+    expect(end).toBeGreaterThan(400);
+    const count = s.picked.length;
+    s.time.run(3000);
+    expect(s.picked).toHaveLength(count);
+  });
+  it('picks nothing any more once it is off the page', () => {
+    const s = tape(300);
+    flick(s, [280, 260, 240]);
+    s.t.element.remove();
+    const count = s.picked.length;
+    s.time.run(3000);
+    expect(s.picked).toHaveLength(count);
+  });
+  it('scrolling the page over it puts the size back, also when the finger went a little sideways', () => {
+    const s = tape(250);
+    s.hand.down(200);
+    s.time.run(16);
+    s.hand.move(192);
+    s.time.run(16);
+    s.hand.move(186);
+    s.hand.cancel(186);
+    s.time.run(3000);
+    expect(s.picked.at(-1)).toBe(250);
+    expect(s.t.value()).toBe(250);
+  });
+  it('a flick per centimeter ends on a centimeter, however long it rolls', () => {
+    const s = tape(250);
+    s.hand.down(300);
+    s.time.run(HOLD_MS + 400);
+    for (const x of [288, 276, 264, 250]) { s.time.run(16); s.hand.move(x); }
+    s.hand.up(250);
+    s.time.run(5000);
+    // Every pick is one centimeter further: no jump to a mark of 10 cm at the end.
+    expect(s.picked.length).toBeGreaterThan(10);
+    expect(s.picked.slice(-3).every((cm, i, all) => i === 0 || cm - all[i - 1] === 1)).toBe(true);
+    expect(s.picked.at(-1) % 10).not.toBe(0);
+    expect(s.t.element.hasAttribute('data-fine')).toBe(false);
+  });
+});
+
+describe('a size from elsewhere', () => {
+  it('rolls the tape there and picks nothing', () => {
+    const s = tape(400);
+    s.t.show(255);
+    s.time.run(3000);
+    expect(s.picked).toEqual([]);
+    expect(s.t.value()).toBe(255);
+  });
+});
+
+describe('what you see', () => {
+  const labels = (marks) => marks.filter((m) => m.label && m.labelStrength > 0.5).map((m) => m.label);
+  it('per 10 cm there is a mark, and a number only every half meter', () => {
+    const marks = marksInView({ pos: 400, scale: COARSE_PX, width: 300, min: 50, max: 800 }).filter((m) => m.strength > 0);
+    expect(marks.every((m) => m.cm % 10 === 0)).toBe(true);
+    expect(marks.length).toBeLessThan(35);
+    expect(labels(marks)).toEqual(['2,5', '3', '3,5', '4', '4,5', '5', '5,5']);
+  });
+  it('opened up there is a mark per centimeter, and a number every 5 cm', () => {
+    const marks = marksInView({ pos: 400, scale: FINE_PX, width: 300, min: 50, max: 800 });
+    expect(marks.length).toBeLessThan(35);
+    expect(labels(marks)).toEqual(['3,85', '3,9', '3,95', '4', '4,05', '4,1', '4,15']);
+  });
+  it('has no marks outside the limits', () => {
+    const marks = marksInView({ pos: 50, scale: COARSE_PX, width: 300, min: 50, max: 800 });
+    expect(marks[0].cm).toBe(50);
+  });
+  it('is hidden for screen readers: they and the keyboard use the slider', () => {
+    const { t } = tape();
+    expect(t.element.getAttribute('aria-hidden')).toBe('true');
+    expect(t.element.querySelector('[tabindex]')).toBeNull();
   });
 });
 
@@ -87,47 +250,53 @@ describe('the tape in step 2', () => {
   const data = JSON.parse(read('data/mockdata.json'));
   async function step2() {
     const w = new JSDOM(read('klusplanner.html'), { url: 'http://localhost/klusplanner.html?project=laminaat-leggen', pretendToBeVisual: true }).window;
-    Object.defineProperty(w.HTMLElement.prototype, 'clientWidth', { get: () => 240 });
+    const time = clock(w);
     const { initPlanner } = await import(/* @vite-ignore */ resolve(root, 'src/js/planner.js'));
     initPlanner({ document: w.document, data, search: '?project=laminaat-leggen' });
     [...w.document.querySelectorAll('main button')].find((b) => b.textContent.trim() === 'Volgende').click();
-    return w;
+    return { w, time };
   }
   it('pulling the tape fills in the field and the slider', async () => {
-    const w = await step2();
-    const strips = w.document.querySelectorAll('.size-control .tape-scroll');
-    expect(strips).toHaveLength(2);
-    strips[0].scrollLeft = 90 * STEP_PX;
-    strips[0].dispatchEvent(new w.Event('scroll'));
+    const { w, time } = await step2();
+    const tapes = w.document.querySelectorAll('.size-control .size-tape');
+    expect(tapes).toHaveLength(2);
+    pull({ hand: finger(w, tapes[0], time), time }, -100 * COARSE_PX);
     expect(w.document.querySelector('#breedte').value).toBe('5,00');
     expect(w.document.querySelector('#breedte-schuif').value).toBe('500');
   });
-  it('typing a size rolls the tape there', async () => {
-    const w = await step2();
-    const field = w.document.querySelector('#lengte');
-    field.value = '2,5';
-    field.dispatchEvent(new w.Event('input', { bubbles: true }));
-    expect(w.document.querySelectorAll('.tape-scroll')[1].scrollLeft).toBe(40 * STEP_PX);
+  it('an exact size stays exact in the field', async () => {
+    const { w, time } = await step2();
+    const hand = finger(w, w.document.querySelector('.size-tape'), time);
+    hand.down(200);
+    time.run(HOLD_MS + 400);
+    hand.move(200 - 3 * FINE_PX);
+    time.run(160);
+    hand.up(200 - 3 * FINE_PX);
+    time.run(3000);
+    expect(w.document.querySelector('#breedte').value).toBe('4,03');
   });
   it('typing 12,5 (longer than the tape) keeps what you typed', async () => {
-    const w = await step2();
+    const { w, time } = await step2();
     const field = w.document.querySelector('#breedte');
     field.value = '12,5';
     field.dispatchEvent(new w.Event('input', { bubbles: true }));
-    const strip = w.document.querySelector('.tape-scroll');
-    strip.dispatchEvent(new w.Event('scroll'));
+    time.run(3000);
     expect(field.value).toBe('12,5');
   });
 });
 
 describe('styles', () => {
-  it('snaps to a mark and never scrolls the page sideways', () => {
-    const body = css.match(/\.tape-scroll \{([^}]*)\}/)[1];
-    expect(body).toMatch(/scroll-snap-type: x mandatory/);
-    expect(body).toMatch(/overscroll-behavior-x: contain/);
+  const body = (selector) => css.split(`\n${selector} {`)[1]?.split('}')[0] ?? '';
+  it('a finger pulls the tape sideways and still scrolls the page up and down', () => {
+    expect(body('.size-tape')).toMatch(/touch-action: pan-y/);
+    expect(body('.size-tape')).toMatch(/-webkit-touch-callout: none/);
+  });
+  it('is a HUBO blue card with the colours of the brand', () => {
+    expect(body('.size-row')).toMatch(/background: var\(--color-blue\)/);
+    expect(body('.size-row')).toMatch(/color: var\(--color-white\)/);
   });
   it('shows where the keyboard is', () => {
-    expect(css).toMatch(/\.size-control:has\(\.size-slider:focus-visible\) \.size-tape \{[^}]*outline: 3px solid var\(--color-blue\)/);
+    expect(css).toMatch(/\.size-row:has\(\.size-slider:focus-visible\) \{[^}]*outline: 3px solid var\(--color-blue\)/);
   });
   it('on a phone the furniture part comes after the sizes', () => {
     expect(css).toMatch(/\.is-sizes \.planner-nav, \.is-sizes \.planner-furniture, \.is-sizes \.planner-help \{ order: 4; \}/);

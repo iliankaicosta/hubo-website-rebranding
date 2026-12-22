@@ -1,5 +1,6 @@
 // Camera barcode trial (US-05.3).
 import { findProductByBarcode, isValidEan13 } from './scan-logic.js';
+import { showPage } from './show-page.js';
 
 const ALTERNATIVES = 'Kies een foto of probeer de voorbeeldscan.';
 const NO_READER = `Deze browser kan geen barcodes lezen. Probeer de voorbeeldscan.`;
@@ -110,5 +111,6 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
     }))
     .catch(() => {
       document.querySelector('main#inhoud [role="status"]').textContent = 'De proef kan nu niet laden. Probeer het later opnieuw.';
-    });
+    })
+    .finally(() => showPage(document));
 }

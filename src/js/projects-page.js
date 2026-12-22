@@ -1,6 +1,7 @@
 // Page "Mijn projecten" (US-03.8): running and finished jobs of the active profile, plus the visitor's own work.
 import { getStoredProfileId, setStoredProfileId } from './profile.js';
 import { STATUS, loadProjects, saveChange, costOf, totalCost, leftoverText, progressOf, progressBar } from './project-state.js';
+import { showPage } from './show-page.js';
 
 const TOTAL_STEPS = 4;
 const shortName = (name) => name.replace(/^Een /, '').replace(/^./, (c) => c.toUpperCase());
@@ -204,5 +205,6 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
       document.getElementById('inhoud').append(
         Object.assign(document.createElement('p'), { role: 'status', textContent: 'Je projecten kunnen nu niet laden. Probeer het later opnieuw of vraag een adviseur.' })
       );
-    });
+    })
+    .finally(() => showPage(document));
 }

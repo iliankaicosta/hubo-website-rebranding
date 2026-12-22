@@ -6,6 +6,7 @@ import { distanceKm, kmText, nearest } from './store-locator.js';
 import { getMyStore, setMyStore, resolveMyStore } from './my-store.js';
 import { initFooterStore } from './footer-store.js';
 import { adviceNear } from './specialists.js';
+import { showPage } from './show-page.js';
 
 const HOURS = ['10:00', '11:30', '14:00', '16:30'];
 const NO_SHARE = 'Nee, alleen de afspraak';
@@ -288,5 +289,6 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
       document.getElementById('inhoud').append(
         Object.assign(document.createElement('p'), { role: 'status', textContent: 'De winkels en adviseurs kunnen nu niet laden. Probeer het later opnieuw.' })
       );
-    });
+    })
+    .finally(() => showPage(document));
 }

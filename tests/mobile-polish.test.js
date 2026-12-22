@@ -72,7 +72,7 @@ describe('planner controls on phones', () => {
   // Changed 22 Dec (Ilian): the height leaves room for both sizes of step 2 on an iPhone.
   it('gives the room its own height on phones', () => {
     expect(last(plannerPhone, '.room-stage', 'height')).toBe('var(--room-full)');
-    expect(css).toMatch(/--room-full: clamp\(130px, calc\(100svh - 408px - var\(--stage-bar\)\), 46svh\)/);
+    expect(css).toMatch(/--room-full: clamp\(122px, calc\(100svh - 460px\), 46svh\)/);
   });
   it('keeps the controls floating over the room on desktop', () => {
     const desk = rules(everywhere);

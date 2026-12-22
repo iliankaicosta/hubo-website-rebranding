@@ -23,6 +23,7 @@ import { openOrderCheck } from './order-check.js';
 import { orderFrom, placeOrder } from './order.js';
 import { STATUS, loadProjects, progressOf, progressBar } from './project-state.js';
 import { springKeyframes, SPRING_MS } from './spring.js';
+import { showPage } from './show-page.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
 const IN_CART = 'Zit in mandje';
@@ -607,5 +608,6 @@ if (typeof document !== 'undefined' && typeof fetch === 'function' && document.q
       document.getElementById('inhoud').append(
         Object.assign(document.createElement('p'), { role: 'status', textContent: 'Je klusplan kan nu niet laden. Probeer het later opnieuw of vraag een adviseur.' })
       );
-    });
+    })
+    .finally(() => showPage(document));
 }

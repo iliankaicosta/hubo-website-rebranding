@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
-import { foldRoom } from '../src/js/room-fold.js';
+import { foldRoom, spanOnStage } from '../src/js/room-fold.js';
 
 const css = readFileSync(resolve(process.cwd(), 'src/css/styles.css'), 'utf8');
 
@@ -29,16 +29,23 @@ describe('the room follows the scroll', () => {
     scroll(-30);
     expect(stage.style.getPropertyValue('--scrolled')).toBe('0px');
   });
-  it('scales the picture to the height that is left, without a new canvas size', () => {
+  // Changed 22 Dec (evening): the room keeps its size; only the white space around it goes.
+  it('never scales the room', () => {
     const { room, scroll } = setup({ height });
-    scroll(30); // only the colour row is gone
-    expect(room.style.scale).toBe('');
-    scroll(140);
-    expect(Number(room.style.scale)).toBeCloseTo(0.6, 2);
     scroll(900);
-    expect(Number(room.style.scale)).toBeCloseTo(120 / 220, 2);
-    scroll(0);
     expect(room.style.scale).toBe('');
+    expect(readFileSync(resolve(process.cwd(), 'src/js/room-fold.js'), 'utf8')).not.toMatch(/style\.scale/);
+  });
+  it('leaves just the room, with a little air, as soon as the room says where it is drawn', () => {
+    const { w, stage, room, scroll } = setup({ height });
+    const said = (top, bottom) => room.dispatchEvent(new w.CustomEvent('room-span', { bubbles: true, detail: { top, bottom } }));
+    said(40, 170);
+    scroll(300);
+    expect(stage.style.getPropertyValue('--room-top')).toBe('32px');
+    expect(stage.style.getPropertyValue('--room-crop')).toBe('146px');
+    said(2, 219); // the room fills the stage: nothing outside it
+    expect(stage.style.getPropertyValue('--room-top')).toBe('0px');
+    expect(stage.style.getPropertyValue('--room-crop')).toBe('220px');
   });
   it('the buttons go soon, and only come back at the very top', () => {
     const { stage, scroll } = setup({ height });
@@ -66,12 +73,27 @@ describe('the room follows the scroll', () => {
   });
 });
 
+describe('where the room is drawn', () => {
+  it('goes from its corners on the screen (1 is the top, -1 the bottom) to pixels, never outside the stage', () => {
+    expect(spanOnStage([0.5, -0.25, 0], 200)).toEqual({ top: 50, bottom: 125 });
+    expect(spanOnStage([1.4, -1.2], 200)).toEqual({ top: 0, bottom: 200 });
+  });
+  it('the 3D room tells it after every drawing that is finished', () => {
+    const js = readFileSync(resolve(process.cwd(), 'src/js/room-webgl.js'), 'utf8');
+    expect(js).toMatch(/new win\.CustomEvent\('room-span'/);
+  });
+});
+
 describe('the styles on a phone', () => {
   const phone = css.split('@media (max-width: 899px)').slice(1).join('');
-  it('what the room loses in height it gets as margin, so the page does not jump', () => {
-    const body = phone.match(/\.planner-app \.planner-stage \{([^}]*)\}/)[1];
-    expect(body).toMatch(/height: max\(var\(--room-small\), calc\(var\(--stage-full\) - var\(--scrolled, 0px\)\)\)/);
-    expect(body).toMatch(/margin-bottom: min\(var\(--scrolled, 0px\), calc\(var\(--stage-full\) - var\(--room-small\)\)\)/);
+  const stageRule = phone.match(/\.planner-app \.planner-stage \{([^}]*)\}/)[1];
+  it('what the stage loses in height it gets as margin, so the page does not jump', () => {
+    expect(stageRule).toMatch(/--stage-small: var\(--room-crop, var\(--room-full\)\)/);
+    expect(stageRule).toMatch(/height: max\(var\(--stage-small\), calc\(var\(--stage-full\) - var\(--scrolled, 0px\)\)\)/);
+    expect(stageRule).toMatch(/margin-bottom: min\(var\(--scrolled, 0px\), calc\(var\(--stage-full\) - var\(--stage-small\)\)\)/);
+  });
+  it('the white space above the room scrolls away first, then the room stays where it is', () => {
+    expect(phone).toMatch(/\.planner-stage \.room-stage \{[^}]*translate: 0 calc\(-1 \* min\(var\(--room-top, 0px\), var\(--scrolled, 0px\)\)\)/);
   });
   it('the folded room shows no buttons', () => {
     const body = phone.match(/\.planner-stage\[data-folded\] :is\(([^)]*)\)/)[1];
