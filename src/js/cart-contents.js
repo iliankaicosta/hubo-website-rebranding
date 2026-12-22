@@ -32,11 +32,11 @@ export function planToOrder(storage, data, plan) {
 // Takes a loose product out, also from what is already "in je kar" in the store, unless the own plan needs it too.
 export function removeLoose(storage, data, id) {
   setLoose(storage, id, 0);
-  const { ids } = loadCart(storage);
+  const { ids, total } = loadCart(storage);
   const { lines } = planToOrder(storage, data, loadPlan(storage));
   if (lines.some((line) => line.id === id)) return;
   // Also when it was not scanned yet: the count "1 van 2 in je kar" has one product less to go.
-  saveCart(storage, { ids: ids.filter((x) => x !== id), total: lines.length });
+  saveCart(storage, { ids: ids.filter((x) => x !== id), total: lines.length || total }); // an empty list: the count of an example job stands
 }
 
 export const daysText = (days) => (days === 1 ? '1 dag' : `${days} dagen`);

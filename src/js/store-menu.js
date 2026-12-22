@@ -23,11 +23,13 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
   panel.querySelector('.store-title')?.after(progress);
   const showCart = () => {
     // Count your list as it is now. Only an example job has no list of its own: then the count of the last scan stands.
-    const lines = data?.products ? planToOrder(storage, data, loadPlan(storage)).lines : [];
+    const plan = loadPlan(storage);
+    const lines = data?.products ? planToOrder(storage, data, plan).lines : [];
+    const ownList = lines.length > 0 || Boolean(data?.products && plan);
     const cart = loadCart(storage);
     // Tools in the cart ("tool:<id>") are not part of the list of products.
-    const ids = cart.ids.filter((id) => (lines.length ? lines.some((line) => line.id === id) : !id.startsWith(TOOL_PREFIX)));
-    const total = lines.length || cart.total;
+    const ids = cart.ids.filter((id) => (ownList ? lines.some((line) => line.id === id) : !id.startsWith(TOOL_PREFIX)));
+    const total = ownList ? lines.length : cart.total;
     const text = `${ids.length} van ${total} in je kar`;
     badge.hidden = progress.hidden = ids.length === 0;
     badge.textContent = ids.length ? String(ids.length) : '';

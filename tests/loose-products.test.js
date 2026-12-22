@@ -231,6 +231,24 @@ describe('loose products on the plan page and the walking route', () => {
     expect($(w, '.store-progress').textContent).toBe('1 van 1 in je kar');
     expect($(w, '.store-count').textContent).toBe('1');
   });
+  it('taking the last loose product out keeps the count of the example job', async () => {
+    const { saveCart } = await load('cart-store.js');
+    const w = await cart({ profile: 'emma', loose: { p11: 1 } });
+    saveCart(w.localStorage, { ids: ['p01'], total: 5 });
+    (await load('store-menu.js')).initStoreMenu(w.document, w.localStorage, data, stores);
+    looseLine(w).querySelector('.cart-remove').click();
+    expect($(w, '.store-progress').textContent).toBe('1 van 5 in je kar');
+  });
+  it('an own plan with every material taken out shows no count', async () => {
+    const { saveCart } = await load('cart-store.js');
+    const { planMaterials } = await load('cart-contents.js');
+    const { setMaterialAmount } = await load('cart-amounts.js');
+    const w = windowFor('producten', { withPlan: true });
+    saveCart(w.localStorage, { ids: ['p01'], total: 5 });
+    for (const line of planMaterials(w.localStorage, data, plan)) setMaterialAmount(w.localStorage, plan.project, line.id, 0, line.need);
+    (await load('store-menu.js')).initStoreMenu(w.document, w.localStorage, data, stores);
+    expect($(w, '.store-progress').hidden).toBe(true);
+  });
   it('both cart screens use that removal', async () => {
     const w = await cart({ loose: { p11: 1 } });
     const { loadCart, saveCart } = await load('cart-store.js');
