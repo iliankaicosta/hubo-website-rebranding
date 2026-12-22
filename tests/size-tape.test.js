@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
-import { createTape, STEP_PX } from '../src/js/size-tape.js';
+import { createTape, rollOut, STEP_PX } from '../src/js/size-tape.js';
 
 const root = process.cwd();
 const read = (f) => readFileSync(resolve(root, 'src', f), 'utf8');
@@ -71,6 +71,15 @@ describe('the tape', () => {
     const { t, strip } = tape();
     expect(t.element.getAttribute('aria-hidden')).toBe('true');
     expect(strip.tabIndex).toBe(-1);
+  });
+});
+
+describe('letting go with the mouse', () => {
+  it('rolls on in the same direction, at most one meter, so a quick pull stays in hand', () => {
+    expect(rollOut(0)).toBe(0);
+    expect(rollOut(-200)).toBeGreaterThan(50);
+    expect(rollOut(-9000)).toBe(20 * STEP_PX);
+    expect(rollOut(9000)).toBe(-20 * STEP_PX);
   });
 });
 

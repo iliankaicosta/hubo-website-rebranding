@@ -114,4 +114,40 @@ describe('the next step (3, 4, 8)', () => {
     field.dispatchEvent(new w.Event('input', { bubbles: true }));
     expect($(w, '.form-alert').textContent).toBe('');
   });
+  it('the error also goes away when you correct the size with the tape or the scan', async () => {
+    for (const correct of [
+      (w) => { const s = $(w, '#breedte-schuif'); s.value = '425'; s.dispatchEvent(new w.Event('input')); },
+      (w) => { const t = $(w, '.tape-scroll'); Object.defineProperty(t, 'clientWidth', { value: 240 }); t.scrollLeft = 1050; t.dispatchEvent(new w.Event('scroll')); },
+    ]) {
+      const w = await planner();
+      button(w, 'Volgende').click();
+      const field = $(w, '#breedte');
+      field.value = '';
+      field.dispatchEvent(new w.Event('input', { bubbles: true }));
+      button(w, 'Volgende').click();
+      expect($(w, '.form-alert').textContent).not.toBe('');
+      correct(w);
+      expect(field.value).not.toBe('');
+      expect($(w, '.form-alert').textContent).toBe('');
+    }
+    expect(read('js/planner.js')).toMatch(/fillSizes[\s\S]*?new win\.Event\('input', \{ bubbles: true \}\)/);
+  });
+  it('also starts at the top when the planner starts again for another profile', async () => {
+    const w = await planner();
+    w.document.documentElement.scrollTop = 600;
+    const { initPlanner } = await import(/* @vite-ignore */ resolve(root, 'src/js/planner.js'));
+    initPlanner({ document: w.document, data, search: '' });
+    expect(w.document.documentElement.scrollTop).toBe(0);
+  });
+  it('a control you reach with Tab does not end up behind the room or the bar', () => {
+    const body = phone('.planner-main :is(a, button, input, select)');
+    expect(body).toMatch(/scroll-margin-block: calc\(var\(--planner-header\) \+ var\(--room-small\) \+ 12px\) calc\(var\(--next-bar\) \+ 12px\)/);
+  });
+  it('the button under the advice also tells that there is new advice', async () => {
+    const w = await planner();
+    $(w, '#niveau-0').click();
+    const ask = $(w, '.advisor-ask');
+    expect(ask.hasAttribute('data-new')).toBe(true);
+    expect(ask.textContent).toMatch(/, nieuw advies$/);
+  });
 });

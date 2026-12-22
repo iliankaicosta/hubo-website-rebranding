@@ -137,8 +137,7 @@ export function initPlanner({ document, data, search = '', container }) {
     const tape = createTape(document, { min: SLIDER_MIN_CM, max: SLIDER_MAX_CM, step: SLIDER_STEP, onPick: (cm) => pick(cm) });
     const pick = (cm) => {
       input.value = formatMeters(cm);
-      onInput(input.value);
-      show(input.value);
+      input.dispatchEvent(new win.Event('input', { bubbles: true })); // as if you typed it, so an error goes away too
     };
     show(value);
     input.addEventListener('input', () => {
@@ -247,6 +246,9 @@ export function initPlanner({ document, data, search = '', container }) {
   advisorBubble.setAttribute('aria-live', 'polite');
   // Phones have no floating adviser button: there this button opens the same tips (feedback 22 dec).
   const ask = button('', () => (popup ? closePopup() : openPopup(ask)), 'btn-secondary advisor-ask');
+  const askLabel = el('span');
+  const askNote = el('span', { className: 'visually-hidden' });
+  ask.append(askLabel, askNote);
   const advisorBox = el('aside', { className: 'planner-advisor' }, advisorImage, advisorBubble, ask);
   function showAdvisor() {
     const advisor = advisorFor(state.project);
@@ -255,7 +257,7 @@ export function initPlanner({ document, data, search = '', container }) {
     if (advisorBubble.textContent !== text) advisorBubble.textContent = text;
     Object.assign(fabImage, { src: advisor.image.src });
     fabLabel.textContent = `Vraag ${advisor.name}`;
-    ask.textContent = fabLabel.textContent;
+    askLabel.textContent = fabLabel.textContent;
     syncAdvice();
   }
 
@@ -308,8 +310,10 @@ export function initPlanner({ document, data, search = '', container }) {
       lastSeen = signature();
     }
     const isNew = signature() !== lastSeen;
-    fab.toggleAttribute('data-new', isNew);
-    fabNote.textContent = isNew ? ', nieuw advies' : '';
+    for (const [b, note] of [[fab, fabNote], [ask, askNote]]) {
+      b.toggleAttribute('data-new', isNew);
+      note.textContent = isNew ? ', nieuw advies' : '';
+    }
   }
 
   let stopDismiss = () => {};
@@ -365,7 +369,7 @@ export function initPlanner({ document, data, search = '', container }) {
     for (const [id, value] of Object.entries(values)) {
       const input = root.querySelector(`#${id}`);
       input.value = value;
-      input.dispatchEvent(new win.Event('input'));
+      input.dispatchEvent(new win.Event('input', { bubbles: true }));
     }
   }
 
@@ -385,6 +389,7 @@ export function initPlanner({ document, data, search = '', container }) {
     ? createAppScreen(document, { room: roomPanel, state: () => state, data, check, allowedStep, go, save: saveNow })
     : null;
   if (app) {
+    document.documentElement.scrollTop = 0; // also after a profile switch
     win.history.scrollRestoration = 'manual'; // Back and forward also start a step at the top
     main.append(app.rail);
   }

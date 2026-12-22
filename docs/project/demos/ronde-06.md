@@ -1,7 +1,7 @@
 # Demo ronde 06
 
 **Datum:** 2026-12-22 (bijgewerkt voor de review op zondag 27 december; eerste versie van 18 december)
-**Teststatus:** 2438 groen, 0 rood
+**Teststatus:** 2561 groen, 0 rood
 **Status:** alles is gepusht en staat online.
 
 **Doel van deze ronde:** Het hele verhaal werkt, van de home tot "alles in je kar", en we kunnen het aan de jury tonen (zie `docs/project/rondes/ronde-06.md`).
@@ -43,8 +43,9 @@ De kamer staat nu standaard aan op de klusplanner. Wil je de oude kamer zien? Vo
   - Wonen: tv-meubel, tv aan de muur, zetel, tafel met stoelen, tapijt.
   - Decoratie: fotokader, plant.
   - Je sleept ze in de kamer. Ze botsen niet met elkaar, met de deur (ook niet met de draaicirkel) of met het raam. Meubels tegen een muur die naar je toe staat, worden doorzichtig.
-- **De waaier.** Klik een meubel aan. Er opent een waaier met: Muur, Grootte (bv. tv 43/55/65 inch, tafel met 2/4/6 stoelen), Kleur, Draai, Verwijder en Sluit. Zo krijg je bv. de tv op de muur met de deur.
-- **Per profiel bewaard.** Je meubels blijven bewaard per profiel. Past een meubel niet meer in een kleinere kamer, dan verdwijnt het (jouw besluit).
+- **De opties.** Klik een meubel aan. Er opent een waaier (op gsm een balk onderaan de kamer) met: Muur, Grootte (bv. tv 43/55/65 inch, tafel met 2/4/6 stoelen), Kleur, Draai, Verwijder en Sluit. Zo krijg je bv. de tv op de muur met de deur.
+- **Op gsm (22 dec).** De kamer krimpt mee als je scrolt en haar knoppen komen terug als je helemaal bovenaan bent. "Volgende" staat vast onderaan, met de richtprijs ernaast. De maten kies je met een rolmeter.
+- **Per profiel bewaard.** Je meubels blijven bewaard per profiel. Past een meubel niet meer in een kleinere kamer, dan verdwijnt het even; maak je de kamer weer groter, dan staat het terug op zijn plek. Verslepen kan pas nadat je het meubel aantikt.
 - **Profielwissel.** De oude 3D-kamer wordt netjes opgeruimd. Drie wissels na elkaar zijn in de browser getest.
 
 ## Wat is bewust nagebootst of niet gebouwd

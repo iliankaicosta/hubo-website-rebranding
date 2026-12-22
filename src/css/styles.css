@@ -1197,6 +1197,7 @@ body.has-appointment { overflow: hidden; }
   .planner-app .planner-view { left: 8px; top: 8px; bottom: auto; padding: 0; }
   .planner-app .planner-view button[aria-pressed="true"] { display: none; }
   .planner-app .planner-stage .room-axes { top: 4px; padding: 0; background: none; box-shadow: none; }
+  .planner-app .planner-stage .room-axes .room-turn { background: none; }
   .planner-app .planner-stage .paint-pause { right: 8px; top: 8px; width: 44px; height: 44px; }
   .planner-app .room-furnish { top: auto; left: 8px; bottom: 8px; min-height: 44px; font-size: .9rem; }
   .planner-app .planner-save { left: auto; right: 8px; top: calc(var(--room-full) - 52px); bottom: auto; min-width: 44px; height: 44px; margin: 0; padding: 0; }
@@ -1204,9 +1205,9 @@ body.has-appointment { overflow: hidden; }
   .planner-app .planner-stage .room-scan.room-scan:not([hidden]) { display: grid; place-items: center; place-content: center; left: auto; right: 60px; bottom: auto; top: calc(var(--room-full) - 52px); box-sizing: border-box; width: 44px; height: 44px; min-height: 44px; padding: 0; overflow: hidden; font-size: 0; }
   .planner-app .planner-stage .room-scan.room-scan::before { content: ""; width: 24px; height: 24px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16'/%3E%3C/svg%3E") center / contain no-repeat; }
   .planner-app .planner-stage .paint-colors { left: 0; right: 0; top: calc(var(--room-full) + 4px); bottom: auto; display: flex; align-items: center; gap: 0; padding: 0 12px; }
-  .planner-app .planner-stage .paint-colors button[data-paint] { flex: none; width: 44px; height: 44px; }
+  .planner-app .planner-stage .paint-colors button[data-paint] { flex: 0 1 44px; min-width: 36px; height: 44px; }
   .planner-app .planner-stage .paint-colors button[data-paint]::before { width: 28px; height: 28px; }
-  .planner-app .planner-stage .paint-more { margin-left: auto; white-space: nowrap; }
+  .planner-app .planner-stage .paint-more { flex: none; margin-left: auto; padding-inline: 4px; white-space: nowrap; }
   .planner-app .planner-stage .room-status, .planner-app .planner-saved { left: 8px; top: 60px; max-width: calc(100% - 68px); }
   /* Scrolled away: only the room is left. A layer over it lets your finger scroll the page instead of turning the room. */
   .planner-stage :is(.room-axes, .room-turns, .paint-pause, .room-furnish, .room-scan, .piece-fan, .planner-view, .planner-save, .paint-colors) { transition: opacity .2s ease-out; }
@@ -1883,6 +1884,7 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
   .planner-app .planner-advisor { flex-wrap: wrap; }
   .planner-app .planner-advisor .advisor-bubble { flex: 1; }
   .planner-app .planner .planner-advisor .advisor-ask { display: flex; }
+  .advisor-ask[data-new]::after { content: ""; width: 10px; height: 10px; margin-left: 8px; background: var(--color-red); border-radius: 50%; }
 }
 /* Planner on a phone: the way to the next step is always in reach, on a bar at the bottom (Ilian, 22 dec). */
 @media (max-width: 899px) {
@@ -1890,6 +1892,7 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
   .planner-app .planner-nav::before { content: ""; position: fixed; z-index: 1; inset: auto 0 0; height: var(--next-bar); background: var(--color-white); border-top: 1px solid var(--color-blue-20); }
   .planner-app .planner :is(.planner-nav .btn-primary, .plan-result + .btn-primary) { position: fixed; z-index: 2; left: var(--next-left, 16px); right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; height: 52px; margin: 0; padding: 0 12px; white-space: nowrap; }
   .planner-app .planner-nav .btn-secondary { margin-bottom: 4px; }
+  .planner-app .planner-main :is(a, button, input, select) { scroll-margin-block: calc(var(--planner-header) + var(--room-small) + 12px) calc(var(--next-bar) + 12px); }
   .planner-app .planner .form-alert:not(:empty) { position: fixed; z-index: 2; left: 0; right: 0; bottom: var(--next-bar); margin: 0; background: var(--color-white); border-width: 2px 0 0; border-radius: 0; }
 }
 /* The check before ordering: which essential tools are missing (feedback 21 dec, round 4). */

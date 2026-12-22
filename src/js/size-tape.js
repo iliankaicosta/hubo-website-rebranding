@@ -4,6 +4,10 @@
 import { releaseVelocity, projectedDistance } from './momentum.js';
 
 export const STEP_PX = 14; // width of one mark; the stylesheet uses the same number
+const METER_PX = 20 * STEP_PX;
+
+// How far the tape rolls on after you let go of it with the mouse: vx is the speed of the mouse in px per second.
+export const rollOut = (vx) => Math.min(METER_PX, Math.max(-METER_PX, 0 - projectedDistance(vx)));
 
 export function createTape(document, { min, max, step, onPick }) {
   const win = document.defaultView;
@@ -64,7 +68,7 @@ export function createTape(document, { min, max, step, onPick }) {
       stop.abort();
       strip.removeAttribute('data-dragging');
       const { vx } = releaseVelocity(samples, up.timeStamp);
-      const left = markAt(strip.scrollLeft - projectedDistance(vx)) * STEP_PX;
+      const left = markAt(strip.scrollLeft + rollOut(vx)) * STEP_PX;
       const calm = win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       strip.scrollTo?.({ left, behavior: calm ? 'auto' : 'smooth' });
     };
