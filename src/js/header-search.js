@@ -1,7 +1,7 @@
 // The search button in the header, on every page: opens a panel with the search bar.
 // site-search.js does the searching; this file only builds the panel and opens or closes it.
 import { growFrom } from './grow-from.js';
-import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
+import { holdPanel } from './dismiss-outside.js';
 
 // Returns the search form, or null when the page has no search button.
 export function initHeaderSearch(document) {
@@ -34,9 +34,7 @@ export function initHeaderSearch(document) {
       return;
     }
     growFrom(panel, toggle);
-    const removeScrim = showScrim(document);
-    const stopOutside = closeOnOutsideClick({ panel, opener: toggle, onClose: () => setOpen(false) });
-    stopDismiss = () => { stopOutside(); removeScrim(); };
+    stopDismiss = holdPanel({ panel, opener: toggle, onClose: () => setOpen(false) });
     // Start empty: the results of the last time are gone, so its words should be too.
     input.value = '';
     input.dispatchEvent(new document.defaultView.Event('input', { bubbles: true }));
@@ -44,21 +42,9 @@ export function initHeaderSearch(document) {
   };
 
   toggle.addEventListener('click', () => {
-    // Only one header panel at a time. The cart and profile panels close themselves on a click outside them.
-    const menuButton = document.querySelector('.menu-toggle[aria-expanded="true"]');
-    if (!isOpen()) menuButton?.click();
+    // Only one header panel at a time. The others close themselves on a click outside them; the menu only once its module is loaded.
+    if (!isOpen()) document.querySelector('.menu-toggle[aria-expanded="true"]')?.click();
     setOpen(!isOpen());
-  });
-  // A result can lead to a place on this same page, which would stay covered.
-  panel.addEventListener('click', (event) => { if (event.target.closest('a')) setOpen(false); });
-  // Walking out with the keyboard: do not leave the page dimmed behind it.
-  panel.addEventListener('focusout', ({ relatedTarget }) => {
-    if (relatedTarget && relatedTarget !== toggle && !panel.contains(relatedTarget)) setOpen(false);
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !isOpen()) return;
-    setOpen(false);
-    toggle.focus();
   });
   return form;
 }

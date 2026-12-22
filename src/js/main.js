@@ -78,6 +78,16 @@ async function initHeader() {
   }
 }
 
+// Dims the page behind the open menu and closes it like the other panels; without it the button still works.
+async function initMenu() {
+  try {
+    const { initMenuPanel } = await import('./menu-panel.js');
+    initMenuPanel(document);
+  } catch {
+    /* the menu still opens and closes with its button */
+  }
+}
+
 async function initFooter() {
   try {
     const { initFooterStore } = await import('./footer-store.js');
@@ -120,4 +130,5 @@ document.addEventListener('DOMContentLoaded', () => {
     const open = menu.classList.toggle('is-open');
     toggle.setAttribute('aria-expanded', String(open));
   });
+  initMenu();
 });

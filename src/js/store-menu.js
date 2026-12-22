@@ -3,7 +3,7 @@ import { loadCart } from './cart-store.js';
 import { loadPlan } from './plan-store.js';
 import { cartContents, daysText, planToOrder } from './cart-contents.js';
 import { resolveMyStore, STORE_CHANGED } from './my-store.js';
-import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
+import { holdPanel } from './dismiss-outside.js';
 import { growFrom } from './grow-from.js';
 
 const TOOL_PREFIX = 'tool:';
@@ -104,12 +104,7 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
     if (open === wasOpen) return;
     if (open) {
       growFrom(panel, toggle);
-      const removeScrim = showScrim(document);
-      // Also after a tap on a link: on the in-store page only the hash changes, so the page would stay covered.
-      const stopOutside = closeOnOutsideClick({ panel, opener: toggle, onClose: () => setOpen(false) });
-      const stopLinks = (e) => { if (e.target.closest?.('a') && panel.contains(e.target)) setOpen(false); };
-      document.addEventListener('click', stopLinks);
-      stopDismiss = () => { stopOutside(); removeScrim(); document.removeEventListener('click', stopLinks); };
+      stopDismiss = holdPanel({ panel, opener: toggle, onClose: () => setOpen(false) });
     } else {
       stopDismiss();
     }
@@ -126,11 +121,6 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
   // The profile button opens its own panel; close this one when that happens.
   profileToggle?.addEventListener('click', () => {
     if (profileToggle.getAttribute('aria-expanded') === 'true') setOpen(false);
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !panel.classList.contains('is-open')) return;
-    setOpen(false);
-    toggle.focus();
   });
 }
 

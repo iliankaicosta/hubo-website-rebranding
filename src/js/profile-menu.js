@@ -1,5 +1,6 @@
 // Profile menu in the header: toggle the panel and switch between the demo profiles.
 import { growFrom } from './grow-from.js';
+import { holdPanel } from './dismiss-outside.js';
 import { findProfile, getStoredProfileId, setStoredProfileId } from './profile.js';
 
 const LOGGED_OUT = 'Niet ingelogd';
@@ -36,21 +37,21 @@ export function initProfileMenu(document, storage, data) {
   show(getStoredProfileId(storage));
   toggle.closest('.profile-menu').classList.add('is-ready');
 
+  let release = null;
   const setOpen = (open) => {
+    if (open === Boolean(release)) return;
     if (open) panel.classList.add('has-opened'); // from now on it may animate; not while the page loads
     panel.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    if (open) growFrom(panel, toggle);
+    if (open) {
+      growFrom(panel, toggle);
+      release = holdPanel({ panel, opener: toggle, onClose: () => setOpen(false) });
+    } else {
+      release();
+      release = null;
+    }
   };
   toggle.addEventListener('click', () => setOpen(!panel.classList.contains('is-open')));
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !panel.classList.contains('is-open')) return;
-    setOpen(false);
-    toggle.focus();
-  });
-  document.addEventListener('click', (e) => {
-    if (!toggle.closest('.profile-menu').contains(e.target)) setOpen(false);
-  });
   panel.querySelectorAll('button[data-profile]').forEach((b) => {
     b.addEventListener('click', () => {
       setStoredProfileId(storage, b.dataset.profile);
