@@ -1,6 +1,7 @@
 // Feedback 20 dec: when you pick a piece in the room, options fan out around it: choose the wall, the size and
 // the colour, turn it or remove it. Built from plain buttons, so it also works with the keyboard.
 import { describe, it, expect, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
 
@@ -125,5 +126,44 @@ describe('opening a row', () => {
     const { doc, calls } = await setup('tv');
     press(doc, 'Grootte');
     expect(calls.onToggle).toHaveBeenCalled();
+  });
+});
+
+// Feedback 22 dec: the fan was in the way while moving a piece, above all on a phone.
+describe('out of the way', () => {
+  it('on a small room the options are a bar at the bottom, not a fan over the piece', async () => {
+    const { fan } = await setup('tv');
+    const { barFits } = await import(/* @vite-ignore */ resolve(root, 'src/js/room-fan.js'));
+    expect(barFits(375, 325)).toBe(true); // phone upright
+    expect(barFits(812, 200)).toBe(true); // phone on its side
+    expect(barFits(900, 800)).toBe(false); // laptop
+    fan.place(120, 80, 900);
+    fan.dock(true);
+    expect(fan.element.hasAttribute('data-docked')).toBe(true);
+    expect(fan.element.style.left).toBe('');
+    expect(fan.element.style.top).toBe('');
+    fan.dock(false);
+    expect(fan.element.hasAttribute('data-docked')).toBe(false);
+  });
+  it('disappears while you drag the piece and comes back after that', async () => {
+    const { fan } = await setup('tv');
+    fan.setMoving(true);
+    expect(fan.element.hasAttribute('data-moving')).toBe(true);
+    fan.setMoving(false);
+    expect(fan.element.hasAttribute('data-moving')).toBe(false);
+  });
+  it('is not built again (and does not fan out again) when the piece only moved', async () => {
+    const { fan, doc, item } = await setup('tv');
+    const button = doc.querySelector('.fan-main');
+    expect(fan.element.hasAttribute('data-opening')).toBe(true);
+    fan.show({ ...item, along: item.along + 0.5 });
+    expect(doc.querySelector('.fan-main')).toBe(button);
+    fan.show({ ...item, size: 2 });
+    expect(fan.element.hasAttribute('data-opening')).toBe(false);
+  });
+  it('the stylesheet hides it while dragging and lays out the bar', () => {
+    const css = readFileSync(resolve(root, 'src/css/styles.css'), 'utf8');
+    expect(css).toMatch(/\.piece-fan\[data-moving\]\s*\{[^}]*visibility:\s*hidden/);
+    expect(css).toMatch(/\.piece-fan\[data-docked\]\s*\{[^}]*bottom:\s*8px/);
   });
 });

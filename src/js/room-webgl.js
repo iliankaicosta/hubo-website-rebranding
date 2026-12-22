@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { pieceOf, shapeOf, noRoomMessage, openings, addPiece, moveTo, moveOnWall, moveToWall, resize as resizePiece, recolor, nudge, raise, shift, turn, nextWall, removePiece, fitLayout, keepWishes } from './room-furniture.js';
 import { loadFurniture, saveFurniture } from './furniture-store.js';
-import { createPieceFan } from './room-fan.js';
+import { createPieceFan, barFits } from './room-fan.js';
 import { createFurniturePanel, createFurnishButton } from './room-furniture-ui.js';
 import { createResizer } from './room-lifecycle.js';
 import { startPress } from './room-press.js';
@@ -744,6 +744,9 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   function placeFan() {
     const item = fan.isOpen() && layout.find((other) => other.uid === selected);
     if (!item) return;
+    const docked = barFits(stage.clientWidth, stage.clientHeight);
+    fan.dock(docked);
+    if (docked) return;
     const piece = shapeOf(item);
     const lift = piece.mount === 'floor' ? 0 : piece.mount === 'freewall' ? item.lift : piece.lift;
     fanPoint.set(item.x, lift + piece.h, item.z);
@@ -762,6 +765,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     const rect = canvas.getBoundingClientRect();
     pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
+    scene.updateMatrixWorld(); // a piece drawn since the last frame can be tapped at once
   };
   const pieceAt = (event) => {
     aim(event);
@@ -893,6 +897,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
       held = false;
       carry = null;
       press = null;
+      fan.setMoving(false);
       pinch = twoFingers();
     } else if (pointers.size === 1) {
       const uid = pieceAt(event);
@@ -927,6 +932,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
       pinch = now;
     } else if (carry) {
       if (!dragged) return;
+      fan.setMoving(true);
       let next = layout;
       if (carry.mount === 'freewall') {
         const item = layout.find((other) => other.uid === carry.uid);
@@ -954,6 +960,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     const wasTurning = !!drag && event.type === 'pointerup' && !tapped;
     carry = null;
     press = null;
+    fan.setMoving(false);
     pointers.delete(event.pointerId);
     if (pointers.size < 2) pinch = null;
     // Lifting one of two fingers does not start a turn: that would make the room jump.

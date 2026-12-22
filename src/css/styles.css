@@ -1520,7 +1520,8 @@ body.has-dialog { overflow: hidden; }
    and a row of options (walls, sizes, colours) above the arc. JS sets --fan-x and --fan-y per button. */
 .piece-fan { position: absolute; z-index: 4; width: 0; height: 0; }
 .piece-fan[hidden] { display: none; }
-.fan-main { position: absolute; left: 0; top: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; padding: 0; font: inherit; font-size: 0.875rem; font-weight: 700; color: var(--color-blue); background: var(--color-white); border: 0; border-radius: 50%; box-shadow: 0 2px 8px color-mix(in srgb, var(--color-black) 20%, transparent); cursor: pointer; transform: translate(var(--fan-x), var(--fan-y)); animation: fan-in .2s ease-out both; }
+.fan-main { position: absolute; left: 0; top: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; padding: 0; font: inherit; font-size: 0.875rem; font-weight: 700; color: var(--color-blue); background: var(--color-white); border: 0; border-radius: 50%; box-shadow: 0 2px 8px color-mix(in srgb, var(--color-black) 20%, transparent); cursor: pointer; transform: translate(var(--fan-x), var(--fan-y)); }
+.piece-fan[data-opening] .fan-main { animation: fan-in .2s ease-out both; }
 @media (hover: hover) { .fan-main:hover { background: var(--color-blue-10); } }
 .fan-main[aria-expanded="true"] { color: var(--color-white); background: var(--color-blue); }
 .fan-main.fan-close { color: var(--color-text); }
@@ -1530,7 +1531,19 @@ body.has-dialog { overflow: hidden; }
 .fan-options button[aria-pressed="true"] { color: var(--color-white); background: var(--color-blue); border-color: var(--color-blue); }
 .fan-options .fan-swatch, .fan-options .fan-swatch[aria-pressed="true"] { width: 44px; padding: 0; background: var(--swatch); border: 2px solid var(--color-blue-20); }
 .fan-options .fan-swatch[aria-pressed="true"] { border-color: var(--color-white); box-shadow: 0 0 0 3px var(--color-blue); }
-@media (prefers-reduced-motion: reduce) { .fan-main { animation: none; } }
+/* While you drag the piece the options are out of the way (feedback 22 dec). */
+.piece-fan[data-moving] { visibility: hidden; }
+/* In a small room (phones) the options are a bar along the bottom, so the piece and the room stay free. It takes
+   the place of the furnish and save buttons for as long as a piece is chosen. */
+.piece-fan[data-docked] { left: 8px; right: 8px; top: 8px; bottom: 8px; width: auto; height: auto; display: flex; align-items: flex-end; pointer-events: none; filter: drop-shadow(0 1px 4px color-mix(in srgb, var(--color-black) 25%, transparent)); }
+.piece-fan[data-docked][hidden] { display: none; }
+.piece-fan[data-docked] .fan-main { position: static; flex: 1 1 0; width: auto; min-width: 0; height: 48px; margin: 0; border-radius: 0; box-shadow: none; transform: none; animation: none; pointer-events: auto; }
+.piece-fan[data-docked] .fan-main:first-child { border-radius: 8px 0 0 8px; }
+.piece-fan[data-docked] .fan-main.fan-close { border-radius: 0 8px 8px 0; }
+/* The colours, sizes or walls go to the top edge, over the view buttons, so they never cover the piece. */
+.piece-fan[data-docked] .fan-options { right: 0; top: 0; bottom: auto; flex-wrap: wrap; justify-content: center; border-radius: 8px; box-shadow: none; transform: none; pointer-events: auto; }
+.room-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving])) .room-furnish, .planner-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving])) .planner-save { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .piece-fan[data-opening] .fan-main { animation: none; } }
 
 /* "Richt je kamer in": the way from the room to the furniture part (feedback 20 dec). */
 .room-furnish { position: absolute; z-index: 2; left: 16px; top: 84px; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px 0 12px; font: inherit; font-weight: 700; color: var(--color-white); background: var(--color-blue); border: 0; border-radius: 24px; box-shadow: 0 2px 8px color-mix(in srgb, var(--color-black) 20%, transparent); cursor: pointer; }

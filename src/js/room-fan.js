@@ -4,6 +4,9 @@
 import { pieceOf } from './room-furniture.js';
 
 const WALL_NAMES = [['back', 'Achtermuur'], ['left', 'Linkermuur'], ['right', 'Rechtermuur'], ['front', 'Voormuur']];
+// In a small room (a phone, upright or on its side) a fan would cover the piece and the room: there the options
+// are a bar along the bottom edge (feedback 22 dec).
+export const barFits = (width, height) => width < 600 || height < 360;
 const RADIUS = 84; // px from the piece to the fan buttons
 const SPREAD = 160; // degrees over which the buttons fan out, centred above the piece
 
@@ -60,6 +63,7 @@ export function createPieceFan(document, { onWall, onSize, onColor, onTurn, onRe
       button.setAttribute('aria-expanded', String(open === kind));
       button.addEventListener('click', () => {
         open = open === kind ? null : kind;
+        element.removeAttribute('data-opening');
         render();
         onToggle();
         element.querySelector(`.fan-main[data-kind="${kind}"]`)?.focus();
@@ -95,10 +99,16 @@ export function createPieceFan(document, { onWall, onSize, onColor, onTurn, onRe
   }
 
   // Shows the fan for this item; the same piece again keeps the open row (after a choice).
+  // When it only moved, the buttons stay as they are: rebuilding them at every step of a drag flickered.
+  const looks = ({ uid, wall, size, color }) => [uid, wall, size, color].join('|');
   function show(item) {
-    if (current?.uid !== item.uid) open = null;
+    const opening = current?.uid !== item.uid;
+    const same = !opening && looks(current) === looks(item);
+    if (opening) open = null;
     current = item;
     element.hidden = false;
+    if (same) return;
+    element.toggleAttribute('data-opening', opening); // only a newly chosen piece fans its options out
     render();
   }
   function hide() {
@@ -120,5 +130,14 @@ export function createPieceFan(document, { onWall, onSize, onColor, onTurn, onRe
     row.style.setProperty('--row-shift', `${Math.round(shift)}px`);
   }
 
-  return { element, show, hide, place, isOpen: () => !element.hidden, hasRow: () => open !== null, uid: () => current?.uid ?? null };
+  // As a bar at the bottom of the room (the stylesheet places it) or as a fan above the piece.
+  function dock(docked) {
+    if (element.hasAttribute('data-docked') === docked) return;
+    element.toggleAttribute('data-docked', docked);
+    if (docked) element.style.left = element.style.top = '';
+  }
+  // While you drag the piece the options are out of the way.
+  const setMoving = (moving) => element.toggleAttribute('data-moving', moving);
+
+  return { element, show, hide, place, dock, setMoving, isOpen: () => !element.hidden, hasRow: () => open !== null, uid: () => current?.uid ?? null };
 }
