@@ -34,7 +34,8 @@ export function removeLoose(storage, data, id) {
   setLoose(storage, id, 0);
   const { ids } = loadCart(storage);
   const { lines } = planToOrder(storage, data, loadPlan(storage));
-  if (!ids.includes(id) || lines.some((line) => line.id === id)) return;
+  if (lines.some((line) => line.id === id)) return;
+  // Also when it was not scanned yet: the count "1 van 2 in je kar" has one product less to go.
   saveCart(storage, { ids: ids.filter((x) => x !== id), total: lines.length });
 }
 

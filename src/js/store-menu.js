@@ -1,7 +1,7 @@
 // Cart button in the header: opens a small panel with links to the in-store screens.
 import { loadCart } from './cart-store.js';
 import { loadPlan } from './plan-store.js';
-import { cartContents, daysText } from './cart-contents.js';
+import { cartContents, daysText, planToOrder } from './cart-contents.js';
 import { resolveMyStore, STORE_CHANGED } from './my-store.js';
 import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
 import { growFrom } from './grow-from.js';
@@ -22,9 +22,12 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
   toggle.append(badge);
   panel.querySelector('.store-title')?.after(progress);
   const showCart = () => {
+    // Count your list as it is now. Only an example job has no list of its own: then the count of the last scan stands.
+    const lines = data?.products ? planToOrder(storage, data, loadPlan(storage)).lines : [];
+    const cart = loadCart(storage);
     // Tools in the cart ("tool:<id>") are not part of the list of products.
-    const ids = loadCart(storage).ids.filter((id) => !id.startsWith(TOOL_PREFIX));
-    const { total } = loadCart(storage);
+    const ids = cart.ids.filter((id) => (lines.length ? lines.some((line) => line.id === id) : !id.startsWith(TOOL_PREFIX)));
+    const total = lines.length || cart.total;
     const text = `${ids.length} van ${total} in je kar`;
     badge.hidden = progress.hidden = ids.length === 0;
     badge.textContent = ids.length ? String(ids.length) : '';

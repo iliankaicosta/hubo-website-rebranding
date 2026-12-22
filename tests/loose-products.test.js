@@ -203,6 +203,34 @@ describe('loose products on the plan page and the walking route', () => {
     removeLoose(s, data, 'p03');
     expect(loadCart(s)).toEqual({ ids: ['p03'], total: 5 });
   });
+  it('the count "in je kar" follows when a product you did not scan yet is taken out', async () => {
+    const { loadCart, saveCart } = await load('cart-store.js');
+    const w = await cart({ loose: { p03: 1, p11: 1 } });
+    saveCart(w.localStorage, { ids: ['p03'], total: 2 });
+    (await load('store-menu.js')).initStoreMenu(w.document, w.localStorage, data, stores);
+    expect($(w, '.store-progress').textContent).toBe('1 van 2 in je kar');
+    const line = $$(w, '.cart-group-loose .cart-line').find((l) => flat(l.textContent).includes(TILE.name));
+    line.querySelector('.cart-remove').click();
+    expect(loadCart(w.localStorage)).toEqual({ ids: ['p03'], total: 1 });
+    expect($(w, '.store-progress').textContent).toBe('1 van 1 in je kar');
+  });
+  it('the count "in je kar" follows when you add a product after scanning', async () => {
+    const { saveCart } = await load('cart-store.js');
+    const w = await products({ loose: { p03: 1 } });
+    saveCart(w.localStorage, { ids: ['p03'], total: 1 });
+    (await load('store-menu.js')).initStoreMenu(w.document, w.localStorage, data, stores);
+    expect($(w, '.store-progress').textContent).toBe('1 van 1 in je kar');
+    add(w, 'p11').click();
+    expect($(w, '.store-progress').textContent).toBe('1 van 2 in je kar');
+  });
+  it('the count never includes a scanned product that is not on your list', async () => {
+    const { saveCart } = await load('cart-store.js');
+    const w = windowFor('producten', { profile: 'emma', loose: { p11: 1 } });
+    saveCart(w.localStorage, { ids: ['p01', 'p02', 'p11'], total: 5 });
+    (await load('store-menu.js')).initStoreMenu(w.document, w.localStorage, data, stores);
+    expect($(w, '.store-progress').textContent).toBe('1 van 1 in je kar');
+    expect($(w, '.store-count').textContent).toBe('1');
+  });
   it('both cart screens use that removal', async () => {
     const w = await cart({ loose: { p11: 1 } });
     const { loadCart, saveCart } = await load('cart-store.js');
