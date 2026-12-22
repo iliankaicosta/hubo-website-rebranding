@@ -71,13 +71,26 @@ describe('changes you make while the room is small', () => {
     expect(kept[1]).toEqual({ ...wished[1], color: 'zwart' });
   });
   it('another size or a turn does not either, but in a room where nothing was pushed the new spot counts', async () => {
-    const { logic, wished, layout } = await setup();
+    const { logic, wished } = await setup();
+    const narrow = { ...ROOM, width: 3 };
+    const layout = logic.fitLayout(wished, narrow);
     const { x, z } = wished[1];
-    expect(logic.keepWishes(wished, layout, logic.resize(layout, 'plant-2', 2, small))[1]).toMatchObject({ x, z, size: 2 });
-    expect(logic.keepWishes(wished, layout, logic.turn(layout, 'plant-2', small))[1]).toMatchObject({ x, z, rot: 90 });
+    expect(logic.keepWishes(wished, layout, logic.resize(layout, 'plant-2', 2, narrow))[1]).toMatchObject({ x, z, size: 2 });
+    expect(logic.keepWishes(wished, layout, logic.turn(layout, 'plant-2', narrow))[1]).toMatchObject({ x, z, rot: 90 });
     const bigger = logic.resize(wished, 'plant-2', 2, ROOM);
     expect(bigger[1].x).not.toBe(x);
     expect(logic.keepWishes(wished, wished, bigger)).toEqual(bigger);
+  });
+  it('a cabinet on a side wall was not pushed when only that wall moved: its new spot counts', async () => {
+    const logic = await load();
+    const narrow = { ...ROOM, width: 3 };
+    const wished = [
+      { uid: 'onderkast-1', id: 'onderkast', size: 0, wall: 'left', along: -1.5, x: -1.7, z: -1.5 },
+    ];
+    const layout = logic.fitLayout(wished, narrow);
+    const next = logic.resize(layout, 'onderkast-1', 2, narrow);
+    expect(next[0].along).not.toBe(-1.5);
+    expect(logic.keepWishes(wished, layout, next)[0].along).toBe(next[0].along);
   });
   it('a removed piece stays away and a new one is added', async () => {
     const { logic, wished, layout } = await setup();

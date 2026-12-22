@@ -422,7 +422,9 @@ export function keepWishes(wished, before, after) {
     .map((item) => {
       const [old, now] = [find(before, item.uid), find(after, item.uid)];
       if (!old || old === now) return item;
-      const differs = (a, b) => SPOT.some((key) => a[key] !== b[key]);
+      // On a wall x and z only follow from the wall and the place along it, so they do not count there.
+      const keys = item.wall ? ['wall', 'along', 'lift'] : ['x', 'z'];
+      const differs = (a, b) => keys.some((key) => a[key] !== b[key]);
       // Another size or a turn can shift a piece along the wall that pushed it: that is not moving it yourself.
       const reshaped = old.size !== now.size || old.rot !== now.rot;
       const movedByYou = differs(old, now) && !(reshaped && differs(item, old));
