@@ -230,11 +230,12 @@ function nextUid(layout, id) {
   return `${id}-${Math.max(0, ...numbers) + 1}`;
 }
 
-// Adds a piece at its first free spot; null when it fits nowhere.
-export function addPiece(layout, id, dims) {
+// Adds a piece at its first free spot; null when it fits nowhere. known: all pieces, also the ones that are
+// hidden because the room is too small now, so a new piece never gets the uid of a hidden one.
+export function addPiece(layout, id, dims, known = layout) {
   const piece = pieceOf(id);
   if (!piece) return null;
-  const base = { uid: nextUid(layout, id), id, size: piece.defaultSize, ...(piece.colors?.length ? { color: piece.colors[0].id } : {}) };
+  const base = { uid: nextUid(known, id), id, size: piece.defaultSize, ...(piece.colors?.length ? { color: piece.colors[0].id } : {}) };
   let item;
   if (piece.mount === 'floor') item = firstFreeOnFloor(layout, { ...base, rot: piece.rot ?? 0 }, dims);
   else item = firstFreeOnWall(layout, piece.mount === 'freewall' ? { ...base, lift: piece.lift } : base, WALLS, dims);
@@ -360,21 +361,69 @@ export function recolor(layout, uid, color) {
 
 export const removePiece = (layout, uid) => layout.filter((item) => item.uid !== uid);
 
-// After the room changes size: keep, in order, the pieces that still fit, at their new place.
-export function fitLayout(layout, dims) {
-  const kept = [];
-  for (const item of layout) {
-    const piece = shapeOf(item);
-    if (!piece) continue;
-    let moved;
-    if (piece.mount === 'floor') {
-      const range = floorRange(piece, item.rot ?? 0, dims);
-      moved = { ...item, x: clamp(item.x, ...range.x), z: clamp(item.z, ...range.z) };
-    } else {
-      moved = { ...item, along: clamp(item.along, ...alongRange(piece, item.wall, dims)) };
-      if (piece.mount === 'freewall') moved.lift = clamp(item.lift, ...liftRange(piece, dims));
-    }
-    if (canStand(kept, moved, dims)) kept.push(placed(moved, dims));
+// As close as possible to the spot where you put it, inside a room of this size.
+function clampedInto(item, piece, dims) {
+  if (piece.mount === 'floor') {
+    const range = floorRange(piece, item.rot ?? 0, dims);
+    return { ...item, x: clamp(item.x, ...range.x), z: clamp(item.z, ...range.z) };
   }
-  return kept;
+  const moved = { ...item, along: clamp(item.along, ...alongRange(piece, item.wall, dims)) };
+  if (piece.mount === 'freewall') moved.lift = clamp(item.lift, ...liftRange(piece, dims));
+  return moved;
+}
+
+// The free spot nearest to the given one, on the same wall or on the floor; null when there is none.
+function nearestFree(layout, item, piece, dims) {
+  const candidates = [];
+  if (piece.mount === 'floor') {
+    const range = floorRange(piece, item.rot ?? 0, dims);
+    for (const x of coarse(...range.x)) for (const z of coarse(...range.z)) candidates.push({ x, z, d: Math.hypot(x - item.x, z - item.z) });
+  } else {
+    for (const along of spots(...alongRange(piece, item.wall, dims))) candidates.push({ along, d: Math.abs(along - item.along) });
+  }
+  candidates.sort((a, b) => a.d - b.d);
+  for (const { d, ...spot } of candidates) {
+    const moved = { ...item, ...spot };
+    if (canStand(layout, moved, dims)) return moved;
+  }
+  return null;
+}
+
+// The pieces as they stand in a room of this size (feedback 22 dec). "wished" holds where you put each piece and
+// is never changed here, so a larger room brings everything back to exactly that spot. A piece that can stay
+// where it is stays; a pushed one moves along with the wall, or to the nearest free spot; a piece that really
+// does not fit is left out.
+export function fitLayout(wished, dims) {
+  const standing = new Map();
+  const put = (item) => standing.set(item.uid, placed(item, dims));
+  const pushed = [];
+  for (const item of wished) {
+    const piece = shapeOf(item);
+    if (!piece || (piece.mount === 'wall' ? piece.lift : 0) + piece.h > dims.height + EPS) continue; // the ceiling is too low
+    const moved = clampedInto(item, piece, dims);
+    const stays = ['x', 'z', 'along', 'lift'].every((k) => (piece.mount !== 'floor' && (k === 'x' || k === 'z')) || moved[k] === item[k]);
+    if (stays && canStand([...standing.values()], moved, dims)) put(moved);
+    else pushed.push({ moved, piece });
+  }
+  for (const { moved, piece } of pushed) {
+    const others = [...standing.values()];
+    const spot = canStand(others, moved, dims) ? moved : nearestFree(others, moved, piece, dims);
+    if (spot) put(spot);
+  }
+  return wished.filter((item) => standing.has(item.uid)).map((item) => standing.get(item.uid));
+}
+
+const SPOT = ['wall', 'along', 'lift', 'x', 'z', 'rot'];
+// Your change (before -> after, as shown in the room) written into the wished pieces. Hidden pieces stay, and a
+// piece only gets a new spot when you moved it yourself, not when a wall had pushed it.
+export function keepWishes(wished, before, after) {
+  const kept = wished
+    .filter((item) => !find(before, item.uid) || find(after, item.uid))
+    .map((item) => {
+      const [old, now] = [find(before, item.uid), find(after, item.uid)];
+      if (!old || old === now) return item;
+      const movedByYou = SPOT.some((key) => old[key] !== now[key]);
+      return movedByYou ? now : { ...now, ...Object.fromEntries(SPOT.filter((key) => key in item).map((key) => [key, item[key]])) };
+    });
+  return [...kept, ...after.filter((item) => !find(wished, item.uid))];
 }

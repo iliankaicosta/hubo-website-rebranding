@@ -3,7 +3,7 @@
 // Not tested in jsdom (no WebGL): checked in the browser on desktop and at 375 px.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { pieceOf, shapeOf, noRoomMessage, openings, addPiece, moveTo, moveOnWall, moveToWall, resize as resizePiece, recolor, nudge, raise, shift, turn, nextWall, removePiece, fitLayout } from './room-furniture.js';
+import { pieceOf, shapeOf, noRoomMessage, openings, addPiece, moveTo, moveOnWall, moveToWall, resize as resizePiece, recolor, nudge, raise, shift, turn, nextWall, removePiece, fitLayout, keepWishes } from './room-furniture.js';
 import { loadFurniture, saveFurniture } from './furniture-store.js';
 import { createPieceFan } from './room-fan.js';
 import { createFurniturePanel, createFurnishButton } from './room-furniture-ui.js';
@@ -488,7 +488,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     const hidden = hiddenFaces(orientation(totalYaw(), shown.tilt), dims, camera.position.z);
     parts.traverse((mesh) => {
       // The bench and plant are only decoration: they make way as soon as you place your own furniture.
-      if (mesh.userData.face) mesh.visible = !hidden.includes(mesh.userData.face) && (mesh.name !== 'shelf' || shelfOn) && !(mesh.userData.decor && layout.length);
+      if (mesh.userData.face) mesh.visible = !hidden.includes(mesh.userData.face) && (mesh.name !== 'shelf' || shelfOn) && !(mesh.userData.decor && wished.length);
     });
     // Furniture against a hidden wall turns see-through, so it does not block your view but you still see it.
     for (const group of furniture.children) {
@@ -522,13 +522,16 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   };
   const furniture = new THREE.Group();
   room.add(furniture);
-  let layout = (() => {
+  // wished: every piece at the spot where you put it (this is what is kept). layout: the pieces as they stand
+  // in the room at its size now; a small room pushes or hides pieces, a larger one brings them back.
+  let wished = (() => {
     try {
       return loadFurniture(win.localStorage);
     } catch {
       return [];
     }
   })();
+  let layout = [];
   let selected = null;
   let firstBuild = true;
   const WALL_TURN = { back: 0, left: Math.PI / 2, front: Math.PI, right: -Math.PI / 2 };
@@ -664,7 +667,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
 
   const panel = createFurniturePanel(document, {
     onAdd(id) {
-      const next = addPiece(layout, id, dims);
+      const next = addPiece(layout, id, dims, wished);
       if (!next) return setLayout(layout, selected, noRoomMessage(id));
       setLayout(next, next.at(-1).uid, `${pieceOf(id).name} staat in je kamer.`);
     },
@@ -712,7 +715,18 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
 
   function setLayout(next, uid, message = '') {
     if (disposed) return;
-    const changed = next !== layout;
+    if (next !== layout) {
+      wished = keepWishes(wished, layout, next);
+      // Kept per profile (feedback 20 dec).
+      try {
+        saveFurniture(win.localStorage, wished);
+      } catch { /* storage blocked: the room still works, it is just not kept */ }
+    }
+    showLayout(next, uid, message);
+  }
+
+  // Shows the pieces, without changing what is kept.
+  function showLayout(next, uid, message = '') {
     layout = next;
     selected = layout.some((item) => item.uid === uid) ? uid : null;
     drawFurniture();
@@ -720,12 +734,6 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     const item = layout.find((other) => other.uid === selected);
     if (item) fan.show(item);
     else fan.hide();
-    // Kept per profile (feedback 20 dec).
-    if (changed) {
-      try {
-        saveFurniture(win.localStorage, layout);
-      } catch { /* storage blocked: the room still works, it is just not kept */ }
-    }
     request();
   }
 
@@ -1033,10 +1041,12 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
       build(dims);
       builtFor = key;
       frame(dims);
-      // Smaller room: keep the furniture that still fits. The first time this also draws the kept furniture.
-      const kept = fitLayout(layout, dims);
-      if (firstBuild || kept.length !== layout.length || kept.some((item, i) => item.x !== layout[i].x || item.z !== layout[i].z)) {
-        setLayout(kept, selected, kept.length < layout.length ? 'Niet alle meubels passen nog in je kamer.' : '');
+      // Another size: pieces make way or hide, and come back to their own spot when the room grows again.
+      // The first time this also draws the kept furniture.
+      const fitted = fitLayout(wished, dims);
+      if (firstBuild || JSON.stringify(fitted) !== JSON.stringify(layout)) {
+        const hidden = wished.length - fitted.length;
+        showLayout(fitted, selected, hidden ? 'Niet alle meubels passen nu in je kamer. Maak je de kamer groter, dan komen ze terug.' : '');
       }
       firstBuild = false;
     }
