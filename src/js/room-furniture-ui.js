@@ -61,7 +61,7 @@ export function createFurniturePanel(document, { onAdd, onSelect, onNudge, onRai
   const status = el(document, 'p', { className: 'furniture-status' });
   status.setAttribute('role', 'status');
   body.append(
-    el(document, 'p', { className: 'furniture-intro', textContent: 'Zet meubels in je kamer om je klus beter voor te stellen. Sleep ze in de kamer of gebruik de knoppen.' }),
+    el(document, 'p', { className: 'furniture-intro', textContent: 'Zet meubels in je kamer om je klus beter voor te stellen. Tik een meubel aan en sleep het, of gebruik de knoppen.' }),
     catalog,
     el(document, 'h3', { className: 'furniture-title', textContent: 'In je kamer' }),
     placed,

@@ -7,6 +7,7 @@ import { pieceOf, shapeOf, noRoomMessage, openings, addPiece, moveTo, moveOnWall
 import { loadFurniture, saveFurniture } from './furniture-store.js';
 import { createPieceFan } from './room-fan.js';
 import { createFurniturePanel, createFurnishButton } from './room-furniture-ui.js';
+import { startPress } from './room-press.js';
 import { createCoaster, releaseVelocity, rubberBand, pullPastEdge } from './momentum.js';
 import { roomDimensions, surfacesFor, plankRects, hiddenFaces, dragAngles, keyAngles, orientation, clampTilt, clampZoom, START_ZOOM, ZOOM_STEP, swipeZoomFactor, wheelZoomFactor, keyZoomFactor } from './room-scene.js';
 
@@ -856,7 +857,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   let drag = null;
   let pinch = null;
   let carry = null; // a piece of furniture you are dragging along the walls
-  let tap = null; // where a press started, to tell a tap from a drag
+  let press = null; // the press of one finger or the mouse: a tap, moving the chosen piece or turning the room
   // After you let go the room rolls on and slows down; a new grab takes over at once (Apple-style).
   let samples = [];
   const coaster = createCoaster({
@@ -885,12 +886,12 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
       drag = null;
       held = false;
       carry = null;
-      tap = null;
+      press = null;
       pinch = twoFingers();
     } else if (pointers.size === 1) {
-      tap = { x: event.clientX, y: event.clientY };
       const uid = pieceAt(event);
-      if (uid) {
+      press = startPress({ x: event.clientX, y: event.clientY }, uid, selected);
+      if (press.action === 'move') {
         // Where you grab the piece stays under your finger: keep the offset to its position.
         const item = layout.find((other) => other.uid === uid);
         const piece = shapeOf(item);
@@ -903,7 +904,6 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
         } else {
           carry = { uid, mount: 'wall', height: piece.lift + piece.h / 2 };
         }
-        if (uid !== selected) setLayout(layout, uid);
       } else {
         drag = { x: event.clientX, y: event.clientY };
         held = true;
@@ -914,11 +914,13 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
   canvas.addEventListener('pointermove', (event) => {
     if (!pointers.has(event.pointerId)) return;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const dragged = press?.dragged({ x: event.clientX, y: event.clientY });
     if (pinch && pointers.size >= 2) {
       const now = twoFingers();
       zoomBy(swipeZoomFactor(now.y - pinch.y) * (now.gap / pinch.gap), { now: true });
       pinch = now;
     } else if (carry) {
+      if (!dragged) return;
       let next = layout;
       if (carry.mount === 'freewall') {
         const item = layout.find((other) => other.uid === carry.uid);
@@ -940,11 +942,12 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     }
   });
   const release = (event) => {
-    // A tap on an empty spot lets go of the chosen piece.
-    if (event.type === 'pointerup' && drag && tap && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 5 && selected) setLayout(layout, null);
-    const wasTurning = !!drag && event.type === 'pointerup';
+    // A tap chooses the piece under it; on an empty spot it lets go of the chosen piece.
+    const tapped = event.type === 'pointerup' && press && !press.dragged({ x: event.clientX, y: event.clientY });
+    if (tapped && press.choice() !== selected) setLayout(layout, press.choice());
+    const wasTurning = !!drag && event.type === 'pointerup' && !tapped;
     carry = null;
-    tap = null;
+    press = null;
     pointers.delete(event.pointerId);
     if (pointers.size < 2) pinch = null;
     // Lifting one of two fingers does not start a turn: that would make the room jump.
