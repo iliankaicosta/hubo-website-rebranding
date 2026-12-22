@@ -7,6 +7,7 @@ import { pieceOf, shapeOf, noRoomMessage, openings, addPiece, moveTo, moveOnWall
 import { loadFurniture, saveFurniture } from './furniture-store.js';
 import { createPieceFan } from './room-fan.js';
 import { createFurniturePanel, createFurnishButton } from './room-furniture-ui.js';
+import { createResizer } from './room-lifecycle.js';
 import { startPress } from './room-press.js';
 import { createCoaster, releaseVelocity, rubberBand, pullPastEdge } from './momentum.js';
 import { roomDimensions, surfacesFor, plankRects, hiddenFaces, dragAngles, keyAngles, orientation, clampTilt, clampZoom, START_ZOOM, ZOOM_STEP, swipeZoomFactor, wheelZoomFactor, keyZoomFactor } from './room-scene.js';
@@ -810,7 +811,7 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     zoom.shown += (zoom.asked - zoom.shown) * 0.25;
     // By the clock, so a 120 Hz screen springs back just as calmly.
     const time = now ?? win.performance.now();
-    const passed = Math.min(time - lastDraw, 50);
+    const passed = Math.max(0, Math.min(time - lastDraw, 50));
     lastDraw = time;
     if (!held) stretch = Math.abs(stretch) < 0.1 ? 0 : stretch * 0.988 ** passed;
     const settled = Math.abs(asked.yaw - shown.yaw) < 0.05 && Math.abs(asked.tilt - shown.tilt) < 0.05 && Math.abs(zoom.asked - zoom.shown) < 0.002;
@@ -836,15 +837,20 @@ export function createWebglRoom(stage, { panelHost = null } = {}) {
     if (!frameRequest) frameRequest = win.requestAnimationFrame(draw);
   };
 
-  function resize() {
-    const { clientWidth: w, clientHeight: h } = stage;
-    if (w <= 0 || h <= 0) return;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    frame(dims);
-    request();
-  }
+  const fitCanvas = createResizer({
+    setSize(w, h) {
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      frame(dims);
+    },
+    draw() {
+      if (!parts) return; // nothing to draw before the first render
+      if (frameRequest) win.cancelAnimationFrame(frameRequest);
+      draw();
+    },
+  });
+  const resize = () => fitCanvas(stage.clientWidth, stage.clientHeight);
   const resizeObserver = win.ResizeObserver ? new win.ResizeObserver(resize) : null;
   resizeObserver?.observe(stage);
   // Listeners on the stage stop when the room is cleaned up (dispose); canvas listeners go with the canvas.
