@@ -132,3 +132,48 @@ private let lShape = [(0.0, 0.0), (5.0, 0.0), (5.0, 2.5), (3.0, 2.5), (3.0, 4.0)
     #expect(close(answer["area"] as! Double, 17))
     #expect(answer["rectangle"] as! Bool == false)
 }
+
+// The 3D room of the website: true shape, doors, windows and furniture (Ilian, 23 Dec).
+
+@Test(arguments: [0.0, 37, 90, 200, 311]) func theLongestWallIsTheBackWallAndTheOrderIsAlwaysTheSame(degrees: Double) throws {
+    for corners in [lShape, lShape.reversed()] {
+        let room = try #require(RoomShape(walls: walls(rotated(corners, degrees: degrees))))
+        let expected = [(0.0, 0.0), (5.0, 0.0), (5.0, 2.5), (3.0, 2.5), (3.0, 4.0), (0.0, 4.0)]
+        #expect(room.corners.count == 6)
+        for (corner, spot) in zip(room.corners, expected) { #expect(close(corner.x, spot.0) && close(corner.y, spot.1)) }
+    }
+}
+
+@Test(arguments: [0.0, 37, 90, 200, 311]) func doorsAndFurnitureTurnAlongWithTheWalls(degrees: Double) throws {
+    func turned(_ x: Double, _ y: Double) -> Point {
+        let (px, py) = rotated([(x, y)], degrees: degrees)[0]
+        return Point(x: px, y: py)
+    }
+    let scan = ScannedRoom(
+        walls: walls(rotated(lShape, degrees: degrees)),
+        openings: [ScannedOpening(kind: .window, middle: turned(2, 0), width: 1.4, bottom: 0.9, top: 2.1)],
+        objects: [ScannedObject(kind: "sofa", form: "lShaped", middle: turned(1, 3), angle: degrees + 90, width: 2, depth: 0.9, height: 0.8, bottom: 0)]
+    )
+    let answer = try #require(RoomShape(scan)).forWebsite
+    let window = try #require((answer["openings"] as? [[String: Any]])?.first)
+    #expect(window["kind"] as? String == "window")
+    #expect(close(try #require(window["x"] as? Double), 2))
+    #expect(close(try #require(window["y"] as? Double), 0))
+    let sofa = try #require((answer["objects"] as? [[String: Any]])?.first)
+    #expect(sofa["kind"] as? String == "sofa")
+    #expect(sofa["form"] as? String == "lShaped")
+    #expect(close(try #require(sofa["x"] as? Double), 1))
+    #expect(close(try #require(sofa["y"] as? Double), 3))
+    // Its width runs down on the plan (90 degrees), which is a quarter turn to the right around the vertical.
+    let turn = try #require(sofa["turn"] as? Double)
+    #expect(close(cos((turn + 90) * .pi / 180), 1))
+}
+
+@Test func theWebsiteGetsTheCorners() throws {
+    let answer = try #require(RoomShape(walls: walls(lShape))).forWebsite
+    let corners = try #require(answer["corners"] as? [[Double]])
+    #expect(corners.count == 6)
+    #expect(close(corners[2][0], 5) && close(corners[2][1], 2.5))
+    #expect((answer["objects"] as? [[String: Any]])?.isEmpty == true)
+    #expect(JSONSerialization.isValidJSONObject(answer))
+}

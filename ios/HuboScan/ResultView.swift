@@ -1,13 +1,13 @@
 import SwiftUI
 
 struct ResultView: View {
-    let walls: [ScannedWall]
+    let scan: ScannedRoom
     let isExample: Bool
     let use: (RoomShape) -> Void
     let again: (() -> Void)?
     let close: () -> Void
 
-    private var room: RoomShape? { RoomShape(walls: walls) }
+    private var room: RoomShape? { RoomShape(scan) }
 
     var body: some View {
         ScrollView {
@@ -32,6 +32,8 @@ struct ResultView: View {
         VStack(spacing: 0) {
             row("Vloer", areaText(room.area))
             row("Hoogte", metersText(room.height))
+            row("Meubels en toestellen", "\(room.objects.count)")
+            row("Deuren en ramen", "\(room.openings.count)")
             ForEach(room.sides.indices, id: \.self) { row("Muur \($0 + 1)", metersText(room.sides[$0].length)) }
         }
         ShareLink("Deel de maten", item: summary(room))
@@ -40,7 +42,7 @@ struct ResultView: View {
     @ViewBuilder private var unfinished: some View {
         Text("Nog niet rond").font(.largeTitle.bold()).foregroundStyle(Color.huboBlue)
         Text("De muren sluiten nog niet op elkaar aan. Scan opnieuw en loop langs elke hoek. Dit is wat er gevonden is:")
-        PlanView(lines: walls.map { ($0.start, $0.end) }, fill: false)
+        PlanView(lines: scan.walls.map { ($0.start, $0.end) }, fill: false)
     }
 
     private func row(_ name: String, _ value: String) -> some View {

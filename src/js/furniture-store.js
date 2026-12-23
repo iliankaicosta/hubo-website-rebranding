@@ -3,7 +3,7 @@ import { getStoredProfileId } from './profile.js';
 import { pieceOf } from './room-furniture.js';
 
 const keyOf = (storage) => `hubo-meubels:${getStoredProfileId(storage) ?? 'gast'}`;
-const WALLS = ['back', 'left', 'right', 'front'];
+const WALL = /^(back|left|right|front|w\d+)$/; // w0, w1, ... are the walls of a scanned room
 const number = (v) => typeof v === 'number' && Number.isFinite(v);
 
 // Only pieces we know, with the numbers their way of placing needs; anything else is left out.
@@ -12,8 +12,14 @@ function valid(item) {
   if (!piece) return false;
   if (item.size !== undefined && !(Number.isInteger(item.size) && piece.sizes[item.size])) return false;
   if (item.color !== undefined && !piece.colors?.some((c) => c.id === item.color)) return false;
+  if (item.scan !== undefined) {
+    // Measured by a scan: its own size (unless it got a standard one since) and any turn.
+    const { w, d, h, lift = 0 } = item;
+    const measured = [w, d, h].every((v) => number(v) && v > 0 && v < 10) || [w, d, h].every((v) => v === undefined);
+    return typeof item.scan === 'string' && measured && [item.x, item.z, item.rot, lift].every(number);
+  }
   if (piece.mount === 'floor') return number(item.x) && number(item.z) && [0, 90, 180, 270].includes(item.rot ?? 0);
-  if (!WALLS.includes(item.wall) || !number(item.along) || !number(item.x) || !number(item.z)) return false;
+  if (!WALL.test(item.wall) || !number(item.along) || !number(item.x) || !number(item.z)) return false;
   return piece.mount !== 'freewall' || number(item.lift);
 }
 
@@ -36,4 +42,12 @@ export function saveFurniture(storage, layout) {
   } catch {
     return false;
   }
+}
+
+// Adds the furniture of a new scan. Your own pieces stay, and those of the scans that saved work still uses
+// (inUse, their ids); furniture of any other scan can never be shown again and goes.
+export function keepScanned(storage, pieces, inUse) {
+  const others = loadFurniture(storage).filter((item) => !item.scan || (inUse.includes(item.scan) && item.scan !== pieces[0]?.scan));
+  const taken = new Set(others.map((item) => item.uid));
+  return saveFurniture(storage, [...others, ...pieces.filter((piece) => !taken.has(piece.uid))]);
 }

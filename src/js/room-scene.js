@@ -1,12 +1,14 @@
 // Pure logic for the room, shared by the CSS room and the WebGL room (plan-3d-kamer.md, step 1).
 // No DOM and no three.js here, so it can be tested in Node.
+import { scaledRoom, wallsOf } from './room-shape.js';
 
 // Reference sizes in meters: a wall job has a fixed room depth, a floor job a fixed ceiling height.
 export const WALL_JOB = { width: 6, depth: 3.4, height: 4 };
 export const FLOOR_JOB = { width: 6, depth: 5, height: 2.6 };
 
-// size: width and second side in cm (wall height, or floor length when isFloor).
-export function roomDimensions({ width, second, isFloor }) {
+// size: width and second side in cm (wall height, or floor length when isFloor). room: the shape from a scan.
+export function roomDimensions({ width, second, isFloor }, room = null) {
+  if (room) return scaledRoom(room, { width, second, isFloor });
   const w = width / 100;
   const s = second / 100;
   return isFloor ? { width: w, height: FLOOR_JOB.height, depth: s } : { width: w, height: s, depth: WALL_JOB.depth };
@@ -85,11 +87,12 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 // rotate turns a room vector to the screen; the camera looks from (0, 0, distance) at the centre.
 // A face is hidden when the camera is on its outer side, so you always look into the room.
 export function hiddenFaces(rotate, dims, distance) {
-  return Object.entries(FACE_NORMALS)
-    .filter(([, normal]) => {
+  const faces = Object.entries(FACE_NORMALS).map(([name, normal]) => [name, normal, normal.map((c) => -c * halfAlong(normal, dims))]);
+  const scanned = dims.outline && wallsOf(dims).map(({ id, normal: [x, z], ...wall }) => [id, [x, 0, z], [wall.x, 0, wall.z]]);
+  return (scanned ? [...faces.filter(([name]) => name === 'floor' || name === 'ceiling'), ...scanned] : faces)
+    .filter(([, normal, middle]) => {
       const n = rotate(normal);
-      const half = halfAlong(normal, dims);
-      const p = rotate(normal.map((c) => -c * half));
+      const p = rotate(middle);
       return dot([-p[0], -p[1], distance - p[2]], n) < -1e-9;
     })
     .map(([name]) => name);

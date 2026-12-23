@@ -69,13 +69,30 @@ const RULES = {
   'badkamer-betegelen': { unit: 'm2', quantity: ({ area }) => roundUp(area * 1.1) },
 };
 
-export function buildPlan(projectId, widthCm, heightCm, mockdata) {
+// The real floor in m2 and the length of all walls in m, for a scanned room (room-shape.js) of width x length cm.
+const sidesOf = ({ corners }) => corners.map((a, i) => [a, corners[(i + 1) % corners.length]]);
+export function floorArea(room, width, length) {
+  const measured = Math.abs(sidesOf(room).reduce((sum, [a, b]) => sum + a[0] * b[1] - b[0] * a[1], 0)) / 2;
+  return (measured * width * length) / 10000 / (room.width * room.length);
+}
+function wallsLength(room, width, length) {
+  const [sx, sz] = [width / 100 / room.width, length / 100 / room.length];
+  return sidesOf(room).reduce((sum, [a, b]) => sum + Math.hypot((b[0] - a[0]) * sx, (b[1] - a[1]) * sz), 0);
+}
+
+// The surface in m2. After a scan a floor job counts the real floor, also when it is not a rectangle.
+export function surfaceArea(projectId, widthCm, heightCm, room = null) {
+  if (room && secondSizeName(projectId) === 'lengte') return floorArea(room, widthCm, heightCm);
+  return (widthCm * heightCm) / 10000;
+}
+
+export function buildPlan(projectId, widthCm, heightCm, mockdata, room = null) {
   const known = mockdata?.projects?.some((p) => p.id === projectId);
   const rule = RULES[projectId];
   if (!known || !rule) throw new Error(`Onbekend project: ${projectId}`);
   const width = Number(String(widthCm).replace(',', '.'));
   const height = Number(String(heightCm).replace(',', '.'));
-  const area = (width * height) / 10000;
+  const area = surfaceArea(projectId, width, height, room);
   return {
     projectId,
     unit: rule.unit,
@@ -110,7 +127,7 @@ export function getStepQuestions(projectId) {
 }
 
 // Material list (US-03.5): product id and how many of it a job of this size needs.
-const perimeterM = ({ widthCm, heightCm }) => (2 * (widthCm + heightCm)) / 100;
+const perimeterM = ({ widthCm, heightCm, room }) => (room ? wallsLength(room, widthCm, heightCm) : (2 * (widthCm + heightCm)) / 100);
 const MATERIAL_RULES = {
   'muur-schilderen': {
     p01: ({ area }) => roundUp(area / 50),
@@ -182,11 +199,11 @@ function minutesOf(time) {
   return middle * (unit === 'uur' ? 60 : unit === 'minuten' ? 1 : 480);
 }
 
-export function buildMaterials(projectId, widthCm, heightCm, mockdata, level) {
+export function buildMaterials(projectId, widthCm, heightCm, mockdata, level, room = null) {
   const rules = MATERIAL_RULES[projectId];
   if (!rules) throw new Error(`Onbekend project: ${projectId}`);
   const { extra = {}, drop = [] } = LEVEL_MATERIALS[projectId][level] ?? {};
-  const size = { widthCm, heightCm, area: (widthCm * heightCm) / 10000 };
+  const size = { widthCm, heightCm, area: surfaceArea(projectId, widthCm, heightCm, room), room: secondSizeName(projectId) === 'lengte' ? room : null };
   const lines = Object.entries(rules).filter(([id]) => !drop.includes(id)).map(([id, rule]) => {
     const { name, price, aisle, shelf, stock } = mockdata.products.find((p) => p.id === id);
     const quantity = rule(size) + (extra[id] ?? 0);

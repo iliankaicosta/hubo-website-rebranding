@@ -1,6 +1,6 @@
 # HUBO-app (proef)
 
-Een iPhone-app met de hele website erin. "Scan mijn kamer" in de klusplanner opent er een echte scan en vult de maten in. In een gewone browser blijft die knop een nagebootste scan.
+Een iPhone-app met de hele website erin. "Scan mijn kamer" in de klusplanner opent er een echte scan. De 3D-kamer krijgt daarna de echte vorm, met deuren, ramen en de herkende meubels. In een gewone browser blijft die knop een nagebootste scan.
 De app bevat een kopie van `src/`: na een wijziging aan de site moet je de app opnieuw installeren. De site werkt er zonder internet; alleen de merklettertypes en de kaart hebben internet nodig.
 Nodig: een iPhone Pro (12 Pro of nieuwer) met iOS 17 of nieuwer, en Xcode op de Mac.
 
@@ -15,15 +15,15 @@ Nodig: een iPhone Pro (12 Pro of nieuwer) met iOS 17 of nieuwer, en Xcode op de 
 
 Klik daarna op stop in Xcode en open de app via het icoon op je beginscherm. Start je de scan terwijl Xcode meekijkt, dan kan de app stilvallen (gezien op 23 dec, oorzaak nog niet zeker).
 
-Met een gratis account werkt de app 7 dagen. Doe daarna stap 6 opnieuw.
+Met een gratis account werkt de app 7 dagen. Doe daarna stap 6 opnieuw, dus ook kort voor een demo.
 
 ## Proef
 Scan een rechthoekige kamer en een kamer met een hoek eruit. Meet telkens twee muren na met een rolmeter en noteer het verschil.
 
-Controleer ook of de plattegrond niet gespiegeld is. Gebogen muren worden recht getekend: daar klopt de oppervlakte niet.
+Controleer ook of de plattegrond niet gespiegeld is en of elk meubel op de juiste plek staat, met de rug naar de juiste kant. Gebogen muren worden recht getekend: daar klopt de oppervlakte niet.
 
 ## Voor ontwikkeling
 - Zet je eigen team-ID in `ios/Team.xcconfig` (`DEVELOPMENT_TEAM = ...`). Dat bestand komt niet in de repo. Vult Xcode het team toch in `project.pbxproj` in, commit die regel dan niet.
-- `WebsiteView.swift` toont de site en geeft de scan door; de afspraak over de maten staat in `forWebsite` (RoomShape) en `scannedSizes` (`src/js/panel.js`).
+- `WebsiteView.swift` toont de site en geeft de scan door; de afspraak staat in `forWebsite` (RoomShape) en `roomFromScan` (`src/js/room-scanned.js`). Een voorbeeld van het antwoord: `tests/l-scan.js`.
 - `RoomShape/`: maakt van losse muren een gesloten vorm. Tests: `swift test --package-path ios/RoomShape`.
 - `HuboScan/`: de schermen. De scan zelf (RoomPlan van Apple) werkt niet in de simulator; het voorbeeld wel.

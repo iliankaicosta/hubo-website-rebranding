@@ -15,7 +15,7 @@ describe('the catalogue', () => {
     expect(CATALOG.length).toBeGreaterThanOrEqual(10);
     for (const p of CATALOG) {
       expect(p.name).toBeTruthy();
-      expect(['Kasten', 'Wonen', 'Decoratie']).toContain(p.group);
+      expect(['Kasten', 'Wonen', 'Slapen', 'Keuken', 'Badkamer', 'Decoratie']).toContain(p.group);
       expect(['wall', 'freewall', 'floor']).toContain(p.mount);
       const shape = shapeOf({ id: p.id });
       expect(shape.w).toBeGreaterThan(0);

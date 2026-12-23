@@ -1,7 +1,7 @@
 // Page "Mijn projecten" (US-03.8): running and finished jobs of the active profile, plus the visitor's own work.
 import { getStoredProfileId, setStoredProfileId } from './profile.js';
 import { STATUS, loadProjects, saveChange, costOf, totalCost, leftoverText, progressOf, progressBar } from './project-state.js';
-import { areaLabel } from './planner-logic.js';
+import { areaLabel, surfaceArea } from './planner-logic.js';
 import { showPage } from './show-page.js';
 
 const TOTAL_STEPS = 4;
@@ -101,7 +101,7 @@ export async function initProjectsPage({ document, data, storage }) {
       label = 'Hervat';
       href = `klusplanner.html?hervat=${id}#stap-${stepNumber}`;
     }
-    const area = areaLabel(job.id, (answers.width * answers.height) / 10000);
+    const area = areaLabel(job.id, surfaceArea(job.id, answers.width, answers.height, answers.room));
     const [key, statusText] = STATUS[item.status] ?? STATUS.lopend;
     const title = item.title ?? shortName(job.name);
     const progress = progressOf(item);

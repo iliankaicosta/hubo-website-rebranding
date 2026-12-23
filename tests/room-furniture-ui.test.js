@@ -38,7 +38,7 @@ describe('the catalogue', () => {
   it('shows the pieces in groups and adds one on a click', async () => {
     const { doc, calls, logic } = await setup();
     const titles = [...doc.querySelectorAll('.furniture-group-title')].map((t) => t.textContent);
-    expect(titles).toEqual(['Kasten', 'Wonen', 'Decoratie']);
+    expect(titles).toEqual(['Kasten', 'Wonen', 'Slapen', 'Keuken', 'Badkamer', 'Decoratie']);
     for (const piece of logic.CATALOG) expect(button(doc, `Voeg ${piece.name.toLowerCase()} toe`)).toBeTruthy();
     button(doc, 'Voeg fotokader toe').click();
     expect(calls.onAdd).toHaveBeenCalledWith('kader');
@@ -51,7 +51,7 @@ describe('the catalogue', () => {
   });
   it('the group titles are headings, so screen readers can jump to them', async () => {
     const { doc } = await setup();
-    expect([...doc.querySelectorAll('h3.furniture-group-title')].map((h) => h.textContent)).toEqual(['Kasten', 'Wonen', 'Decoratie']);
+    expect([...doc.querySelectorAll('h3.furniture-group-title')].map((h) => h.textContent)).toEqual(['Kasten', 'Wonen', 'Slapen', 'Keuken', 'Badkamer', 'Decoratie']);
   });
   it('shows no prices and no total', async () => {
     const { panel, doc, logic } = await setup();

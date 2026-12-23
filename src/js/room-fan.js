@@ -1,7 +1,7 @@
 // The option fan of the realistic room (feedback 20 dec): when you pick a piece in the room, round buttons fan
 // out above it: choose the wall, the size and the colour, turn it or remove it. A choice opens a row of
 // options. Plain buttons, so it works with the keyboard too; Escape closes it.
-import { pieceOf } from './room-furniture.js';
+import { shapeOf } from './room-furniture.js';
 
 const WALL_NAMES = [['back', 'Achtermuur'], ['left', 'Linkermuur'], ['right', 'Rechtermuur'], ['front', 'Voormuur']];
 // In a small room (a phone, upright or on its side) a fan would cover the piece and the room: there the options
@@ -16,8 +16,9 @@ function el(document, tag, props = {}, ...children) {
   return node;
 }
 
+// walls (optional): the walls to choose from as [id, name]; a scanned room has its own.
 // onToggle (optional): a row of options opened or closed, so the room can place the fan again.
-export function createPieceFan(document, { onWall, onSize, onColor, onTurn, onRemove, onClose, onToggle = () => {} }) {
+export function createPieceFan(document, { onWall, onSize, onColor, onTurn, onRemove, onClose, onToggle = () => {}, walls = () => null }) {
   const element = el(document, 'div', { className: 'piece-fan', hidden: true });
   element.setAttribute('role', 'toolbar');
   element.addEventListener('keydown', (event) => {
@@ -40,8 +41,8 @@ export function createPieceFan(document, { onWall, onSize, onColor, onTurn, onRe
   };
 
   function optionsFor(kind, item, piece) {
-    if (kind === 'wall') return WALL_NAMES.map(([wall, label]) => option(label, item.wall === wall, () => onWall(item.uid, wall)));
-    if (kind === 'size') return piece.sizes.map((size, i) => option(size.label, (item.size ?? piece.defaultSize) === i, () => onSize(item.uid, i)));
+    if (kind === 'wall') return (walls() ?? WALL_NAMES).map(([wall, label]) => option(label, item.wall === wall, () => onWall(item.uid, wall)));
+    if (kind === 'size') return piece.sizes.map((size, i) => option(size.label, (item.w ? null : item.size ?? piece.defaultSize) === i, () => onSize(item.uid, i)));
     return piece.colors.map((colour) => {
       const swatch = option('', item.color === colour.id, () => onColor(item.uid, colour.id), { className: 'fan-swatch', key: colour.id });
       swatch.setAttribute('aria-label', colour.label);
@@ -55,7 +56,7 @@ export function createPieceFan(document, { onWall, onSize, onColor, onTurn, onRe
     // The button with the focus is rebuilt below: remember it, so the focus can come back to its new copy.
     const focused = element.contains(document.activeElement) ? document.activeElement.dataset.key : null;
     const item = current;
-    const piece = pieceOf(item.id);
+    const piece = shapeOf(item);
     element.setAttribute('aria-label', `Opties voor ${piece.name.toLowerCase()}`);
     const mains = [];
     const toggle = (kind, label) => {
@@ -100,7 +101,7 @@ export function createPieceFan(document, { onWall, onSize, onColor, onTurn, onRe
 
   // Shows the fan for this item; the same piece again keeps the open row (after a choice).
   // When it only moved, the buttons stay as they are: rebuilding them at every step of a drag flickered.
-  const looks = ({ uid, wall, size, color }) => [uid, wall, size, color].join('|');
+  const looks = ({ uid, wall, size, color, w }) => [uid, wall, size, color, w].join('|');
   function show(item) {
     const opening = current?.uid !== item.uid;
     const same = !opening && looks(current) === looks(item);

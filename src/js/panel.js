@@ -1,9 +1,11 @@
 // Live drawing of the wall or floor next to the size fields (US-03.3, US-03.11).
-import { parseMeters, formatMeters, secondSizeName, areaLabel } from './planner-logic.js';
+import { parseMeters, formatMeters, secondSizeName, areaLabel, surfaceArea, floorArea } from './planner-logic.js';
 import { finishOf } from './room-scene.js';
 import { PAINT_COLORS, PAINT_PALETTE, DEFAULT_PAINT_COLOR, paintHex } from './paint-colors.js';
 import { createRoom3d } from './room3d.js';
 import { createScan } from './room-scan.js';
+import { roomFromScan } from './room-scanned.js';
+import { scannedSizes } from './room-shape.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -166,12 +168,13 @@ function createColorPicker(document, select, current) {
 
 // The example room that the demo scan "finds", in meters.
 const SCANNED = { width: '4,20', hoogte: '2,60', lengte: '3,50' };
-// A real scan (iPhone app) in meters: a wall job gets the longest wall, a floor job the width and length of the room.
-function scannedSizes({ width, length, wall, height, area, rectangle }, second) {
-  const text = (meters) => formatMeters(Math.round(meters * 100));
-  if (second === 'hoogte') return [text(wall), text(height)];
-  const square = (m2) => `${m2.toFixed(1).replace('.', ',')} m²`;
-  return [text(width), text(length), rectangle ? '' : `Je vloer is geen rechthoek en meet ${square(area)}. We rekenen nu met ${square(width * length)}. `];
+const squareMeters = (m2) => `${m2.toFixed(1).replace('.', ',')} m²`;
+// What a real scan (iPhone app) found besides the sizes.
+function scanNote(room, pieces, second) {
+  const rectangle = Math.abs(floorArea(room, room.width * 100, room.length * 100) - room.width * room.length) < 0.05;
+  const floor = second === 'lengte' && !rectangle ? `Je vloer meet ${squareMeters(floorArea(room, room.width * 100, room.length * 100))}. ` : '';
+  const found = pieces.length ? `${pieces.length} ${pieces.length === 1 ? 'meubel' : 'meubels'} gevonden. ` : '';
+  return floor + found;
 }
 
 // With final: a still image of the finished job, without animation or controls.
@@ -181,7 +184,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   element.toggleAttribute('data-final', final);
   // A quick choice takes its colour from the tokens in styles.css; any other colour is set inline.
   // An optional extra view (the WebGL room) gets the full state after every change.
-  const view = { target: null, state: { yaw: 0, size: null, projectId: '', paintHex: null, pattern: 'recht', finish: '', top: false, topSeq: 0 } };
+  const view = { target: null, state: { yaw: 0, size: null, projectId: '', paintHex: null, pattern: 'recht', finish: '', room: null, furnitureSeq: 0, top: false, topSeq: 0 } };
   const render = (change) => {
     Object.assign(view.state, change);
     view.target?.render({ ...view.state });
@@ -226,9 +229,10 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
       figure: element,
       room,
       onDone(measured) {
-        const [width, other, note] = measured ? scannedSizes(measured, second) : [SCANNED.width, SCANNED[second]];
-        onScanned(width, other);
-        return { sizes: `${width} × ${other}`, note };
+        const { room: scanned, pieces } = measured ? roomFromScan(measured, `s${Date.now()}`) : { room: null, pieces: [] };
+        const [width, other] = measured ? scannedSizes(scanned ?? measured, second).map(formatMeters) : [SCANNED.width, SCANNED[second]];
+        onScanned(width, other, scanned, pieces);
+        return { sizes: `${width} × ${other}`, note: scanned ? scanNote(scanned, pieces, second) : '' };
       },
     });
     stage.append(scan.line);
@@ -314,10 +318,17 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     rect.setAttribute('height', String(height));
     svg.append(rect);
     room.show(width, height, !isWall);
-    const areaText = `${((width * height) / 10000).toFixed(1).replace('.', ',')} m²`;
+    const squares = surfaceArea(projectId, width, height, view.state.room);
+    const areaText = squareMeters(squares);
     size.textContent = `${formatMeters(width)} × ${formatMeters(height)} m`;
-    area.textContent = areaLabel(projectId, (width * height) / 10000);
+    area.textContent = areaLabel(projectId, squares);
     description.textContent = `Je ${surface} is ${formatMeters(width)} m breed en ${formatMeters(height)} m ${isWall ? 'hoog' : 'lang'}. Dat is ${areaText}.${projectId === 'rek-ophangen' ? ' Op de muur hangt een houten rek op twee consoles.' : ''}`;
+  }
+
+  // The shape from a scan (saved with the plan), or null for a normal room. fresh: new furniture was saved too.
+  function setRoom(room = null, { fresh = false } = {}) {
+    if (!fresh && (room ?? null) === view.state.room) return;
+    render({ room: room ?? null, furnitureSeq: view.state.furnitureSeq + (fresh ? 1 : 0) });
   }
 
   // The CSS room stays as the fallback; with a view attached the stylesheet hides it.
@@ -330,7 +341,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   // Look at the room from above (the realistic room tilts all the way; the CSS room uses [data-top]).
   const setTop = (top) => render({ top: Boolean(top), topSeq: view.state.topSeq + 1 });
 
-  return { element, update, setPattern, setFinish, setTop, turnTo: room.turnTo, cancelScan: () => scan?.cancel(), attachView, stage, tools };
+  return { element, update, setRoom, setPattern, setFinish, setTop, turnTo: room.turnTo, cancelScan: () => scan?.cancel(), attachView, stage, tools };
 }
 
 // Real herringbone: planks of 1 x PLANK_LENGTH cells, alternately horizontal and vertical in a staircase,

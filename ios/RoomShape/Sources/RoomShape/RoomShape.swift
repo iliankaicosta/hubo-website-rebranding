@@ -19,13 +19,47 @@ struct ScannedWall: Equatable {
     var reversed: ScannedWall { ScannedWall(start: end, end: start, height: height) }
 }
 
+/// A door, window or passage, by its middle on the plan and its height above the floor.
+struct ScannedOpening: Equatable {
+    enum Kind: String { case door, window, opening }
+    var kind: Kind
+    var middle: Point
+    var width: Double
+    var bottom: Double
+    var top: Double
+}
+
+/// A piece of furniture or an appliance. `kind` and `form` are Apple's own names (src/js/room-scanned.js).
+struct ScannedObject: Equatable {
+    var kind: String
+    var form = ""
+    var middle: Point
+    /// The direction of its width on the plan, in degrees.
+    var angle: Double
+    var width: Double
+    var depth: Double
+    var height: Double
+    var bottom: Double
+}
+
+/// Everything one scan found, in the coordinates of the scan.
+struct ScannedRoom: Equatable {
+    var walls: [ScannedWall]
+    var openings: [ScannedOpening] = []
+    var objects: [ScannedObject] = []
+}
+
 /// The closed outline of a room, made from loose walls.
 struct RoomShape {
     enum Kind { case rectangle, lShape, other }
     struct Side { var start: Point; var end: Point; var length: Double { start.distance(to: end) } }
 
-    /// In order around the room; the longest side lies flat and the plan starts at 0, 0.
+    /// In order around the room, always the same way round; the longest side is the first one, flat at the top.
+    /// The plan starts at 0, 0.
     let corners: [Point]
+    /// The doors, windows and furniture, on the same plan.
+    let openings: [ScannedOpening]
+    let objects: [ScannedObject]
     let height: Double
     /// True when a corner closes a wide gap: a short wall may be missing.
     let hasDoubt: Bool
@@ -38,11 +72,16 @@ struct RoomShape {
     private static let straight = 8.0 * .pi / 180
 
     /// Nil when the walls do not close: then the scan is not finished.
-    init?(walls: [ScannedWall]) {
-        guard let loop = Self.loop(walls) else { return nil }
+    init?(walls: [ScannedWall]) { self.init(ScannedRoom(walls: walls)) }
+
+    init?(_ scan: ScannedRoom) {
+        guard let loop = Self.loop(scan.walls) else { return nil }
         let corners = Self.withoutStraightCorners(loop.indices.map { Self.corner(loop[($0 + loop.count - 1) % loop.count], loop[$0]) })
         guard corners.count >= 3 else { return nil }
-        self.corners = Self.level(corners)
+        let level = Level(corners)
+        self.corners = level.corners
+        openings = scan.openings.map { var opening = $0; opening.middle = level.place($0.middle); return opening }
+        objects = scan.objects.map { var object = $0; object.middle = level.place($0.middle); object.angle += level.angle * 180 / .pi; return object }
         hasDoubt = loop.indices.contains { loop[$0].end.distance(to: loop[($0 + 1) % loop.count].start) > Self.doubt }
         // The middle value: one badly seen wall does not change the height.
         height = loop.map(\.height).sorted()[loop.count / 2]
@@ -56,7 +95,13 @@ struct RoomShape {
 
     /// What "Scan mijn kamer" on the website needs (src/js/panel.js, scannedSizes).
     var forWebsite: [String: Any] {
-        ["width": size.width, "length": size.height, "wall": sides.map(\.length).max() ?? 0, "height": height, "area": area, "rectangle": kind == .rectangle]
+        [
+            "width": size.width, "length": size.height, "wall": sides.map(\.length).max() ?? 0, "height": height, "area": area, "rectangle": kind == .rectangle,
+            "corners": corners.map { [$0.x, $0.y] },
+            "openings": openings.map { ["kind": $0.kind.rawValue, "x": $0.middle.x, "y": $0.middle.y, "width": $0.width, "bottom": $0.bottom, "top": $0.top] as [String: Any] },
+            // The website turns around the vertical, seen from above to the left; the plan has y down, so the other way.
+            "objects": objects.map { ["kind": $0.kind, "form": $0.form, "x": $0.middle.x, "y": $0.middle.y, "turn": -$0.angle, "width": $0.width, "depth": $0.depth, "height": $0.height, "bottom": $0.bottom] as [String: Any] },
+        ]
     }
 
     var kind: Kind {
@@ -110,14 +155,31 @@ struct RoomShape {
         }.map { corners[$0] }
     }
 
-    /// Turns the plan until its longest side lies flat, and moves it to 0, 0. Never mirrors it.
-    private static func level(_ corners: [Point]) -> [Point] {
-        let sides = corners.indices.map { (corners[$0], corners[($0 + 1) % corners.count]) }
-        guard let (a, b) = sides.max(by: { $0.0.distance(to: $0.1) < $1.0.distance(to: $1.1) }) else { return corners }
-        let angle = -atan2(b.y - a.y, b.x - a.x)
-        let turned = corners.map { Point(x: $0.x * cos(angle) - $0.y * sin(angle), y: $0.x * sin(angle) + $0.y * cos(angle)) }
-        let (left, top) = (turned.map(\.x).min() ?? 0, turned.map(\.y).min() ?? 0)
-        return turned.map { Point(x: $0.x - left, y: $0.y - top) }
+    /// Turns the plan until its longest side lies flat at the top, and moves it to 0, 0. Never mirrors it.
+    private struct Level {
+        private(set) var corners: [Point] = []
+        private(set) var angle = 0.0
+        private var shift = Point(x: 0, y: 0)
+
+        init(_ found: [Point]) {
+            // The same way round for every scan: with the room on the right hand of each wall (y points down).
+            let twiceArea = found.indices.reduce(0) { sum, i in
+                let (a, b) = (found[i], found[(i + 1) % found.count])
+                return sum + a.x * b.y - b.x * a.y
+            }
+            let ordered = twiceArea < 0 ? found.reversed() : found
+            let length = { (i: Int) in ordered[i].distance(to: ordered[(i + 1) % ordered.count]) }
+            let first = ordered.indices.max { length($0) < length($1) } ?? 0
+            corners = Array(ordered[first...] + ordered[..<first])
+            angle = -atan2(corners[1].y - corners[0].y, corners[1].x - corners[0].x)
+            let turned = corners.map(place)
+            shift = Point(x: -(turned.map(\.x).min() ?? 0), y: -(turned.map(\.y).min() ?? 0))
+            corners = corners.map(place)
+        }
+
+        func place(_ p: Point) -> Point {
+            Point(x: p.x * cos(angle) - p.y * sin(angle) + shift.x, y: p.x * sin(angle) + p.y * cos(angle) + shift.y)
+        }
     }
 }
 

@@ -410,6 +410,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
   let pendingRoom = null;
   function visual(plan) {
     const panel = createRoomPanel(document, { final: true, color: plan.color });
+    panel.setRoom(plan.room);
     panel.update(formatMeters(plan.width), formatMeters(plan.height), plan.project);
     panel.setFinish(plan.answer4);
     const angles = el('div', { className: 'plan-angles', role: 'group' });
@@ -552,7 +553,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
     const project = data.projects.find((p) => p.id === plan.project);
     const advisor = data.advisors.find((a) => a.id === project.advisorId);
     const store = data.stores.find((s) => s.id === advisor.storeId);
-    const { lines, areaM2 } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level);
+    const { lines, areaM2 } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level, plan.room);
     view = { plan, lines, store };
     const price = currentPrice();
     const level = plan.level || 'Beginner';

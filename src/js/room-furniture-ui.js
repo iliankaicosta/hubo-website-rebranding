@@ -2,9 +2,9 @@
 // panel, so it never covers the room (feedback 20 dec). Add standard pieces by group, see what is in the room,
 // and move the chosen piece with buttons that fit how it is placed. The buttons also make everything possible
 // without dragging (keyboard, screen readers). No prices: HUBO does not sell furniture.
-import { CATALOG, pieceOf } from './room-furniture.js';
+import { CATALOG, pieceOf, shapeOf } from './room-furniture.js';
 
-const GROUPS = ['Kasten', 'Wonen', 'Decoratie'];
+const GROUPS = ['Kasten', 'Wonen', 'Slapen', 'Keuken', 'Badkamer', 'Decoratie'];
 const SVG_NS = 'http://www.w3.org/2000/svg';
 // A sofa, drawn as a line icon on a 24 px grid.
 const SOFA = 'M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v4H3zM5 17v2M19 17v2';
@@ -77,7 +77,7 @@ export function createFurniturePanel(document, { onAdd, onSelect, onNudge, onRai
   };
   // The buttons for the chosen piece, by how it is placed.
   function actionsFor(item) {
-    const { mount } = pieceOf(item.id);
+    const { mount } = shapeOf(item); // a scanned piece stands free, whatever it is
     const uid = item.uid;
     const list = [action('Schuif naar links', 'left', () => onNudge(uid, -1)), action('Schuif naar rechts', 'right', () => onNudge(uid, 1))];
     if (mount === 'freewall') list.push(action('Hoger', 'up', () => onRaise(uid, 1)), action('Lager', 'down', () => onRaise(uid, -1)));

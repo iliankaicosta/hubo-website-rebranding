@@ -1132,7 +1132,7 @@ body.has-appointment { overflow: hidden; }
 .planner-app .planner-stage .room-scan.room-scan { position: absolute; z-index: 2; left: 16px; bottom: 148px; width: auto; min-height: 48px; margin: 0; padding: 8px 16px; font-size: 1rem; }
 .planner-app .planner-stage .paint-pause { right: 16px; top: 80px; bottom: auto; width: 48px; height: 48px; background: var(--color-white); border-radius: 8px; }
 .planner-app .planner-stage .paint-pause svg, .planner-app .planner-stage .room-turn svg { border: 0; border-radius: 0; background: none; }
-.planner-app .planner-stage .room-status { left: 16px; top: 84px; max-width: calc(100% - 96px); border-radius: 8px; }
+.planner-app .planner-stage .room-status { left: 16px; top: 140px; max-width: calc(100% - 96px); border-radius: 8px; }
 .planner-app .planner-view, .planner-app .planner-stage .room-turns { position: absolute; z-index: 2; bottom: 16px; display: flex; gap: 4px; padding: 6px; background: var(--color-white); border-radius: 8px; }
 .planner-app .planner-view { left: 16px; }
 .planner-app .planner-stage .room-turns { left: 138px; }

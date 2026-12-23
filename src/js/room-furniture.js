@@ -6,6 +6,10 @@
 //   item { uid, id, wall, along, x, z }; "along" is the centre along the wall (x on back/front, z on left/right)
 // - freewall: hangs anywhere on a wall (frames, a tv): as wall, plus "lift", the height of its bottom edge
 // - floor: stands anywhere on the floor (rug, plant, table, sofa): item { uid, id, x, z, rot } with rot in degrees
+// A piece from a scan (room-scanned.js) always counts as "floor" and has its own measures and the scan it belongs
+// to: { uid, id, x, z, rot, w, d, h, lift, scan }. It stands where it really stands, also when it touches another.
+// The walls are back, left, right and front, or w0, w1, ... in a scanned room (room-shape.js).
+import { wallsOf, wallTurn, fromWall, distanceToWall, insideOutline } from './room-shape.js';
 
 // Colours to choose from (feedback 20 dec), product colours of the pieces, not brand colours.
 const CABINET = [
@@ -43,6 +47,12 @@ const POT = [
 ];
 const widths = (labels, list, rest) => list.map((w, i) => ({ label: labels[i], w, ...rest }));
 
+const APPLIANCE = [
+  { id: 'wit', label: 'Wit', hex: '#f3f1ec' },
+  { id: 'inox', label: 'Inox', hex: '#b9bdc1' },
+  { id: 'zwart', label: 'Zwart', hex: '#26272a' },
+];
+
 // Each piece: sizes to choose from (w, d, h in meters), the size it starts in, and optional colours.
 export const CATALOG = [
   { id: 'onderkast', name: 'Onderkast', group: 'Kasten', mount: 'wall', lift: 0, sizes: widths(['40 cm', '60 cm', '80 cm'], [0.4, 0.6, 0.8], { d: 0.6, h: 0.88 }), defaultSize: 1, colors: CABINET },
@@ -64,19 +74,46 @@ export const CATALOG = [
     id: 'kader', name: 'Fotokader', article: 'het', group: 'Decoratie', mount: 'freewall', lift: 1.4, defaultSize: 1, colors: FRAME,
     sizes: [{ label: '30 × 40', w: 0.3, d: 0.03, h: 0.4 }, { label: '50 × 40', w: 0.5, d: 0.03, h: 0.4 }, { label: '70 × 50', w: 0.7, d: 0.03, h: 0.5 }],
   },
+  // Added for the scan (Ilian, 23 dec); table and tucks: a chair may stand partly under a table.
+  { id: 'boekenkast', name: 'Boekenkast', group: 'Kasten', mount: 'wall', lift: 0, sizes: widths(['60 cm', '80 cm', '120 cm'], [0.6, 0.8, 1.2], { d: 0.3, h: 1.9 }), defaultSize: 1, colors: WOOD },
+  { id: 'hoekzetel', name: 'Hoekzetel', group: 'Wonen', mount: 'floor', place: 'center', sizes: widths(['220 cm', '260 cm', '300 cm'], [2.2, 2.6, 3.0], { d: 1.6, h: 0.85 }), defaultSize: 1, colors: FABRIC },
+  { id: 'fauteuil', name: 'Fauteuil', group: 'Wonen', mount: 'floor', place: 'center', sizes: widths(['Klein', 'Groot'], [0.75, 0.9], { d: 0.85, h: 0.9 }), defaultSize: 0, colors: FABRIC },
+  { id: 'eettafel', name: 'Eettafel', group: 'Wonen', mount: 'floor', place: 'center', table: true, sizes: widths(['120 cm', '160 cm', '200 cm'], [1.2, 1.6, 2.0], { d: 0.9, h: 0.75 }), defaultSize: 1, colors: WOOD },
+  { id: 'rondetafel', name: 'Ronde tafel', group: 'Wonen', mount: 'floor', place: 'center', table: true, defaultSize: 1, colors: WOOD, sizes: [0.8, 1.1, 1.3].map((w) => ({ label: `${w * 100} cm`, w, d: w, h: 0.75 })) },
+  { id: 'salontafel', name: 'Salontafel', group: 'Wonen', mount: 'floor', place: 'center', table: true, sizes: widths(['90 cm', '120 cm'], [0.9, 1.2], { d: 0.6, h: 0.4 }), defaultSize: 1, colors: WOOD },
+  { id: 'stoel', name: 'Stoel', group: 'Wonen', mount: 'floor', place: 'center', tucks: true, sizes: [{ label: 'Smal', w: 0.42, d: 0.46, h: 0.85 }, { label: 'Breed', w: 0.5, d: 0.52, h: 0.9 }], defaultSize: 0, colors: WOOD },
+  { id: 'kruk', name: 'Kruk', group: 'Wonen', mount: 'floor', place: 'center', tucks: true, sizes: [{ label: 'Laag', w: 0.36, d: 0.36, h: 0.45 }, { label: 'Barkruk', w: 0.38, d: 0.38, h: 0.75 }], defaultSize: 0, colors: WOOD },
+  { id: 'bureaustoel', name: 'Bureaustoel', group: 'Wonen', mount: 'floor', place: 'center', tucks: true, sizes: [{ label: 'Klein', w: 0.58, d: 0.58, h: 0.95 }, { label: 'Groot', w: 0.66, d: 0.66, h: 1.15 }], defaultSize: 0, colors: FABRIC },
+  { id: 'bed', name: 'Bed', article: 'het', group: 'Slapen', mount: 'wall', lift: 0, sizes: widths(['90 cm', '140 cm', '160 cm', '180 cm'], [0.9, 1.4, 1.6, 1.8], { d: 2.05, h: 0.95 }), defaultSize: 2, colors: FABRIC },
+  { id: 'koelkast', name: 'Koelkast', group: 'Keuken', mount: 'wall', lift: 0, sizes: [{ label: 'Laag', w: 0.6, d: 0.6, h: 0.85 }, { label: 'Hoog', w: 0.6, d: 0.65, h: 1.85 }], defaultSize: 1, colors: APPLIANCE },
+  { id: 'fornuis', name: 'Fornuis', article: 'het', group: 'Keuken', mount: 'wall', lift: 0, sizes: widths(['60 cm', '90 cm'], [0.6, 0.9], { d: 0.6, h: 0.9 }), defaultSize: 0, colors: APPLIANCE },
+  { id: 'oven', name: 'Oven', group: 'Keuken', mount: 'wall', lift: 0, sizes: widths(['60 cm', '90 cm'], [0.6, 0.9], { d: 0.6, h: 0.6 }), defaultSize: 0, colors: APPLIANCE },
+  { id: 'vaatwasser', name: 'Vaatwasser', group: 'Keuken', mount: 'wall', lift: 0, sizes: widths(['45 cm', '60 cm'], [0.45, 0.6], { d: 0.6, h: 0.85 }), defaultSize: 1, colors: APPLIANCE },
+  { id: 'wasmachine', name: 'Wasmachine', group: 'Badkamer', mount: 'wall', lift: 0, sizes: [{ label: '60 cm', w: 0.6, d: 0.6, h: 0.85 }, { label: 'Smal', w: 0.4, d: 0.6, h: 0.85 }], defaultSize: 0, colors: APPLIANCE },
+  { id: 'lavabo', name: 'Lavabo', group: 'Badkamer', mount: 'wall', lift: 0, sizes: widths(['50 cm', '60 cm'], [0.5, 0.6], { d: 0.45, h: 0.85 }), defaultSize: 1 },
+  { id: 'toilet', name: 'Toilet', article: 'het', group: 'Badkamer', mount: 'wall', lift: 0, sizes: [{ label: 'Gewoon', w: 0.38, d: 0.65, h: 0.8 }, { label: 'Kort', w: 0.36, d: 0.54, h: 0.8 }], defaultSize: 0 },
+  { id: 'bad', name: 'Bad', article: 'het', group: 'Badkamer', mount: 'wall', lift: 0, sizes: widths(['160 cm', '170 cm', '180 cm'], [1.6, 1.7, 1.8], { d: 0.75, h: 0.57 }), defaultSize: 1 },
   {
     id: 'plant', name: 'Plant', group: 'Decoratie', mount: 'floor', place: 'corner', defaultSize: 1, colors: POT,
     sizes: [{ label: 'Klein', w: 0.3, d: 0.3, h: 0.6 }, { label: 'Middel', w: 0.45, d: 0.45, h: 1.0 }, { label: 'Groot', w: 0.6, d: 0.6, h: 1.6 }],
   },
 ];
-export const pieceOf = (id) => CATALOG.find((p) => p.id === id);
+// Only a scan brings these: a hearth and stairs belong to the building, and a block is something we do not know.
+const FOUND = [
+  { id: 'haard', name: 'Haard', sizes: widths(['Gewoon'], [1.2], { d: 0.4, h: 1.1 }) },
+  { id: 'trap', name: 'Trap', sizes: widths(['Gewoon'], [0.9], { d: 2.2, h: 2.4 }) },
+  { id: 'blok', name: 'Meubel', article: 'het', sizes: widths(['Gewoon'], [0.6], { d: 0.6, h: 0.6 }), colors: WOOD },
+].map((piece) => ({ mount: 'floor', defaultSize: 0, ...piece }));
+export const pieceOf = (id) => CATALOG.find((p) => p.id === id) ?? FOUND.find((p) => p.id === id);
 
 // The measures of an item: its piece in the size it has (or the size it starts in).
 export function shapeOf(item) {
   const piece = pieceOf(item.id);
   if (!piece) return null;
   const size = piece.sizes[item.size ?? piece.defaultSize] ?? piece.sizes[piece.defaultSize];
-  return { ...piece, ...size };
+  if (!item.scan) return { ...piece, ...size };
+  const { w, d, h, lift = 0 } = item;
+  return { ...piece, ...size, ...(w && { w, d, h }), mount: 'floor', lift };
 }
 
 // "Er is geen plaats meer voor het tapijt.": with the right article (de or het) for each piece.
@@ -88,9 +125,6 @@ export function noRoomMessage(id) {
 export const GRID = 0.05; // pieces snap to 5 cm
 const NUDGE = 0.1; // one press of a move button
 const FLOOR_STEP = 0.1; // spots tried when a floor piece is added
-const WALLS = ['back', 'left', 'right', 'front'];
-// +1 when "to the right, as seen from inside the room" means a larger along value on that wall.
-const RIGHT_IS = { back: 1, right: 1, left: -1, front: -1 };
 const EPS = 1e-9;
 
 // Rounded to the millimetre, so grid positions have no floating point rest (0.30000000000000004).
@@ -112,69 +146,109 @@ export function openings({ height: H, depth: D }) {
   };
 }
 
-const wallLength = (wall, dims) => (wall === 'back' || wall === 'front' ? dims.width : dims.depth);
-const alongRange = (piece, wall, dims) => [-wallLength(wall, dims) / 2 + piece.w / 2, wallLength(wall, dims) / 2 - piece.w / 2];
+const wallOf = (dims, id) => wallsOf(dims).find((wall) => wall.id === id);
+const alongRange = (piece, wall, dims) => {
+  const reach = wallOf(dims, wall).length / 2;
+  return [-reach + piece.w / 2, reach - piece.w / 2];
+};
 const liftRange = (piece, dims) => [0, dims.height - piece.h];
-// A floor piece turned a quarter swaps its width and depth on the floor plan.
-const floorSize = (piece, rot) => (rot % 180 === 0 ? [piece.w, piece.d] : [piece.d, piece.w]);
+// The room a floor piece takes along x and z when it is turned; a quarter swaps its width and depth.
+const floorSize = (piece, rot) => {
+  if (rot % 90 === 0) return rot % 180 === 0 ? [piece.w, piece.d] : [piece.d, piece.w];
+  const [s, c] = [Math.abs(Math.sin((rot * Math.PI) / 180)), Math.abs(Math.cos((rot * Math.PI) / 180))];
+  return [piece.w * c + piece.d * s, piece.w * s + piece.d * c];
+};
 const floorRange = (piece, rot, dims) => {
   const [ex, ez] = floorSize(piece, rot);
   return { x: [-dims.width / 2 + ex / 2, dims.width / 2 - ex / 2], z: [-dims.depth / 2 + ez / 2, dims.depth / 2 - ez / 2] };
 };
-const liftOf = (item, piece) => (piece.mount === 'freewall' ? item.lift : piece.lift);
+const liftOf = (item, piece) => (piece.mount === 'freewall' ? item.lift : piece.lift ?? 0);
 
 // Centre of a wall piece on the floor plan, from its wall and its position along that wall.
-function centre(piece, wall, along, { width: W, depth: D }) {
-  if (wall === 'back') return { x: along, z: -D / 2 + piece.d / 2 };
-  if (wall === 'front') return { x: along, z: D / 2 - piece.d / 2 };
-  if (wall === 'left') return { x: -W / 2 + piece.d / 2, z: along };
-  return { x: W / 2 - piece.d / 2, z: along };
+function centre(piece, id, along, dims) {
+  const { x, z, along: a, normal: n } = wallOf(dims, id);
+  return { x: x + a[0] * along + (n[0] * piece.d) / 2, z: z + a[1] * along + (n[1] * piece.d) / 2 };
 }
 
-// The box a piece takes up: [min, max] on x, y and z.
+// The four corners on the floor of a shape w wide and d deep, turned by an angle in radians around its centre.
+function corners({ x, z }, w, d, angle) {
+  const [s, c] = [Math.sin(angle), Math.cos(angle)];
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, k]) => ({ x: x + (i * w * c) / 2 + (k * d * s) / 2, z: z - (i * w * s) / 2 + (k * d * c) / 2 }));
+}
+
+// Where a piece stands on the floor plan: its four corners.
+export function footprint(item, dims) {
+  const piece = shapeOf(item);
+  if (piece.mount === 'floor') return corners(item, piece.w, piece.d, ((item.rot ?? 0) * Math.PI) / 180);
+  return corners(centre(piece, item.wall, item.along, dims), piece.w, piece.d, wallTurn(wallOf(dims, item.wall)));
+}
+
+// The block a piece takes up: its corners on the floor plan, and [min, max] on y.
 function boxOf(item, dims) {
   const piece = shapeOf(item);
-  if (piece.mount === 'floor') {
-    const [ex, ez] = floorSize(piece, item.rot ?? 0);
-    return { x: [item.x - ex / 2, item.x + ex / 2], y: [0, piece.h], z: [item.z - ez / 2, item.z + ez / 2] };
-  }
-  const { x, z } = centre(piece, item.wall, item.along, dims);
-  const [ex, ez] = item.wall === 'back' || item.wall === 'front' ? [piece.w, piece.d] : [piece.d, piece.w];
   const lift = liftOf(item, piece);
-  return { x: [x - ex / 2, x + ex / 2], y: [lift, lift + piece.h], z: [z - ez / 2, z + ez / 2] };
+  return { floor: footprint(item, dims), y: [lift, lift + piece.h] };
 }
 
-// Openings as boxes: the window only where it is in the wall, the door with room to swing open.
+// All doors, windows and passages of the room, each on its wall; "center" is the place along that wall.
+export function allOpenings(dims) {
+  if (dims.outline) return dims.openings;
+  return Object.entries(openings(dims)).map(([kind, hole]) => ({ kind, ...hole }));
+}
+
+// Openings as blocks: the window only where it is in the wall, the door with room to swing open.
 function openingBoxes(dims) {
-  const { window: win, door } = openings(dims);
-  const W = dims.width;
   const frame = 0.05;
-  return [
-    { x: [-W / 2, -W / 2 + 0.1], y: [win.bottom, win.top], z: [win.center - win.width / 2 - frame, win.center + win.width / 2 + frame] },
-    { x: [W / 2 - door.width, W / 2], y: [door.bottom, door.top + frame], z: [door.center - door.width / 2 - frame, door.center + door.width / 2 + frame] },
-  ];
+  return allOpenings(dims).map(({ kind, wall: id, center, width, bottom, top }) => {
+    const wall = wallOf(dims, id);
+    const deep = kind === 'window' ? 0.1 : width;
+    const middle = centre({ d: deep }, id, center, dims);
+    return { floor: corners(middle, width + 2 * frame, deep, wallTurn(wall)), y: [bottom, kind === 'window' ? top : top + frame] };
+  });
 }
 
-const overlap = (a, b) => ['x', 'y', 'z'].every((k) => a[k][0] < b[k][1] - EPS && b[k][0] < a[k][1] - EPS);
-const within = (v, [lo, hi]) => v >= lo - EPS && v <= hi + EPS;
+// Two turned rectangles overlap unless there is a line between them, along a side of one of the two.
+function floorsOverlap(a, b) {
+  for (const shape of [a, b]) {
+    for (const i of [0, 1]) {
+      const [dx, dz] = [shape[i + 1].x - shape[i].x, shape[i + 1].z - shape[i].z];
+      const long = Math.hypot(dx, dz);
+      const reach = (points) => points.map((p) => (p.x * dx + p.z * dz) / long);
+      const [pa, pb] = [reach(a), reach(b)];
+      if (Math.max(...pa) <= Math.min(...pb) + EPS || Math.max(...pb) <= Math.min(...pa) + EPS) return false;
+    }
+  }
+  return true;
+}
+const overlap = (a, b) => a.y[0] < b.y[1] - EPS && b.y[0] < a.y[1] - EPS && floorsOverlap(a.floor, b.floor);
+const tucked = (a, b) => (a.tucks && b.table) || (b.tucks && a.table); // a chair under a table
+const within = (v, [lo, hi], slack = EPS) => v >= lo - slack && v <= hi + slack;
+const ROUNDED = 0.01; // the planner rounds a scanned room to whole cm, so a piece against a wall may stick out a few mm
 
 // Can this piece stand here: inside the room, under the ceiling, clear of the door, window and other pieces?
 // A rug is flat: other pieces stand on it, and it may lie where the door swings.
-export function canStand(layout, item, dims) {
+// from: where a scanned piece stood before; what it touched there does not hold it back.
+export function canStand(layout, item, dims, from = null) {
   const piece = shapeOf(item);
   if (!piece) return false;
+  const lift = liftOf(item, piece);
+  if (lift < -EPS || lift + piece.h > dims.height + EPS) return false;
   if (piece.mount === 'floor') {
     const range = floorRange(piece, item.rot ?? 0, dims);
-    if (!within(item.x, range.x) || !within(item.z, range.z) || piece.h > dims.height + EPS) return false;
-  } else {
-    if (!within(item.along, alongRange(piece, item.wall, dims))) return false;
-    const lift = liftOf(item, piece);
-    if (lift < -EPS || lift + piece.h > dims.height + EPS) return false;
-  }
-  if (piece.flat) return true;
+    const slack = item.scan ? ROUNDED : EPS;
+    if (!within(item.x, range.x, slack) || !within(item.z, range.z, slack)) return false;
+  } else if (!wallOf(dims, item.wall) || !within(item.along, alongRange(piece, item.wall, dims))) return false;
   const box = boxOf(item, dims);
-  if (openingBoxes(dims).some((o) => overlap(box, o))) return false;
-  return layout.every((other) => other.uid === item.uid || pieceOf(other.id)?.flat || !overlap(box, boxOf(other, dims)));
+  if (!insideOutline(box.floor, dims, item.scan ? ROUNDED : undefined)) return false;
+  if (piece.flat) return true;
+  const old = from?.scan ? boxOf(from, dims) : null;
+  const blocks = (other) => overlap(box, other) && !(old && overlap(old, other));
+  if (openingBoxes(dims).some(blocks)) return false;
+  return layout.every((other) => {
+    if (other.uid === item.uid) return true;
+    const shape = shapeOf(other);
+    return !shape || shape.flat || tucked(piece, shape) || !blocks(boxOf(other, dims));
+  });
 }
 
 const placed = (item, dims) => {
@@ -238,7 +312,7 @@ export function addPiece(layout, id, dims, known = layout) {
   const base = { uid: nextUid(known, id), id, size: piece.defaultSize, ...(piece.colors?.length ? { color: piece.colors[0].id } : {}) };
   let item;
   if (piece.mount === 'floor') item = firstFreeOnFloor(layout, { ...base, rot: piece.rot ?? 0 }, dims);
-  else item = firstFreeOnWall(layout, piece.mount === 'freewall' ? { ...base, lift: piece.lift } : base, WALLS, dims);
+  else item = firstFreeOnWall(layout, piece.mount === 'freewall' ? { ...base, lift: piece.lift } : base, wallsOf(dims).map((wall) => wall.id), dims);
   return item ? [...layout, item] : null;
 }
 
@@ -248,7 +322,7 @@ const same = (a, b) => ['wall', 'along', 'lift', 'x', 'z', 'rot'].every((k) => (
 // Tries a changed item: the new layout, or the same layout when nothing changed or it does not fit there.
 function attempt(layout, item, changed, dims) {
   if (same(item, changed)) return layout;
-  return canStand(layout, changed, dims) ? replace(layout, item.uid, placed(changed, dims)) : layout;
+  return canStand(layout, changed, dims, item) ? replace(layout, item.uid, placed(changed, dims)) : layout;
 }
 
 // Drag to a point on the floor. A floor piece goes there; a wall piece goes to the nearest wall, at that spot
@@ -261,11 +335,11 @@ export function moveTo(layout, uid, { x, z }, dims) {
     const range = floorRange(piece, item.rot ?? 0, dims);
     return attempt(layout, item, { ...item, x: clamp(snap(x), ...range.x), z: clamp(snap(z), ...range.z) }, dims);
   }
-  const { width: W, depth: D } = dims;
-  const distance = { back: z + D / 2, front: D / 2 - z, left: x + W / 2, right: W / 2 - x };
-  const wall = WALLS.reduce((best, w) => (distance[w] < distance[best] ? w : best), 'back');
-  const [lo, hi] = alongRange(piece, wall, dims);
-  return attempt(layout, item, { ...item, wall, along: clamp(snap(wall === 'back' || wall === 'front' ? x : z), lo, hi) }, dims);
+  // A scanned wall counts only where it stands: in an L its line runs on through the room.
+  const distance = (wall) => (dims.outline ? distanceToWall(wall, { x, z }) : fromWall(wall, { x, z }).into);
+  const wall = wallsOf(dims).reduce((best, w) => (distance(w) < distance(best) ? w : best));
+  const [lo, hi] = alongRange(piece, wall.id, dims);
+  return attempt(layout, item, { ...item, wall: wall.id, along: clamp(snap(fromWall(wall, { x, z }).along), lo, hi) }, dims);
 }
 
 // A frame or tv dragged over its own wall: to that spot and height, on the grid, under the ceiling.
@@ -283,28 +357,28 @@ export function nudge(layout, uid, direction, dims) {
   const item = find(layout, uid);
   if (!item) return layout;
   const piece = shapeOf(item);
-  const changed = piece.mount === 'floor' ? { ...item, x: mm(item.x + direction * NUDGE) } : { ...item, along: mm(item.along + direction * RIGHT_IS[item.wall] * NUDGE) };
+  const changed = piece.mount === 'floor' ? { ...item, x: mm(item.x + direction * NUDGE) } : { ...item, along: mm(item.along + direction * wallOf(dims, item.wall).right * NUDGE) };
   return attempt(layout, item, changed, dims);
 }
 
 // A frame or tv one step higher (+1) or lower (-1).
 export function raise(layout, uid, direction, dims) {
   const item = find(layout, uid);
-  if (!item || pieceOf(item.id).mount !== 'freewall') return layout;
+  if (!item || shapeOf(item).mount !== 'freewall') return layout;
   return attempt(layout, item, { ...item, lift: mm(item.lift + direction * NUDGE) }, dims);
 }
 
 // A floor piece one step to the back (-1) or the front (+1).
 export function shift(layout, uid, direction, dims) {
   const item = find(layout, uid);
-  if (!item || pieceOf(item.id).mount !== 'floor') return layout;
+  if (!item || shapeOf(item).mount !== 'floor') return layout;
   return attempt(layout, item, { ...item, z: mm(item.z + direction * NUDGE) }, dims);
 }
 
 // A floor piece turned a quarter (it stays inside the room, or it does not turn).
 export function turn(layout, uid, dims) {
   const item = find(layout, uid);
-  if (!item || pieceOf(item.id).mount !== 'floor') return layout;
+  if (!item || shapeOf(item).mount !== 'floor') return layout;
   const piece = shapeOf(item);
   const rot = ((item.rot ?? 0) + 90) % 360;
   const range = floorRange(piece, rot, dims);
@@ -314,9 +388,10 @@ export function turn(layout, uid, dims) {
 // A wall piece to the first free spot on the next wall (back, left, right, front, and round again).
 export function nextWall(layout, uid, dims) {
   const item = find(layout, uid);
-  if (!item || !onWall(pieceOf(item.id))) return layout;
-  const start = WALLS.indexOf(item.wall);
-  const walls = [1, 2, 3].map((i) => WALLS[(start + i) % WALLS.length]);
+  if (!item || !onWall(shapeOf(item))) return layout;
+  const all = wallsOf(dims).map((wall) => wall.id);
+  const start = all.indexOf(item.wall);
+  const walls = all.slice(1).map((_, i) => all[(start + 1 + i) % all.length]);
   const moved = firstFreeOnWall(layout, item, walls, dims);
   return moved ? replace(layout, uid, moved) : layout;
 }
@@ -324,7 +399,7 @@ export function nextWall(layout, uid, dims) {
 // To the first free spot on the chosen wall (frames and the tv keep their height). Floor pieces have no wall.
 export function moveToWall(layout, uid, wall, dims) {
   const item = find(layout, uid);
-  if (!item || !onWall(pieceOf(item.id)) || item.wall === wall || !WALLS.includes(wall)) return layout;
+  if (!item || !onWall(shapeOf(item)) || item.wall === wall || !wallOf(dims, wall)) return layout;
   const moved = firstFreeOnWall(layout, item, [wall], dims);
   return moved ? replace(layout, uid, moved) : layout;
 }
@@ -334,19 +409,20 @@ export function resize(layout, uid, size, dims) {
   const item = find(layout, uid);
   const piece = item && pieceOf(item.id);
   if (!piece || !piece.sizes[size] || item.size === size) return layout;
-  const changed = { ...item, size };
+  const { w, d, h, ...standard } = item; // a measured piece takes a standard size
+  const changed = { ...standard, size };
   const shape = shapeOf(changed);
   if (shape.mount === 'floor') {
     const range = floorRange(shape, changed.rot ?? 0, dims);
     const there = { ...changed, x: clamp(item.x, ...range.x), z: clamp(item.z, ...range.z) };
-    if (canStand(layout, there, dims)) return replace(layout, uid, there);
+    if (canStand(layout, there, dims, item)) return replace(layout, uid, there);
     const others = layout.filter((other) => other.uid !== uid);
     const spot = firstFreeOnFloor(others, changed, dims);
     return spot ? replace(layout, uid, spot) : layout;
   }
   const there = { ...changed, along: clamp(item.along, ...alongRange(shape, item.wall, dims)) };
   if (shape.mount === 'freewall') there.lift = clamp(item.lift, ...liftRange(shape, dims));
-  if (canStand(layout, there, dims)) return replace(layout, uid, placed(there, dims));
+  if (canStand(layout, there, dims, item)) return replace(layout, uid, placed(there, dims));
   const moved = firstFreeOnWall(layout, there, [item.wall], dims);
   return moved ? replace(layout, uid, moved) : layout;
 }
@@ -389,6 +465,22 @@ function nearestFree(layout, item, piece, dims) {
   return null;
 }
 
+// A scanned piece shows only in the room of its own scan, and there it stays where the scan saw it: it may touch
+// another piece or a wall a little.
+const SCAN_SLACK = 0.15;
+const standsScanned = (item, piece, dims) => insideOutline(footprint(item, dims), dims, SCAN_SLACK) && piece.lift + piece.h <= dims.height + SCAN_SLACK;
+
+// A wall piece on a wall of this room. After a scan "back" is the longest wall on that same side; a piece from a
+// scanned room goes to the wall closest to where it stood.
+function onWallHere(item, dims) {
+  if (wallOf(dims, item.wall)) return item;
+  const side = wallsOf({ width: 1, depth: 1 }).find((wall) => wall.id === item.wall);
+  const facing = side ? wallsOf(dims).filter(({ normal: n }) => n[0] * side.normal[0] + n[1] * side.normal[1] > 0.7) : [];
+  if (facing.length) return { ...item, wall: facing.sort((a, b) => b.length - a.length)[0].id };
+  const nearest = wallsOf(dims).reduce((best, wall) => (distanceToWall(wall, item) < distanceToWall(best, item) ? wall : best));
+  return { ...item, wall: nearest.id, along: mm(fromWall(nearest, item).along) };
+}
+
 // The pieces as they stand in a room of this size (feedback 22 dec). "wished" holds where you put each piece and
 // is never changed here, so a larger room brings everything back to exactly that spot. A piece that can stay
 // where it is stays; a pushed one moves along with the wall, or to the nearest free spot; a piece that really
@@ -397,9 +489,16 @@ export function fitLayout(wished, dims) {
   const standing = new Map();
   const put = (item) => standing.set(item.uid, placed(item, dims));
   const pushed = [];
-  for (const item of wished) {
-    const piece = shapeOf(item);
-    if (!piece || (piece.mount === 'wall' ? piece.lift : 0) + piece.h > dims.height + EPS) continue; // the ceiling is too low
+  // What the scan saw stands first; your own pieces make way for it.
+  for (const wish of [...wished.filter((item) => item.scan), ...wished.filter((item) => !item.scan)]) {
+    const piece = shapeOf(wish);
+    if (!piece || (wish.scan && wish.scan !== dims.scan)) continue;
+    if (wish.scan && standsScanned(wish, piece, dims)) {
+      put(wish);
+      continue;
+    }
+    const item = piece.mount === 'floor' ? wish : onWallHere(wish, dims);
+    if ((piece.mount === 'wall' ? piece.lift : 0) + piece.h > dims.height + EPS) continue; // the ceiling is too low
     const moved = clampedInto(item, piece, dims);
     const stays = ['x', 'z', 'along', 'lift'].every((k) => (piece.mount !== 'floor' && (k === 'x' || k === 'z')) || moved[k] === item[k]);
     if (stays && canStand([...standing.values()], moved, dims)) put(moved);
@@ -431,4 +530,13 @@ export function keepWishes(wished, before, after) {
       return movedByYou ? now : { ...now, ...Object.fromEntries(SPOT.filter((key) => key in item).map((key) => [key, item[key]])) };
     });
   return [...kept, ...after.filter((item) => !find(wished, item.uid))];
+}
+
+// The wall behind a tall scanned piece: it turns see-through when that wall stands between you and the room.
+export function wallBehind(item, dims) {
+  const piece = shapeOf(item);
+  if (item.wall || !item.scan || piece.lift + piece.h < 1.2) return item.wall;
+  const [a, b] = footprint(item, dims);
+  const back = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
+  return wallsOf(dims).find((wall) => distanceToWall(wall, back) < 0.25)?.id;
 }

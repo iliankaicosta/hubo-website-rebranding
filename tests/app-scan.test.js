@@ -4,11 +4,13 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { initPlanner } from '../src/js/planner.js';
+import { L_SCAN } from './l-scan.js';
 
 const read = (file) => readFileSync(resolve(process.cwd(), 'src', file), 'utf8');
 const data = JSON.parse(read('data/mockdata.json'));
 const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
 const lRoom = { width: 5, length: 4, wall: 5, height: 2.5, area: 17, rectangle: false };
+const withSofa = { ...L_SCAN, objects: [{ kind: 'sofa', form: '', x: 1.5, y: 2, turn: 0, width: 1.9, depth: 0.9, height: 0.8, bottom: 0 }] };
 const button = (w, name) => [...w.document.querySelectorAll('button')].find((b) => flat(b.textContent) === name);
 
 async function scan(answer, project = 'muur-schilderen') {
@@ -42,9 +44,41 @@ describe('"Scan mijn kamer" in the app', () => {
     expect([value('breedte'), value('lengte')]).toEqual(['5,00', '4,00']);
     expect(status).toBe('Klaar: 5,00 × 4,00 m. Meet zelf nog even na.');
   });
-  it('says so when the floor is not a rectangle: the planner still counts the full rectangle', async () => {
-    const { status } = await scan(async () => lRoom, 'laminaat-leggen');
-    expect(status).toContain('Je vloer is geen rechthoek en meet 17,0 m². We rekenen nu met 20,0 m².');
+  it('tells about the real floor and the furniture it found', async () => {
+    const { status, w } = await scan(async () => withSofa, 'laminaat-leggen');
+    expect(status).toBe('Klaar: 5,00 × 4,00 m. Je vloer meet 17,0 m². 1 meubel gevonden. Meet zelf nog even na.');
+    expect(flat(w.document.querySelector('.room-area').textContent)).toBe('17,0 m²');
+    expect(flat(w.document.querySelector('.room-description').textContent)).toContain('Dat is 17,0 m².');
+  });
+  it('keeps the shape with the work and the furniture with the profile', async () => {
+    const { w } = await scan(async () => withSofa, 'laminaat-leggen');
+    button(w, 'Volgende').click();
+    const draft = JSON.parse(w.localStorage.getItem('hubo-draft:gast'));
+    expect(draft.room.corners).toHaveLength(6);
+    const [sofa] = JSON.parse(w.localStorage.getItem('hubo-meubels:gast'));
+    expect(sofa).toMatchObject({ id: 'zetel', scan: draft.room.id, w: 1.9 });
+  });
+  it('a second scan replaces the first one completely', async () => {
+    const { w } = await scan(async () => withSofa, 'laminaat-leggen');
+    await new Promise((r) => setTimeout(r, 2)); // another moment, so another scan
+    button(w, 'Scan opnieuw').click();
+    await new Promise((r) => setTimeout(r, 0));
+    const kept = JSON.parse(w.localStorage.getItem('hubo-meubels:gast'));
+    expect(kept).toHaveLength(1);
+    button(w, 'Volgende').click();
+    expect(kept[0].scan).toBe(JSON.parse(w.localStorage.getItem('hubo-draft:gast')).room.id);
+  });
+  it('scanning again keeps the furniture of the scan that saved work still uses', async () => {
+    const { w } = await scan(async () => withSofa, 'laminaat-leggen');
+    button(w, 'Volgende').click(); // saves the draft with the first scan
+    const first = JSON.parse(w.localStorage.getItem('hubo-draft:gast')).room.id;
+    button(w, 'Terug').click();
+    await new Promise((r) => setTimeout(r, 2));
+    w.document.querySelector('.room-scan').click();
+    await new Promise((r) => setTimeout(r, 0));
+    const scans = JSON.parse(w.localStorage.getItem('hubo-meubels:gast')).map((piece) => piece.scan);
+    expect(scans).toHaveLength(2);
+    expect(scans).toContain(first);
   });
   it('stopping the scan changes nothing', async () => {
     const { value, status, scanButton } = await scan(async () => null);

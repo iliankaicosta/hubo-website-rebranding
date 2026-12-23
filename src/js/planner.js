@@ -1,5 +1,7 @@
 // Klusplanner screen (US-03.2): four steps, one question at a time.
 import { matchProjects } from './match-projects.js';
+import { keepScanned } from './furniture-store.js';
+import { scannedSizes } from './room-shape.js';
 import { createRoomPanel } from './panel.js';
 import { attachWebglRoom } from './room-attach.js';
 import { createAppScreen } from './planner-app.js';
@@ -70,6 +72,7 @@ export function initPlanner({ document, data, search = '', container }) {
     level: '',
     color: isPaintColor(params.get('kleur')) ? params.get('kleur') : '',
     sizesStarted: false,
+    room: null, // the shape from a real scan
     preselected: Boolean(recognised) && !known(requested), // suggestion only, not yet confirmed by the visitor
     notFound: Boolean(requested) && !known(requested),
   };
@@ -91,7 +94,7 @@ export function initPlanner({ document, data, search = '', container }) {
   } catch { /* storage blocked: a fresh planner */ }
   if (saved) {
     const { project, answer3, answer4, level } = saved;
-    Object.assign(state, { project, answer3, answer4, level, color: saved.color ?? '' }, { width: formatMeters(saved.width), height: formatMeters(saved.height), sizesStarted: true });
+    Object.assign(state, { project, answer3, answer4, level, color: saved.color ?? '', room: saved.room ?? null }, { width: formatMeters(saved.width), height: formatMeters(saved.height), sizesStarted: true });
   }
 
   // A recognised job of a demo profile needs no project picker; the visitor can still open it.
@@ -368,7 +371,16 @@ export function initPlanner({ document, data, search = '', container }) {
   }
   fab.addEventListener('click', () => (popup ? closePopup() : openPopup()));
 
-  // The demo scan fills in the size fields as if the visitor had typed them.
+  // A scan fills in the size fields as if the visitor had typed them. A real scan also brings the shape of the
+  // room and its furniture; they take the place of the scan before.
+  function useScan(width, second, room, pieces) {
+    try {
+      if (room) keepScanned(win.localStorage, pieces, [loadDraft(win.localStorage), loadPlan(win.localStorage)].map((work) => work?.room?.id));
+    } catch { /* storage blocked: the room gets its shape, without the furniture */ }
+    state.room = room;
+    roomPanel.setRoom(room, { fresh: true });
+    fillSizes(width, second);
+  }
   function fillSizes(width, second) {
     const values = { breedte: width, [secondSizeName(state.project)]: second };
     for (const [id, value] of Object.entries(values)) {
@@ -385,7 +397,7 @@ export function initPlanner({ document, data, search = '', container }) {
       state.color = id;
       syncAdvice();
     },
-    onScanned: fillSizes,
+    onScanned: useScan,
   });
   // One fixed place for the furniture of the WebGL room in the right-hand panel: render() moves this same
   // element along, so what is in it survives every step (feedback 20 dec: never over the room).
@@ -405,6 +417,7 @@ export function initPlanner({ document, data, search = '', container }) {
   };
   function showRoom() {
     syncFinish();
+    roomPanel.setRoom(state.room);
     const example = app && !state.sizesStarted;
     roomPanel.update(example ? EXAMPLE_ROOM.width : state.width, example ? EXAMPLE_ROOM.height : state.height, state.project || (app ? EXAMPLE_ROOM.project : ''));
   }
@@ -462,8 +475,8 @@ export function initPlanner({ document, data, search = '', container }) {
   }
 
   function answers() {
-    const { project, answer3, answer4, level, color } = state;
-    return { project, width: parseMeters(state.width), height: parseMeters(state.height), answer3, answer4, level, ...(color && { color }) };
+    const { project, answer3, answer4, level, color, room } = state;
+    return { project, width: parseMeters(state.width), height: parseMeters(state.height), answer3, answer4, level, ...(color && { color }), ...(room && { room }) };
   }
 
   function keepDraft() {
@@ -537,7 +550,7 @@ export function initPlanner({ document, data, search = '', container }) {
           const { time, minutes } = levelPlan(id, level);
           const bar = el('span', { className: 'level-bar' });
           bar.style.setProperty('--bar', `${Math.round((minutes / longest) * 100)}%`);
-          facts.append(el('span', { className: 'level-time' }, time), bar, el('span', {}, `${buildMaterials(id, w, h, data, level).lines.length} producten`));
+          facts.append(el('span', { className: 'level-time' }, time), bar, el('span', {}, `${buildMaterials(id, w, h, data, level, state.room).lines.length} producten`));
         }
       };
       const showSummary = () => {
@@ -554,7 +567,12 @@ export function initPlanner({ document, data, search = '', container }) {
       select.addEventListener('change', () => {
         // The saved answers belong to the saved job.
         if (saved && select.value !== state.project) Object.assign(state, { answer3: '', answer4: '' });
+        const measures = state.project && secondSizeName(state.project);
         state.project = select.value;
+        // From a wall to a floor (or back): the scan knows those sizes too.
+        if (state.room && state.project && secondSizeName(state.project) !== measures) {
+          [state.width, state.height] = scannedSizes(state.room, secondSizeName(state.project)).map(formatMeters);
+        }
         state.preselected = false;
         showSummary();
         showAdvisor();
@@ -608,7 +626,7 @@ export function initPlanner({ document, data, search = '', container }) {
     } else {
       const q = getStepQuestions(state.project).step4;
       title = q.title;
-      const plan = buildPlan(state.project, parseMeters(state.width), parseMeters(state.height), data);
+      const plan = buildPlan(state.project, parseMeters(state.width), parseMeters(state.height), data, state.room);
       body = [
         radios('antwoord4', q, state.answer4, (v) => {
           state.answer4 = v;
