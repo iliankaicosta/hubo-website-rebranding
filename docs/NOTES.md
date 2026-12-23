@@ -13,6 +13,7 @@ Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.
 - **Lees nu ook:** `docs/project/demos/ronde-06.md`. Alleen om iets op te zoeken: `docs/project/logboek.md` (wat er eerder gebouwd is en waar het zit), `docs/project/feedback.md`, `docs/project/storymap.md`.
 
 ### Nog open
+- **Proef kamerscan (23 dec):** iPhone-app in `ios/` (uitleg: `ios/README.md`), los van de website. Nog niet op een echte iPhone getest. Volgorde als de proef lukt: 3D-kamer andere vormen leren, app en site verbinden met de vorm in de link, een L-vorm kiezen zonder scan. Beslissen op 27 dec. Los daarvan: de barcodescan in Safari heeft een kleine bibliotheek nodig.
 - **Echte gsm:** Ilian zag op 22 dec de online footer op zijn gsm. De rest is daar nog niet bevestigd: panelen, bestellen, mandje omhoog vegen op Mijn klusplan, de 3D-kamer en de camerascan. Safari is ook nog niet getest.
 - **Klein, niet dringend:** op een liggende gsm staat "Start een project" in het menu pas na scrollen, en je ziet niet dat er meer komt.
 - **Klein:** bij een voorbeeldklus kan het mandpaneel een ander aantal tonen ("1 van 1") dan de looproute ("1 van 5"). Een plan zonder niveau rekent materiaal als Gemiddeld en gereedschap als Beginner (vraag staat in de demo-notitie).
