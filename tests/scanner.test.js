@@ -153,7 +153,7 @@ describe('US-05.4: help and state', () => {
     click(w, 'open');
     if (kind) click(w, kind);
     const link = visible(w, 'main .scan-panel a').find((a) => flat(a.textContent) === 'Twijfel? Vraag de expert');
-    expect(link?.getAttribute('href')).toBe('winkel.html');
+    expect(link?.getAttribute('href')).toBe('winkel.html?klus=laminaat-leggen');
   });
 
   it.each(['right', 'wrong'])('announces the result of a %s scan (live region or focus)', async (kind) => {

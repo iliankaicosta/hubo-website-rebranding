@@ -62,13 +62,6 @@ describe('the helpers', () => {
     expect(kmText(0.4)).toBe('minder dan 1 km');
     expect(kmText(14.6)).toBe('15 km');
   });
-  it('puts the trade of your own job first and keeps the rest in order', async () => {
-    const { adviceNear } = await load('specialists.js');
-    const list = adviceNear(specialists, stores, storeOf('wilrijk'), 'tegels');
-    expect(list.map((t) => t.trade).slice(0, 3)).toEqual(['tegels', 'verf', 'vloeren']);
-    expect(list).toHaveLength(8);
-    expect(list.find((t) => t.trade === 'elektriciteit').store.id).toBe('wilrijk');
-  });
 });
 
 describe('B3: advice and help in two tabs', () => {
@@ -98,28 +91,14 @@ describe('B3: advice and help in two tabs', () => {
 });
 
 describe('A4: advice per trade', () => {
-  it('shows eight trades with what you can ask and the closest store, and no initials', async () => {
+  // Changed 23 Dec: only advice you get in the chosen store, see job-experts.test.js.
+  it('shows per trade what you can ask, and no initials', async () => {
     const w = await open();
-    expect(trades(w)).toHaveLength(8);
     expect($(w, '.specialist-initials')).toBeNull();
     for (const li of trades(w)) {
       expect(flat(li.querySelector('h4').textContent)).not.toBe('');
       expect(flat(li.querySelector('.trade-help').textContent)).not.toBe('');
-      expect(flat(li.querySelector('.trade-where').textContent)).toMatch(/^In HUBO Wilrijk$|^HUBO .+, \d+(,\d)? km$/);
     }
-  });
-  it('follows the store you choose', async () => {
-    const w = await open({ saved: 'mechelen' });
-    const paint = trades(w).find((li) => flat(li.querySelector('h4').textContent) === 'Verf');
-    expect(flat(paint.querySelector('.trade-where').textContent)).toBe('In HUBO Mechelen');
-  });
-  it('the closest store opens in the store card, without changing your own store', async () => {
-    const w = await open();
-    const other = trades(w).map((li) => li.querySelector('button.trade-where')).find(Boolean);
-    other.click();
-    const name = flat(other.textContent).split(',')[0];
-    expect(flat($(w, '.store-card h3').textContent)).toBe(name);
-    expect(w.localStorage.getItem('hubo-winkel:gast')).toBeNull();
   });
   it('the job of the profile decides which trade comes first', async () => {
     const w = await open({ profile: 'karim' });

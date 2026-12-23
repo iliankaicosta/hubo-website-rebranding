@@ -322,13 +322,13 @@ describe('US-03.9 laatste scherm (D)', () => {
   it('step 4 has "Liever hulp? Praat met een adviseur" to winkel.html', async () => {
     const w = await toStep('muur-schilderen', 4);
     const link = $$(w, 'a').find((a) => flat(a.textContent) === 'Liever hulp? Praat met een adviseur');
-    expect(link?.getAttribute('href')).toBe('winkel.html');
+    expect(link?.getAttribute('href')).toBe('winkel.html?klus=muur-schilderen');
   });
 
   it.each([1, 2, 3])('step %i has "Een adviseur helpt me" to winkel.html', async (step) => {
     const w = await toStep('muur-schilderen', step);
     const link = $$(w, 'main a').find((a) => flat(a.textContent) === 'Een adviseur helpt me');
-    expect(link?.getAttribute('href')).toBe('winkel.html');
+    expect(link?.getAttribute('href')).toBe('winkel.html?klus=muur-schilderen');
   });
 
   it('the klusplan placeholder page exists with h1, announcement and link back to the planner', () => {

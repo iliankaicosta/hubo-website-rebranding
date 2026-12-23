@@ -1772,8 +1772,7 @@ body.has-dialog { overflow: hidden; }
 .trade-list > li, .pro-list > li { padding: 14px 0; border-top: 1px solid var(--color-blue-20); }
 .trade-list h4, .pro-list h3 { margin: 0; font-size: 1.125rem; color: var(--color-blue); }
 .winkel-section :is(.trade-help, .pro-specialty, .pro-distance) { margin: 2px 0 0; }
-.trade-where { display: inline-flex; align-items: center; min-height: 44px; padding: 0; font: inherit; font-weight: 700; text-align: left; color: var(--color-blue); background: none; border: 0; }
-button.trade-where { text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.winkel-section .trade-who { margin: 2px 0 0; font-weight: 700; color: var(--color-blue); }
 .pro-skills { list-style: disc; margin: 6px 0; padding-left: 1.25rem; font-size: 0.9375rem; }
 .pro-distance { font-weight: 700; }
 .pro-site { display: inline-flex; align-items: center; min-height: 44px; }

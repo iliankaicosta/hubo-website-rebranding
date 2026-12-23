@@ -183,10 +183,16 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
     ];
   }
 
+  // The expert of the job you walk with; with only loose products the store page decides.
+  function helpLink(text) {
+    const plan = currentPlan();
+    return link(plan ? `winkel.html?klus=${plan.project}` : 'winkel.html', 'instore-link', text);
+  }
+
   function scanPanel(line, lines) {
     return el('div', { className: 'scan-panel' },
       ...(scan.step === 'aim' ? viewfinder(line, lines) : scanResult(line, lines, scan.code)),
-      link('winkel.html', 'instore-link', 'Twijfel? Vraag de expert'));
+      helpLink('Twijfel? Vraag de expert'));
   }
 
   function current(isCurrent, node) {
@@ -243,7 +249,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
       el('h1', { tabIndex: -1 }, 'Jouw route'),
       progress,
       ...top,
-      link('winkel.html', 'instore-link', 'Niet gevonden? Vraag hulp'),
+      helpLink('Niet gevonden? Vraag hulp'),
       storeMap,
       el('ol', { className: 'route-list' }, ...route.map((item, i) => current(i === index, el('li',
         { className: i < index || inCart.has(item.id) ? 'is-done' : i === index ? 'is-now' : '' },

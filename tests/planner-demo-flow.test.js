@@ -90,8 +90,8 @@ describe('3. help from an advisor comes last, in red', () => {
     const check = () => {
       const last = main().lastElementChild;
       expect(last.classList.contains('planner-help')).toBe(true);
-      expect(last.querySelector('a[href="winkel.html"]')).not.toBeNull();
-      expect(main().querySelectorAll('a[href="winkel.html"]')).toHaveLength(1);
+      expect(last.querySelector('a[href^="winkel.html"]')).not.toBeNull();
+      expect(main().querySelectorAll('a[href^="winkel.html"]')).toHaveLength(1);
     };
     check();
     click(w, 'Volgende');

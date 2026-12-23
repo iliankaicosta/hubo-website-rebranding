@@ -120,7 +120,7 @@ export async function initProjectsPage({ document, data, storage }) {
       el('div', { className: 'project-progress-line' }, el('span', {}, 'Voortgang'), el('strong', { className: 'project-progress-value' }, `${progress}%`)),
       bar,
       el('dl', { className: 'project-facts' }, fact('project-cost', 'Totale kost', totalCost(item, data, storage)), fact('project-leftover', 'Overschot', leftoverText(item))),
-      ...(item.status === 'vastgelopen' ? [el('p', { className: 'project-stuck-reason' }, item.stuckReason), el('a', { href: 'winkel.html', className: 'project-help' }, 'Vraag hulp van een expert')] : []),
+      ...(item.status === 'vastgelopen' ? [el('p', { className: 'project-stuck-reason' }, item.stuckReason), el('a', { href: `winkel.html?klus=${job.id}`, className: 'project-help' }, 'Vraag hulp van een expert')] : []),
       el('div', { className: 'project-actions' }, ...(asking === id
         ? stuckForm(id)
         : [el('a', { href, className: primary ? 'btn-primary' : 'btn-secondary' }, label), moreMenu(title, moreActions(item))]))

@@ -5,7 +5,8 @@ import { createStoreLocator } from './store-locator-view.js';
 import { distanceKm, kmText, nearest } from './store-locator.js';
 import { getMyStore, setMyStore, resolveMyStore } from './my-store.js';
 import { initFooterStore } from './footer-store.js';
-import { adviceNear } from './specialists.js';
+import { adviceIn } from './specialists.js';
+import { loadProjects } from './project-state.js';
 import { showPage } from './show-page.js';
 
 // One profile listener per document, also when the page is started again.
@@ -49,7 +50,7 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
   }
 
   // Everything below the map is measured from your own store.
-  const view = { tab: 0, recommendedTrade: undefined, update: null };
+  const view = { tab: 0, jobTrade: undefined, update: null };
   const home = () => resolveMyStore(storage, data, stores);
 
   // Kinds of help, with the closest place on the map; no invented business names (round 3, A4).
@@ -67,14 +68,16 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
     }));
   }
 
-  function adviceList() {
-    const from = home();
-    return el('ul', { className: 'trade-list' }, ...adviceNear(specialists, stores, from, view.recommendedTrade).map((t) => {
-      const where = !t.store ? []
-        : t.store === from ? [el('span', { className: 'trade-where is-mine' }, `In HUBO ${t.store.name}`)]
-          : [button('trade-where', `HUBO ${t.store.name}, ${kmText(t.km)}`, () => locator?.select(t.store.id, { scroll: true }))];
-      return el('li', {}, el('h4', {}, t.label), el('p', { className: 'trade-help' }, t.help), ...where);
-    }));
+  function advice() {
+    const store = home();
+    if (!store || !specialists.length) return [];
+    return [
+      el('h3', {}, `Advies per vakgebied in HUBO ${store.name}`),
+      el('ul', { className: 'trade-list' }, ...adviceIn(specialists, data.advisors, store, view.jobTrade).map((t) => el('li', {},
+        el('h4', {}, t.label),
+        el('p', { className: 'trade-help' }, t.help),
+        ...(t.advisor ? [el('p', { className: 'trade-who' }, `Vraag naar ${t.advisor.name}`)] : [])))),
+    ];
   }
 
   // Two tabs: one tab stop, arrow keys move between them.
@@ -132,15 +135,25 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
   let linked = stores.find((store) => store.id === params.get('winkel'))?.id ?? null;
   if (params.get('zoek')) locator?.searchFor(params.get('zoek'));
 
+  // The job you need advice on: the one in the link ("?klus=", empty for a job we do not know), or else a job that is
+  // not finished: the one you are busy with in the planner, your own plan, or the example of the profile.
+  let asked = params.get('klus');
+  function currentJob() {
+    const open = loadProjects(data, storage).filter((p) => p.status !== 'afgerond');
+    const mine = open.filter((p) => p.own);
+    const id = asked ?? (mine.find((p) => p.draft) ?? mine[0] ?? open[0])?.projectId;
+    return data.projects.find((p) => p.id === id);
+  }
+
   function render() {
-    const id = findProfile(data, getStoredProfileId(storage))?.advisorId;
+    const job = currentJob();
+    const id = job?.advisorId;
     const advisors = [...data.advisors].sort((a, b) => (b.id === id) - (a.id === id));
-    const recommended = advisors.find((a) => a.id === id);
-    view.recommendedTrade = recommended?.trade;
+    view.jobTrade = job?.trade;
     const trades = el('div', { className: 'trades' });
     const help = el('div', { className: 'help' });
     view.update = () => {
-      trades.replaceChildren(...(specialists.length ? [el('h3', {}, 'Advies per vakgebied'), adviceList()] : []));
+      trades.replaceChildren(...advice());
       help.replaceChildren(helpList());
     };
     view.update();
@@ -173,7 +186,9 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
   listeners.set(document, listener);
   // The header buttons store the profile in their own handler first.
   document.addEventListener('click', (event) => {
-    if (event.target.closest?.('header button[data-profile]')) render();
+    if (!event.target.closest?.('header button[data-profile]')) return;
+    asked = null; // the job in the link was of the other profile
+    render();
   }, { signal: listener.signal });
 }
 

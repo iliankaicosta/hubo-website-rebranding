@@ -188,13 +188,13 @@ describe('TC-03.22.c: marking a project as stuck', () => {
     expect(flat(c.querySelector('.project-stuck-reason')?.textContent)).toContain('De verf blijft druipen.');
     const help = c.querySelector('a.project-help');
     expect(flat(help?.textContent)).toBe('Vraag hulp van een expert');
-    expect(help.getAttribute('href')).toBe('winkel.html');
+    expect(help.getAttribute('href')).toBe('winkel.html?klus=muur-schilderen');
   });
 
   it('a stuck project from the data shows its reason and the help link at once', async () => {
     const c = card(await open(), 'laminaat-leggen');
     expect(flat(c.querySelector('.project-stuck-reason')?.textContent)).toContain('De vloer blijkt niet vlak.');
-    expect(c.querySelector('a.project-help')?.getAttribute('href')).toBe('winkel.html');
+    expect(c.querySelector('a.project-help')?.getAttribute('href')).toBe('winkel.html?klus=laminaat-leggen');
   });
 
   it('a project that is not stuck shows no reason and no help link', async () => {

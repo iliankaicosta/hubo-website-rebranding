@@ -224,6 +224,9 @@ export function initPlanner({ document, data, search = '', container }) {
     return data.advisors.find((a) => a.id === advisorId) ?? data.advisors[0];
   }
 
+  // "Winkels en advies" shows the expert of this job first; without a known job it recommends nobody.
+  const helpHref = () => `winkel.html?klus=${data.projects.some((p) => p.id === state.project) ? state.project : ''}`;
+
   const LEVELS = ['Beginner', 'Gemiddeld', 'Gevorderd'];
   const LEVEL_SENTENCE = {
     Beginner: 'Ik loop met je stap voor stap door de klus.',
@@ -299,6 +302,7 @@ export function initPlanner({ document, data, search = '', container }) {
     const advisor = advisorFor(state.project);
     popup.querySelector('.advisor-popup-title').textContent = `${advisor.name} over jouw klus`;
     Object.assign(popup.querySelector('img'), { src: advisor.image.src });
+    popup.querySelector('a.btn-secondary').href = helpHref();
     popup.querySelector('.advisor-popup-text').textContent = advisorBubble.textContent;
     popup.querySelector('.advisor-tips').replaceChildren(...currentTipItems());
   }
@@ -638,7 +642,7 @@ export function initPlanner({ document, data, search = '', container }) {
         })
       );
     }
-    const help = el('p', { className: 'planner-help' }, ...helpPrefix, el('a', { href: 'winkel.html' }, helpText));
+    const help = el('p', { className: 'planner-help' }, ...helpPrefix, el('a', { href: helpHref() }, helpText));
     return { title, body, alert, nav, help, clearAlert };
   }
 

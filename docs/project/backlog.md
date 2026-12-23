@@ -394,10 +394,13 @@ Acceptatiecriteria:
 - [x] "Maak een afspraak" blijft werken.
 
 Test cases:
+- Vervallen sinds 22 dec: TC-04.4.a, b en c, de namenlijst en het filter (geen verzonnen mensen meer, ronde 3).
 - TC-04.4.a: Gegeven de gegevens, dan zijn er minstens 12 specialisten met een winkel uit `stores.json`.
 - TC-04.4.b: Gegeven een vakgebied-filter, dan blijven alleen die specialisten over.
 - TC-04.4.c: Gegeven een gekozen winkel, dan staan de specialisten van die winkel bovenaan of zijn de enige.
-(Tests: `tests/specialists.test.js`.)
+- TC-04.4.d: Gegeven een klus, dan kent de aanbevolen expert het vakgebied van die klus (besluit 23 dec).
+- TC-04.4.e: Gegeven een gekozen winkel, dan toont "Advies per vakgebied" alleen advies dat je in die winkel krijgt (besluit 23 dec).
+(Tests: `tests/specialists.test.js`, `tests/job-experts.test.js`.)
 
 ### US-03.23: Gereedschap en werkmateriaal bij je klusplan
 **Als** klusser **wil ik** weten welke tools ik nodig heb, **zodat ik** niets vergeet en grote tools kan huren of lenen.

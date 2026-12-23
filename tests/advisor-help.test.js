@@ -193,7 +193,7 @@ describe('the advisor pop-up', () => {
     fab(w).click();
     const link = $$(w, '.advisor-popup a').find((a) => flat(a.textContent) === 'Laat je helpen in de winkel');
     expect(link).toBeDefined();
-    expect(link.getAttribute('href')).toBe('winkel.html');
+    expect(link.getAttribute('href')).toBe('winkel.html?klus=muur-schilderen');
   });
 
   it('closes with "Sluiten" and returns the focus to the button', async () => {

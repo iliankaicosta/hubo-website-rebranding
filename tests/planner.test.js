@@ -220,7 +220,7 @@ describe('US-03.2 back and adviser', () => {
     const w = await toStep2('muur-schilderen');
     const link = [...w.document.querySelectorAll('main a')].find((a) => /Een adviseur helpt me/i.test(a.textContent));
     expect(link).toBeDefined();
-    expect(link.getAttribute('href')).toMatch(/winkel\.html$/);
+    expect(link.getAttribute('href')).toMatch(/winkel\.html\?klus=muur-schilderen$/);
   });
 });
 

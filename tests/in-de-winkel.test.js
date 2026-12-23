@@ -298,7 +298,7 @@ describe('screen 2: the route', () => {
   it('"Niet gevonden? Vraag hulp" links to the store page at every product and at the end', async () => {
     const w = await route();
     for (let i = 0; i < 4; i += 1) {
-      expect(find(w, 'main a', 'Niet gevonden? Vraag hulp')?.getAttribute('href'), `position ${i}`).toBe('winkel.html');
+      expect(find(w, 'main a', 'Niet gevonden? Vraag hulp')?.getAttribute('href'), `position ${i}`).toBe('winkel.html?klus=laminaat-leggen');
       find(w, 'main button', 'Volgend product')?.click();
     }
   });

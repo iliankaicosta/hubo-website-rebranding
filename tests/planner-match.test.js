@@ -48,7 +48,7 @@ describe('US-03.9 recognition in step 1', () => {
     expect(select(w).value).toBe('');
     expect(text(w)).not.toContain('Dit bedoel je denk ik');
     expect(helpLink(w)).toBeTruthy();
-    expect(helpLink(w).getAttribute('href')).toBe('winkel.html');
+    expect(helpLink(w).getAttribute('href')).toBe('winkel.html?klus=');
   });
 
   it('Changed: feedback demo T2 - no running text: no "Of misschien" line; the alternatives are in the select', async () => {
@@ -81,7 +81,7 @@ describe('US-03.9 recognition in step 1', () => {
     const w = await open(klus('nieuw laminaat in mijn living'));
     expect(text(w)).toContain('Klopt niet?');
     expect(helpLink(w)).toBeTruthy();
-    expect(helpLink(w).getAttribute('href')).toBe('winkel.html');
+    expect(helpLink(w).getAttribute('href')).toBe('winkel.html?klus=laminaat-leggen');
   });
 
   it('without a match there is no "Klopt niet?", only the adviser link', async () => {
