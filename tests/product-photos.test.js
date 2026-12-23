@@ -30,8 +30,9 @@ describe('US-02.8 product photos', () => {
   });
 
   it('TC-02.8.d: the store route renders the photo of the next product and of each line', () => {
-    expect(source('js/in-de-winkel.js')).toContain('productPhoto(document, line.id)');
+    // The photos on the rendered route: tools-in-store.test.js (a tool has its own photo).
     expect(source('js/in-de-winkel.js')).toContain('productPhoto(document, item.id)');
+    expect(source('js/in-de-winkel.js').match(/photoOf\((line|item)\)/g)).toEqual(expect.arrayContaining(['photoOf(line)', 'photoOf(item)']));
   });
 
   // Changed 22 Dec (feedback, point 10): the photo sources stand in the footer only, see one-disclaimer.test.js.

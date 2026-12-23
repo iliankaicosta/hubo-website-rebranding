@@ -21,6 +21,9 @@ export function rememberBarcode(storage, code, id) {
 export function productFor(storage, code, products) {
   const known = findProductByBarcode(code, products);
   if (known) return { product: known, own: false };
-  const product = products.find((item) => item.id === load(storage)[code]) ?? null;
+  // Buying or renting a tool is the same thing on the shelf.
+  const plain = (id) => String(id).replace(/:rent$/, '');
+  const id = load(storage)[code];
+  const product = products.find((item) => item.id === id) ?? products.find((item) => plain(item.id) === plain(id)) ?? null;
   return { product, own: Boolean(product) };
 }

@@ -1,15 +1,14 @@
 // Page "In de winkel" (US-05.1, US-05.2, US-05.4): show the plan to an expert, walk the route and check a product with the barcode scanner.
 import { formatMeters, secondSizeName } from './planner-logic.js';
-import { loadPlan } from './plan-store.js';
-import { findProfile, getStoredProfileId, setStoredProfileId } from './profile.js';
-import { productPhoto } from './product-photo.js';
+import { getStoredProfileId, setStoredProfileId } from './profile.js';
+import { productPhoto, toolPhoto } from './product-photo.js';
 import { barcodeFrom, findProductByBarcode } from './scan-logic.js';
 import { openReader } from './barcode-reader.js';
 import { productFor, rememberBarcode } from './own-barcodes.js';
 import { directions, renderStoreMap } from './store-map.js';
-import { loadCart, saveCart, clearCart } from './cart-store.js';
-import { planToOrder } from './cart-contents.js';
-import { looseLines } from './loose-products.js';
+import { emptyInStore, loadCart, takeInStore, takenIds } from './cart-store.js';
+import { planInStore, storeLines } from './cart-contents.js';
+import { allTools } from './tools-list.js';
 import { showPage } from './show-page.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
@@ -53,14 +52,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
 
   // The saved plan of the profile, or else the answers of its first example job.
   // With loose products and no own plan there is no example: the route shows the same list as the cart.
-  function currentPlan() {
-    const saved = loadPlan(storage);
-    if (saved) return saved;
-    if (looseLines(storage, data).length) return null;
-    const first = findProfile(data, getStoredProfileId(storage))?.projects[0];
-    const answers = first?.plan ?? first?.draft;
-    return answers ? { project: first.projectId, ...answers } : null;
-  }
+  const currentPlan = () => planInStore(storage, data).plan;
 
   function sharing(plan) {
     const sizes = el('p', { className: 'expert-sizes', hidden: true });
@@ -75,7 +67,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
     });
     return [
       el('label', { className: 'instore-switch' }, el('span', {}, 'Deel mijn maten'), input),
-      el('p', { className: 'instore-hint' }, 'Staat dit uit, dan ziet de expert alleen je materiaallijst.'),
+      el('p', { className: 'instore-hint' }, 'Staat dit uit, dan ziet de expert alleen je materiaal en gereedschap.'),
       sizes,
     ];
   }
@@ -104,8 +96,16 @@ export async function initInStorePage({ document, data, storage, search = '', re
 
   // After loading the page again: at the last product you put in the cart.
   function whereYouAre(route) {
-    const id = lastId ?? loadCart(storage).ids.findLast((inCart) => route.some((item) => item.id === inCart));
+    const id = lastId ?? takenIds(loadCart(storage)).findLast((inCart) => route.some((item) => item.id === inCart));
     return route.find((item) => item.id === id) ?? null;
+  }
+
+  const photoOf = (item) => (item.tool ? toolPhoto(document, item.tool) : productPhoto(document, item.id));
+
+  function amountOf(line) {
+    if (line.rent) return ['Haal dit af bij de verhuur.'];
+    if (line.tool) return [`${line.quantity}× meenemen · gereedschap`];
+    return [`${line.quantity}× ${line.need === line.quantity ? 'nodig' : 'meenemen'} · `, line.stock > 0 ? `${line.stock} op voorraad` : el('strong', {}, 'Niet op voorraad. Vraag hulp aan een medewerker.')];
   }
 
   // One glance is enough: which way, which aisle and shelf, how far.
@@ -123,10 +123,10 @@ export async function initInStorePage({ document, data, storage, search = '', re
         ...(way.metres > 0 ? [el('p', { className: 'way-distance' }, `± ${way.metres} m`)] : [])),
       renderStoreMap(document, { stops: route, done: index, current: index, from }),
       el('div', { className: 'way-product' },
-        productPhoto(document, line.id),
+        photoOf(line),
         el('div', {},
           el('h2', {}, line.name),
-          el('p', {}, `${line.quantity}× ${line.need === line.quantity ? 'nodig' : 'meenemen'} · `, line.stock > 0 ? `${line.stock} op voorraad` : el('strong', {}, 'Niet op voorraad. Vraag hulp aan een medewerker.')))));
+          el('p', {}, ...amountOf(line)))));
   }
 
   function scanButton(action, className, text, onClick) {
@@ -145,8 +145,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
   const announceCart = () => document.dispatchEvent(new window.CustomEvent('hubo-cart-changed'));
 
   function confirmProduct(id, isNext, total) {
-    const cart = loadCart(storage);
-    saveCart(storage, { ids: [...new Set([...cart.ids, id])], total });
+    takeInStore(storage, id, total);
     announceCart();
     lastId = id;
     if (isNext) advance();
@@ -160,8 +159,6 @@ export async function initInStorePage({ document, data, storage, search = '', re
     render();
     root.querySelector(finished ? '.route-done' : '.route-next ~ .btn-secondary')?.focus();
   }
-
-  const barcodeOf = (id) => data.products.find((p) => p.id === id)?.barcode ?? '';
 
   const showCode = (code) => showScan({ step: 'result', code }, '.scan-result');
 
@@ -199,7 +196,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
     group.setAttribute('role', 'radiogroup');
     group.setAttribute('aria-label', 'Uitkomst van de voorbeeldscan');
     return el('div', { className: 'scan-example' },
-      scanButton('example', 'scan-cancel', 'Voorbeeldscan', () => showCode(exampleKind === 'wrong' && other ? other.barcode : barcodeOf(line.id))),
+      scanButton('example', 'scan-cancel', 'Voorbeeldscan', () => showCode(exampleKind === 'wrong' && other ? other.barcode : line.barcode ?? '')),
       group);
   }
 
@@ -238,7 +235,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
         el('h2', { tabIndex: -1 }, 'Scan de barcode'),
         scanButton('cancel', 'scan-cancel', 'Annuleer', () => showScan(null, '[data-scan="open"]'))),
       el('div', { className: 'scan-target' },
-        productPhoto(document, line.id),
+        photoOf(line),
         el('p', {}, el('strong', {}, line.name), el('small', {}, `Gang ${line.aisle}, rek ${line.shelf}`))),
       frame,
       status,
@@ -258,11 +255,19 @@ export async function initInStorePage({ document, data, storage, search = '', re
       })));
   }
 
+  // Your own list first: there a rented tool has its own line. Then all products and tools of the store.
+  // The same tool for two jobs stands on it twice: the one you look for goes first, then one you do not have yet.
+  function everything(line, lines) {
+    const taken = takenIds(loadCart(storage));
+    const open = lines.filter((item) => !taken.includes(item.id));
+    return [...(open.includes(line) ? [line] : []), ...open, ...lines, ...data.products, ...allTools().map((tool) => ({ ...tool, id: `tool:${tool.id}`, tool: tool.id }))];
+  }
+
   function scanResult(line, lines, code) {
-    const { product: scanned, own } = productFor(storage, code, data.products);
+    const { product: scanned, own } = productFor(storage, code, everything(line, lines));
     const list = currentPlan() ? 'plan' : 'lijst';
     const listed = Boolean(scanned) && lines.some((item) => item.id === scanned.id);
-    const double = listed && loadCart(storage).ids.includes(scanned.id);
+    const double = listed && takenIds(loadCart(storage)).includes(scanned.id);
     const ok = listed && !double;
     const result = el('div', { className: 'scan-result', tabIndex: -1, role: 'status' });
     result.dataset.result = ok ? 'ok' : double ? 'double' : scanned ? 'wrong' : 'unknown';
@@ -270,7 +275,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
     if (listed) {
       result.append(
         el('h2', {}, ok ? `Klopt met je ${list}` : 'Al in je kar'),
-        productPhoto(document, scanned.id),
+        photoOf(scanned),
         el('p', {}, el('strong', {}, scanned.name)),
         ...(own ? [el('p', {}, 'Je koos dit product zelf bij deze barcode.')] : []),
         ok ? el('p', {}, 'Kijk het zelf nog even na en bevestig.') : place());
@@ -279,7 +284,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
         el('h2', {}, scanned ? 'Klopt niet' : 'Barcode niet herkend'),
         el('p', {}, scanned ? `Je scande: ${scanned.name}, ${euro(scanned.price).replace(' ', '\u00a0')}.` : `Nummer ${code}. We kunnen dit product niet vergelijken met je ${list}.`),
         place(),
-        ...(scanned ? [productPhoto(document, line.id)] : []));
+        ...(scanned ? [photoOf(line)] : []));
     }
     return [
       result,
@@ -312,7 +317,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
 
   function routeScreen(lines) {
     const route = sortRoute(lines);
-    const inCart = new Set(loadCart(storage).ids);
+    const inCart = new Set(takenIds(loadCart(storage)));
     index = route.findIndex((item, i) => i >= position && !inCart.has(item.id));
     if (index < 0) index = route.length;
     const line = route[index];
@@ -344,7 +349,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
       const reset = el('button', { type: 'button', className: 'btn-secondary' }, 'Begin opnieuw');
       reset.dataset.cart = 'reset';
       reset.addEventListener('click', () => {
-        clearCart(storage);
+        emptyInStore(storage);
         position = 0;
         lastId = null;
         announceCart();
@@ -373,7 +378,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
       el('p', { className: 'store-map-note' }, 'De kaart volgt je lijst, niet waar je echt staat.'),
       el('ol', { className: 'route-list' }, ...route.map((item, i) => current(i === index, el('li',
         { className: i < index || inCart.has(item.id) ? 'is-done' : i === index ? 'is-now' : '' },
-        productPhoto(document, item.id),
+        photoOf(item),
         el('span', {}, item.name, ...(i < index || inCart.has(item.id) ? [el('span', { className: 'visually-hidden' }, ' (gehad)')] : []), el('small', {}, `Gang ${item.aisle}, rek ${item.shelf}`)),
         el('span', {}, `${item.quantity}×`))))),
     ];
@@ -387,7 +392,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
   function render() {
     closeReader();
     const plan = currentPlan();
-    const { lines, total } = planToOrder(storage, data, plan);
+    const { lines, total } = storeLines(storage, data);
     if (!plan && !lines.length) {
       root.replaceChildren(
         el('h1', { tabIndex: -1 }, 'Toon je plan aan een expert'),

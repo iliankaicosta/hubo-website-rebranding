@@ -1,12 +1,11 @@
 // Cart button in the header: opens a small panel with links to the in-store screens.
-import { loadCart } from './cart-store.js';
+import { loadCart, takenIds } from './cart-store.js';
 import { loadPlan } from './plan-store.js';
-import { cartContents, daysText, planToOrder } from './cart-contents.js';
+import { cartContents, daysText, storeLines } from './cart-contents.js';
 import { resolveMyStore, STORE_CHANGED } from './my-store.js';
 import { holdPanel } from './dismiss-outside.js';
 import { growFrom } from './grow-from.js';
 
-const TOOL_PREFIX = 'tool:';
 const euro = (n) => n.toFixed(2).replace('.', ',');
 
 export function initStoreMenu(document, storage = defaultStorage(document), data = null, stores = []) {
@@ -22,13 +21,11 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
   toggle.append(badge);
   panel.querySelector('.store-title')?.after(progress);
   const showCart = () => {
-    // Count your list as it is now. Only an example job has no list of its own: then the count of the last scan stands.
-    const plan = loadPlan(storage);
-    const lines = data?.products ? planToOrder(storage, data, plan).lines : [];
-    const ownList = lines.length > 0 || Boolean(data?.products && plan);
+    // Count your list as it is now, the same one as on the walking route. Without a list the count of the last scan stands.
+    const lines = data?.products ? storeLines(storage, data).lines : [];
+    const ownList = lines.length > 0 || Boolean(data?.products && loadPlan(storage));
     const cart = loadCart(storage);
-    // Tools in the cart ("tool:<id>") are not part of the list of products.
-    const ids = cart.ids.filter((id) => (ownList ? lines.some((line) => line.id === id) : !id.startsWith(TOOL_PREFIX)));
+    const ids = takenIds(cart).filter((id) => !ownList || lines.some((line) => line.id === id));
     const total = ownList ? lines.length : cart.total;
     const text = `${ids.length} van ${total} in je kar`;
     badge.hidden = progress.hidden = ids.length === 0;

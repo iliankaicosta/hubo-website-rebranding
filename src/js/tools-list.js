@@ -81,9 +81,33 @@ const RENT = {
   hoekslijper: { price: 5.95, per: 'dag' },
   boorhamer: { price: 8.95, per: 'dag' },
 };
+// Where a tool stands in the example store: aisle 8 hand tools and painting, aisle 9 electric tools and safety.
+// The third value is its number, the last digits of its (made up) barcode. The same thing in two jobs has one number.
+const PLACES = {
+  verfroller: [8, 'A1', 1], hoekkwast: [8, 'A2', 2], verfbak: [8, 'A3', 3], afdekfolie: [8, 'A4', 4], schuurblok: [8, 'A5', 5],
+  afplaktape: [8, 'A6', 6], vulmes: [8, 'B1', 7], trapladder: [8, 'F4', 8], verflat: [8, 'B2', 9], verlengsteel: [8, 'B3', 10],
+  handschoenen: [9, 'F1', 11], schuurmachine: [9, 'A1', 12], vloerzaag: [9, 'A3', 13], meetlint: [8, 'C1', 14],
+  afstandhouders: [8, 'C2', 15], aantrekijzer: [8, 'C3', 16], hobbymes: [8, 'C4', 17], rubberhamer: [8, 'D1', 18],
+  kniebeschermers: [9, 'F3', 19], waterpas: [8, 'D2', 20], decoupeerzaag: [9, 'B1', 21], multitool: [9, 'B3', 22],
+  stofzuiger: [9, 'E1', 23], tegelsnijder: [9, 'C1', 24], lijmkam: [8, 'E1', 25], tegelkruisjes: [8, 'E2', 26],
+  tegelwaterpas: [8, 'D2', 20], voegrubber: [8, 'E3', 27], spons: [8, 'E4', 28], veiligheidsbril: [9, 'F2', 29],
+  tegeltang: [8, 'E5', 30], hoekslijper: [9, 'C3', 31], menger: [9, 'C5', 32], kruislaser: [9, 'D1', 33],
+  'kniebeschermers-tegels': [9, 'F3', 19], boormachine: [9, 'D3', 34], boorset: [9, 'D4', 35], rekwaterpas: [8, 'D2', 20],
+  rekmeetlint: [8, 'C1', 14], leidingzoeker: [9, 'D5', 36], schroevendraaier: [8, 'D4', 37], boorhamer: [9, 'E3', 38],
+  hamer: [8, 'D3', 39], stofvanger: [9, 'E4', 40],
+};
+// You collect every rented tool at the rental desk.
+export const RENTAL_DESK = { aisle: '10', shelf: 'F4' };
+
+const barcodeOf = (number) => {
+  const digits = `5400901${String(number).padStart(5, '0')}`;
+  const sum = [...digits].reduce((total, digit, i) => total + digit * (i % 2 ? 3 : 1), 0);
+  return `${digits}${(10 - (sum % 10)) % 10}`;
+};
 for (const list of Object.values(TOOLS)) {
   for (const t of list) {
-    t.price = PRICES[t.id];
+    const [aisle, shelf, number] = PLACES[t.id];
+    Object.assign(t, { price: PRICES[t.id], aisle: String(aisle), shelf, barcode: barcodeOf(number) });
     if (t.big) t.rent = RENT[t.id];
   }
 }
@@ -99,6 +123,8 @@ export function toolsFor(projectId, level) {
     .map(({ levels, ...rest }) => rest)
     .sort((a, b) => order[a.priority] - order[b.priority]);
 }
+
+export const allTools = () => Object.values(TOOLS).flat();
 
 // A tool by its id, from any job; null when unknown (for example an old cart).
 export function findTool(id) {

@@ -1,5 +1,6 @@
 """Makes barcodes.html, the printable product cards for the scan demo: python3 docs/project/drukwerk/make-barcodes.py"""
 import json
+import subprocess
 from html import escape
 from pathlib import Path
 
@@ -23,9 +24,20 @@ def svg(ean):
 
 
 products = json.loads((SRC / "data/mockdata.json").read_text())["products"]
+# The tools live in the website's own code; the same tool in two jobs gets one card.
+# A tool without levels is already in the material of the job, so it gets no second card.
+TOOLS = """
+const { allTools } = await import(process.argv[1] + '/js/tools-list.js');
+const { toolPhotoSrc } = await import(process.argv[1] + '/js/product-photo.js');
+console.log(JSON.stringify(allTools().filter((t) => t.levels).map((t) => ({ name: t.name, barcode: t.barcode, photo: toolPhotoSrc(t.id) }))));
+"""
+tools = json.loads(subprocess.run(["node", "--input-type=module", "-e", TOOLS, SRC.as_uri()], capture_output=True, text=True, check=True).stdout)
+tools = list({t["barcode"]: t for t in reversed(tools)}.values())[::-1]
+for p in products:
+    p["photo"] = f'assets/images/products/{p["id"]}.jpg'
 cards = "".join(
-    f'<article><img src="../../../src/assets/images/products/{p["id"]}.jpg" alt=""><h2>{escape(p["name"])}</h2>'
-    f'{svg(p["barcode"])}<p>{p["barcode"]}</p></article>' for p in products)
+    f'<article><img src="../../../src/{p["photo"]}" alt=""><h2>{escape(p["name"])}</h2>'
+    f'{svg(p["barcode"])}<p>{p["barcode"]}</p></article>' for p in products + tools)
 (HERE / "barcodes.html").write_text(f"""<!DOCTYPE html>
 <html lang="nl"><meta charset="utf-8"><title>Barcodes voor de scandemo</title>
 <style>

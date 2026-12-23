@@ -2,7 +2,8 @@
 import { buildMaterials } from './planner-logic.js';
 import { loadCart, saveCart } from './cart-store.js';
 import { loadPlan } from './plan-store.js';
-import { parseToolCartId, toolCartId, toolsFor } from './tools-list.js';
+import { findProfile, getStoredProfileId } from './profile.js';
+import { parseToolCartId, RENTAL_DESK, toolCartId, toolsFor } from './tools-list.js';
 import { materialAmount, rentDays, toolAmount } from './cart-amounts.js';
 import { looseLines, setLoose } from './loose-products.js';
 
@@ -57,6 +58,29 @@ export function cartTools(storage) {
 export function jobTools(storage, plan) {
   const needed = new Set(toolsFor(plan.project, plan.level || 'Beginner').map((t) => t.id));
   return cartTools(storage).filter(({ tool }) => needed.has(tool.id));
+}
+
+// The plan for the in-store screens: your own, or else the first example job of the profile (not with loose products).
+export function planInStore(storage, data) {
+  const saved = loadPlan(storage);
+  if (saved) return { plan: saved, isExample: false };
+  const first = looseLines(storage, data).length ? null : findProfile(data, getStoredProfileId(storage))?.projects[0];
+  const answers = first?.plan ?? first?.draft;
+  return { plan: answers ? { project: first.projectId, ...answers } : null, isExample: Boolean(answers) };
+}
+
+// Everything to take along in the store: the products and the tools of the order, each with its place and barcode.
+// An example job (not saved by the visitor) shows only the tools of that job.
+export function storeLines(storage, data) {
+  const { plan, isExample } = planInStore(storage, data);
+  const { lines, total } = planToOrder(storage, data, plan);
+  const tools = (isExample ? jobTools(storage, plan) : cartTools(storage)).map(({ tool, rent, id, quantity, days, lineTotal }) => ({
+    id, tool: tool.id, rent, quantity, lineTotal, barcode: tool.barcode, price: tool.price,
+    name: rent ? `${tool.name} (huur, ${daysText(days)})` : tool.name,
+    ...(rent ? RENTAL_DESK : { aisle: tool.aisle, shelf: tool.shelf }),
+  }));
+  const products = lines.map((line) => ({ ...line, barcode: data.products.find((p) => p.id === line.id)?.barcode }));
+  return { lines: [...products, ...tools], total: cents(total + sum(tools)) };
 }
 
 export function cartContents(storage, data, plan) {

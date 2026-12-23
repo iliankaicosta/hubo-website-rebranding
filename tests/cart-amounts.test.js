@@ -160,11 +160,11 @@ describe('other screens follow the amounts', () => {
     const w = await open();
     line(w, PAINT).querySelector('.amount-plus').click();
     line(w, ROLLER).querySelector('.cart-remove').click();
-    const { planToOrder } = await load('cart-contents.js');
-    const { lines } = planToOrder(w.localStorage, data, plan);
-    expect(lines.find((l) => l.name === PAINT).quantity).toBe(2);
-    expect(lines.some((l) => l.name === ROLLER)).toBe(false);
-    expect(read('js/in-de-winkel.js')).toContain('planToOrder(');
+    const route = new JSDOM(read('in-de-winkel.html'), { url: 'http://localhost/in-de-winkel.html#route' }).window;
+    await (await load('in-de-winkel.js')).initInStorePage({ document: route.document, data, storage: w.localStorage });
+    const items = [...route.document.querySelectorAll('.route-list li')].map((li) => li.textContent);
+    expect(items.find((text) => text.includes(PAINT))).toMatch(/2×$/);
+    expect(items.some((text) => text.includes(ROLLER))).toBe(false);
   });
   it('the order on Mijn klusplan uses the same total, and says so when it differs from the plan', async () => {
     const c = await open();
