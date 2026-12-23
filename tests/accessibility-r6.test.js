@@ -257,9 +257,9 @@ describe('TC-01.5.e: touch targets of at least 44x44 px on a phone', () => {
 
   it('the scanner buttons on the in-store route', async () => {
     const w = await rendered['in-de-winkel.html (scan)']();
-    const buttons = [...w.document.querySelectorAll('[data-scan]')];
+    const buttons = [...w.document.querySelectorAll('button[data-scan], .scan-switch label')];
     expect(buttons.length).toBeGreaterThanOrEqual(3);
-    buttons.forEach((b) => expectTouchTarget(b, `[data-scan="${b.dataset.scan}"]`));
+    buttons.forEach((b) => expectTouchTarget(b, b.outerHTML));
     const route = await rendered['in-de-winkel.html (route)']();
     expectTouchTarget(q(route, '[data-scan="open"]'), '[data-scan="open"]');
   });
@@ -380,7 +380,7 @@ describe('In de winkel: focus and screen reader support', () => {
   it('after "Ja, in mijn kar" the focus goes to "Scan dit product", not to "Volgend product"', async () => {
     const w = await route();
     scanBtn(w, 'open').click();
-    scanBtn(w, 'right').click();
+    scanBtn(w, 'example').click();
     scanBtn(w, 'confirm').click();
     const active = w.document.activeElement;
     expect(active.dataset.scan, `focus is on "${flat(active.textContent)}"`).toBe('open');
@@ -396,7 +396,7 @@ describe('In de winkel: focus and screen reader support', () => {
   it('the scan result is a status message', async () => {
     const w = await route();
     scanBtn(w, 'open').click();
-    scanBtn(w, 'right').click();
+    scanBtn(w, 'example').click();
     const result = w.document.querySelector('.scan-result');
     expect(result.getAttribute('role') === 'status' || result.getAttribute('aria-live') === 'polite' || result.closest('[role="status"]') !== null).toBe(true);
   });
@@ -404,7 +404,7 @@ describe('In de winkel: focus and screen reader support', () => {
   it('done products and the current product are recognisable without colour', async () => {
     const w = await route();
     scanBtn(w, 'open').click();
-    scanBtn(w, 'right').click();
+    scanBtn(w, 'example').click();
     scanBtn(w, 'confirm').click();
     const items = [...w.document.querySelectorAll('.route-list li')];
     const done = items.filter((li) => li.classList.contains('is-done'));

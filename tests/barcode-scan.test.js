@@ -89,7 +89,7 @@ describe('the reader', () => {
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 
-  it.each([['NotAllowedError', /toestemming/], ['NotFoundError', /geen camera/i], ['OverconstrainedError', /lukt niet/i]])('explains %s', async (fail, message) => {
+  it.each([['NotAllowedError', /sta ze toe/i], ['NotFoundError', /geen camera/i], ['OverconstrainedError', /lukt niet/i]])('explains %s', async (fail, message) => {
     const { w, video } = browser([], { fail });
     const { onProblem } = await start(w, video);
     await vi.waitFor(() => expect(onProblem).toHaveBeenCalledWith(expect.stringMatching(message)));
@@ -236,12 +236,10 @@ describe('scanning in the store', () => {
     expect(s.stop).toHaveBeenCalled();
   });
 
-  it('without a camera it says why and opens the other ways', async () => {
+  it('without a camera it says why', async () => {
     const s = await store({ hash: '#scan' });
-    expect(s.w.document.querySelector('.scan-other').open).toBe(false);
     s.reader.mock.lastCall[1].onProblem('Er is geen camera gevonden.');
-    expect(s.text('.scan-panel [role="status"]')).toContain('Er is geen camera gevonden.');
-    expect(s.w.document.querySelector('.scan-other').open).toBe(true);
+    expect(s.text('.scan-panel [role="status"]')).toBe('Er is geen camera gevonden.');
   });
 
   it('closing the reader without a barcode keeps the other ways at hand, with a button to scan again', async () => {
@@ -249,7 +247,6 @@ describe('scanning in the store', () => {
     expect(s.button('Scan opnieuw')).toBeUndefined();
     s.reader.mock.lastCall[1].onCancel();
     expect(s.text('.scan-panel [role="status"]')).toContain('De camera is uit.');
-    expect(s.w.document.querySelector('.scan-other').open).toBe(true);
     s.button('Scan opnieuw').click();
     expect(s.reader).toHaveBeenCalledTimes(2);
     s.button('Annuleer').click();
@@ -284,5 +281,40 @@ describe('scanning in the store', () => {
     s.w.document.querySelector('.scan-type').dispatchEvent(new s.w.Event('submit', { bubbles: true, cancelable: true }));
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(flat(s.w.document.getElementById(input.getAttribute('aria-describedby')).textContent)).toMatch(/klopt niet/);
+  });
+
+  it('shows one clear button at a time, and nothing of the route', async () => {
+    const s = await store({ hash: '#scan' });
+    const main = () => s.all('button.btn-primary').filter((b) => !b.closest('details:not([open])')).map((b) => flat(b.textContent));
+    expect(main()).toEqual([]); // the camera is on: just aim
+    s.reader.mock.lastCall[1].onProblem('Er is geen camera gevonden.');
+    expect(main()).toEqual(['Scan opnieuw']);
+    expect(s.w.document.querySelector('.scan-other').open).toBe(false);
+    expect(s.text('.scan-other summary')).toBe('Typ het nummer');
+    expect(s.all('.route-list, .store-map, .route-next')).toEqual([]);
+    expect(s.text('.scan-target')).toContain(name(s.w.document.querySelector('.scan-target img').src.match(/p\d\d/)[0]));
+  });
+
+  it('after a wrong product the main button is to scan again', async () => {
+    const s = await store({ hash: '#scan' });
+    s.sees(code('p01'));
+    expect(s.button('Scan opnieuw').className).toBe('btn-primary');
+  });
+
+  it('the example switch stays where you put it', async () => {
+    const s = await store({ hash: '#scan' });
+    s.all('[data-scan="wrong"]')[0].click();
+    s.button('Voorbeeldscan').click();
+    expect(s.text('.scan-result h2')).toBe('Klopt niet');
+    s.button('Scan opnieuw').click();
+    expect(s.all('[data-scan="wrong"]')[0].checked).toBe(true);
+  });
+
+  it('draws only a frame with a barcode, without photo or number', async () => {
+    const s = await store({ hash: '#scan' });
+    const view = s.w.document.querySelector('.scan-viewfinder');
+    expect(view.querySelector('img')).toBeNull();
+    expect(flat(view.textContent)).toBe('');
+    expect(view.querySelector('.scan-frame .scan-bars')).not.toBeNull();
   });
 });

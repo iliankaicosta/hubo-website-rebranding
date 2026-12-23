@@ -25,7 +25,7 @@ const skip = (w) => {
 };
 const confirmRight = (w) => {
   click(w, '[data-scan="open"]');
-  click(w, '[data-scan="right"]');
+  click(w, '[data-scan="example"]');
   click(w, '[data-scan="confirm"]');
 };
 

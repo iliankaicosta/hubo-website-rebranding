@@ -188,7 +188,7 @@ describe('loose products on the plan page and the walking route', () => {
     const scan = async (options) => {
       const w = await inStore(options, '#scan');
       $(w, '[data-scan="open"]')?.click();
-      $(w, '[data-scan="right"]').click();
+      $(w, '[data-scan="example"]').click();
       return flat($(w, '.scan-result').textContent);
     };
     expect(await scan({ loose: { p11: 1 } })).toContain('Klopt met je lijst');

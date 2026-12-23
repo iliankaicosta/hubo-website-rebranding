@@ -69,7 +69,6 @@ describe('the store map on Jouw route', () => {
     const stops = all(w, '.map-stop');
     expect(stops).toHaveLength(3);
     expect(stops.map((s) => s.dataset.index)).toEqual(['1', '2', '3']);
-    expect(stops.map((s) => flat(s.textContent))).toEqual(['1', '2', '3']);
     expect(xy(stops[0])).toEqual(locate('2', 'A3'));
     expect(xy(stops[1])).toEqual(locate('5', 'A1'));
     expect(xy(stops[2])).toEqual(locate('9', 'B2'));

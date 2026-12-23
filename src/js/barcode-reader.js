@@ -4,7 +4,7 @@ import { barcodeFrom } from './scan-logic.js';
 const FORMATS = ['ean_13', 'ean_8', 'upc_a'];
 
 const problemText = (error) => ({
-  NotAllowedError: 'Je gaf geen toestemming voor de camera.',
+  NotAllowedError: 'De camera mag nog niet aan. Sta ze toe in je browser en scan opnieuw.',
   NotFoundError: 'Er is geen camera gevonden.',
 })[error?.name] ?? 'Scannen met de camera lukt niet.';
 

@@ -18,7 +18,8 @@ const click = (w, action) => {
   expect(node, `[data-scan="${action}"] is visible`).toBeDefined();
   node.click();
 };
-const scan = (w, kind) => { click(w, 'open'); click(w, kind); };
+const example = (w, kind) => { click(w, kind); click(w, 'example'); }; // the switch, then the one button
+const scan = (w, kind) => { click(w, 'open'); example(w, kind); };
 
 function go(w, hash) {
   w.history.replaceState(null, '', `${w.location.pathname}${hash}`);
@@ -55,13 +56,13 @@ describe('US-05.4: opening the scanner', () => {
     expect(visible(w, 'main button').map((b) => flat(b.textContent))).toContain('Volgend product');
   });
 
-  it('replaces the product card and its buttons with a viewfinder and two example scans', async () => {
+  it('replaces the product card and its buttons with a viewfinder and one example scan with a switch', async () => {
     const w = await route();
     click(w, 'open');
     expect(one(w, '.scan-panel .scan-viewfinder')).toBeDefined();
-    expect(text(w, '.scan-panel')).toMatch(/kies een voorbeeldscan/i);
-    expect(text(w, '[data-scan="right"]')).toBe('Voorbeeldscan: juiste product');
-    expect(text(w, '[data-scan="wrong"]')).toBe('Voorbeeldscan: verkeerd product');
+    expect(text(w, '[data-scan="example"]')).toBe('Voorbeeldscan');
+    expect(['right', 'wrong'].map((kind) => flat(one(w, `[data-scan="${kind}"]`).closest('label').textContent))).toEqual(['Juist', 'Fout']);
+    expect(one(w, '[data-scan="right"]').checked).toBe(true);
     expect(one(w, '.route-next')).toBeUndefined();
     expect(one(w, '[data-scan="open"]')).toBeUndefined();
     expect(visible(w, 'main button').map((b) => flat(b.textContent))).not.toContain('Volgend product');
@@ -98,7 +99,9 @@ describe('US-05.4: scanning the right product', () => {
     const w = await route();
     scan(w, 'right');
     expect(text(w, '[data-scan="confirm"]')).toBe('Ja, in mijn kar');
-    expect(visible(w, 'main .route-list li.is-done')).toHaveLength(0);
+    expect(w.localStorage.getItem('hubo-kar:jeroen')).toBeNull();
+    click(w, 'again');
+    click(w, 'cancel');
     expect(one(w, '.route-list li[aria-current="step"]')?.textContent).toContain(P.name);
   });
 
@@ -151,7 +154,7 @@ describe('US-05.4: help and state', () => {
   ])('shows "Twijfel? Vraag de expert" %s', async (_, kind) => {
     const w = await route();
     click(w, 'open');
-    if (kind) click(w, kind);
+    if (kind) example(w, kind);
     const link = visible(w, 'main .scan-panel a').find((a) => flat(a.textContent) === 'Twijfel? Vraag de expert');
     expect(link?.getAttribute('href')).toBe('winkel.html?klus=laminaat-leggen');
   });
