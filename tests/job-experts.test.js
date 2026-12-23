@@ -5,8 +5,8 @@ import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { initWinkelPage } from '../src/js/winkel-page.js';
 import { initProjectsPage } from '../src/js/projects-page.js';
-import { savePlan, saveDraft } from '../src/js/plan-store.js';
-import { saveChange } from '../src/js/project-state.js';
+import { savePlan, saveDraft, loadDraft, loadPlan } from '../src/js/plan-store.js';
+import { saveChange, saveNewDraft, loadProjects } from '../src/js/project-state.js';
 import { setMyStore } from '../src/js/my-store.js';
 
 const read = (file) => readFileSync(resolve(process.cwd(), 'src', file), 'utf8');
@@ -56,6 +56,69 @@ describe('"Aanbevolen voor jouw klus"', () => {
   it('a finished job no longer counts, your own or an example', async () => {
     expect(recommended(await open({ profile: 'karim', plan: 'muur-schilderen', finished: ['muur-schilderen'] }))).toEqual(['Amina']);
     expect(recommended(await open({ profile: 'karim', finished: ['badkamer-betegelen'] }))).toEqual([]);
+  });
+  describe('starting a finished job again in the planner', () => {
+    const next = (w) => [...w.document.querySelectorAll('main button')].find((b) => flat(b.textContent) === 'Volgende').click();
+    async function restart(width) {
+      const { initPlanner } = await import('../src/js/planner.js');
+      const w = new JSDOM(read('klusplanner.html'), { url: 'http://localhost/klusplanner.html?wijzig' }).window;
+      w.localStorage.setItem('hubo-profile', 'karim');
+      savePlan(w.localStorage, { ...answers, project: 'laminaat-leggen' });
+      saveChange(w.localStorage, 'laminaat-leggen', { status: 'afgerond', progress: 100, finalCost: 50 });
+      initPlanner({ document: w.document, data, search: '?wijzig' });
+      if (!w.document.querySelector('#breedte')) next(w);
+      const input = w.document.querySelector('#breedte');
+      input.value = width;
+      input.dispatchEvent(new w.Event('input', { bubbles: true }));
+      next(w);
+      expect(loadDraft(w.localStorage)?.width).toBe(parseFloat(width.replace(',', '.')) * 100);
+      return loadProjects(data, w.localStorage).find((p) => p.projectId === 'laminaat-leggen');
+    }
+    it('with other answers it is a running job at once, without the old cost', async () => {
+      const job = await restart('5,2');
+      expect(job.status).toBe('lopend');
+      expect(job.finalCost).toBeUndefined();
+    });
+    it('with the same answers it stays finished: you only had a look', async () => {
+      expect((await restart('4')).status).toBe('afgerond');
+    });
+    const examples = data.profiles.flatMap(({ id, projects }) => projects.filter((p) => p.plan ?? p.draft).map((p) => [id, p.projectId]));
+    it.each(examples)('the example of %s, %s: only a look keeps it finished, up to the plan; another size starts it again', async (profile, id) => {
+      const { initPlanner } = await import('../src/js/planner.js');
+      const w = new JSDOM(read('klusplanner.html'), { url: `http://localhost/klusplanner.html?hervat=${id}` }).window;
+      w.localStorage.setItem('hubo-profile', profile);
+      saveChange(w.localStorage, id, { status: 'afgerond', finalCost: 50 });
+      const start = () => initPlanner({ document: w.document, data, search: `?hervat=${id}` });
+      const job = () => loadProjects(data, w.localStorage).find((p) => p.projectId === id);
+      const planLink = () => w.document.querySelector('main a.btn-primary[href="klusplan.html"]');
+      start();
+      for (let i = 0; i < 4 && !planLink(); i += 1) next(w);
+      expect(loadDraft(w.localStorage)?.project).toBe(id);
+      expect(job()).toMatchObject({ status: 'afgerond', finalCost: 50 });
+      // An example that is only half filled in stops at the first open question.
+      if (loadDraft(w.localStorage).answer3) {
+        planLink().addEventListener('click', (event) => event.preventDefault());
+        planLink().click();
+        expect(job()).toMatchObject({ status: 'afgerond', finalCost: 50 });
+      }
+      w.location.hash = '';
+      start();
+      for (let i = 0; i < 4 && !w.document.querySelector('#breedte'); i += 1) next(w);
+      const input = w.document.querySelector('#breedte');
+      input.value = '3,33';
+      input.dispatchEvent(new w.Event('input', { bubbles: true }));
+      next(w);
+      expect(job().status).toBe('lopend');
+    });
+    it('the store page then recommends the expert of that job', async () => {
+      const w = new JSDOM(read('winkel.html'), { url: 'http://localhost/winkel.html' }).window;
+      w.localStorage.setItem('hubo-profile', 'karim');
+      savePlan(w.localStorage, { ...answers, project: 'laminaat-leggen' });
+      saveChange(w.localStorage, 'laminaat-leggen', { status: 'afgerond' });
+      saveNewDraft(w.localStorage, { ...answers, project: 'laminaat-leggen', width: 520, step: 3 }, loadPlan(w.localStorage));
+      await initWinkelPage({ document: w.document, data, storage: w.localStorage, stores, partners, specialists, search: '' });
+      expect(recommended(w)).toEqual(['Joren']);
+    });
   });
   it('a job the planner does not recognise gets no recommendation from an older job', async () => {
     const { initPlanner } = await import('../src/js/planner.js');

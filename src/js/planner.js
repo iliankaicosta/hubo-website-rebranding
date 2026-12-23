@@ -5,8 +5,8 @@ import { attachWebglRoom } from './room-attach.js';
 import { createAppScreen } from './planner-app.js';
 import { createTape } from './size-tape.js';
 import { foldRoom } from './room-fold.js';
-import { loadPlan, saveDraft, loadDraft, clearDraft } from './plan-store.js';
-import { saveNewPlan } from './project-state.js';
+import { loadPlan, loadDraft, clearDraft } from './plan-store.js';
+import { saveNewDraft, saveNewPlan } from './project-state.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { isPaintColor } from './paint-colors.js';
 import { tipIcon } from './tip-icons.js';
@@ -413,7 +413,7 @@ export function initPlanner({ document, data, search = '', container }) {
   function saveNow() {
     if (!state.project || state.preselected) return 'Kies eerst een klus, dan kunnen we je werk bewaren.';
     if (!state.sizesStarted || check(2)) return 'Vul eerst je maten in, dan kunnen we je werk bewaren.';
-    return saveDraft(win.localStorage, { ...answers(), step: state.step }) ? 'Bewaard bij Mijn projecten' : 'Bewaren lukt niet in deze browser.';
+    return saveNewDraft(win.localStorage, { ...answers(), step: state.step }, resumable(state.project)) ? 'Bewaard bij Mijn projecten' : 'Bewaren lukt niet in deze browser.';
   }
 
   function progressBar() {
@@ -469,7 +469,7 @@ export function initPlanner({ document, data, search = '', container }) {
   function keepDraft() {
     if (state.step < 2 || check(2)) return;
     try {
-      saveDraft(win.localStorage, { ...answers(), step: state.step });
+      saveNewDraft(win.localStorage, { ...answers(), step: state.step }, resumable(state.project));
     } catch {
       /* storage blocked: the planner works without a draft */
     }
@@ -477,7 +477,7 @@ export function initPlanner({ document, data, search = '', container }) {
 
   function saveAnswers() {
     try {
-      saveNewPlan(win.localStorage, answers());
+      saveNewPlan(win.localStorage, answers(), resumable(state.project));
       if (loadDraft(win.localStorage)?.project === state.project) clearDraft(win.localStorage);
     } catch {
       /* storage blocked: the klusplan page shows its empty state */

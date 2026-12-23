@@ -1,6 +1,6 @@
 // Shared state of a job (US-03.8, US-03.24): "Mijn projecten" and "Mijn klusplan" read and change the same data.
 import { findProfile, getStoredProfileId } from './profile.js';
-import { loadDraft, loadPlan, savePlan } from './plan-store.js';
+import { loadDraft, loadPlan, saveDraft, savePlan } from './plan-store.js';
 import { buildMaterials } from './planner-logic.js';
 import { cartContents, jobTools } from './cart-contents.js';
 
@@ -24,13 +24,26 @@ export function saveChange(storage, id, values) {
   try { storage.setItem(changesKey(storage), JSON.stringify(changes)); } catch { /* storage blocked: the change lasts until the page reloads */ }
 }
 
-// A plan with other answers is a new job: it does not take over "finished" or the cost of the one before.
-export function saveNewPlan(storage, plan) {
-  const { [plan.project]: change, ...others } = loadChanges(storage);
-  if (change?.status === 'afgerond' && JSON.stringify(loadPlan(storage)) !== JSON.stringify(plan)) {
-    try { storage.setItem(changesKey(storage), JSON.stringify(others)); } catch { /* storage blocked: the plan is not kept either */ }
-  }
+// Other answers make a new job: it does not take over "finished" or the cost of the one before.
+// `before` holds the answers the planner had for this job (own work or the example); only looking changes nothing.
+const ANSWERS = ['project', 'width', 'height', 'answer3', 'answer4', 'level', 'color'];
+const sameAnswers = (a, b) => ANSWERS.every((key) => (a?.[key] || '') === (b?.[key] || ''));
+
+function startAgain(storage, before, now) {
+  const { [now.project]: change, ...others } = loadChanges(storage);
+  if (change?.status !== 'afgerond' || sameAnswers(before, now)) return;
+  try { storage.setItem(changesKey(storage), JSON.stringify(others)); } catch { /* storage blocked: the new work is not kept either */ }
+}
+
+export function saveNewPlan(storage, plan, before) {
+  const own = loadPlan(storage);
+  startAgain(storage, own?.project === plan.project ? own : before, plan);
   return savePlan(storage, plan);
+}
+
+export function saveNewDraft(storage, draft, before) {
+  startAgain(storage, before, draft);
+  return saveDraft(storage, draft);
 }
 
 // Own work replaces the example of the same job; a draft is newer than a plan.
