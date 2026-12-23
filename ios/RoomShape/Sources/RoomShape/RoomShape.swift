@@ -54,6 +54,11 @@ struct RoomShape {
 
     var area: Double { abs(sides.reduce(0) { $0 + $1.start.x * $1.end.y - $1.end.x * $1.start.y }) / 2 }
 
+    /// What "Scan mijn kamer" on the website needs (src/js/panel.js, scannedSizes).
+    var forWebsite: [String: Any] {
+        ["width": size.width, "length": size.height, "wall": sides.map(\.length).max() ?? 0, "height": height, "area": area, "rectangle": kind == .rectangle]
+    }
+
     var kind: Kind {
         let turns = corners.indices.map { i in
             Self.turn(corners[(i + corners.count - 1) % corners.count], corners[i], corners[(i + 1) % corners.count])

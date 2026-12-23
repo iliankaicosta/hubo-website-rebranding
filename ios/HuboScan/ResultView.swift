@@ -3,6 +3,7 @@ import SwiftUI
 struct ResultView: View {
     let walls: [ScannedWall]
     let isExample: Bool
+    let use: (RoomShape) -> Void
     let again: (() -> Void)?
     let close: () -> Void
 
@@ -14,8 +15,9 @@ struct ResultView: View {
                 if isExample { Text("Voorbeeld, niet gemeten").font(.subheadline).foregroundStyle(.secondary) }
                 if let room { measured(room) } else { unfinished }
                 VStack(spacing: 12) {
-                    if let again { Button(action: again) { Text("Scan opnieuw").frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent) }
-                    Button(action: close) { Text("Terug naar start").frame(maxWidth: .infinity) }.buttonStyle(.bordered)
+                    if let room { Button { use(room) } label: { Text("Gebruik deze maten").frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent) }
+                    if let again { Button(action: again) { Text("Scan opnieuw").frame(maxWidth: .infinity) }.buttonStyle(.bordered) }
+                    Button(action: close) { Text("Terug naar de klusplanner").frame(maxWidth: .infinity) }.buttonStyle(.bordered)
                 }
                 .controlSize(.large)
             }

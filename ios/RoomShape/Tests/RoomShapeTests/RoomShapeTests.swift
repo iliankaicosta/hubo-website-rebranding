@@ -122,3 +122,13 @@ private let lShape = [(0.0, 0.0), (5.0, 0.0), (5.0, 2.5), (3.0, 2.5), (3.0, 4.0)
     #expect(metersText(4.256) == "4,26 m")
     #expect(areaText(17) == "17,0 m²")
 }
+
+@Test func theWebsiteGetsPlainNumbersInMeters() throws {
+    let answer = try #require(RoomShape(walls: walls(rotated(lShape, degrees: 37), gap: 0.05))).forWebsite
+    #expect(close(answer["width"] as! Double, 5))
+    #expect(close(answer["length"] as! Double, 4))
+    #expect(close(answer["wall"] as! Double, 5))
+    #expect(close(answer["height"] as! Double, 2.5))
+    #expect(close(answer["area"] as! Double, 17))
+    #expect(answer["rectangle"] as! Bool == false)
+}

@@ -2,8 +2,36 @@ import SwiftUI
 
 @main
 struct HuboScanApp: App {
+    @State private var scanner = Scanner()
+
     var body: some Scene {
-        WindowGroup { ContentView().tint(.huboBlue).preferredColorScheme(.light) }
+        WindowGroup {
+            WebsiteView(scanner: scanner)
+                .ignoresSafeArea(edges: .bottom)
+                .background(.white)
+                .fullScreenCover(isPresented: $scanner.isOpen) { ScanFlow(finish: scanner.finish) }
+                .tint(.huboBlue)
+                .preferredColorScheme(.light)
+        }
+    }
+}
+
+/// The website asks for a scan and waits here for the room, or for nil when the visitor stops.
+@MainActor @Observable
+final class Scanner {
+    var isOpen = false
+    private var answer: ((RoomShape?) -> Void)?
+
+    func scan(_ answer: @escaping (RoomShape?) -> Void) {
+        self.answer?(nil)
+        self.answer = answer
+        isOpen = true
+    }
+
+    func finish(_ room: RoomShape?) {
+        isOpen = false
+        answer?(room)
+        answer = nil
     }
 }
 

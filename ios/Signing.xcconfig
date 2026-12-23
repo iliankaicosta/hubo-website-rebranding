@@ -1,0 +1,2 @@
+// Your own Apple team id stays out of the repo: put "DEVELOPMENT_TEAM = ..." in Team.xcconfig (see README.md).
+#include? "Team.xcconfig"

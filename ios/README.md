@@ -1,6 +1,7 @@
-# HUBO Scan (proef)
+# HUBO-app (proef)
 
-Een kleine iPhone-app die een kamer scant en de vorm met maten toont. Ze staat los van de website.
+Een iPhone-app met de hele website erin. "Scan mijn kamer" in de klusplanner opent er een echte scan en vult de maten in. In een gewone browser blijft die knop een nagebootste scan.
+De app bevat een kopie van `src/`: na een wijziging aan de site moet je de app opnieuw installeren. De site werkt er zonder internet; alleen de merklettertypes en de kaart hebben internet nodig.
 Nodig: een iPhone Pro (12 Pro of nieuwer) met iOS 17 of nieuwer, en Xcode op de Mac.
 
 ## Op je iPhone zetten
@@ -9,8 +10,10 @@ Nodig: een iPhone Pro (12 Pro of nieuwer) met iOS 17 of nieuwer, en Xcode op de 
 3. Klik links op het blauwe HuboScan-icoon, dan op het tabblad **Signing & Capabilities**. Kies bij **Team** je eigen naam. Zegt Xcode dat de naam van de app al bezet is, verander dan bij **Bundle Identifier** een paar letters.
 4. Verbind je iPhone met een kabel en tik op de iPhone op **Vertrouw**.
 5. Zet op de iPhone de ontwikkelaarsmodus aan: Instellingen > Privacy en beveiliging > Ontwikkelaarsmodus. De iPhone herstart. Je ziet deze optie pas nadat hij met Xcode verbonden is.
-6. Kies bovenaan in Xcode je iPhone en druk op de knop met het driehoekje.
+6. Ontgrendel je iPhone, kies hem bovenaan in Xcode en druk op de knop met het driehoekje.
 7. Weigert de iPhone de app? Instellingen > Algemeen > VPN- en apparaatbeheer: tik op je account en kies **Vertrouw**.
+
+Klik daarna op stop in Xcode en open de app via het icoon op je beginscherm. Start je de scan terwijl Xcode meekijkt, dan kan de app stilvallen (gezien op 23 dec, oorzaak nog niet zeker).
 
 Met een gratis account werkt de app 7 dagen. Doe daarna stap 6 opnieuw.
 
@@ -20,5 +23,7 @@ Scan een rechthoekige kamer en een kamer met een hoek eruit. Meet telkens twee m
 Controleer ook of de plattegrond niet gespiegeld is. Gebogen muren worden recht getekend: daar klopt de oppervlakte niet.
 
 ## Voor ontwikkeling
+- Zet je eigen team-ID in `ios/Team.xcconfig` (`DEVELOPMENT_TEAM = ...`). Dat bestand komt niet in de repo. Vult Xcode het team toch in `project.pbxproj` in, commit die regel dan niet.
+- `WebsiteView.swift` toont de site en geeft de scan door; de afspraak over de maten staat in `forWebsite` (RoomShape) en `scannedSizes` (`src/js/panel.js`).
 - `RoomShape/`: maakt van losse muren een gesloten vorm. Tests: `swift test --package-path ios/RoomShape`.
 - `HuboScan/`: de schermen. De scan zelf (RoomPlan van Apple) werkt niet in de simulator; het voorbeeld wel.

@@ -1,8 +1,10 @@
-// "Scan mijn kamer (demo)" (US-03.12): a simulated scan that ends with example sizes. Nothing is measured.
+// "Scan mijn kamer" (US-03.12). In a browser: a simulated scan that ends with example sizes, nothing is measured.
+// In our iPhone app (ios/): the app opens a real scan and answers with the sizes of the room in meters, or null.
 import { START_YAW } from './room3d.js';
 
 const STEP_MS = 1700;
 const MESSAGE_MS = 4500;
+const MEASURED_MS = 12000; // longer: it may also tell about the shape of the floor
 const STEPS = [
   ['Loop rustig rond met je gsm…', -55],
   ['Muren gevonden', 40],
@@ -27,11 +29,15 @@ export function createScan(document, { figure, room, onDone }) {
     room.turnTo(START_YAW);
   }
 
-  function finish() {
+  function show(measured) {
     end();
-    const sizes = onDone();
+    const { sizes, note = '' } = onDone(measured);
     button.textContent = 'Scan opnieuw';
-    status.textContent = `Klaar: ${sizes} m. Meet zelf nog even na.`;
+    status.textContent = `Klaar: ${sizes} m. ${note}Meet zelf nog even na.`;
+  }
+
+  function finish() {
+    show(null);
     timer = win.setTimeout(() => (status.textContent = ''), MESSAGE_MS);
   }
 
@@ -43,8 +49,25 @@ export function createScan(document, { figure, room, onDone }) {
     timer = win.setTimeout(() => run(index + 1), STEP_MS);
   }
 
+  async function measure(app) {
+    button.disabled = true;
+    status.textContent = '';
+    try {
+      const measured = await app.postMessage({});
+      if (measured) {
+        show(measured);
+        timer = win.setTimeout(() => (status.textContent = ''), MEASURED_MS);
+      }
+    } catch {
+      status.textContent = 'Scannen lukt nu niet. Vul je maten zelf in.';
+    }
+    button.disabled = false;
+  }
+
   button.addEventListener('click', () => {
     win.clearTimeout(timer);
+    const app = win.webkit?.messageHandlers?.huboScan;
+    if (app) return measure(app);
     if (win.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return finish();
     figure.setAttribute('data-scanning', '');
     button.disabled = true;

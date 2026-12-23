@@ -166,6 +166,13 @@ function createColorPicker(document, select, current) {
 
 // The example room that the demo scan "finds", in meters.
 const SCANNED = { width: '4,20', hoogte: '2,60', lengte: '3,50' };
+// A real scan (iPhone app) in meters: a wall job gets the longest wall, a floor job the width and length of the room.
+function scannedSizes({ width, length, wall, height, area, rectangle }, second) {
+  const text = (meters) => formatMeters(Math.round(meters * 100));
+  if (second === 'hoogte') return [text(wall), text(height)];
+  const square = (m2) => `${m2.toFixed(1).replace('.', ',')} m²`;
+  return [text(width), text(length), rectangle ? '' : `Je vloer is geen rechthoek en meet ${square(area)}. We rekenen nu met ${square(width * length)}. `];
+}
 
 // With final: a still image of the finished job, without animation or controls.
 export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT_COLOR, onColor = () => {}, onScanned = () => {}, descriptionId = 'room-description', toolLayer = false } = {}) {
@@ -218,9 +225,10 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     scan = createScan(document, {
       figure: element,
       room,
-      onDone() {
-        onScanned(SCANNED.width, SCANNED[second]);
-        return `${SCANNED.width} × ${SCANNED[second]}`;
+      onDone(measured) {
+        const [width, other, note] = measured ? scannedSizes(measured, second) : [SCANNED.width, SCANNED[second]];
+        onScanned(width, other);
+        return { sizes: `${width} × ${other}`, note };
       },
     });
     stage.append(scan.line);
