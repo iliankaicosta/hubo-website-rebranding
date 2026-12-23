@@ -189,13 +189,15 @@ describe('making an appointment', () => {
     expect(el.contains(w.document.activeElement)).toBe(true);
   });
 
-  it('step 1 shows the advisor and the store of that advisor, also when another store is chosen', async () => {
+  // Changed 23 Dec (decision Ilian): the appointment is in your own store, not in the store of the advisor.
+  it('the appointment is in the store you chose, whoever the advisor is', async () => {
     const w = await open();
-    chooseStore(w, 'gent-dampoort');
-    book(w, 'a3');
-    expect(flat(dialog(w).textContent)).toContain('Amina');
-    expect(flat(dialog(w).textContent)).toContain('HUBO Mechelen');
-    expect(flat(dialog(w).textContent)).not.toContain('HUBO Gent Dampoort');
+    w.localStorage.setItem('hubo-winkel:gast', 'aalst');
+    for (const id of ['a1', 'a3']) {
+      book(w, id);
+      expect(flat(dialog(w).textContent)).toContain('HUBO Aalst');
+      click(w, 'Annuleren');
+    }
   });
 
   it('step 1 offers days and hours, with the first of each already chosen', async () => {
@@ -219,6 +221,28 @@ describe('making an appointment', () => {
     const days = radios(w, 'dag').map(labelOf);
     expect(new Set(days).size).toBe(3);
     expect(days.filter((day) => new RegExp(`\\b${holiday}\\b`).test(day))).toEqual([]);
+  });
+
+  // Added 23 Dec: some stores only open at 13:00 on Monday; a store without known hours keeps the usual days.
+  it('only offers days on which the chosen store is open at every hour in the list', async () => {
+    const { appointmentDays } = await load('appointment.js');
+    const KEYS = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+    for (const store of stores) {
+      const days = appointmentDays(store, new Date(2026, 11, 23, 12));
+      expect(days, store.id).toHaveLength(3);
+      for (const day of days) {
+        const [from, to] = store.hours?.[KEYS[day.getDay()]] ?? [];
+        if (from) expect(from <= '10:00' && to > '16:30', `${store.id} ${day}`).toBe(true);
+      }
+    }
+  });
+  it('skips Monday in Izegem, which opens at 13:00 then', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 23, 12));
+    const w = await open();
+    w.localStorage.setItem('hubo-winkel:gast', 'izegem');
+    book(w, 'a1');
+    expect(radios(w, 'dag').map(labelOf)).toEqual(['donderdag 24 december', 'zaterdag 26 december', 'dinsdag 29 december']);
   });
 
   it('step 2 asks about sharing the plan, with "Nee, alleen de afspraak" as the default', async () => {

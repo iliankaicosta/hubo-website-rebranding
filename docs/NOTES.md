@@ -5,10 +5,10 @@ Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.
 
 ## Nu
 - **Huidige stap:** 7 review en demo, ronde 6, tussenstop T5. Review met Ilian op zo 27 dec. Ronde 5 is goedgekeurd (tag `mijlpaal-T4`).
-- **Status (23 dec):** alles is gebouwd, gepusht en online. 2655 tests groen. Niets is half af.
+- **Status (23 dec):** alles is gebouwd, gepusht en online. 2660 tests groen. Niets is half af.
 - **Site online:** https://iliankaicosta.github.io/hubo-website-rebranding/
 - **Volgende actie:** wacht op Ilian: zijn test op een echte gsm en zijn antwoorden op de open vragen in `docs/project/demos/ronde-06.md`. Verwerk wat hij meldt. Na zijn akkoord in de review: tag `mijlpaal-T5`. Oefendagen op 29 en 31 dec.
-- **Laatst gedaan (23 dec):** de hulpknoppen op Mijn klusplan openen meteen het afspraakvenster. Open vraag aan Ilian: moet de afspraak in de gekozen winkel zijn of in die van de adviseur (nu)?
+- **Laatst gedaan (23 dec):** de hulpknoppen op Mijn klusplan openen meteen het afspraakvenster. De afspraak is in de winkel die de bezoeker koos (besluit van Ilian), ook op Winkels en advies.
 - **Daarvoor (22 dec, Ilians feedback):** klusplanner op gsm (10 punten, zie `docs/project/feedback.md`): de kamer blijft even groot en alleen de knoppen en witruimte errond verdwijnen bij het scrollen, "Volgende" staat vast onderaan, elke stap start bovenaan, maten met een rolmeter zoals de iPhone-timer (vasthouden = per centimeter), geen half geladen pagina meer bij het wisselen van pagina, één niveaukeuze, gewone header, disclaimers alleen in de footer. Daarvoor: 3D-kamer: opties op gsm in een balk onderaan, eerst aantikken en dan pas slepen, geen flikkering meer bij een maatwijziging, en meubels komen terug op hun eigen plek als de kamer weer groter wordt. Daarvoor: na "Ik ga bestellen" meteen naar de bedankpagina; menu, zoeken, mandje en profiel zijn vier gelijke losse tegels met een grijze achtergrond; menu en footer hebben dezelfde tegels en iconen; een gekozen knop in de bestelwaarschuwing krijgt een vinkje.
 - **Lees nu ook:** `docs/project/demos/ronde-06.md`. Alleen om iets op te zoeken: `docs/project/logboek.md` (wat er eerder gebouwd is en waar het zit), `docs/project/feedback.md`, `docs/project/storymap.md`.
 

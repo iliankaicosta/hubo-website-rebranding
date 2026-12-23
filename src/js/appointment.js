@@ -5,21 +5,28 @@ const HOURS = ['10:00', '11:30', '14:00', '16:30'];
 const NO_SHARE = 'Nee, alleen de afspraak';
 const SHARE = 'Ja, deel mijn plan';
 
-// The next three days on which the stores are open (all are closed on Sunday and on these holidays).
+// The next three days with appointments: never on Sunday or on these holidays, and only when the store is open at all HOURS.
+const DAY_KEYS = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
 const isHoliday = (date) => (date.getMonth() === 11 && date.getDate() === 25) || (date.getMonth() === 0 && date.getDate() === 1);
-function nextDays() {
-  const format = new Intl.DateTimeFormat('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
+function openAllHours(store, dayIndex) {
+  const [from, to] = store?.hours?.[DAY_KEYS[dayIndex]] ?? [];
+  return Boolean(from && to) && from <= HOURS[0] && to > HOURS.at(-1);
+}
+export function appointmentDays(store, today = new Date()) {
+  // Without known opening hours (Zaventem, or no list of stores) every weekday and Saturday counts.
+  const known = [1, 2, 3, 4, 5, 6].some((index) => openAllHours(store, index));
   const days = [];
-  const date = new Date();
+  const date = new Date(today);
   while (days.length < 3) {
     date.setDate(date.getDate() + 1);
-    if (date.getDay() !== 0 && !isHoliday(date)) days.push(format.format(date));
+    if (date.getDay() !== 0 && !isHoliday(date) && (!known || openAllHours(store, date.getDay()))) days.push(new Date(date));
   }
   return days;
 }
 
+// store: the store the visitor chose; without it (list of stores not loaded) the store of the advisor.
 // opener: the button that was pressed; focusBack: what gets the focus when the window closes.
-export function openAppointment({ document, data, advisor, opener, focusBack = opener }) {
+export function openAppointment({ document, data, advisor, store, opener, focusBack = opener }) {
   function el(tag, props = {}, ...children) {
     const node = document.createElement(tag);
     Object.assign(node, props);
@@ -37,8 +44,9 @@ export function openAppointment({ document, data, advisor, opener, focusBack = o
     return el('label', { className: 'choice' }, input, el('span', {}, value));
   };
 
-  const store = data.stores.find((s) => s.id === advisor.storeId);
-  const days = nextDays();
+  const place = store ? `HUBO ${store.name}` : data.stores.find((s) => s.id === advisor.storeId).name;
+  const format = new Intl.DateTimeFormat('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
+  const days = appointmentDays(store).map((day) => format.format(day));
   const answers = { dag: days[0], uur: HOURS[0], delen: NO_SHARE };
   const set = (key) => (value) => { answers[key] = value; };
   const dialog = el('div', { className: 'appointment' });
@@ -69,7 +77,7 @@ export function openAppointment({ document, data, advisor, opener, focusBack = o
 
   function moment() {
     show(`Afspraak met ${advisor.name}`,
-      el('p', {}, store.name),
+      el('p', {}, place),
       fieldset('Kies een dag', 'dag', days),
       fieldset('Kies een uur', 'uur', HOURS),
       actions(button('btn-primary', 'Volgende', consent), button('btn-secondary', 'Annuleren', close)));
@@ -84,7 +92,7 @@ export function openAppointment({ document, data, advisor, opener, focusBack = o
 
   function done() {
     show('Je afspraak staat klaar',
-      el('p', {}, `${answers.dag} om ${answers.uur}, met ${advisor.name} in ${store.name}.`),
+      el('p', {}, `${answers.dag} om ${answers.uur}, met ${advisor.name} in ${place}.`),
       el('p', {}, answers.delen === SHARE ? 'Je klusplan is gedeeld.' : 'Je klusplan is niet gedeeld.'),
       actions(button('btn-primary', 'Sluiten', close)));
   }

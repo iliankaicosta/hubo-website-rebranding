@@ -482,7 +482,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
   function appointmentButton(className, label, advisor) {
     const node = el('button', { type: 'button', className }, label);
     node.setAttribute('aria-haspopup', 'dialog');
-    node.addEventListener('click', () => openAppointment({ document, data, advisor, opener: node }));
+    node.addEventListener('click', () => openAppointment({ document, data, advisor, store: myStore(), opener: node }));
     return node;
   }
 

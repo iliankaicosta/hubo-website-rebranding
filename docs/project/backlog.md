@@ -741,10 +741,11 @@ Test cases:
 - TC-04.1.a: Gegeven winkel A gekozen, wanneer ik de pagina lees, dan staan adres en openingsuren van winkel A erop.
 - TC-04.1.b: Gegeven een adviseur, wanneer ik hem lees, dan heeft hij foto met alt-tekst en expertise.
 - TC-04.1.c: Gegeven "Maak een afspraak", wanneer ik klik, dan zie ik een conceptbevestiging.
-- TC-04.1.d: Gegeven profiel Karim, wanneer ik de pagina open, dan staat Amina bovenaan met "Aanbevolen voor jouw klus" en is haar winkel gekozen.
+- TC-04.1.d: Gegeven profiel Karim, wanneer ik de pagina open, dan staat Amina bovenaan met "Aanbevolen voor jouw klus".
 - TC-04.1.e: Gegeven "Nee, alleen de afspraak", wanneer ik bevestig, dan zegt de bevestiging dat mijn klusplan niet gedeeld is.
 - TC-04.1.f: Gegeven het afspraakvenster, wanneer ik Escape druk, dan sluit het en staat de focus terug op de knop.
 - TC-04.1.g: Gegeven de pagina, dan staan er 3 vakmensen met specialisme en afstand, gemarkeerd als voorbeeld.
+- TC-04.1.h: Gegeven een gekozen winkel, wanneer ik een afspraak maak, dan is die in mijn winkel, op een dag dat ze open is (besluit 23 dec).
 
 ### US-04.2: Lokale vakmensen en handelaars
 **Als** bezoeker **wil ik** lokale vakmensen zien, **zodat ik** hulp vind als het zelf niet lukt.
