@@ -1455,6 +1455,16 @@ body.has-appointment { overflow: hidden; }
 @keyframes scan-sweep { from { top: 12%; } to { top: 90%; } }
 @media (prefers-reduced-motion: reduce) { .site-app .scan-line { animation: none; } }
 .site-app .instore .scan-note { font-size: 0.875rem; text-align: center; }
+.site-app .scan-viewfinder video { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.site-app .scan-viewfinder:has(video:not([hidden])) > :is(.product-photo, .scan-code) { visibility: hidden; }
+.site-app .scan-panel [hidden] { display: none; }
+.site-app .scan-viewfinder:has(video[hidden]) .scan-line { display: none; }
+.site-app .scan-other { border-top: 1px solid var(--color-blue-20); }
+.site-app .scan-other summary { display: flex; align-items: center; justify-content: center; min-height: 48px; color: var(--color-blue); font-weight: 700; text-decoration: underline; cursor: pointer; list-style: none; }
+.site-app .scan-other summary::-webkit-details-marker { display: none; }
+.site-app .scan-other > :is(button, form, p) { box-sizing: border-box; width: 100%; margin: 0 0 12px; }
+.site-app :is(.scan-type, .scan-type label, .scan-choose) { display: flex; flex-direction: column; gap: 8px; }
+.site-app .scan-type input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 8px 14px; border: 2px solid var(--color-blue); border-radius: 10px; font: inherit; font-size: 1.125rem; }
 .site-app .scan-cancel { min-height: 48px; padding: 8px 16px; background: transparent; border: 0; border-radius: 8px; color: var(--color-blue); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .site-app .scan-result { display: flex; flex-direction: column; gap: 10px; padding: 20px 16px; background: var(--color-blue-10); border: 2px solid transparent; border-radius: 14px; }
 .site-app .scan-result:not([data-result="ok"]) { background: var(--color-paper); border-color: var(--color-red); }

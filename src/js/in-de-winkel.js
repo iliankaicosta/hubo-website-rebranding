@@ -1,9 +1,11 @@
-// Page "In de winkel" (US-05.1, US-05.2, US-05.4): show the plan to an expert, walk the route and check a product with a simulated scan.
+// Page "In de winkel" (US-05.1, US-05.2, US-05.4): show the plan to an expert, walk the route and check a product with the barcode scanner.
 import { formatMeters, secondSizeName } from './planner-logic.js';
 import { loadPlan } from './plan-store.js';
 import { findProfile, getStoredProfileId, setStoredProfileId } from './profile.js';
 import { productPhoto } from './product-photo.js';
-import { findProductByBarcode } from './scan-logic.js';
+import { barcodeFrom, findProductByBarcode } from './scan-logic.js';
+import { openReader } from './barcode-reader.js';
+import { productFor, rememberBarcode } from './own-barcodes.js';
 import { renderStoreMap } from './store-map.js';
 import { loadCart, saveCart, clearCart } from './cart-store.js';
 import { planToOrder } from './cart-contents.js';
@@ -29,13 +31,15 @@ function applyLinkedProfile(document, storage, search) {
   [...document.querySelectorAll('header button[data-profile]')].find((b) => b.dataset.profile === id)?.click();
 }
 
-export async function initInStorePage({ document, data, storage, search = '' }) {
+export async function initInStorePage({ document, data, storage, search = '', reader = openReader }) {
   const window = document.defaultView;
   const root = document.querySelector('#inhoud .instore');
   let position = 0;
   let finished = false;
   let index = 0; // place in the route of the product that is shown
   let scan = null; // null, { step: 'aim' } or { step: 'result', code }
+  let stopReader = null; // turns the camera off, while it is on
+  let pauseScan = () => {}; // the same, and tells it on the scan panel
 
   function el(tag, props = {}, ...children) {
     const node = document.createElement(tag);
@@ -120,11 +124,12 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
 
   const announceCart = () => document.dispatchEvent(new window.CustomEvent('hubo-cart-changed'));
 
-  function confirmProduct(line, total) {
+  function confirmProduct(id, isNext, total) {
     const cart = loadCart(storage);
-    saveCart(storage, { ids: [...new Set([...cart.ids, line.id])], total });
+    saveCart(storage, { ids: [...new Set([...cart.ids, id])], total });
     announceCart();
-    advance();
+    if (isNext) advance();
+    else showScan(null, '[data-scan="open"]'); // from further down the list: the next product stays the next
     if (!finished) root.querySelector('[data-scan="open"]')?.focus();
   }
 
@@ -137,49 +142,119 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
 
   const barcodeOf = (id) => data.products.find((p) => p.id === id)?.barcode ?? '';
 
-  // Demo only: an example scan supplies a barcode from the mock data instead of a camera.
+  const showCode = (code) => showScan({ step: 'result', code }, '.scan-result');
+
+  // For who cannot scan: type the number under the barcode.
+  function typeForm(status, onType) {
+    const input = el('input', { type: 'text', inputMode: 'numeric', autocomplete: 'off' });
+    input.setAttribute('inputmode', 'numeric');
+    input.setAttribute('aria-describedby', status.id);
+    input.addEventListener('focus', onType);
+    const form = el('form', { className: 'scan-type', noValidate: true },
+      el('label', {}, el('span', {}, 'Nummer onder de barcode'), input),
+      el('button', { type: 'submit', className: 'btn-secondary' }, 'Zoek dit nummer'));
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const code = barcodeFrom(input.value);
+      if (code) return showCode(code);
+      input.focus(); // first: this turns the camera off, with its own message
+      input.setAttribute('aria-invalid', 'true');
+      status.textContent = 'Dit nummer klopt niet. Kijk de cijfers onder de barcode na.';
+    });
+    return form;
+  }
+
+  // The camera reads the barcode; the example scans take one from the mock data, for a device without a camera.
   function viewfinder(line, lines) {
     const inPlan = new Set(lines.map((item) => item.id));
     const other = data.products.find((p) => !inPlan.has(p.id) && findProductByBarcode(p.barcode, data.products));
-    const example = (action, text, code) => scanButton(action, 'btn-secondary', text,
-      () => showScan({ step: 'result', code }, '.scan-result'));
+    const example = (action, text, code) => scanButton(action, 'btn-secondary', text, () => showCode(code));
     const code = el('span', { className: 'scan-code' }, el('span', { className: 'scan-bars' }), el('span', {}, barcodeOf(line.id)));
+    const video = el('video', { muted: true, playsInline: true, hidden: true });
+    video.setAttribute('playsinline', '');
     const frame = el('div', { className: 'scan-viewfinder' },
-      productPhoto(document, line.id), code, el('span', { className: 'scan-line' }));
+      productPhoto(document, line.id), code, video, el('span', { className: 'scan-line' }));
     frame.setAttribute('aria-hidden', 'true');
+    const status = el('p', { className: 'scan-note', id: 'scan-status', role: 'status' }, 'Camera start...');
+    const again = scanButton('again', 'btn-secondary', 'Scan opnieuw', () => showScan({ step: 'aim' }, '.scan-panel h2'));
+    again.hidden = true;
+    // The camera is off: the other ways open up.
+    function cameraOff(text) {
+      closeReader();
+      video.hidden = true;
+      again.hidden = false;
+      others.open = true;
+      status.textContent = `${text} Typ het nummer of kies een voorbeeldscan.`;
+    }
+    const others = el('details', { className: 'scan-other' },
+      el('summary', {}, 'Lukt scannen niet?'),
+      typeForm(status, () => pauseScan()),
+      el('p', { className: 'scan-note' }, 'Of kies een voorbeeldscan.'),
+      example('right', 'Voorbeeldscan: juiste product', barcodeOf(line.id)),
+      ...(other ? [example('wrong', 'Voorbeeldscan: verkeerd product', other.barcode)] : []));
+    pauseScan = () => { if (stopReader) cameraOff('De camera is uit.'); };
+    stopReader = reader(window, {
+      video,
+      onReady: () => {
+        video.hidden = false;
+        status.textContent = 'Richt je camera op de barcode.';
+      },
+      onCode: showCode,
+      onCancel: () => cameraOff('De camera is uit.'),
+      onProblem: cameraOff,
+    });
     return [
       el('h2', { tabIndex: -1 }, 'Scan de barcode'),
       frame,
-      el('p', { className: 'scan-note' }, 'Kies een voorbeeldscan.'),
-      example('right', 'Voorbeeldscan: juiste product', barcodeOf(line.id)),
-      ...(other ? [example('wrong', 'Voorbeeldscan: verkeerd product', other.barcode)] : []),
+      status,
+      again,
       scanButton('cancel', 'scan-cancel', 'Annuleer', () => showScan(null, '[data-scan="open"]')),
+      others,
     ];
   }
 
+  // A barcode we do not know: the visitor tells which product of the list it is, and this device remembers it.
+  function chooseProduct(lines, code) {
+    return el('div', { className: 'scan-choose' },
+      el('p', {}, 'Weet je welk product dit is? Kies het, dan herkennen we deze barcode de volgende keer.'),
+      ...lines.map((item) => scanButton('choose', 'btn-secondary', item.name, () => {
+        rememberBarcode(storage, code, item.id);
+        showCode(code);
+      })));
+  }
+
   function scanResult(line, lines, code) {
-    const scanned = findProductByBarcode(code, data.products);
+    const { product: scanned, own } = productFor(storage, code, data.products);
     const list = currentPlan() ? 'plan' : 'lijst';
-    const ok = scanned?.id === line.id && lines.some((item) => item.id === scanned.id);
+    const listed = Boolean(scanned) && lines.some((item) => item.id === scanned.id);
+    const double = listed && loadCart(storage).ids.includes(scanned.id);
+    const ok = listed && !double;
     const result = el('div', { className: 'scan-result', tabIndex: -1, role: 'status' });
-    result.dataset.result = ok ? 'ok' : scanned ? 'wrong' : 'unknown';
-    if (ok) {
+    result.dataset.result = ok ? 'ok' : double ? 'double' : scanned ? 'wrong' : 'unknown';
+    const place = () => el('p', {}, 'Nu zoek je: ', el('strong', {}, line.name), `. Je vindt het in Gang ${line.aisle}, rek ${line.shelf}.`);
+    if (listed) {
       result.append(
-        el('h2', {}, `Klopt met je ${list}`),
+        el('h2', {}, ok ? `Klopt met je ${list}` : 'Al in je kar'),
         productPhoto(document, scanned.id),
         el('p', {}, el('strong', {}, scanned.name)),
-        el('p', {}, 'Kijk het zelf nog even na en bevestig.'));
+        ...(own ? [el('p', {}, 'Je koos dit product zelf bij deze barcode.')] : []),
+        ok ? el('p', {}, 'Kijk het zelf nog even na en bevestig.') : place());
     } else {
       result.append(
         el('h2', {}, scanned ? 'Klopt niet' : 'Barcode niet herkend'),
-        el('p', {}, scanned ? `Je scande: ${scanned.name}.` : `We kunnen dit product niet vergelijken met je ${list}.`),
-        el('p', {}, `In je ${list} staat: `, el('strong', {}, line.name), `. Je vindt het in Gang ${line.aisle}, rek ${line.shelf}.`),
-        productPhoto(document, line.id));
+        el('p', {}, scanned ? `Je scande: ${scanned.name}, ${euro(scanned.price).replace(' ', '\u00a0')}.` : `Nummer ${code}. We kunnen dit product niet vergelijken met je ${list}.`),
+        place(),
+        ...(scanned ? [productPhoto(document, line.id)] : []));
     }
     return [
       result,
-      ...(ok ? [scanButton('confirm', 'btn-primary', 'Ja, in mijn kar', () => confirmProduct(line, lines.length))] : []),
+      ...(ok ? [scanButton('confirm', 'btn-primary', 'Ja, in mijn kar', () => confirmProduct(scanned.id, scanned.id === line.id, lines.length))] : []),
+      ...(!scanned && barcodeFrom(code) ? [chooseProduct(lines, code)] : []),
       scanButton('again', 'btn-secondary', 'Scan opnieuw', () => showScan({ step: 'aim' }, '.scan-panel h2')),
+      ...(own ? [scanButton('forget', 'scan-cancel', 'Dit is een ander product', () => {
+        rememberBarcode(storage, code);
+        showCode(code);
+      })] : []),
     ];
   }
 
@@ -260,7 +335,13 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
     ];
   }
 
+  function closeReader() {
+    stopReader?.();
+    stopReader = null;
+  }
+
   function render() {
+    closeReader();
     const plan = currentPlan();
     const { lines, total } = planToOrder(storage, data, plan);
     if (!plan && !lines.length) {
@@ -289,6 +370,7 @@ export async function initInStorePage({ document, data, storage, search = '' }) 
   const listener = new window.AbortController();
   listeners.set(document, listener);
   const { signal } = listener;
+  window.addEventListener('pagehide', () => pauseScan(), { signal }); // the browser may show this page again as it was
   window.addEventListener('hashchange', () => {
     if (window.location.hash === '#inhoud') return; // the skip link does not change the screen
     scan = window.location.hash === '#scan' ? { step: 'aim' } : null;

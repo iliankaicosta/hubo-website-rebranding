@@ -6,13 +6,15 @@ import WebKit
 struct WebsiteView: UIViewRepresentable {
     static let home = URL(string: "hubo://site/index.html")!
     let scanner: Scanner
+    let barcodes: BarcodeScanner
 
-    func makeCoordinator() -> Coordinator { Coordinator(scanner: scanner) }
+    func makeCoordinator() -> Coordinator { Coordinator(scanner: scanner, barcodes: barcodes) }
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.setURLSchemeHandler(SiteFiles(), forURLScheme: "hubo")
         configuration.userContentController.addScriptMessageHandler(context.coordinator, contentWorld: .page, name: "huboScan")
+        configuration.userContentController.addScriptMessageHandler(context.coordinator, contentWorld: .page, name: "huboBarcode")
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
@@ -26,10 +28,23 @@ struct WebsiteView: UIViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply {
         let scanner: Scanner
-        init(scanner: Scanner) { self.scanner = scanner }
+        let barcodes: BarcodeScanner
 
-        /// "Scan mijn kamer" in the planner (src/js/room-scan.js).
+        init(scanner: Scanner, barcodes: BarcodeScanner) {
+            self.scanner = scanner
+            self.barcodes = barcodes
+        }
+
+        /// "Scan mijn kamer" in the planner (src/js/room-scan.js) and "Scan dit product" in the store (src/js/barcode-reader.js).
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
+            if message.name == "huboBarcode" {
+                return barcodes.scan { result in
+                    switch result {
+                    case .success(let code): replyHandler(code ?? NSNull(), nil)
+                    case .failure(let problem): replyHandler(nil, problem.text)
+                    }
+                }
+            }
             scanner.scan { room in replyHandler(room?.forWebsite ?? NSNull(), nil) }
         }
 

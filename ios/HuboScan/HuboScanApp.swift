@@ -3,13 +3,15 @@ import SwiftUI
 @main
 struct HuboScanApp: App {
     @State private var scanner = Scanner()
+    @State private var barcodes = BarcodeScanner()
 
     var body: some Scene {
         WindowGroup {
-            WebsiteView(scanner: scanner)
+            WebsiteView(scanner: scanner, barcodes: barcodes)
                 .ignoresSafeArea(edges: .bottom)
                 .background(.white)
                 .fullScreenCover(isPresented: $scanner.isOpen) { ScanFlow(finish: scanner.finish) }
+                .sheet(isPresented: $barcodes.isOpen, onDismiss: barcodes.closed) { BarcodeSheet(finish: barcodes.finish) }
                 .tint(.huboBlue)
                 .preferredColorScheme(.light)
         }

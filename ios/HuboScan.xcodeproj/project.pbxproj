@@ -166,7 +166,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = HUBO;
-				INFOPLIST_KEY_NSCameraUsageDescription = "De camera scant je kamer om de vorm en de maten te bepalen. De beelden worden niet bewaard.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "De camera scant je kamer of de barcode van een product. De beelden worden niet bewaard.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				MARKETING_VERSION = 0.1;
@@ -183,7 +183,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = HUBO;
-				INFOPLIST_KEY_NSCameraUsageDescription = "De camera scant je kamer om de vorm en de maten te bepalen. De beelden worden niet bewaard.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "De camera scant je kamer of de barcode van een product. De beelden worden niet bewaard.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				MARKETING_VERSION = 0.1;
