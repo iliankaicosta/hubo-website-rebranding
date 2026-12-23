@@ -689,6 +689,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .project-card[data-status="vastgelopen"] .project-bar span { background: var(--color-red); }
 .project-stuck-reason { padding: 8px 12px; border-left: 4px solid var(--color-red); background: var(--color-paper); }
 .project-help { color: var(--color-red); font-weight: 700; }
+button.project-help { min-height: 44px; padding: 0; font: inherit; font-weight: 700; text-align: left; text-decoration: underline; background: none; border: 0; cursor: pointer; }
+.plan-card button { width: 100%; }
 .project-stuck-form { display: flex; flex-direction: column; gap: 4px; width: 100%; }
 .project-stuck-form input { min-height: 44px; padding: 0 12px; font: inherit; border: 2px solid var(--color-blue); border-radius: 4px; }
 .project-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: auto; padding-top: 4px; }

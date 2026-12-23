@@ -61,9 +61,7 @@ describe('TC-03.24.b: Mijn klusplan shows the status block of a stuck project', 
     expect(flat(s.textContent)).toContain('45%');
     expect(s.querySelector('a[href="mijn-projecten.html"]')).not.toBeNull();
     expect(flat(s.querySelector('.plan-stuck-reason').textContent)).toBe('Tegels rond de hoek snijden lukt niet');
-    const help = s.querySelector('a.project-help');
-    expect(help).not.toBeNull();
-    expect(help.getAttribute('href')).toBe('winkel.html');
+    expect(s.querySelector('button.project-help')).not.toBeNull(); // changed 23 Dec: opens the appointment window
   });
 
   it('shows "Bezig" without reason or help link for a running project', async () => {
@@ -72,7 +70,7 @@ describe('TC-03.24.b: Mijn klusplan shows the status block of a stuck project', 
     expect(flat(s.querySelector('.plan-status-value').textContent)).toBe('Bezig');
     expect(s.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('65');
     expect(s.querySelector('.plan-stuck-reason')).toBeNull();
-    expect(s.querySelector('a.project-help')).toBeNull();
+    expect(s.querySelector('.project-help')).toBeNull();
   });
 
   it('shows "Afgerond" at 100% for a finished project', async () => {

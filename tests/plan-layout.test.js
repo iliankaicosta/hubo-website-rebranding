@@ -31,7 +31,7 @@ describe('TC-03.25.a: the status line', () => {
     const line = $(w, 'section.plan-status .plan-status-line');
     expect(line.querySelector('.plan-status-value')).not.toBeNull();
     expect(line.querySelector('[role="progressbar"]')).not.toBeNull();
-    for (const node of [$(w, 'section.plan-status .plan-stuck-reason'), $(w, 'section.plan-status a.project-help')]) {
+    for (const node of [$(w, 'section.plan-status .plan-stuck-reason'), $(w, 'section.plan-status button.project-help')]) {
       expect(line.contains(node)).toBe(false);
       expect(line.compareDocumentPosition(node) & w.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }

@@ -194,12 +194,6 @@ describe('price and actions', () => {
     expect($$(w, 'main#inhoud form, main#inhoud input:not(.tool-days input), main#inhoud select, main#inhoud textarea, main#inhoud iframe')).toEqual([]);
   });
 
-  it('"Vraag advies of vakman" links to the store page', async () => {
-    const w = await open(muurPlan);
-    const link = $$(w, '.plan-actions a').find((a) => flat(a.textContent) === 'Vraag advies of vakman');
-    expect(link?.getAttribute('href')).toBe('winkel.html');
-  });
-
   it('the guide price equals the total of the material list', async () => {
     const w = await open(muurPlan);
     const total = flat($(w, '.plan-total td').textContent);
@@ -218,12 +212,6 @@ describe('"Doe het niet alleen"', () => {
     expect(flat(help.textContent)).toContain(advisor.name);
     const img = help.querySelector(`img[src="${advisor.image.src}"]`);
     expect(img?.getAttribute('alt')).toBe(advisor.image.alt);
-  });
-
-  it('links to the store page to plan an appointment', async () => {
-    const w = await open(muurPlan);
-    const link = $$(w, 'section.plan-help a').find((a) => flat(a.textContent) === 'Plan een afspraak');
-    expect(link?.getAttribute('href')).toBe('winkel.html');
   });
 });
 

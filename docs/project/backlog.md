@@ -249,7 +249,7 @@ Test cases:
 Acceptatiecriteria:
 - [x] Blok Materiaallijst toont producten met prijs en voorraad in de gekozen winkel. (Deel A: gebouwd met mockvoorraad; een winkel kiezen kan nog niet.)
 - [x] Blok Stappen toont stappen met een ondertitelde video-plaats (mock). (Niveau Gevorderd ziet alleen de lijst met staptitels.)
-- [x] Zijkolom toont richtprijs en de knoppen "Reserveer mijn klusbox", "Bewaar mijn plan" en "Vraag advies of vakman". (Volgens de wireframe staan prijs en knoppen onder de materiaallijst; rechts staan eindresultaat en adviseur.)
+- [x] Zijkolom toont richtprijs en de knoppen "Reserveer mijn klusbox", "Bewaar mijn plan" en "Vraag advies of vakman" (sinds 23 dec "Vraag advies", opent het afspraakvenster). (Volgens de wireframe staan prijs en knoppen onder de materiaallijst; rechts staan eindresultaat en adviseur.)
 - [x] "Reserveer mijn klusbox" en "Bewaar mijn plan" tonen een conceptmelding en een QR-code, geen echt account of betaling. (De QR-code is een voorbeeld en staat altijd boven de materiaallijst.)
 - [x] Een QR-code van het plan staat bovenaan (voor US-05.1).
 

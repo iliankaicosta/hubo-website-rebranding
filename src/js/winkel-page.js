@@ -1,29 +1,12 @@
 // Page "Winkels en advies" (US-04.1, US-04.3, US-04.4): store map, advisors, advice per trade, a concept appointment and help nearby.
 import { findProfile, getStoredProfileId } from './profile.js';
-import { closeOnOutsideClick } from './dismiss-outside.js';
+import { openAppointment } from './appointment.js';
 import { createStoreLocator } from './store-locator-view.js';
 import { distanceKm, kmText, nearest } from './store-locator.js';
 import { getMyStore, setMyStore, resolveMyStore } from './my-store.js';
 import { initFooterStore } from './footer-store.js';
 import { adviceNear } from './specialists.js';
 import { showPage } from './show-page.js';
-
-const HOURS = ['10:00', '11:30', '14:00', '16:30'];
-const NO_SHARE = 'Nee, alleen de afspraak';
-const SHARE = 'Ja, deel mijn plan';
-
-// The next three days on which the stores are open (all are closed on Sunday and on these holidays).
-const isHoliday = (date) => (date.getMonth() === 11 && date.getDate() === 25) || (date.getMonth() === 0 && date.getDate() === 1);
-function nextDays() {
-  const format = new Intl.DateTimeFormat('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
-  const days = [];
-  const date = new Date();
-  while (days.length < 3) {
-    date.setDate(date.getDate() + 1);
-    if (date.getDay() !== 0 && !isHoliday(date)) days.push(format.format(date));
-  }
-  return days;
-}
 
 // One profile listener per document, also when the page is started again.
 const listeners = new WeakMap();
@@ -45,92 +28,10 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
     return node;
   };
 
-  const choice = (name, value, checked, onChange) => {
-    const input = el('input', { type: 'radio', name, value, checked });
-    input.addEventListener('change', () => onChange(value));
-    return el('label', { className: 'choice' }, input, el('span', {}, value));
-  };
-
-  function openAppointment(advisor, opener, focusBack = opener) {
-    const store = data.stores.find((s) => s.id === advisor.storeId);
-    const days = nextDays();
-    const answers = { dag: days[0], uur: HOURS[0], delen: NO_SHARE };
-    const set = (key) => (value) => { answers[key] = value; };
-    const dialog = el('div', { className: 'appointment' });
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'appointment-title');
-    const overlay = el('div', { className: 'appointment-overlay popup-scrim' }, dialog);
-    const background = [...document.body.children].filter((node) => !node.inert);
-
-    function close() {
-      stopOutside();
-      overlay.remove();
-      document.removeEventListener('keydown', onKeydown);
-      background.forEach((node) => { node.inert = false; });
-      document.body.classList.remove('has-appointment');
-      focusBack.focus();
-    }
-
-    function show(title, ...content) {
-      const heading = el('h2', { id: 'appointment-title', tabIndex: -1 }, title);
-      dialog.replaceChildren(heading, ...content);
-      heading.focus();
-    }
-
-    const fieldset = (legend, name, values) =>
-      el('fieldset', {}, el('legend', {}, legend), ...values.map((v) => choice(name, v, v === answers[name], set(name))));
-    const actions = (...buttons) => el('div', { className: 'appointment-actions' }, ...buttons);
-
-    function moment() {
-      show(`Afspraak met ${advisor.name}`,
-        el('p', {}, store.name),
-        fieldset('Kies een dag', 'dag', days),
-        fieldset('Kies een uur', 'uur', HOURS),
-        actions(button('btn-primary', 'Volgende', consent), button('btn-secondary', 'Annuleren', close)));
-    }
-
-    function consent() {
-      show(`Wil je je klusplan delen met ${advisor.name}?`,
-        el('p', {}, 'Dan kan het advies meteen over jouw klus gaan. Het is alleen voor deze afspraak.'),
-        fieldset('Klusplan delen', 'delen', [SHARE, NO_SHARE]),
-        actions(button('btn-primary', 'Bevestig afspraak', done), button('btn-secondary', 'Terug', moment)));
-    }
-
-    function done() {
-      show('Je afspraak staat klaar',
-        el('p', {}, `${answers.dag} om ${answers.uur}, met ${advisor.name} in ${store.name}.`),
-        el('p', {}, answers.delen === SHARE ? 'Je klusplan is gedeeld.' : 'Je klusplan is niet gedeeld.'),
-        actions(button('btn-primary', 'Sluiten', close)));
-    }
-
-    // On the document: a click on the background moves the focus out of the window.
-    function onKeydown(event) {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        close();
-      } else if (event.key === 'Tab') {
-        // Keep the focus inside the window; a radio group is one tab stop.
-        const stops = [...dialog.querySelectorAll('button, input:checked')];
-        const index = stops.indexOf(document.activeElement);
-        event.preventDefault();
-        const next = index === -1 ? (event.shiftKey ? stops.length - 1 : 0) : (index + (event.shiftKey ? -1 : 1) + stops.length) % stops.length;
-        stops[next]?.focus();
-      }
-    }
-    document.addEventListener('keydown', onKeydown);
-
-    background.forEach((node) => { node.inert = true; });
-    document.body.classList.add('has-appointment');
-    document.body.append(overlay);
-    const stopOutside = closeOnOutsideClick({ panel: dialog, opener, onClose: close });
-    moment();
-  }
-
   function advisorCard(advisor, recommended) {
-    const open = button('btn-secondary', 'Maak een afspraak', () => openAppointment(advisor, open));
+    const open = button('btn-secondary', 'Maak een afspraak', () => openAppointment({ document, data, advisor, opener: open }));
     // The photo does the same as the button; the button stays the keyboard stop.
-    const photo = button('advisor-photo', '', () => openAppointment(advisor, photo, open));
+    const photo = button('advisor-photo', '', () => openAppointment({ document, data, advisor, opener: photo, focusBack: open }));
     photo.tabIndex = -1;
     photo.setAttribute('aria-hidden', 'true');
     photo.replaceChildren(el('img', { src: advisor.image.src, alt: advisor.image.alt }));

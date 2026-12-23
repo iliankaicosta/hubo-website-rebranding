@@ -19,6 +19,7 @@ import { MAX_RENT_DAYS, rentDays, setToolAmount } from './cart-amounts.js';
 import { createStepper, DAYS } from './amount-stepper.js';
 import { arrangedTools, missingEssentials, ownedTools, setOwned } from './owned-tools.js';
 import { attachTraySheet } from './tray-sheet.js';
+import { openAppointment } from './appointment.js';
 import { openOrderCheck } from './order-check.js';
 import { orderFrom, placeOrder } from './order.js';
 import { STATUS, loadProjects, progressOf, progressBar } from './project-state.js';
@@ -383,7 +384,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
   }
 
   // Status of the job in one line, from the same data and storage as "Mijn projecten"; cost and leftovers are there.
-  function statusSection(plan) {
+  function statusSection(plan, advisor) {
     const item = loadProjects(data, storage).find((p) => p.projectId === plan.project);
     if (!item) return null;
     const [key, label] = STATUS[item.status] ?? STATUS.lopend;
@@ -397,7 +398,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
         el('span', {}, `${progress}%`), ' ',
         el('a', { href: 'mijn-projecten.html' }, 'Mijn projecten')),
       ...(item.status === 'vastgelopen'
-        ? [el('p', { className: 'plan-stuck-reason' }, item.stuckReason), el('a', { href: 'winkel.html', className: 'project-help' }, 'Vraag hulp van een expert')]
+        ? [el('p', { className: 'plan-stuck-reason' }, item.stuckReason), appointmentButton('project-help', 'Vraag hulp van een expert', advisor)]
         : [])
     );
     node.setAttribute('aria-label', 'Status van deze klus');
@@ -449,7 +450,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
         'div',
         { className: 'plan-actions' },
         el('a', { className: 'plan-instore btn-secondary', href: 'in-de-winkel.html' }, 'Toon in de winkel'),
-        el('a', { href: 'winkel.html', className: 'btn-secondary' }, 'Vraag advies of vakman')
+        appointmentButton('btn-secondary', 'Vraag advies', advisor)
       ),
       el(
         'div',
@@ -477,6 +478,14 @@ export async function initKlusplan({ document, data, storage, search = '', store
     return el('section', { id: 'stappen', className: 'plan-section plan-steps' }, el('h2', {}, '2. Zo pak je het aan'), ...content);
   }
 
+  // Opens the appointment window on this page, with the advisor of this job.
+  function appointmentButton(className, label, advisor) {
+    const node = el('button', { type: 'button', className }, label);
+    node.setAttribute('aria-haspopup', 'dialog');
+    node.addEventListener('click', () => openAppointment({ document, data, advisor, opener: node }));
+    return node;
+  }
+
   function helpSection(advisor) {
     return el(
       'section',
@@ -491,7 +500,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
           el('img', { src: advisor.image.src, alt: advisor.image.alt }),
           el('h3', {}, `Praat met ${advisor.name}`),
           el('p', {}, `${advisor.expertise}, in jouw winkel.`),
-          el('a', { href: 'winkel.html', className: 'btn-secondary' }, 'Plan een afspraak')
+          appointmentButton('btn-secondary', 'Plan een afspraak', advisor)
         )
       )
     );
@@ -552,7 +561,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       el('h1', {}, `Jouw klusplan: ${project.name.replace(/^Een /, '').toLowerCase()}`),
       el('ul', { className: 'plan-chips' }, ...chips.map((chip) => el('li', {}, chip))),
       el('p', { className: 'plan-edit' }, el('a', { href: editHref }, 'Wijzig mijn antwoorden')),
-      ...[statusSection(plan)].filter(Boolean),
+      ...[statusSection(plan, advisor)].filter(Boolean),
       el('div', { className: 'plan-overview' }, visual(plan), side(price, advisor)),
       contents(),
       el('div', { className: 'plan-shop' }, materialsSection(price), toolsSection(plan, level), trayBlock(price)),
