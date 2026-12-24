@@ -1,0 +1,153 @@
+// Feedback Ilian, 24 Dec: after a scan you can correct the bare room by hand: lengths, corners, degrees, heights.
+import { describe, it, expect } from 'vitest';
+import * as edit from '../src/js/room-edit.js';
+import { roomFromScan } from '../src/js/room-scanned.js';
+import { readRoom, scaledRoom } from '../src/js/room-shape.js';
+import { ATTIC_SCAN } from './attic-scan.js';
+import { L_SCAN } from './l-scan.js';
+
+const own = (room) => ({ width: room.width * 100, second: room.length * 100, isFloor: true });
+const start = (scan, id = 's1') => {
+  const { room } = roomFromScan(scan, id);
+  return edit.editableRoom(room, own(room));
+};
+const flat = () => start({ ...L_SCAN, corners: [[0, 0], [5, 0], [5, 4], [0, 4]], area: 20, openings: [{ kind: 'door', x: 1, y: 0, width: 0.9, bottom: 0, top: 2 }, { kind: 'window', x: 4, y: 0, width: 1, bottom: 1, top: 2 }] });
+const attic = () => start(ATTIC_SCAN);
+const lengths = (room) => edit.wallLengths(room).map((v) => +v.toFixed(3));
+const close = (a, b) => expect(a).toBeCloseTo(b, 2);
+
+describe('walls and corners', () => {
+  it('starts with the room as it stands in the planner, also after a change of size', () => {
+    const { room } = roomFromScan(ATTIC_SCAN, 's1');
+    const wide = edit.editableRoom(room, { width: 1000, second: 400, isFloor: true });
+    expect(lengths(wide)).toEqual([10, 4, 10, 4]);
+    expect([wide.width, wide.length, wide.height]).toEqual([10, 4, 4]);
+    expect(readRoom(wide)).toEqual(wide);
+    close(edit.slopeOf(wide, 0).degrees, 26.57);
+  });
+  it('a longer wall keeps the room straight', () => {
+    const room = edit.setWall(flat(), 0, 6);
+    expect(lengths(room)).toEqual([6, 4, 6, 4]);
+    expect(edit.anglesOf(room).map(Math.round)).toEqual([90, 90, 90, 90]);
+    expect(room.width).toBe(6);
+  });
+  it('one wall of an L does not bend the others', () => {
+    const room = edit.setWall(start(L_SCAN), 0, 5.5);
+    expect(lengths(room)[0]).toBe(5.5);
+    expect(edit.anglesOf(room).every((angle) => Math.abs(angle % 90) < 0.01)).toBe(true);
+  });
+  it('an angle in degrees turns the next wall and keeps its length', () => {
+    const room = edit.setAngle(flat(), 1, 100);
+    expect(edit.anglesOf(room)[1]).toBeCloseTo(100, 1); // corners are kept in whole millimeters
+    close(lengths(room)[1], 4);
+  });
+  it('a corner can be moved, added and taken away; doors and windows stay in place', () => {
+    const more = edit.addCorner(flat(), 0);
+    expect(more.corners).toHaveLength(5);
+    expect(more.openings.map(({ wall, at }) => [wall, at])).toEqual([[0, 1], [1, 1.5]]);
+    const moved = edit.moveCorner(more, 1, [0, -3]);
+    expect(moved.corners[1]).toEqual([0, -3]);
+    const back = edit.removeCorner(more, 1);
+    expect(back.corners).toHaveLength(4);
+    expect(back.openings.map(({ wall, at }) => [wall, at])).toEqual([[0, 1], [0, 4]]);
+  });
+  it('taking away the first corner keeps the openings on their walls', () => {
+    const room = edit.removeCorner(edit.addCorner(flat(), 3), 0);
+    expect(room.corners).toHaveLength(4);
+    expect(room.openings.every(({ wall }) => wall >= 0 && wall < 4)).toBe(true);
+  });
+  it('refuses a room that cannot exist', () => {
+    expect(edit.moveCorner(flat(), 0, [9, 9])).toBeNull(); // the walls would cross
+    expect(edit.setWall(flat(), 0, 0)).toBeNull();
+    expect(edit.setWall(flat(), 0, 30)).toBeNull();
+    expect(edit.setAngle(flat(), 0, 400)).toBeNull();
+    const triangle = edit.removeCorner(flat(), 0);
+    expect(edit.removeCorner(triangle, 0)).toBeNull();
+  });
+});
+
+describe('the height and the roof', () => {
+  it('a flat ceiling goes up and down', () => close(edit.setHeight(flat(), 2.8).height, 2.8));
+  it('a pointed roof goes up as a whole', () => {
+    const room = edit.setHeight(attic(), 4.5);
+    close(room.height, 4.5);
+    close(edit.slopeOf(room, 0).low, 1.5);
+  });
+  it('the degrees of a slope turn it around its highest edge', () => {
+    const before = attic();
+    close(edit.slopeOf(before, 0).degrees, 45);
+    const room = edit.setSlope(before, 0, 50);
+    close(edit.slopeOf(room, 0).degrees, 50);
+    close(room.height, 4);
+    close(edit.slopeOf(room, 0).low, 4 - 3 * Math.tan((50 * Math.PI) / 180));
+  });
+  it('the low side goes up with the same degrees', () => {
+    const room = edit.setLow(attic(), 0, 1.4);
+    close(edit.slopeOf(room, 0).low, 1.4);
+    close(edit.slopeOf(room, 0).degrees, 45);
+    expect(room.height).toBeGreaterThan(4);
+  });
+  it('a bend makes the lower half less steep', () => {
+    const room = edit.addBend(attic(), 0);
+    expect(edit.slopesOf(room).filter(({ seen }) => seen)).toHaveLength(3);
+    close(edit.slopeOf(room, 0).degrees, 45);
+    close(edit.slopeOf(room, 1).degrees, 22.5);
+    close(room.height, 4);
+    expect(edit.slopesOf(edit.removeSlope(room, 1))).toHaveLength(2);
+  });
+  it('a flat room can get a slope, and lose it again', () => {
+    const room = edit.addSlope(flat(), 3);
+    close(room.height, 2.5);
+    close(edit.slopeOf(room, 0).low, 1);
+    close(edit.slopeOf(room, 0).degrees, 45);
+    close(edit.setHeight(room, 2.8).height, 2.8);
+    close(edit.slopeOf(edit.setHeight(room, 2.8), 0).low, 1);
+    const none = edit.removeSlope(room, 0);
+    expect(none).not.toHaveProperty('roof');
+    close(none.height, 2.5);
+  });
+  it('every change gives a room that can be saved', () => {
+    for (const room of [edit.setSlope(attic(), 1, 40), edit.addSlope(flat(), 1), edit.setWall(attic(), 1, 5), edit.addBend(attic(), 1)]) {
+      expect(readRoom(JSON.parse(JSON.stringify(room)))).toEqual(room);
+      expect(room.wallShare).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('what is in the room', () => {
+  it('an extra floor, a roof window, a door: change, add and take away', () => {
+    const wider = edit.setItem(attic(), 'lofts', 0, { depth: 2, height: 2.3 });
+    expect(wider.lofts[0]).toMatchObject({ width: 5, depth: 2, height: 2.3 });
+    expect(edit.removeItem(wider, 'lofts', 0)).not.toHaveProperty('lofts');
+    expect(edit.addItem(flat(), 'lofts').lofts).toHaveLength(1);
+    expect(edit.addItem(attic(), 'skylights', 1).skylights).toHaveLength(2);
+    const door = edit.addItem(flat(), 'openings', 2, 'door');
+    expect(door.openings.at(-1)).toMatchObject({ kind: 'door', wall: 2, bottom: 0 });
+    expect(edit.removeItem(door, 'openings', 0).openings).toHaveLength(2);
+    expect(edit.setItem(flat(), 'openings', 0, { width: -1 })).toBeNull();
+    expect(edit.setItem(flat(), 'openings', 0, { width: 9 })).toBeNull();
+  });
+});
+
+describe('ready', () => {
+  it('gives a new room with the furniture still in its place', () => {
+    const { pieces } = roomFromScan({ ...L_SCAN, objects: [{ kind: 'sofa', form: '', x: 2, y: 2, turn: 0, width: 1.9, depth: 0.9, height: 0.8, bottom: 0 }] }, 's1');
+    const before = start(L_SCAN);
+    const wide = edit.setWall(before, 0, 6);
+    const { room, pieces: [sofa] } = edit.finishRoom(wide, pieces, 's2');
+    expect(room.id).toBe('s2');
+    expect(sofa.scan).toBe('s2');
+    expect(sofa.uid).not.toBe(pieces[0].uid);
+    // As far from the back left corner as before.
+    const corner = (shape) => { const { outline } = scaledRoom(shape, own(shape)); return [Math.min(...outline.map((p) => p.x)), Math.min(...outline.map((p) => p.z))]; };
+    close(sofa.x - corner(room)[0], pieces[0].x - corner(before)[0]);
+    close(sofa.z - corner(room)[1], pieces[0].z - corner(before)[1]);
+  });
+  it('without a roof the longest wall comes first, with its door', () => {
+    const { room } = edit.finishRoom(edit.setWall(flat(), 1, 7), [], 's2');
+    expect(lengths(room)[0]).toBe(7);
+    expect(room.wall).toBe(7);
+    const door = room.openings.find(({ kind }) => kind === 'door');
+    expect(lengths(room)[door.wall]).toBe(5);
+  });
+});

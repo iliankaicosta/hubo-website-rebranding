@@ -1,7 +1,9 @@
 // Klusplanner screen (US-03.2): four steps, one question at a time.
 import { matchProjects } from './match-projects.js';
-import { keepScanned } from './furniture-store.js';
+import { keepScanned, loadFurniture } from './furniture-store.js';
 import { scannedSizes } from './room-shape.js';
+import { editableRoom, finishRoom } from './room-edit.js';
+import { openRoomEditor } from './room-editor.js';
 import { createRoomPanel } from './panel.js';
 import { attachWebglRoom } from './room-attach.js';
 import { createAppScreen } from './planner-app.js';
@@ -373,7 +375,7 @@ export function initPlanner({ document, data, search = '', container }) {
 
   // A scan fills in the size fields as if the visitor had typed them. A real scan also brings the shape of the
   // room and its furniture; they take the place of the scan before.
-  function useScan(width, second, room, pieces) {
+  function useRoom(width, second, room, pieces) {
     try {
       if (room) keepScanned(win.localStorage, pieces, [loadDraft(win.localStorage), loadPlan(win.localStorage)].map((work) => work?.room?.id));
     } catch { /* storage blocked: the room gets its shape, without the furniture */ }
@@ -381,7 +383,39 @@ export function initPlanner({ document, data, search = '', container }) {
     roomPanel.setRoom(room, { fresh: true });
     fillSizes(width, second);
   }
+  function useScan(width, second, room, pieces, found) {
+    useRoom(width, second, room, pieces);
+    if (room) editRoom(found); // first a look at the bare room (feedback Ilian, 24 Dec)
+  }
+  // The bare room in 3D, to correct sizes, corners and slopes. What comes back takes the place of the scan.
+  function editRoom(found = {}) {
+    const second = secondSizeName(state.project);
+    const own = scannedSizes(state.room, second);
+    const size = { width: parseMeters(state.width) ?? own[0], second: parseMeters(state.height) ?? own[1], isFloor: second !== 'hoogte' };
+    const before = editableRoom(state.room, size) ?? editableRoom(state.room, { width: state.room.width * 100, second: state.room.length * 100, isFloor: true });
+    if (!before) return;
+    openRoomEditor(document, {
+      room: before,
+      ...found,
+      onDone(corrected) {
+        if (corrected === before) return;
+        const kept = () => { try { return loadFurniture(win.localStorage); } catch { return []; } };
+        const { room, pieces } = finishRoom(corrected, kept().filter((piece) => piece.scan === state.room.id), `s${Date.now()}-${(edits += 1)}`);
+        const [width, other] = scannedSizes(room, second).map(formatMeters);
+        if (state.step === 2) {
+          useRoom(width, other, room, pieces);
+          return;
+        }
+        Object.assign(state, { width, height: other });
+        useRoom(width, other, room, pieces);
+        render();
+        keepDraft();
+        roomEdit.focus({ preventScroll: true });
+      },
+    });
+  }
   function fillSizes(width, second) {
+    if (state.step !== 2) return;
     const values = { breedte: width, [secondSizeName(state.project)]: second };
     for (const [id, value] of Object.entries(values)) {
       const input = root.querySelector(`#${id}`);
@@ -390,6 +424,9 @@ export function initPlanner({ document, data, search = '', container }) {
     }
   }
 
+  let edits = 0;
+  const roomEdit = button('Pas je kamer aan', () => editRoom(), 'btn-secondary room-edit');
+  roomEdit.hidden = true;
   const roomPanel = createRoomPanel(document, {
     toolLayer: true,
     color: state.color || undefined,
@@ -399,6 +436,7 @@ export function initPlanner({ document, data, search = '', container }) {
     },
     onScanned: useScan,
   });
+  roomPanel.tools.append(roomEdit);
   // One fixed place for the furniture of the WebGL room in the right-hand panel: render() moves this same
   // element along, so what is in it survives every step (feedback 20 dec: never over the room).
   const furnitureSlot = Object.assign(document.createElement('div'), { className: 'planner-furniture', hidden: true });
@@ -418,6 +456,7 @@ export function initPlanner({ document, data, search = '', container }) {
   function showRoom() {
     syncFinish();
     roomPanel.setRoom(state.room);
+    roomEdit.hidden = !state.room;
     const example = app && !state.sizesStarted;
     roomPanel.update(example ? EXAMPLE_ROOM.width : state.width, example ? EXAMPLE_ROOM.height : state.height, state.project || (app ? EXAMPLE_ROOM.project : ''));
   }

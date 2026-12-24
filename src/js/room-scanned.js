@@ -72,5 +72,7 @@ export function roomFromScan(measured, id) {
     };
     return besideWalls(HAS_BACK.includes(kind) ? backToWall(piece, dims) : piece, dims);
   });
-  return { room, pieces };
+  // doubt: the walls did not all meet; guessed: the walls (by number) that were drawn in between.
+  const guessed = (Array.isArray(measured.guessed) ? measured.guessed : []).filter((i) => Number.isInteger(i) && i >= 0 && i < room.corners.length);
+  return { room, pieces, doubt: measured.doubt === true, guessed };
 }

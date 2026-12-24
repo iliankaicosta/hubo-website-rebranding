@@ -92,4 +92,58 @@ describe('"Scan mijn kamer" in the app', () => {
     expect(status).toBe('Scannen lukt nu niet. Vul je maten zelf in.');
     expect(scanButton.disabled).toBe(false);
   });
+
+  // Feedback Ilian, 24 Dec: check and correct the bare room after a scan, and again later.
+  describe('the step after the scan', () => {
+    const editor = (w) => w.document.querySelector('.room-editor');
+    const inEditor = (w, name) => [...editor(w).querySelectorAll('button')].find((b) => flat(b.textContent) === name);
+    const type = (w, label, value) => {
+      const input = [...editor(w).querySelectorAll('label')].find((l) => flat(l.textContent).startsWith(label)).control;
+      input.value = value;
+      input.dispatchEvent(new w.Event('change', { bubbles: true }));
+    };
+    const choose = (w, part) => {
+      const select = editor(w).querySelector('select');
+      select.value = part;
+      select.dispatchEvent(new w.Event('change', { bubbles: true }));
+    };
+    it('opens by itself, and a corrected wall changes the sizes and keeps the furniture', async () => {
+      const { w, value } = await scan(async () => withSofa, 'laminaat-leggen');
+      expect(editor(w)).toBeTruthy();
+      choose(w, 'wall-0');
+      type(w, 'Lengte', '6');
+      inEditor(w, 'Klaar').click();
+      expect([value('breedte'), value('lengte')]).toEqual(['6,00', '4,00']);
+      button(w, 'Volgende').click();
+      const draft = JSON.parse(w.localStorage.getItem('hubo-draft:gast'));
+      const pieces = JSON.parse(w.localStorage.getItem('hubo-meubels:gast'));
+      expect(pieces).toHaveLength(1);
+      expect(pieces[0]).toMatchObject({ id: 'zetel', scan: draft.room.id });
+    });
+    it('opens again later, also in another step, and starts from the corrected room', async () => {
+      const { w } = await scan(async () => withSofa, 'laminaat-leggen');
+      inEditor(w, 'Klaar').click();
+      expect(editor(w)).toBeNull();
+      button(w, 'Volgende').click();
+      const again = w.document.querySelector('.room-edit');
+      expect(again.hidden).toBe(false);
+      again.click();
+      type(w, 'Hoogte', '2,8');
+      inEditor(w, 'Klaar').click();
+      expect(JSON.parse(w.localStorage.getItem('hubo-draft:gast')).room.height).toBe(2.8);
+      expect(w.location.hash).toBe('#stap-3');
+      again.click();
+      expect(editor(w).querySelector('.editor-row input').value).toBe('2,80');
+    });
+    it('says it when the walls did not meet', async () => {
+      const { w } = await scan(async () => ({ ...L_SCAN, doubt: true, guessed: [3] }));
+      expect(flat(editor(w).querySelector('.editor-note').textContent)).toMatch(/sloten niet overal/);
+      expect(editor(w).querySelector('select').value).toBe('wall-3');
+    });
+    it('without a scanned room there is nothing to correct', async () => {
+      const { w } = await scan(async () => null);
+      expect(editor(w)).toBeNull();
+      expect(w.document.querySelector('.room-edit').hidden).toBe(true);
+    });
+  });
 });

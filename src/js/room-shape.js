@@ -77,7 +77,17 @@ export function shapeFromScan(measured, id) {
     openings.push({ kind, wall: nearest, at: mm(at), width: mm(wide), bottom: mm(Math.max(0, bottom)), top: mm(top) });
   }
   const lofts = (Array.isArray(measured.lofts) ? measured.lofts : []).map((l) => l && { x: l.x, z: l.y, width: l.width, depth: l.length, height: l.height });
-  const room = readRoom({ id, width, length, wall, height, corners, openings, roof, lofts, skylights });
+  return withMainWall(readRoom({ id, width, length, wall, height, corners, openings, roof, lofts, skylights }));
+}
+
+// Do two walls of this outline cross each other?
+export function crossesItself(corners) {
+  const side = (a, b, p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+  const walls = pairs(corners);
+  return walls.some(([a, b], i) => walls.some(([c, d], k) => k > i && side(a, b, c) * side(a, b, d) < -EPS && side(c, d, a) * side(c, d, b) < -EPS));
+}
+
+export function withMainWall(room) {
   // Under a slope the longest wall can be very low: a wall job is about the wall with the most surface.
   // main: the number of that wall, wallShare: which part of the rectangle "wall x height" that wall really fills.
   if (!room?.roof) return room;

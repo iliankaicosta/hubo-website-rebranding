@@ -38,6 +38,8 @@
   /* Store map colors (US-05.7) */
   --color-map-aisle: var(--color-blue-10);
   --color-map-edge: var(--color-blue-20);
+  --color-draft-floor: var(--color-blue-20); /* the bare room you correct after a scan */
+  --color-draft-slope: var(--color-blue-10);
   --color-map-partner: var(--color-product-paint-terracotta);
 
   /* Illustration colors of the 3D room; not brand colors. */
@@ -1234,6 +1236,9 @@ body.has-appointment { overflow: hidden; }
   .planner-app .planner-save span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .planner-app .planner-stage .room-scan.room-scan:not([hidden]) { z-index: 4; display: grid; place-items: center; place-content: center; left: auto; right: 60px; bottom: auto; top: calc(var(--room-full) - 52px); box-sizing: border-box; width: 44px; height: 44px; min-height: 44px; padding: 0; overflow: hidden; font-size: 0; }
   .planner-app .planner-stage .room-scan.room-scan::before { content: ""; width: 24px; height: 24px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .planner-app .planner-stage .room-edit.room-edit:not([hidden]) { z-index: 4; display: grid; place-items: center; place-content: center; left: auto; right: 112px; bottom: auto; top: calc(var(--room-full) - 52px); box-sizing: border-box; width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0; overflow: hidden; font-size: 0; }
+  .planner-app .planner-stage:has(.room-scan[hidden]) .room-edit.room-edit { right: 60px; }
+  .planner-app .planner-stage .room-edit.room-edit::before { content: ""; width: 24px; height: 24px; background-color: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19zM14.5 6.5l3 3'/%3E%3C/svg%3E") center / contain no-repeat; }
   .planner-app .paint-colors button { scroll-margin-top: calc(var(--planner-header) + var(--room-small) + 12px); }
   .planner-app .planner-stage .paint-colors { position: static; order: -2; flex: none; display: flex; align-items: center; gap: 0; box-sizing: border-box; height: 52px; padding: 0 12px; }
   .planner-app .planner-stage .paint-colors button[data-paint] { flex: 0 1 44px; min-width: 36px; height: 44px; }
@@ -1242,8 +1247,8 @@ body.has-appointment { overflow: hidden; }
   .planner-app .planner-stage .room-status, .planner-app .planner-saved { left: 8px; top: 60px; max-width: calc(100% - 68px); }
   /* All buttons of the room fade together as soon as you scroll (--tools goes from 1 to 0). */
   .planner-app .planner-stage :is(.planner-view, .planner-save, .planner-saved) { z-index: 4; }
-  .planner-app .planner-stage :is(.room-axes, .room-turns, .room-furnish, .room-scan, .paint-pause, .planner-view, .planner-save) { opacity: var(--tools, 1); }
-  .planner-app .planner-stage[data-folded] :is(.room-axes, .room-turns, .room-furnish, .room-scan, .paint-pause, .planner-view, .planner-save), .planner-app .planner-stage[data-folded] .room-turn { pointer-events: none; }
+  .planner-app .planner-stage :is(.room-axes, .room-turns, .room-furnish, .room-scan, .room-edit, .paint-pause, .planner-view, .planner-save) { opacity: var(--tools, 1); }
+  .planner-app .planner-stage[data-folded] :is(.room-axes, .room-turns, .room-furnish, .room-scan, .room-edit, .paint-pause, .planner-view, .planner-save), .planner-app .planner-stage[data-folded] .room-turn { pointer-events: none; }
   .planner-app .planner h2 { font-size: 1.5rem; }
   .planner-app .planner-advisor { margin-top: 20px; }
 }
@@ -1622,7 +1627,7 @@ body.has-dialog { overflow: hidden; }
 .piece-fan[data-docked] .fan-main.fan-close { border-radius: 0 8px 8px 0; }
 /* The colours, sizes or walls go to the top edge, over the view buttons, so they never cover the piece. */
 .piece-fan[data-docked] .fan-options { right: 0; top: 0; bottom: auto; flex-wrap: wrap; justify-content: center; border-radius: 8px; box-shadow: none; transform: none; pointer-events: auto; }
-.planner-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving])) :is(.room-furnish, .planner-save, .room-scan), .planner-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving]) .fan-options) :is(.room-axes, .paint-pause, .planner-view) { visibility: hidden; }
+.planner-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving])) :is(.room-furnish, .planner-save, .room-scan, .room-edit), .planner-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving]) .fan-options) :is(.room-axes, .paint-pause, .planner-view) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .piece-fan[data-opening] .fan-main { animation: none; } }
 
 /* "Richt je kamer in": the way from the room to the furniture part (feedback 20 dec). */
@@ -2087,3 +2092,68 @@ main[data-page="bedankt"] { box-sizing: border-box; max-width: 60rem; margin: 0 
   .site-footer nav a[href="klusplanner.html"]:hover { background: var(--color-blue-10); }
 }
 @media (min-width: 64em) { .footer-grid { grid-template-columns: .9fr 1.1fr 1.2fr 1.2fr; } }
+
+/* The step after a scan: the bare room in 3D with its sizes (feedback Ilian, 24 Dec). */
+.room-edit { position: absolute; z-index: 2; left: 16px; bottom: 212px; box-sizing: border-box; width: auto; min-height: 48px; margin: 0; padding: 8px 16px; font-size: 1rem; cursor: pointer; }
+.room-edit[hidden] { display: none; }
+.room-editor { position: fixed; inset: 0; box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); overflow: hidden; color: var(--color-text); background: var(--color-white); border: 0; }
+.room-editor[open] { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 26rem; }
+.room-editor [hidden] { display: none; }
+.editor-stage { position: relative; grid-row: 1 / -1; min-height: 0; background: var(--color-paper); }
+.editor-head { position: absolute; z-index: 1; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 0 20px; pointer-events: none; }
+.editor-head h2 { margin: 0; color: var(--color-blue); font-size: 1.5rem; line-height: 1.15; }
+.editor-head h2:focus { outline: none; }
+.editor-close { width: 48px; height: 48px; padding: 0; font: inherit; font-size: 1.75rem; line-height: 1; color: var(--color-blue); background: var(--color-white); border: 0; border-radius: 8px; cursor: pointer; pointer-events: auto; }
+.editor-drawing { display: block; box-sizing: border-box; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.editor-drawing:active { cursor: grabbing; }
+.editor-drawing polygon { stroke: var(--color-blue); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.editor-drawing :is(.is-wall, .is-ceiling) { fill: var(--color-white); }
+.editor-drawing .is-floor { fill: var(--color-draft-floor); }
+.editor-drawing .is-slope { fill: var(--color-draft-slope); }
+.editor-drawing .is-loft { fill: var(--color-room-wood); fill-opacity: .55; }
+.editor-drawing .is-door { fill: var(--color-room-wood); }
+.editor-drawing .is-window { fill: var(--color-room-glass); }
+.editor-drawing .is-opening { fill: var(--color-paper); }
+/* What you look through: only its edges, and only those catch a tap. */
+.editor-drawing .is-near { fill: none; stroke-opacity: .35; pointer-events: stroke; }
+.editor-drawing [data-guessed] { stroke: var(--color-red); stroke-dasharray: 7 5; stroke-opacity: 1; }
+.editor-drawing polygon[data-selected] { stroke: var(--color-red); stroke-width: 3; stroke-opacity: 1; }
+.editor-drawing polygon[data-selected]:not(.is-near) { fill: color-mix(in srgb, var(--color-red) 14%, var(--color-white)); }
+.editor-drawing text { font-family: var(--font-body); font-weight: 700; fill: var(--color-blue); text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: var(--color-paper); stroke-width: .3em; stroke-linejoin: round; cursor: pointer; }
+.editor-drawing text[data-selected] { fill: var(--color-red); }
+.editor-drawing .corner-dot { fill: var(--color-white); stroke: var(--color-blue); stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+.editor-drawing .corner-dot[data-selected] { fill: var(--color-red); stroke: var(--color-red); }
+.editor-drawing .corner-hit { fill: transparent; cursor: move; }
+.editor-views { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; }
+.editor-view { min-height: 44px; padding: 0 14px; font: inherit; font-weight: 700; color: var(--color-blue); background: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: 8px; cursor: pointer; }
+.editor-panel { min-height: 0; overflow-y: auto; padding: 20px 20px 12px; }
+.editor-note { margin: 0 0 16px; }
+.editor-label { font-weight: 700; }
+.editor-panel .select-wrap { display: block; margin: 6px 0 12px; }
+.editor-panel select { box-sizing: border-box; width: 100%; min-height: 48px; font: inherit; }
+.editor-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px 6rem 48px; align-items: center; gap: 6px; padding: 6px 0; }
+.editor-row:has(.editor-step + .editor-step) { grid-template-columns: minmax(0, 1fr) repeat(4, 48px); }
+.editor-row label { font-weight: 700; }
+.editor-unit { font-weight: 400; }
+.editor-row input { box-sizing: border-box; width: 100%; height: 48px; padding: 0 8px; font: inherit; font-size: 1.125rem; font-variant-numeric: tabular-nums; text-align: center; border: 2px solid var(--color-blue-20); border-radius: 8px; }
+.editor-step { height: 48px; padding: 0; font: inherit; font-size: 1.5rem; line-height: 1; color: var(--color-blue); background: var(--color-blue-10); border: 0; border-radius: 8px; cursor: pointer; }
+.editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.editor-actions .btn-secondary { min-height: 44px; padding: 6px 12px; font-size: 1rem; }
+.editor-hint { margin: 6px 0 0; font-size: .9375rem; }
+.editor-status { min-height: 1.4em; margin: 10px 0 0; color: var(--color-red); font-weight: 700; }
+.editor-foot { display: flex; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--color-blue-20); }
+.editor-foot .btn-primary { flex: 1; min-height: 48px; margin: 0; }
+.editor-undo { min-height: 48px; padding: 0 12px; font: inherit; font-weight: 700; white-space: nowrap; color: var(--color-blue); background: none; border: 0; border-radius: 8px; cursor: pointer; }
+.editor-undo:disabled { opacity: .4; cursor: default; }
+.editor-ask { position: absolute; z-index: 2; left: 50%; top: 50%; box-sizing: border-box; width: min(22rem, calc(100% - 32px)); display: grid; gap: 16px; padding: 20px; transform: translate(-50%, -50%); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 14px; box-shadow: 0 0 0 100vmax var(--scrim); }
+.editor-ask p { margin: 0; font-weight: 700; }
+.editor-ask button { min-height: 48px; margin: 0; }
+@media (max-width: 899px) {
+  .room-editor[open] { grid-template: minmax(0, 1fr) minmax(0, auto) auto / minmax(0, 1fr); }
+  .editor-stage { grid-row: 1; }
+  .editor-panel { height: 44dvh; box-sizing: border-box; padding: 12px 16px 8px; } /* always as high, so the drawing stays where it is */
+  .editor-foot .editor-undo { padding: 0; }
+  .editor-note { margin-bottom: 8px; font-size: .9375rem; }
+  .editor-foot { padding: 10px 16px; }
+}
+@media (max-width: 359px) { .planner-app .planner-stage .room-edit.room-edit:not([hidden]) { right: 8px; top: calc(var(--room-full) - 104px); } }

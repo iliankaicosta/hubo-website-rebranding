@@ -229,9 +229,9 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
       figure: element,
       room,
       onDone(measured) {
-        const { room: scanned, pieces } = measured ? roomFromScan(measured, `s${Date.now()}`) : { room: null, pieces: [] };
+        const { room: scanned, pieces, doubt = false, guessed = [] } = measured ? roomFromScan(measured, `s${Date.now()}`) : { room: null, pieces: [] };
         const [width, other] = measured ? scannedSizes(scanned ?? measured, second).map(formatMeters) : [SCANNED.width, SCANNED[second]];
-        onScanned(width, other, scanned, pieces);
+        onScanned(width, other, scanned, pieces, { doubt, guessed });
         return { sizes: `${width} × ${other}`, note: scanned ? scanNote(scanned, pieces, second) : '' };
       },
     });
