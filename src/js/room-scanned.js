@@ -6,7 +6,7 @@ import { footprint, pieceOf } from './room-furniture.js';
 const LOW_TABLE = 0.55;
 const KINDS = {
   bed: 'bed', refrigerator: 'koelkast', stove: 'fornuis', oven: 'oven', dishwasher: 'vaatwasser', washerDryer: 'wasmachine',
-  sink: 'lavabo', toilet: 'toilet', bathtub: 'bad', television: 'tv', fireplace: 'haard', stairs: 'trap',
+  sink: 'lavabo', toilet: 'toilet', bathtub: 'bad', television: 'tv', fireplace: 'haard', stairs: 'trap', mattress: 'matras',
   sofa: ({ form }) => (/^lShaped/.test(form) ? 'hoekzetel' : form === 'singleSeat' ? 'fauteuil' : 'zetel'),
   table: ({ form, height }) => (form === 'coffee' || height < LOW_TABLE ? 'salontafel' : form === 'circularElliptic' ? 'rondetafel' : 'eettafel'),
   chair: ({ form }) => ({ stool: 'kruk', swivel: 'bureaustoel' })[form] ?? 'stoel',
@@ -17,7 +17,7 @@ const idOf = (object) => {
   return typeof kind === 'function' ? kind(object) : kind;
 };
 // Drawn with the back against a wall, so it matters which side is the back.
-const HAS_BACK = ['zetel', 'hoekzetel', 'fauteuil', 'bed', 'koelkast', 'fornuis', 'oven', 'vaatwasser', 'wasmachine', 'lavabo', 'toilet', 'bad', 'tv', 'haard', 'onderkast', 'hogekast', 'hangkast', 'boekenkast'];
+const HAS_BACK = ['zetel', 'hoekzetel', 'fauteuil', 'bed', 'matras', 'koelkast', 'fornuis', 'oven', 'vaatwasser', 'wasmachine', 'lavabo', 'toilet', 'bad', 'tv', 'haard', 'onderkast', 'hogekast', 'hangkast', 'boekenkast'];
 const STRAIGHT = 8; // degrees: a scan is never exactly straight
 const mm = (v) => Math.round(v * 1000) / 1000;
 const turned = (rot) => ((Math.round(rot) % 360) + 360) % 360;
@@ -64,7 +64,7 @@ export function roomFromScan(measured, id) {
     const kind = idOf(object);
     let { width: w, depth: d, turn } = object;
     // A bed is longer than it is wide and a bath the other way round; the scan may call either side the width.
-    if ((kind === 'bed' && w > d) || (kind === 'bad' && d > w)) [w, d, turn] = [d, w, turn + 90];
+    if ((['bed', 'matras'].includes(kind) && w > d) || (kind === 'bad' && d > w)) [w, d, turn] = [d, w, turn + 90];
     const colour = pieceOf(kind).colors?.[0].id;
     const piece = {
       uid: `${kind}-${id}-${i + 1}`, id: kind, scan: id, ...(colour && { color: colour }),

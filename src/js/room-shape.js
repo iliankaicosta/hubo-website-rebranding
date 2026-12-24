@@ -2,7 +2,7 @@
 // A scanned room is saved with the plan: { id, width, length, wall, height, corners: [[x, z]], openings } in meters.
 // Seen from above x goes right and z goes down (to the front); wall i runs from corner i to the next corner.
 // Under a sloping roof (feedback Ilian, 24 Dec) it also has roof: [[a, b, c]], planes at height a*x + b*z + c above the
-// floor (the lowest one counts), lofts: extra floors [{ x, z, width, depth, height }] with x, z the back left corner,
+// floor (the lowest one counts; a side with a bend is a list of planes, of which the highest counts), lofts: extra floors [{ x, z, width, depth, height }] with x, z the back left corner,
 // and skylights: windows in the slope [{ x, z, width, long }] by their middle. A room without a roof lacks these.
 // In the 3D room ("dims") the middle of the room is 0, 0 and the walls are called w0, w1, ...
 const EPS = 1e-9;
@@ -31,11 +31,12 @@ export function readRoom(room) {
 }
 
 const goodPlane = (plane) => Array.isArray(plane) && plane.length === 3 && plane.every(number);
+const goodSide = (side) => goodPlane(side) || (Array.isArray(side) && side.length > 0 && side.length <= 6 && side.every(goodPlane));
 const goodLoft = (l) => l && [l.x, l.z].every(number) && [l.width, l.depth, l.height].every(positive);
 const goodSkylight = (s) => s && [s.x, s.z].every(number) && [s.width, s.long].every(positive);
 const all = (list, good) => Array.isArray(list) && list.length > 0 && list.length <= 12 && list.every(good);
 function readRoof(room) {
-  const parts = { roof: goodPlane, lofts: goodLoft, skylights: goodSkylight };
+  const parts = { roof: goodSide, lofts: goodLoft, skylights: goodSkylight };
   // A broken floor or window is left out on its own; a roof without one of its sides would be another roof.
   const kept = { ...room, ...Object.fromEntries(['lofts', 'skylights'].map((key) => [key, Array.isArray(room[key]) ? room[key].filter(parts[key]) : []])) };
   const read = Object.fromEntries(Object.entries(parts).filter(([key, good]) => all(kept[key], good)).map(([key]) => [key, kept[key]]));
@@ -45,7 +46,13 @@ function readRoof(room) {
 }
 
 const IN_THE_ROOF = 0.35; // a window this far (m) from every wall is a roof window
-const planesAt = (planes, x, z) => Math.min(...planes.map(([a, b, c]) => a * x + b * z + c));
+const onPlane = ([a, b, c], x, z) => a * x + b * z + c;
+// The planes of one side of the roof: one, or more when it has a bend.
+export const planesOf = (side) => (Array.isArray(side[0]) ? side : [side]);
+const sideAt = (side, x, z) => Math.max(...planesOf(side).map((plane) => onPlane(plane, x, z)));
+const planesAt = (roof, x, z) => Math.min(...roof.map((side) => sideAt(side, x, z)));
+// Changes every plane and keeps which side it belongs to.
+export const mapRoof = (roof, change) => roof.map((side) => (Array.isArray(side[0]) ? side.map(change) : change(side)));
 
 // The answer of the app as a room to save. Doors and windows go to the wall they are closest to.
 export function shapeFromScan(measured, id) {
@@ -53,7 +60,7 @@ export function shapeFromScan(measured, id) {
   if (!corners.every((c) => Array.isArray(c) && c.length === 2 && c.every(number))) return null;
   corners = corners.map(([x, z]) => [mm(x), mm(z)]);
   if (corners.length && signedArea(corners) < 0) corners = [corners[1], corners[0], ...corners.slice(2).reverse()];
-  const roof = all(measured.roof, goodPlane) ? measured.roof : null;
+  const roof = all(measured.roof, goodSide) ? measured.roof : null;
   const { width, length, wall, height } = measured;
   const skylights = [];
   const openings = [];
@@ -108,7 +115,7 @@ export function scaledRoom(room, { width, second, isFloor }) {
   if (!room.roof && !room.lofts) return dims;
   const sy = height / room.height;
   const [mx, mz] = [(left + right) / 2, (back + front) / 2];
-  const roof = (room.roof ?? []).map(([a, b, c]) => {
+  const roof = mapRoof(room.roof ?? [], ([a, b, c]) => {
     const [p, q] = [(a * sy) / sx, (b * sy) / sz];
     return [p, q, c * sy + p * mx + q * mz];
   });
@@ -126,7 +133,7 @@ const spotOn = (wall, along) => ({ x: wall.x + wall.along[0] * along, z: wall.z 
 export function wallTop(dims, wall) {
   const half = wall.length / 2;
   // Every plane is a straight line on the wall; the edge can only bend where two of them cross.
-  const lines = [[0, 0], [0, dims.height], ...(dims.roof ?? []).map(([a, b, c]) => [a * wall.along[0] + b * wall.along[1], a * wall.x + b * wall.z + c])];
+  const lines = [[0, 0], [0, dims.height], ...(dims.roof ?? []).flatMap(planesOf).map(([a, b, c]) => [a * wall.along[0] + b * wall.along[1], a * wall.x + b * wall.z + c])];
   const bends = lines.flatMap(([p, q], i) => lines.slice(i + 1).map(([r, s]) => (s - q) / (p - r))).filter((t) => t > -half + EPS && t < half - EPS);
   const ordered = bends.sort((a, b) => a - b).filter((t, i, all) => i === 0 || t - all[i - 1] > 1e-6);
   const edge = [-half, ...ordered, half].map((t) => [t, heightAt(dims, spotOn(wall, t))]);
@@ -162,31 +169,49 @@ function cut(spots, value) {
   });
 }
 
-// The sides of a roof: { id, spots: [{ x, y, z }], normal (into the room), middle }. None under a flat ceiling.
+// The planes of a roof with their number, side by side. The highest point closes the roof off, unless a flat part of
+// the roof already lies there.
+function numbered({ roof, height }) {
+  let count = 0;
+  const sides = roof.map((side) => planesOf(side).map((plane) => ({ plane, id: `roof${count++}` })));
+  const closed = roof.some((side) => planesOf(side).length === 1 && planesOf(side)[0].every((v, k) => Math.abs(v - [0, 0, height][k]) < 1e-6));
+  return closed ? sides : [...sides, [{ plane: [0, 0, height], id: `roof${count}` }]];
+}
+export const isLevel = ([a, b]) => Math.hypot(a, b) < 0.06; // almost flat: a ceiling, not a slope
+
+// The surfaces of a roof: { id, plane, spots: [{ x, y, z }], normal (into the room), middle, level }. None under a flat ceiling.
 export function roofFaces({ roof, outline, height }) {
   if (!roof?.length) return [];
-  // The highest point closes the roof off, unless a flat part of the roof already lies there.
-  const planes = [...roof, [0, 0, height]].filter((plane, i, all) => !all.slice(0, i).some((other) => plane.every((v, k) => Math.abs(v - other[k]) < 1e-6)));
-  const at = ([a, b, c], { x, z }) => a * x + b * z + c;
-  return planes.flatMap((plane, i) => {
-    let spots = cut(outline, (p) => at(plane, p));
-    planes.forEach((other, k) => {
-      if (k !== i && spots.length) spots = cut(spots, (p) => at(other, p) - at(plane, p));
+  const sides = numbered({ roof, height });
+  return sides.flatMap((side, i) => side.flatMap(({ plane, id }) => {
+    const over = (other) => (p) => onPlane(plane, p.x, p.z) - onPlane(other, p.x, p.z);
+    // Where this plane is the highest of its own side, and not above any other side.
+    let areas = [cut(outline, (p) => onPlane(plane, p.x, p.z))];
+    for (const other of side) if (other.plane !== plane) areas = areas.map((spots) => cut(spots, over(other.plane)));
+    sides.forEach((others, k) => {
+      if (k === i) return;
+      // Another side with a bend: look at each of its parts on its own.
+      areas = areas.flatMap((spots) => others.map((part) => {
+        const own = others.filter((o) => o !== part).reduce((rest, o) => cut(rest, (p) => onPlane(part.plane, p.x, p.z) - onPlane(o.plane, p.x, p.z)), spots);
+        return cut(own, (p) => -over(part.plane)(p));
+      }));
     });
-    const size = pairs(spots).reduce((sum, [p, q]) => sum + p.x * q.z - q.x * p.z, 0) / 2;
-    if (spots.length < 3 || Math.abs(size) < 0.01) return [];
-    const [a, b] = plane;
-    const long = Math.hypot(a, b, 1);
-    const raised = spots.map((p) => ({ ...p, y: at(plane, p) }));
-    const middle = ['x', 'y', 'z'].map((key) => raised.reduce((sum, p) => sum + p[key], 0) / raised.length);
-    return [{ id: `roof${i}`, spots: raised, normal: [a / long, -1 / long, b / long], middle }];
-  });
+    return areas.flatMap((spots) => {
+      const size = pairs(spots).reduce((sum, [p, q]) => sum + p.x * q.z - q.x * p.z, 0) / 2;
+      if (spots.length < 3 || Math.abs(size) < 0.01) return [];
+      const [a, b] = plane;
+      const long = Math.hypot(a, b, 1);
+      const raised = spots.map((p) => ({ ...p, y: onPlane(plane, p.x, p.z) }));
+      const middle = ['x', 'y', 'z'].map((key) => raised.reduce((sum, p) => sum + p[key], 0) / raised.length);
+      return [{ id, plane, spots: raised, normal: [a / long, -1 / long, b / long], middle, level: isLevel(plane) }];
+    });
+  }));
 }
-// The side of the roof above a spot; "ceiling" when the ceiling is flat.
+// The surface of the roof above a spot; "ceiling" when the ceiling is flat.
 export const ceilingAt = (dims, spot) => {
   if (!dims.roof?.length) return 'ceiling';
-  const planes = [...dims.roof, [0, 0, dims.height]].map(([a, b, c]) => a * spot.x + b * spot.z + c);
-  return `roof${planes.indexOf(Math.min(...planes))}`;
+  const tops = numbered(dims).map((side) => side.map(({ plane, id }) => ({ id, y: onPlane(plane, spot.x, spot.z) })).reduce((best, part) => (part.y > best.y ? part : best)));
+  return tops.reduce((best, top) => (top.y < best.y ? top : best)).id;
 };
 
 // Every wall with its middle, the direction along it, the direction into the room and its length.

@@ -22,12 +22,18 @@ describe('what the scan recognises', () => {
     ['chair', {}, 'stoel'], ['chair', { form: 'stool' }, 'kruk'], ['chair', { form: 'swivel' }, 'bureaustoel'],
     ['storage', { height: 0.9 }, 'onderkast'], ['storage', { height: 2 }, 'hogekast'], ['storage', { height: 0.7, bottom: 1.4 }, 'hangkast'], ['storage', { form: 'shelf', height: 1.8 }, 'boekenkast'],
     ['bed', {}, 'bed'], ['refrigerator', {}, 'koelkast'], ['stove', {}, 'fornuis'], ['oven', {}, 'oven'], ['dishwasher', {}, 'vaatwasser'], ['washerDryer', {}, 'wasmachine'],
-    ['sink', {}, 'lavabo'], ['toilet', {}, 'toilet'], ['bathtub', {}, 'bad'], ['television', {}, 'tv'], ['fireplace', {}, 'haard'], ['stairs', {}, 'trap'],
+    ['sink', {}, 'lavabo'], ['toilet', {}, 'toilet'], ['bathtub', {}, 'bad'], ['television', {}, 'tv'], ['fireplace', {}, 'haard'], ['stairs', {}, 'trap'], ['mattress', {}, 'matras'],
     ['somethingNew', {}, 'blok'],
   ])('%s %o becomes %s', (kind, rest, id) => {
     const [piece] = scan(object(kind, 1.5, 2, rest)).pieces;
     expect(piece.id).toBe(id);
     expect(pieceOf(id)).toBeTruthy();
+  });
+  it('a mattress on slats lies there without a bed around it, a steep stair keeps its size', () => {
+    const [mattress, stair] = scan(object('mattress', 2, 1, { width: 1.5, depth: 2, height: 0.3, turn: -90 }), object('stairs', 2, 2, { form: 'steep', width: 0.55, depth: 1.3, height: 2.4, turn: 90 })).pieces;
+    expect(mattress).toMatchObject({ w: 1.5, d: 2, h: 0.3, lift: 0 });
+    expect(shapeOf(mattress).name).toBe('Matras');
+    expect(stair).toMatchObject({ rot: 90, w: 0.55, d: 1.3, h: 2.4 });
   });
   it('keeps the measured size and place, counted from the middle of the room', () => {
     const [bed] = scan(object('bed', 2, 1.5, { width: 1.63, depth: 2.04, height: 0.55 })).pieces;

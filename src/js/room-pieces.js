@@ -210,7 +210,24 @@ const DRAW = {
       log.rotation.set(0, turn, Math.PI / 2);
     }
   },
+  // A mattress on the floor or on slats: no frame and no headboard, only the bedding.
+  matras({ add, box, main, mats }, { w, d, h }) {
+    const slats = Math.min(0.08, h * 0.3);
+    for (let i = 0; i < 9; i += 1) add(box(w - 0.04, slats, 0.06, mats.wood), 0, slats / 2, -d / 2 + 0.08 + (i * (d - 0.16)) / 8);
+    add(soft(w, h - slats, d, mats.paper, 0.06), 0, slats + (h - slats) / 2, 0);
+    add(soft(w + 0.03, 0.07, d * 0.64, main, 0.03), 0, h, d * 0.18);
+    const pillows = w > 1.2 ? 2 : 1;
+    const wide = (w - 0.12) / pillows;
+    for (let i = 0; i < pillows; i += 1) add(soft(wide - 0.06, 0.12, 0.4, mats.linen, 0.05), -w / 2 + 0.06 + wide * (i + 0.5), h + 0.05, -d / 2 + 0.3);
+  },
   trap({ add, box, mats }, { w, d, h }) {
+    // A steep stair to an extra floor: open treads between two wooden sides.
+    if (h / d > 1.3) {
+      const count = Math.max(2, Math.round(h / 0.27));
+      for (let i = 1; i < count; i += 1) add(box(w - 0.06, 0.035, 0.2, mats.wood), 0, (h * i) / count, d / 2 - (d * i) / count);
+      for (const i of [-1, 1]) add(box(0.035, Math.hypot(h, d), 0.14, mats.wood), i * (w / 2 - 0.018), h / 2, 0).rotation.x = -Math.atan2(d, h);
+      return;
+    }
     const steps = Math.max(2, Math.round(h / 0.19));
     for (let i = 0; i < steps; i += 1) {
       const [high, deep] = [h / steps, d / steps];

@@ -98,10 +98,11 @@ export const CATALOG = [
     sizes: [{ label: 'Klein', w: 0.3, d: 0.3, h: 0.6 }, { label: 'Middel', w: 0.45, d: 0.45, h: 1.0 }, { label: 'Groot', w: 0.6, d: 0.6, h: 1.6 }],
   },
 ];
-// Only a scan brings these: a hearth and stairs belong to the building, and a block is something we do not know.
+// Only a scan brings these: a hearth and stairs belong to the building, a mattress can lie on slats, and a block is something we do not know.
 const FOUND = [
   { id: 'haard', name: 'Haard', sizes: widths(['Gewoon'], [1.2], { d: 0.4, h: 1.1 }) },
   { id: 'trap', name: 'Trap', sizes: widths(['Gewoon'], [0.9], { d: 2.2, h: 2.4 }) },
+  { id: 'matras', name: 'Matras', article: 'de', sizes: widths(['Gewoon'], [1.4], { d: 2, h: 0.3 }), colors: FABRIC },
   { id: 'blok', name: 'Meubel', article: 'het', sizes: widths(['Gewoon'], [0.6], { d: 0.6, h: 0.6 }), colors: WOOD },
 ].map((piece) => ({ mount: 'floor', defaultSize: 0, ...piece }));
 export const pieceOf = (id) => CATALOG.find((p) => p.id === id) ?? FOUND.find((p) => p.id === id);

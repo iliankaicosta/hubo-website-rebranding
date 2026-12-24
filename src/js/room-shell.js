@@ -29,7 +29,7 @@ export function drawShell(dims, { materials, box, on }) {
   if (sides.length) {
     // Seen from outside a side turns see-through instead of disappearing, so you always see the shape of the roof.
     for (const side of sides) {
-      const mesh = surface(slope(side.spots, W, D), materials.ceiling);
+      const mesh = surface(slope(side, dims), side.level ? materials.ceiling : materials.wall); // a slope is painted like the walls
       const edges = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(side.spots.map(({ x, y, z }) => new THREE.Vector3(x, y, z))), materials.edge);
       on(side.id, mesh, edges);
       Object.assign(mesh.userData, { through: materials.through });
@@ -94,12 +94,15 @@ export function drawShell(dims, { materials, box, on }) {
   }
 }
 
-// One side of the roof, seen from inside the room.
-function slope(spots, W, D) {
+// One surface of the roof, seen from inside the room.
+function slope({ spots, plane: [a, b], level }, { width: W, height: H, depth: D }) {
   const flat = spots.map(({ x, z }) => new THREE.Vector2(x, z));
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(spots.flatMap(({ x, y, z }) => [x, y, z]), 3));
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(spots.flatMap(({ x, z }) => [(x + W / 2) / W, (z + D / 2) / D]), 2));
+  // The texture of a slope runs along it and up, in the same size as on the walls.
+  const steep = Math.hypot(a, b);
+  const uv = level ? ({ x, z }) => [(x + W / 2) / W, (z + D / 2) / D] : ({ x, z }) => [(x * b - z * a) / steep / W, (((x * a + z * b) / steep) * Math.hypot(1, steep)) / H];
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(spots.flatMap(uv), 2));
   geometry.setIndex(THREE.ShapeUtils.triangulateShape(flat, []).flat());
   geometry.computeVertexNormals();
   return geometry;
