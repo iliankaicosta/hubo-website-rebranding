@@ -6,33 +6,51 @@ struct ScanFlow: View {
     enum Screen {
         case start
         case scanning
+        case adding(ScannedRoom)
         case result(ScannedRoom, RoomShape?, isExample: Bool)
     }
 
     let finish: (RoomShape?) -> Void
+    @StateObject private var camera = ScanCamera()
     @State private var screen = Screen.start
     @State private var problem: String?
 
     var body: some View {
+        // In a stack, so the camera only stops when the whole flow closes and not at every next screen.
+        ZStack { current }.onDisappear(perform: camera.stop)
+    }
+
+    @ViewBuilder private var current: some View {
         switch screen {
         case .start:
             StartView(problem: problem, scan: scan, showExample: { screen = .result(ExampleRoom.scan, RoomShape(ExampleRoom.scan), isExample: true) }, close: { finish(nil) })
         case .scanning:
-            ScanView { result in
+            ScanView(camera: camera) { result in
                 switch result {
                 case .success(let scan): screen = .result(scan, RoomShape(scan), isExample: false)
                 case .failure(let error):
                     problem = "De scan is gestopt: \(error.localizedDescription)"
                     screen = .start
                 }
-            } cancel: { screen = .start }
+            } cancel: {
+                camera.stop()
+                screen = .start
+            }
+        case .adding(let scan):
+            ExtraScanView(camera: camera) { patches in
+                let floor = camera.floor ?? 0
+                let extra = ScannedRoom(walls: [], patches: patches.map { var patch = $0; patch.height -= floor; return patch })
+                let both = scan.merged(with: extra)
+                screen = .result(both, RoomShape(both), isExample: false)
+            } cancel: { screen = .result(scan, RoomShape(scan), isExample: false) }
         case .result(let scan, let room, let isExample):
-            ResultView(scan: scan, room: room, isExample: isExample, use: finish, again: RoomCaptureSession.isSupported ? self.scan : nil, close: { finish(nil) })
+            ResultView(scan: scan, room: room, isExample: isExample, use: finish, extend: !isExample && camera.knowsThePlace ? { screen = .adding(scan) } : nil, again: RoomCaptureSession.isSupported ? self.scan : nil, close: { finish(nil) })
         }
     }
 
     private func scan() {
         problem = nil
+        camera.startOver()
         screen = .scanning
     }
 }
@@ -49,7 +67,7 @@ struct StartView: View {
             Spacer()
             Text("Scan je kamer").font(.largeTitle.bold()).foregroundStyle(Color.huboBlue)
             Text("Loop rustig langs alle muren en richt je iPhone op de hoeken, van vloer tot plafond. Film ook je meubels. Daarna zie je de vorm en de maten.")
-            Text("Schuin dak of een extra verdiep? Richt ook op het hele dak, tot in de nok. Film het verdiep van onderen en, als je er veilig bij kunt, ook van boven.")
+            Text("Schuin dak of een extra verdiep? Scan eerst de kamer zelf. Daarna kun je het dak en het verdiep er in een tweede scan bij doen.")
             if let problem { Text(problem).foregroundStyle(Color.huboRed) }
             if !RoomCaptureSession.isSupported {
                 Text("Dit toestel heeft geen LiDAR-scanner. Je kunt wel het voorbeeld gebruiken.").foregroundStyle(Color.huboRed)

@@ -5,12 +5,13 @@ import SwiftUI
 
 /// Apple's own scan screen, with a button to finish and one to stop.
 struct ScanView: View {
+    let camera: ScanCamera
     let done: (Result<ScannedRoom, Error>) -> Void
     let cancel: () -> Void
     @State private var finishing = false
 
     var body: some View {
-        RoomCapture(finishing: finishing, done: done)
+        RoomCapture(camera: camera, finishing: finishing, done: done)
             .ignoresSafeArea()
             .overlay(alignment: .top) {
                 HStack {
@@ -27,10 +28,11 @@ struct ScanView: View {
 }
 
 private struct RoomCapture: UIViewRepresentable {
+    let camera: ScanCamera
     let finishing: Bool
     let done: (Result<ScannedRoom, Error>) -> Void
 
-    func makeCoordinator() -> Coordinator { Coordinator(done: done) }
+    func makeCoordinator() -> Coordinator { Coordinator(camera: camera, done: done) }
 
     func makeUIView(context: Context) -> RoomCaptureView {
         // Our own camera session, so we can also read the raw surface the LiDAR measures (RoomMesh).
@@ -50,14 +52,14 @@ private struct RoomCapture: UIViewRepresentable {
         guard finishing, !context.coordinator.stopped else { return }
         context.coordinator.stopped = true
         context.coordinator.patches = RoomMesh.patches(in: context.coordinator.session)
-        view.captureSession.stop()
+        // The camera goes on: a second scan can follow in the same coordinates.
+        view.captureSession.stop(pauseARSession: false)
     }
 
     static func dismantleUIView(_ view: RoomCaptureView, coordinator: Coordinator) {
         coordinator.done = nil
         view.delegate = nil
         if !coordinator.stopped { view.captureSession.stop() }
-        coordinator.session.pause()
     }
 
     /// RoomCaptureViewDelegate asks for NSCoding; nothing is ever stored.
@@ -65,10 +67,13 @@ private struct RoomCapture: UIViewRepresentable {
     final class Coordinator: NSObject, RoomCaptureViewDelegate {
         var done: ((Result<ScannedRoom, Error>) -> Void)?
         var stopped = false
-        let session = ARSession()
+        let camera: ScanCamera
+        let session: ARSession
         var patches: [ScannedPatch] = []
 
-        init(done: @escaping (Result<ScannedRoom, Error>) -> Void) { self.done = done }
+        @MainActor init(camera: ScanCamera, done: @escaping (Result<ScannedRoom, Error>) -> Void) {
+            (self.camera, session, self.done) = (camera, camera.session, done)
+        }
         required init?(coder: NSCoder) { nil }
         func encode(with coder: NSCoder) {}
 
@@ -78,7 +83,10 @@ private struct RoomCapture: UIViewRepresentable {
         }
 
         func captureView(didPresent processedResult: CapturedRoom, error: Error?) {
-            if let error { finish(.failure(error)) } else { finish(.success(ScannedRoom(processedResult, patches: patches))) }
+            if let error { return finish(.failure(error)) }
+            let floor = ScannedRoom.floorLevel(of: processedResult)
+            DispatchQueue.main.async { self.camera.floor = floor }
+            finish(.success(ScannedRoom(processedResult, patches: patches)))
         }
 
         private func finish(_ result: Result<ScannedRoom, Error>) {
@@ -104,11 +112,15 @@ private extension simd_float4x4 {
 }
 
 extension ScannedRoom {
+    private static func foot(_ wall: CapturedRoom.Surface) -> Double {
+        wall.transform.middleHeight - Double(wall.dimensions.y) / 2 * wall.transform.upright
+    }
+    static func floorLevel(of room: CapturedRoom) -> Double { HuboScan.floorLevel(feet: room.walls.map(foot)) }
+
     init(_ room: CapturedRoom, patches: [ScannedPatch]) {
-        let foot = { (wall: CapturedRoom.Surface) in wall.transform.middleHeight - Double(wall.dimensions.y) / 2 * wall.transform.upright }
-        let floor = floorLevel(feet: room.walls.map(foot))
+        let floor = Self.floorLevel(of: room)
         // The walls of an extra floor above are not the outline of the room.
-        let walls = room.walls.filter { foot($0) < floor + 1.2 }
+        let walls = room.walls.filter { Self.foot($0) < floor + 1.2 }
         // Without the mesh the slopes that Apple found as a leaning wall still tell something about the roof.
         let seen = patches.isEmpty ? walls.flatMap(\.slope) : patches
         func opening(_ kind: ScannedOpening.Kind) -> (CapturedRoom.Surface) -> ScannedOpening {

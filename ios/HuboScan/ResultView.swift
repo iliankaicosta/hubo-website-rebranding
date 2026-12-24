@@ -5,8 +5,13 @@ struct ResultView: View {
     let room: RoomShape?
     let isExample: Bool
     let use: (RoomShape) -> Void
+    /// A second scan of the roof or the extra floor; nil when the camera no longer knows its place.
+    let extend: (() -> Void)?
     let again: (() -> Void)?
     let close: () -> Void
+    /// What to do after "yes": both throw this scan away, so one wrong tap is never enough (feedback Ilian, 24 Dec).
+    @State private var leaving: Leaving?
+    private enum Leaving { case again, close }
 
     var body: some View {
         ScrollView {
@@ -14,21 +19,43 @@ struct ResultView: View {
                 if isExample { Text("Voorbeeld, niet gemeten").font(.subheadline).foregroundStyle(.secondary) }
                 if let room { measured(room) } else { unfinished }
                 if !isExample { ShareLink("Deel de ruwe scan", item: ScanFile(scan: scan), preview: SharePreview("Ruwe scan van je kamer")) }
-                VStack(spacing: 12) {
-                    if let room { Button { use(room) } label: { Text("Gebruik deze maten").frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent) }
-                    if let again { Button(action: again) { Text("Scan opnieuw").frame(maxWidth: .infinity) }.buttonStyle(.bordered) }
-                    Button(action: close) { Text("Terug naar de klusplanner").frame(maxWidth: .infinity) }.buttonStyle(.bordered)
+                Divider().padding(.top, 24)
+                VStack(alignment: .leading, spacing: 20) {
+                    if let again { Button("Scan helemaal opnieuw") { if isExample { again() } else { leaving = .again } } }
+                    Button("Terug zonder deze maten") { if isExample { close() } else { leaving = .close } }
                 }
-                .controlSize(.large)
+                .padding(.bottom, 24)
             }
             .padding(24)
+        }
+        // The two ways forward stay in view, far from the buttons that throw the scan away.
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 12) {
+                if let room {
+                    Button { use(room) } label: { Text("Gebruik deze maten").frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent)
+                    if let extend { Button(action: extend) { Text("Scan dak of verdiep erbij").frame(maxWidth: .infinity) }.buttonStyle(.bordered) }
+                } else if let again {
+                    Button(action: again) { Text("Scan opnieuw").frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent)
+                }
+            }
+            .controlSize(.large)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 12)
+            .background(.bar)
+        }
+        .alert("Deze scan weggooien?", isPresented: Binding { leaving != nil } set: { if !$0 { leaving = nil } }, presenting: leaving) { choice in
+            Button("Bewaar de scan", role: .cancel) {}
+            Button("Gooi weg", role: .destructive) { if choice == .again { again?() } else { close() } }
+        } message: { _ in
+            Text("Je kunt de kamer ook met de hand aanpassen: kies dan Gebruik deze maten.")
         }
     }
 
     @ViewBuilder private func measured(_ room: RoomShape) -> some View {
         Text(title(room)).font(.largeTitle.bold()).foregroundStyle(Color.huboBlue)
-        if room.hasDoubt { Text("Een hoek was niet goed te zien, misschien ontbreekt er een korte muur. Scan opnieuw of meet na.").foregroundStyle(Color.huboRed) }
-        PlanView(lines: room.sides.map { ($0.start, $0.end) }, fill: true)
+        if room.hasDoubt { Text("De muren sloten niet overal aan. We hebben ze voor je dichtgetekend\(room.guessed.isEmpty ? "" : " (de stippellijn)"). Opnieuw scannen hoeft niet: je past ze hierna met de hand aan.").foregroundStyle(Color.huboRed) }
+        PlanView(lines: room.sides.map { ($0.start, $0.end) }, fill: true, dashed: room.guessed)
+        Text("Hierna zie je je kamer in 3D en kun je elke maat, hoek en helling verbeteren.")
         VStack(spacing: 0) {
             row("Vloer", areaText(room.area))
             row(room.roof.isEmpty ? "Hoogte" : "Hoogste punt", metersText(room.height))
@@ -43,7 +70,7 @@ struct ResultView: View {
 
     @ViewBuilder private var unfinished: some View {
         Text("Nog niet rond").font(.largeTitle.bold()).foregroundStyle(Color.huboBlue)
-        Text("De muren sluiten nog niet op elkaar aan. Scan opnieuw en loop langs elke hoek. Dit is wat er gevonden is:")
+        Text("Er zijn nog te weinig muren gezien om een kamer te tekenen. Scan opnieuw en loop langs elke hoek. Dit is wat er gevonden is:")
         PlanView(lines: scan.walls.map { ($0.start, $0.end) }, fill: false)
     }
 
@@ -88,6 +115,7 @@ struct ScanFile: Transferable {
 struct PlanView: View {
     let lines: [(Point, Point)]
     let fill: Bool
+    var dashed: [Int] = []
 
     var body: some View {
         Canvas { context, size in
@@ -105,11 +133,11 @@ struct PlanView: View {
                 floor.closeSubpath()
                 context.fill(floor, with: .color(.huboBlue.opacity(0.1)))
             }
-            for line in lines {
+            for (index, line) in lines.enumerated() {
                 var wall = Path()
                 wall.move(to: place(line.0))
                 wall.addLine(to: place(line.1))
-                context.stroke(wall, with: .color(.huboBlue), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                context.stroke(wall, with: .color(dashed.contains(index) ? .huboRed : .huboBlue), style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: dashed.contains(index) ? [2, 10] : []))
             }
             guard fill else { return }
             for (index, line) in lines.enumerated() {

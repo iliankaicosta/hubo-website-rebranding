@@ -94,6 +94,8 @@ struct RoomShape {
     let loft: Loft?
     /// True when a corner closes a wide gap: a short wall may be missing.
     let hasDoubt: Bool
+    /// The sides that only close the plan: the scan saw no wall there.
+    let guessed: [Int]
 
     /// Walls further apart than this do not meet in a corner.
     private static let reach = 0.6
@@ -110,15 +112,25 @@ struct RoomShape {
         let wallHeights = Self.middle(scan.walls.map(\.height))
         // Walls that do not meet: the floor Apple found, else the walls joined over their gaps, else a rectangle around them.
         // The visitor corrects it in the planner; that beats scanning everything again (feedback Ilian, 24 Dec).
-        guard let loop = closed ?? Self.loop(Self.walls(around: scan.floor, height: wallHeights)) ?? Self.loop(scan.walls, reach: .infinity)
-            ?? Self.loop(Self.walls(around: Self.box(scan.walls), height: wallHeights)) else { return nil }
-        let corners = Self.withoutStraightCorners(loop.indices.flatMap { Self.corner(loop[($0 + loop.count - 1) % loop.count], loop[$0]) })
-        guard corners.count >= 3 else { return nil }
+        let plans: [[ScannedWall]?] = [
+            closed, Self.loop(Self.walls(around: scan.floor, height: wallHeights)), Self.loop(scan.walls, reach: .infinity),
+            Self.loop(Self.walls(around: Self.box(scan.walls), height: wallHeights)),
+        ]
+        let outlines = plans.compactMap(\.self).lazy.map { loop in
+            (loop: loop, corners: Self.withoutStraightCorners(loop.indices.flatMap { Self.corner(loop[($0 + loop.count - 1) % loop.count], loop[$0]) }))
+        }
+        guard let (loop, corners) = outlines.first(where: { $0.corners.count >= 3 && !Self.crossesItself($0.corners) }) else { return nil }
         let level = Level(corners)
         self.corners = level.corners
         openings = scan.openings.map { var opening = $0; opening.middle = level.place($0.middle); return opening }
         let known = scan.objects.map { var object = $0; object.middle = level.place($0.middle); object.angle += level.angle * 180 / .pi; return object }
         hasDoubt = closed == nil || loop.indices.contains { loop[$0].end.distance(to: loop[($0 + 1) % loop.count].start) > Self.doubt }
+        let seen = scan.walls.filter { $0.length > 0.05 }.map { ScannedWall(start: level.place($0.start), end: level.place($0.end), height: $0.height) }
+        guessed = !hasDoubt ? [] : level.corners.indices.filter { i in
+            let side = ScannedWall(start: level.corners[i], end: level.corners[(i + 1) % level.corners.count], height: 0)
+            let middle = side.start.middle(to: side.end)
+            return !seen.contains { $0.distance(to: middle) < 0.4 && abs($0.cross(side)) < 0.35 }
+        }
         // The middle value: one badly seen wall does not change the height.
         let wallHeight = Self.middle(loop.map(\.height))
         let above = Roof(scan.patches.map { var patch = $0; patch.middle = level.place($0.middle); return patch }, corners: level.corners, known: known)
@@ -151,6 +163,7 @@ struct RoomShape {
             }
         }
         if hasDoubt { answer["doubt"] = true }
+        if !guessed.isEmpty { answer["guessed"] = guessed }
         if let loft { answer["lofts"] = [["x": loft.x, "y": loft.y, "width": loft.width, "length": loft.length, "height": loft.height]] }
         return answer
     }
@@ -206,6 +219,17 @@ struct RoomShape {
         if gap <= reach { return [point.distance(to: middle) <= reach * 2 ? point : middle] }
         // Over a wide gap: the walls run on until they meet, or a new wall joins their ends.
         return point.distance(to: middle) <= gap ? [point] : [a.end, b.start]
+    }
+
+    private static func crossesItself(_ corners: [Point]) -> Bool {
+        let side = { (a: Point, b: Point, c: Point) in (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) }
+        let next = { (i: Int) in corners[(i + 1) % corners.count] }
+        return corners.indices.contains { i in
+            corners.indices.contains { k in
+                k > i && side(corners[i], next(i), corners[k]) * side(corners[i], next(i), next(k)) < -1e-9
+                    && side(corners[k], next(k), corners[i]) * side(corners[k], next(k), next(i)) < -1e-9
+            }
+        }
     }
 
     /// The rectangle around a few walls, along the longest one. Nil-like (empty) when there is only one direction.

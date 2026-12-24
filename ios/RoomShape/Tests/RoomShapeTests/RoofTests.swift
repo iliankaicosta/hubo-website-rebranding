@@ -233,6 +233,7 @@ private func boards(_ more: [ScannedPatch] = []) -> ScannedRoom {
     #expect(room.hasDoubt)
     #expect(abs(room.area - 20) < 1.5)
     #expect(room.forWebsite["doubt"] as? Bool == true)
+    #expect((room.forWebsite["guessed"] as? [Int] ?? []).allSatisfy { $0 < room.corners.count })
     // Only two walls: the rectangle around them.
     let two = try #require(RoomShape(walls: Array(walls(floorPlan, degrees: 20).prefix(2))))
     #expect(two.hasDoubt && abs(two.area - 20) < 0.1)
@@ -257,4 +258,35 @@ private func boards(_ more: [ScannedPatch] = []) -> ScannedRoom {
     var missing = first
     missing.walls.remove(at: 1)
     #expect(missing.merged(with: ScannedRoom(walls: whole.walls)).walls.count == 4)
+}
+
+@Test func aWallTheScanNeverSawIsMarked() throws {
+    // The right wall is missing: the plan is closed there, and only that wall is marked.
+    var open = walls(floorPlan, degrees: 20)
+    open.remove(at: 1)
+    let room = try #require(RoomShape(walls: open))
+    #expect(room.hasDoubt && abs(room.area - 20) < 0.1)
+    let guessed = try #require(room.forWebsite["guessed"] as? [Int])
+    #expect(guessed.count == 1)
+    #expect(abs(room.sides[guessed[0]].length - 4) < 0.01)
+    #expect(RoomShape(walls: walls(floorPlan, degrees: 20))?.forWebsite["guessed"] == nil)
+}
+
+@Test func looseWallsNeverGiveAPlanThatCrossesItself() throws {
+    var random = Noise()
+    for _ in 0..<200 {
+        let loose = (0..<5).map { _ in
+            let start = Point(x: random.next(4), y: random.next(4))
+            return ScannedWall(start: start, end: Point(x: start.x + random.next(3), y: start.y + random.next(3)), height: 2.4)
+        }
+        guard let room = RoomShape(walls: loose) else { continue }
+        let sides = room.sides
+        let turn = { (a: Point, b: Point, c: Point) in (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) }
+        for i in sides.indices {
+            for k in sides.indices where k > i {
+                let (a, b, c, d) = (sides[i].start, sides[i].end, sides[k].start, sides[k].end)
+                #expect(!(turn(a, b, c) * turn(a, b, d) < -1e-9 && turn(c, d, a) * turn(c, d, b) < -1e-9))
+            }
+        }
+    }
 }
