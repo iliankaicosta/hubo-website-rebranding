@@ -1,7 +1,8 @@
 // Draws the shell of a scanned room (feedback Ilian, 23 Dec): the floor and ceiling in their real shape, every
-// wall, and the doors, windows and passages where the scan saw them. Only drawing: the shape is in room-shape.js.
+// wall, and the doors, windows and passages where the scan saw them. Under a roof (feedback Ilian, 24 Dec) also its
+// sloping sides, the windows in them and an extra floor. Only drawing: the shape is in room-shape.js.
 import * as THREE from 'three';
-import { wallsOf, wallTurn } from './room-shape.js';
+import { wallsOf, wallTurn, wallTop, heightAt, roofFaces, ceilingAt } from './room-shape.js';
 
 // on(face, ...objects) puts objects on a face, so they hide together with it.
 export function drawShell(dims, { materials, box, on }) {
@@ -23,11 +24,25 @@ export function drawShell(dims, { materials, box, on }) {
   };
   const floor = surface(level(-1), materials.floor);
   floor.rotation.x = -Math.PI / 2;
-  const ceiling = surface(level(1), materials.ceiling);
-  ceiling.rotation.x = Math.PI / 2;
-  ceiling.position.y = H;
   on('floor', floor);
-  on('ceiling', ceiling);
+  const sides = roofFaces(dims);
+  if (sides.length) {
+    // Seen from outside a side turns see-through instead of disappearing, so you always see the shape of the roof.
+    for (const side of sides) {
+      const mesh = surface(slope(side.spots, W, D), materials.ceiling);
+      const edges = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(side.spots.map(({ x, y, z }) => new THREE.Vector3(x, y, z))), materials.edge);
+      on(side.id, mesh, edges);
+      Object.assign(mesh.userData, { through: materials.through });
+      Object.assign(edges.userData, { through: materials.edge });
+    }
+  } else {
+    const ceiling = surface(level(1), materials.ceiling);
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.y = H;
+    on('ceiling', ceiling);
+  }
+  for (const skylight of dims.skylights ?? []) drawSkylight(skylight, sides.find(({ id }) => id === ceilingAt(dims, skylight)), dims, { materials, box, surface, on });
+  for (const loft of dims.lofts ?? []) drawLoft(loft, { materials, box, on });
 
   for (const wall of wallsOf(dims)) {
     // Everything on a wall stands in its own group: x along the wall, y up, z into the room.
@@ -40,7 +55,8 @@ export function drawShell(dims, { materials, box, on }) {
     };
     const L = wall.length;
     const holes = openings.filter((o) => o.wall === wall.id);
-    const face = new THREE.Shape([[-L / 2, 0], [L / 2, 0], [L / 2, H], [-L / 2, H]].map(([x, y]) => new THREE.Vector2(x, y)));
+    const edge = wallTop(dims, wall);
+    const face = new THREE.Shape([[-L / 2, 0], [L / 2, 0], ...edge.toReversed()].map(([x, y]) => new THREE.Vector2(x, y)));
     for (const { kind, center, width, bottom, top } of holes) {
       if (kind !== 'opening') continue;
       const [l, r] = [Math.max(-L / 2 + 0.01, center - width / 2), Math.min(L / 2 - 0.01, center + width / 2)];
@@ -75,6 +91,55 @@ export function drawShell(dims, { materials, box, on }) {
       }
     }
     on(wall.id, group);
+  }
+}
+
+// One side of the roof, seen from inside the room.
+function slope(spots, W, D) {
+  const flat = spots.map(({ x, z }) => new THREE.Vector2(x, z));
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(spots.flatMap(({ x, y, z }) => [x, y, z]), 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(spots.flatMap(({ x, z }) => [(x + W / 2) / W, (z + D / 2) / D]), 2));
+  geometry.setIndex(THREE.ShapeUtils.triangulateShape(flat, []).flat());
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+// A window in the slope: its width runs level, its length up along the roof.
+function drawSkylight({ x, z, width, long }, side, dims, { materials, box, surface, on }) {
+  if (!side) return;
+  const normal = new THREE.Vector3(...side.normal);
+  const across = new THREE.Vector3(normal.z, 0, -normal.x);
+  if (across.length() < 0.05) across.set(1, 0, 0);
+  across.normalize();
+  const group = new THREE.Group();
+  group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(across, new THREE.Vector3().crossVectors(normal, across), normal));
+  group.position.set(x, heightAt(dims, { x, z }), z);
+  const put = (mesh, px, py, pz) => {
+    mesh.position.set(px, py, pz);
+    group.add(mesh);
+  };
+  put(surface(new THREE.PlaneGeometry(width, long), materials.glass), 0, 0, 0.006);
+  for (const end of [-1, 1]) {
+    put(box(0.05, long + 0.1, 0.05, materials.white), (end * (width + 0.05)) / 2, 0, 0.025);
+    put(box(width, 0.05, 0.05, materials.white), 0, (end * (long + 0.05)) / 2, 0.025);
+  }
+  on('skylight', group);
+}
+
+// An extra floor: wooden edges, and boards you can look through so the room below stays visible.
+const BEAM = 0.1;
+function drawLoft({ x, z, width, depth, height }, { materials, box, on }) {
+  const boards = box(width - 0.02, 0.03, depth - 0.02, materials.loft);
+  boards.castShadow = false;
+  boards.position.set(x, height - 0.015, z);
+  on('loft', boards);
+  for (const end of [-1, 1]) {
+    const long = box(width, BEAM, 0.06, materials.wood);
+    long.position.set(x, height - BEAM / 2, z + end * (depth / 2 - 0.03));
+    const short = box(0.06, BEAM, depth, materials.wood);
+    short.position.set(x + end * (width / 2 - 0.03), height - BEAM / 2, z);
+    on('loft', long, short);
   }
 }
 

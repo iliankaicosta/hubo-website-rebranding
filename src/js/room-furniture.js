@@ -9,7 +9,7 @@
 // A piece from a scan (room-scanned.js) always counts as "floor" and has its own measures and the scan it belongs
 // to: { uid, id, x, z, rot, w, d, h, lift, scan }. It stands where it really stands, also when it touches another.
 // The walls are back, left, right and front, or w0, w1, ... in a scanned room (room-shape.js).
-import { wallsOf, wallTurn, fromWall, distanceToWall, insideOutline } from './room-shape.js';
+import { wallsOf, wallTurn, fromWall, distanceToWall, insideOutline, heightAt } from './room-shape.js';
 
 // Colours to choose from (feedback 20 dec), product colours of the pieces, not brand colours.
 const CABINET = [
@@ -207,6 +207,9 @@ function openingBoxes(dims) {
   });
 }
 
+// The boards of an extra floor: a piece stands under it or on it, not through it.
+const loftBoxes = ({ lofts = [] }) => lofts.map(({ x, z, width, depth, height }) => ({ floor: corners({ x, z }, width, depth, 0), y: [height - 0.1, height] }));
+
 // Two turned rectangles overlap unless there is a line between them, along a side of one of the two.
 function floorsOverlap(a, b) {
   for (const shape of [a, b]) {
@@ -242,8 +245,11 @@ export function canStand(layout, item, dims, from = null) {
   if (!insideOutline(box.floor, dims, item.scan ? ROUNDED : undefined)) return false;
   if (piece.flat) return true;
   const old = from?.scan ? boxOf(from, dims) : null;
+  // Under a slope the lowest corner counts, but a scanned piece may stay as close to the roof as it was.
+  const headroom = ({ floor, y }) => Math.min(...floor.map((spot) => heightAt(dims, spot))) - y[1];
+  if (headroom(box) < Math.min(-EPS, old ? headroom(old) : 0)) return false;
   const blocks = (other) => overlap(box, other) && !(old && overlap(old, other));
-  if (openingBoxes(dims).some(blocks)) return false;
+  if ([...openingBoxes(dims), ...loftBoxes(dims)].some(blocks)) return false;
   return layout.every((other) => {
     if (other.uid === item.uid) return true;
     const shape = shapeOf(other);

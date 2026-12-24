@@ -6,7 +6,7 @@ struct ScanFlow: View {
     enum Screen {
         case start
         case scanning
-        case result(ScannedRoom, isExample: Bool)
+        case result(ScannedRoom, RoomShape?, isExample: Bool)
     }
 
     let finish: (RoomShape?) -> Void
@@ -16,18 +16,18 @@ struct ScanFlow: View {
     var body: some View {
         switch screen {
         case .start:
-            StartView(problem: problem, scan: scan, showExample: { screen = .result(ExampleRoom.scan, isExample: true) }, close: { finish(nil) })
+            StartView(problem: problem, scan: scan, showExample: { screen = .result(ExampleRoom.scan, RoomShape(ExampleRoom.scan), isExample: true) }, close: { finish(nil) })
         case .scanning:
             ScanView { result in
                 switch result {
-                case .success(let scan): screen = .result(scan, isExample: false)
+                case .success(let scan): screen = .result(scan, RoomShape(scan), isExample: false)
                 case .failure(let error):
                     problem = "De scan is gestopt: \(error.localizedDescription)"
                     screen = .start
                 }
             } cancel: { screen = .start }
-        case .result(let scan, let isExample):
-            ResultView(scan: scan, isExample: isExample, use: finish, again: RoomCaptureSession.isSupported ? self.scan : nil, close: { finish(nil) })
+        case .result(let scan, let room, let isExample):
+            ResultView(scan: scan, room: room, isExample: isExample, use: finish, again: RoomCaptureSession.isSupported ? self.scan : nil, close: { finish(nil) })
         }
     }
 
@@ -49,6 +49,7 @@ struct StartView: View {
             Spacer()
             Text("Scan je kamer").font(.largeTitle.bold()).foregroundStyle(Color.huboBlue)
             Text("Loop rustig langs alle muren en richt je iPhone op de hoeken, van vloer tot plafond. Film ook je meubels. Daarna zie je de vorm en de maten.")
+            Text("Schuin dak of een extra verdiep? Richt ook op het hele dak, tot in de nok. Film het verdiep van onderen en, als je er veilig bij kunt, ook van boven.")
             if let problem { Text(problem).foregroundStyle(Color.huboRed) }
             if !RoomCaptureSession.isSupported {
                 Text("Dit toestel heeft geen LiDAR-scanner. Je kunt wel het voorbeeld gebruiken.").foregroundStyle(Color.huboRed)

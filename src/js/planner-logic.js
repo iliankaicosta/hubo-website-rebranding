@@ -83,7 +83,8 @@ function wallsLength(room, width, length) {
 // The surface in m2. After a scan a floor job counts the real floor, also when it is not a rectangle.
 export function surfaceArea(projectId, widthCm, heightCm, room = null) {
   if (room && secondSizeName(projectId) === 'lengte') return floorArea(room, widthCm, heightCm);
-  return (widthCm * heightCm) / 10000;
+  // Under a sloping roof that one wall fills only a part of its rectangle (room-shape.js).
+  return ((widthCm * heightCm) / 10000) * (room?.wallShare ?? 1);
 }
 
 export function buildPlan(projectId, widthCm, heightCm, mockdata, room = null) {

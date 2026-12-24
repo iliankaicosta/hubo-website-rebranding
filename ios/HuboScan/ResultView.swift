@@ -2,18 +2,18 @@ import SwiftUI
 
 struct ResultView: View {
     let scan: ScannedRoom
+    let room: RoomShape?
     let isExample: Bool
     let use: (RoomShape) -> Void
     let again: (() -> Void)?
     let close: () -> Void
-
-    private var room: RoomShape? { RoomShape(scan) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 if isExample { Text("Voorbeeld, niet gemeten").font(.subheadline).foregroundStyle(.secondary) }
                 if let room { measured(room) } else { unfinished }
+                if !isExample { ShareLink("Deel de ruwe scan", item: ScanFile(scan: scan), preview: SharePreview("Ruwe scan van je kamer")) }
                 VStack(spacing: 12) {
                     if let room { Button { use(room) } label: { Text("Gebruik deze maten").frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent) }
                     if let again { Button(action: again) { Text("Scan opnieuw").frame(maxWidth: .infinity) }.buttonStyle(.bordered) }
@@ -31,7 +31,9 @@ struct ResultView: View {
         PlanView(lines: room.sides.map { ($0.start, $0.end) }, fill: true)
         VStack(spacing: 0) {
             row("Vloer", areaText(room.area))
-            row("Hoogte", metersText(room.height))
+            row(room.roof.isEmpty ? "Hoogte" : "Hoogste punt", metersText(room.height))
+            if !room.roof.isEmpty { row("Dakvlakken", "\(room.roof.count)") }
+            if let loft = room.loft { row("Extra verdiep op", metersText(loft.height)) }
             row("Meubels en toestellen", "\(room.objects.count)")
             row("Deuren en ramen", "\(room.openings.count)")
             ForEach(room.sides.indices, id: \.self) { row("Muur \($0 + 1)", metersText(room.sides[$0].length)) }
@@ -69,6 +71,16 @@ struct ResultView: View {
     private func summary(_ room: RoomShape) -> String {
         ([title(room), "Vloer: \(areaText(room.area))", "Hoogte: \(metersText(room.height))"]
             + room.sides.enumerated().map { "Muur \($0.offset + 1): \(metersText($0.element.length))" }).joined(separator: "\n")
+    }
+}
+
+/// The whole scan as a file, to find out why a room came out wrong. It only leaves the phone when you share it.
+struct ScanFile: Transferable {
+    let scan: ScannedRoom
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .json) { try JSONEncoder().encode($0.scan) }
+            .suggestedFileName("kamerscan.json")
     }
 }
 

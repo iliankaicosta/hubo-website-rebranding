@@ -22,9 +22,15 @@ Scan een rechthoekige kamer en een kamer met een hoek eruit. Meet telkens twee m
 
 Controleer ook of de plattegrond niet gespiegeld is en of elk meubel op de juiste plek staat, met de rug naar de juiste kant. Gebogen muren worden recht getekend: daar klopt de oppervlakte niet.
 
+## Schuin dak of extra verdiep
+Richt de iPhone ook op het hele dak, tot in de nok. Film het extra verdiep van onderen en, als dat veilig kan, ook van boven. Na de scan zie je het aantal dakvlakken, het hoogste punt en de hoogte van het verdiep. Klopt het niet, tik dan op **Deel de ruwe scan**: dat bestand toont wat de iPhone echt gemeten heeft. Het bevat de vorm van je kamer, geen foto's.
+
+Niet herkend: een dakkapel, een trapgat en meer dan één extra verdiep.
+
 ## Voor ontwikkeling
 - Zet je eigen team-ID in `ios/Team.xcconfig` (`DEVELOPMENT_TEAM = ...`). Dat bestand komt niet in de repo. Vult Xcode het team toch in `project.pbxproj` in, commit die regel dan niet.
 - `WebsiteView.swift` toont de site en geeft de scan door; de afspraak staat in `forWebsite` (RoomShape) en `roomFromScan` (`src/js/room-scanned.js`). Een voorbeeld van het antwoord: `tests/l-scan.js`.
 - `BarcodeSheet.swift` leest de barcode; de site vraagt erom in `src/js/barcode-reader.js`. Werkt niet in de simulator: daar toont de site het vangnet.
+- `RoomMesh.swift` leest het ruwe oppervlak van de LiDAR; `RoomShape/.../Roof.swift` zoekt er de dakvlakken en het verdiep in.
 - `RoomShape/`: maakt van losse muren een gesloten vorm. Tests: `swift test --package-path ios/RoomShape`.
 - `HuboScan/`: de schermen. De scan zelf (RoomPlan van Apple) werkt niet in de simulator; het voorbeeld wel.

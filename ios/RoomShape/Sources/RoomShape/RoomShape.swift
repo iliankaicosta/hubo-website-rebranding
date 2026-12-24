@@ -1,7 +1,7 @@
 import Foundation
 
 /// A spot on the floor plan in meters, seen from above.
-struct Point: Equatable {
+struct Point: Equatable, Codable {
     var x: Double
     var y: Double
 
@@ -10,7 +10,7 @@ struct Point: Equatable {
 }
 
 /// One wall as the scan found it: loose, in any order and direction, often a bit short of the corner.
-struct ScannedWall: Equatable {
+struct ScannedWall: Equatable, Codable {
     var start: Point
     var end: Point
     var height: Double
@@ -20,8 +20,8 @@ struct ScannedWall: Equatable {
 }
 
 /// A door, window or passage, by its middle on the plan and its height above the floor.
-struct ScannedOpening: Equatable {
-    enum Kind: String { case door, window, opening }
+struct ScannedOpening: Equatable, Codable {
+    enum Kind: String, Codable { case door, window, opening }
     var kind: Kind
     var middle: Point
     var width: Double
@@ -30,7 +30,7 @@ struct ScannedOpening: Equatable {
 }
 
 /// A piece of furniture or an appliance. `kind` and `form` are Apple's own names (src/js/room-scanned.js).
-struct ScannedObject: Equatable {
+struct ScannedObject: Equatable, Codable {
     var kind: String
     var form = ""
     var middle: Point
@@ -43,10 +43,14 @@ struct ScannedObject: Equatable {
 }
 
 /// Everything one scan found, in the coordinates of the scan.
-struct ScannedRoom: Equatable {
+struct ScannedRoom: Equatable, Codable {
     var walls: [ScannedWall]
     var openings: [ScannedOpening] = []
     var objects: [ScannedObject] = []
+    /// Everything the LiDAR touched, heights above the floor. Empty when only the walls are known.
+    var patches: [ScannedPatch] = []
+    /// The corners of the floor as Apple sees it, for when the walls do not close.
+    var floor: [Point] = []
 }
 
 /// The closed outline of a room, made from loose walls.
@@ -61,6 +65,9 @@ struct RoomShape {
     let openings: [ScannedOpening]
     let objects: [ScannedObject]
     let height: Double
+    /// The sides of a sloping roof; empty under a flat ceiling. The lowest side counts.
+    let roof: [RoofPlane]
+    let loft: Loft?
     /// True when a corner closes a wide gap: a short wall may be missing.
     let hasDoubt: Bool
 
@@ -75,16 +82,27 @@ struct RoomShape {
     init?(walls: [ScannedWall]) { self.init(ScannedRoom(walls: walls)) }
 
     init?(_ scan: ScannedRoom) {
-        guard let loop = Self.loop(scan.walls) else { return nil }
+        let closed = Self.loop(scan.walls)
+        guard let loop = closed ?? Self.loop(Self.walls(around: scan.floor, height: Self.middle(scan.walls.map(\.height)))) else { return nil }
         let corners = Self.withoutStraightCorners(loop.indices.map { Self.corner(loop[($0 + loop.count - 1) % loop.count], loop[$0]) })
         guard corners.count >= 3 else { return nil }
         let level = Level(corners)
         self.corners = level.corners
         openings = scan.openings.map { var opening = $0; opening.middle = level.place($0.middle); return opening }
         objects = scan.objects.map { var object = $0; object.middle = level.place($0.middle); object.angle += level.angle * 180 / .pi; return object }
-        hasDoubt = loop.indices.contains { loop[$0].end.distance(to: loop[($0 + 1) % loop.count].start) > Self.doubt }
+        hasDoubt = closed == nil || loop.indices.contains { loop[$0].end.distance(to: loop[($0 + 1) % loop.count].start) > Self.doubt }
         // The middle value: one badly seen wall does not change the height.
-        height = loop.map(\.height).sorted()[loop.count / 2]
+        let wallHeight = Self.middle(loop.map(\.height))
+        let above = Roof(scan.patches.map { var patch = $0; patch.middle = level.place($0.middle); return patch }, corners: level.corners)
+        roof = above.planes
+        loft = above.loft
+        height = above.planes.isEmpty ? wallHeight : above.top
+    }
+
+    private static func middle(_ values: [Double]) -> Double { values.isEmpty ? 0 : values.sorted()[values.count / 2] }
+
+    private static func walls(around floor: [Point], height: Double) -> [ScannedWall] {
+        floor.indices.map { ScannedWall(start: floor[$0], end: floor[($0 + 1) % floor.count], height: height) }
     }
 
     var sides: [Side] { corners.indices.map { Side(start: corners[$0], end: corners[($0 + 1) % corners.count]) } }
@@ -95,6 +113,13 @@ struct RoomShape {
 
     /// What "Scan mijn kamer" on the website needs (src/js/panel.js, scannedSizes).
     var forWebsite: [String: Any] {
+        var answer = plainRoom
+        if !roof.isEmpty { answer["roof"] = roof.map { [$0.a, $0.b, $0.c] } }
+        if let loft { answer["lofts"] = [["x": loft.x, "y": loft.y, "width": loft.width, "length": loft.length, "height": loft.height]] }
+        return answer
+    }
+
+    private var plainRoom: [String: Any] {
         [
             "width": size.width, "length": size.height, "wall": sides.map(\.length).max() ?? 0, "height": height, "area": area, "rectangle": kind == .rectangle,
             "corners": corners.map { [$0.x, $0.y] },
@@ -185,3 +210,12 @@ struct RoomShape {
 
 func metersText(_ meters: Double) -> String { String(format: "%.2f m", meters).replacingOccurrences(of: ".", with: ",") }
 func areaText(_ area: Double) -> String { String(format: "%.1f m²", area).replacingOccurrences(of: ".", with: ",") }
+
+/// The height of the floor: where most walls begin, on the lowest level that has walls. `feet` are the undersides of all walls.
+func floorLevel(feet: [Double]) -> Double {
+    let sorted = feet.sorted()
+    // The lowest height where a second wall begins too; an extra floor starts well above it.
+    let lowest = zip(sorted, sorted.dropFirst()).first { $1 - $0 < 0.3 }?.0 ?? sorted.first ?? 0
+    let level = sorted.filter { $0 >= lowest && $0 < lowest + 1.2 }
+    return level.isEmpty ? 0 : level[level.count / 2]
+}

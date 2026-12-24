@@ -1,3 +1,4 @@
+import ARKit
 import RoomPlan
 import simd
 import SwiftUI
@@ -32,15 +33,23 @@ private struct RoomCapture: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(done: done) }
 
     func makeUIView(context: Context) -> RoomCaptureView {
-        let view = RoomCaptureView(frame: .zero)
+        // Our own camera session, so we can also read the raw surface the LiDAR measures (RoomMesh).
+        let session = context.coordinator.session
+        session.run(RoomMesh.configuration)
+        let view = RoomCaptureView(frame: .zero, arSession: session)
         view.delegate = context.coordinator
         view.captureSession.run(configuration: RoomCaptureSession.Configuration())
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak coordinator = context.coordinator] in
+            guard let coordinator, !coordinator.stopped, coordinator.done != nil else { return }
+            RoomMesh.keepOn(coordinator.session)
+        }
         return view
     }
 
     func updateUIView(_ view: RoomCaptureView, context: Context) {
         guard finishing, !context.coordinator.stopped else { return }
         context.coordinator.stopped = true
+        context.coordinator.patches = RoomMesh.patches(in: context.coordinator.session)
         view.captureSession.stop()
     }
 
@@ -48,6 +57,7 @@ private struct RoomCapture: UIViewRepresentable {
         coordinator.done = nil
         view.delegate = nil
         if !coordinator.stopped { view.captureSession.stop() }
+        coordinator.session.pause()
     }
 
     /// RoomCaptureViewDelegate asks for NSCoding; nothing is ever stored.
@@ -55,6 +65,8 @@ private struct RoomCapture: UIViewRepresentable {
     final class Coordinator: NSObject, RoomCaptureViewDelegate {
         var done: ((Result<ScannedRoom, Error>) -> Void)?
         var stopped = false
+        let session = ARSession()
+        var patches: [ScannedPatch] = []
 
         init(done: @escaping (Result<ScannedRoom, Error>) -> Void) { self.done = done }
         required init?(coder: NSCoder) { nil }
@@ -66,7 +78,7 @@ private struct RoomCapture: UIViewRepresentable {
         }
 
         func captureView(didPresent processedResult: CapturedRoom, error: Error?) {
-            if let error { finish(.failure(error)) } else { finish(.success(ScannedRoom(processedResult))) }
+            if let error { finish(.failure(error)) } else { finish(.success(ScannedRoom(processedResult, patches: patches))) }
         }
 
         private func finish(_ result: Result<ScannedRoom, Error>) {
@@ -80,20 +92,25 @@ private struct RoomCapture: UIViewRepresentable {
 
 // Seen from above, x goes right and z goes down. Everything the scan finds stands along its own x axis.
 private extension simd_float4x4 {
-    func spot(_ x: Float = 0) -> Point {
-        let place = self * SIMD4<Float>(x, 0, 0, 1)
+    func spot(_ x: Float = 0, _ y: Float = 0, _ z: Float = 0) -> Point {
+        let place = self * SIMD4<Float>(x, y, z, 1)
         return Point(x: Double(place.x), y: Double(place.z))
     }
 
+    /// How upright it stands: 1 for a normal wall, less for a slope.
+    var upright: Double { Double(columns.1.y) }
     var middleHeight: Double { Double(columns.3.y) }
     var angle: Double { atan2(Double(columns.0.z), Double(columns.0.x)) * 180 / .pi }
 }
 
 extension ScannedRoom {
-    init(_ room: CapturedRoom) {
-        // The floor is where most walls begin.
-        let feet = room.walls.map { $0.transform.middleHeight - Double($0.dimensions.y) / 2 }.sorted()
-        let floor = feet.isEmpty ? 0 : feet[feet.count / 2]
+    init(_ room: CapturedRoom, patches: [ScannedPatch]) {
+        let foot = { (wall: CapturedRoom.Surface) in wall.transform.middleHeight - Double(wall.dimensions.y) / 2 * wall.transform.upright }
+        let floor = floorLevel(feet: room.walls.map(foot))
+        // The walls of an extra floor above are not the outline of the room.
+        let walls = room.walls.filter { foot($0) < floor + 1.2 }
+        // Without the mesh the slopes that Apple found as a leaning wall still tell something about the roof.
+        let seen = patches.isEmpty ? walls.flatMap(\.slope) : patches
         func opening(_ kind: ScannedOpening.Kind) -> (CapturedRoom.Surface) -> ScannedOpening {
             { surface in
                 let (middle, half) = (surface.transform.middleHeight - floor, Double(surface.dimensions.y) / 2)
@@ -101,9 +118,11 @@ extension ScannedRoom {
             }
         }
         self.init(
-            walls: room.walls.map(ScannedWall.init),
+            walls: walls.map(ScannedWall.init),
             openings: room.doors.map(opening(.door)) + room.windows.map(opening(.window)) + room.openings.map(opening(.opening)),
-            objects: room.objects.map { ScannedObject($0, floor: floor) }
+            objects: room.objects.map { ScannedObject($0, floor: floor) },
+            patches: seen.map { var patch = $0; patch.height -= floor; return patch },
+            floor: room.floors.max { $0.dimensions.x * $0.dimensions.y < $1.dimensions.x * $1.dimensions.y }?.corners(near: walls) ?? []
         )
     }
 }
@@ -111,7 +130,33 @@ extension ScannedRoom {
 private extension ScannedWall {
     init(_ surface: CapturedRoom.Surface) {
         let half = surface.dimensions.x / 2
-        self.init(start: surface.transform.spot(-half), end: surface.transform.spot(half), height: Double(surface.dimensions.y))
+        // A leaning wall stands where it meets the floor, not where its middle hangs.
+        let foot = surface.leans ? -surface.dimensions.y / 2 : 0
+        self.init(start: surface.transform.spot(-half, foot), end: surface.transform.spot(half, foot), height: Double(surface.dimensions.y) * (surface.leans ? surface.transform.upright : 1))
+    }
+}
+
+private extension CapturedRoom.Surface {
+    var leans: Bool { transform.upright < cos(10 * .pi / 180) }
+
+    /// A leaning wall as patches of a roof.
+    var slope: [ScannedPatch] {
+        guard leans else { return [] }
+        let up = -sqrt(max(0, 1 - transform.upright * transform.upright))
+        return stride(from: -dimensions.x / 2, through: dimensions.x / 2, by: 0.07).flatMap { x in
+            stride(from: -dimensions.y / 2, through: dimensions.y / 2, by: 0.07).map { y in
+                ScannedPatch(middle: transform.spot(x, y), height: transform.middleHeight + Double(y) * transform.upright, up: up)
+            }
+        }
+    }
+
+    /// The corners of a floor. Apple does not say whether they are places in the room or on the surface itself, so
+    /// take the reading that lies closest to the walls.
+    func corners(near walls: [CapturedRoom.Surface]) -> [Point] {
+        let readings = [polygonCorners.map { transform.spot($0.x, $0.y, $0.z) }, polygonCorners.map { Point(x: Double($0.x), y: Double($0.z)) }]
+        let ends = walls.map(ScannedWall.init).flatMap { [$0.start, $0.end] }
+        let distance = { (corners: [Point]) in ends.reduce(0) { sum, end in sum + (corners.map { $0.distance(to: end) }.min() ?? .infinity) } }
+        return distance(readings[0]) <= distance(readings[1]) ? readings[0] : readings[1]
     }
 }
 

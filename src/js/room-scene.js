@@ -1,6 +1,6 @@
 // Pure logic for the room, shared by the CSS room and the WebGL room (plan-3d-kamer.md, step 1).
 // No DOM and no three.js here, so it can be tested in Node.
-import { scaledRoom, wallsOf } from './room-shape.js';
+import { scaledRoom, wallsOf, roofFaces } from './room-shape.js';
 
 // Reference sizes in meters: a wall job has a fixed room depth, a floor job a fixed ceiling height.
 export const WALL_JOB = { width: 6, depth: 3.4, height: 4 };
@@ -89,7 +89,10 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export function hiddenFaces(rotate, dims, distance) {
   const faces = Object.entries(FACE_NORMALS).map(([name, normal]) => [name, normal, normal.map((c) => -c * halfAlong(normal, dims))]);
   const scanned = dims.outline && wallsOf(dims).map(({ id, normal: [x, z], ...wall }) => [id, [x, 0, z], [wall.x, 0, wall.z]]);
-  return (scanned ? [...faces.filter(([name]) => name === 'floor' || name === 'ceiling'), ...scanned] : faces)
+  // The middle of the room lies halfway its height, and so do the places of the sides of a sloping roof.
+  const roof = roofFaces(dims).map(({ id, normal, middle: [x, y, z] }) => [id, normal, [x, y - dims.height / 2, z]]);
+  const level = faces.filter(([name]) => name === 'floor' || (name === 'ceiling' && !roof.length));
+  return (scanned ? [...level, ...scanned, ...roof] : faces)
     .filter(([, normal, middle]) => {
       const n = rotate(normal);
       const p = rotate(middle);

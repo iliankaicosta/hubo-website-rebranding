@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { pieceOf, shapeOf, noRoomMessage, openings, addPiece, moveTo, moveOnWall, moveToWall, resize as resizePiece, recolor, nudge, raise, shift, turn, nextWall, removePiece, fitLayout, keepWishes, wallBehind } from './room-furniture.js';
 import { loadFurniture, saveFurniture } from './furniture-store.js';
-import { wallsOf, wallTurn, fromWall, middleOf } from './room-shape.js';
+import { wallsOf, wallTurn, fromWall, middleOf, mainWall, heightAt, ceilingAt } from './room-shape.js';
 import { drawShell, sunSpot } from './room-shell.js';
 import { drawPiece } from './room-pieces.js';
 import { createPieceFan, barFits } from './room-fan.js';
@@ -300,6 +300,9 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     ceiling: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, bumpMap: plaster, bumpScale: 0.25 }),
     wood: new THREE.MeshStandardMaterial({ color: token(document, '--color-room-wood', '#b98d5e'), roughness: 0.55 }),
     white: new THREE.MeshStandardMaterial({ color: token(document, '--color-room-door', '#f7f3ec'), roughness: 0.45 }),
+    through: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }),
+    edge: new THREE.LineBasicMaterial({ color: 0x9a9a9a }),
+    loft: new THREE.MeshStandardMaterial({ color: token(document, '--color-room-wood', '#b98d5e'), roughness: 0.55, transparent: true, opacity: 0.35, depthWrite: false }),
     metal: new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.35, metalness: 0.8 }),
     glass: new THREE.MeshStandardMaterial({ color: token(document, '--color-room-glass-light', '#eaf4fb'), emissive: token(document, '--color-room-glass', '#cfe4f5'), emissiveIntensity: 1.2, roughness: 0.05 }),
     pot: new THREE.MeshStandardMaterial({ color: token(document, '--color-room-pot', '#f7f3ec'), roughness: 0.7 }),
@@ -343,20 +346,22 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     for (const material of [materials.wall, materials.ceiling]) material.bumpMap.repeat.set(2, 2);
 
     // A pendant lamp in the middle of the ceiling, with its warm light just below the shade.
-    const drop = Math.min(0.6, H * 0.25);
     const middle = middleOf(dims); // in an L the middle of the room can be outside it
+    const top = heightAt(dims, middle); // under a slope lower than the highest point
+    const drop = Math.min(0.6, top * 0.25);
     const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, drop, 6), materials.metal);
-    cord.position.set(middle.x, H - drop / 2, middle.z);
+    cord.position.set(middle.x, top - drop / 2, middle.z);
     const shade = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.18, 32, 1, true), materials.shade);
-    shade.position.set(middle.x, H - drop - 0.05, middle.z);
-    on('ceiling', cord, shade);
-    lamp.position.set(middle.x, H - drop - 0.15, middle.z);
+    shade.position.set(middle.x, top - drop - 0.05, middle.z);
+    on(ceilingAt(dims, middle), cord, shade);
+    lamp.position.set(middle.x, top - drop - 0.15, middle.z);
 
-    // The shelf (rek ophangen): a board on two consoles, on the back wall (after a scan: the longest wall).
-    const [home] = wallsOf(dims);
+    // The shelf (rek ophangen): a board on two consoles, on the back wall (after a scan: the longest wall, or the largest one under a roof).
+    const home = mainWall(dims);
+    const homeTop = heightAt(dims, home);
     const shelf = new THREE.Group();
     const board = box(Math.min(1.2, home.length * 0.5), 0.03, 0.25, materials.wood);
-    board.position.set(0, Math.min(1.5, H * 0.6), 0.125);
+    board.position.set(0, Math.min(1.5, homeTop * 0.6), 0.125);
     shelf.add(board);
     for (const x of [-0.4, 0.4].map((v) => v * Math.min(1, home.length / 2.4))) {
       const bracket = box(0.03, 0.18, 0.2, materials.metal);
@@ -515,6 +520,12 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
   function hideNearFaces() {
     const hidden = hiddenFaces(orientation(totalYaw(), shown.tilt), dims, camera.position.z);
     parts.traverse((mesh) => {
+      const { face, through } = mesh.userData;
+      if (through) {
+        mesh.userData.solid ??= mesh.material;
+        mesh.material = hidden.includes(face) ? through : mesh.userData.solid;
+        return;
+      }
       // The bench and plant are only decoration: they make way as soon as you place your own furniture.
       if (mesh.userData.face) mesh.visible = !hidden.includes(mesh.userData.face) && (mesh.name !== 'shelf' || shelfOn) && !(mesh.userData.decor && (layout.length || wished.some((item) => !item.scan)));
     });
