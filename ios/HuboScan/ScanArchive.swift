@@ -14,6 +14,10 @@ enum ScanArchive {
         let id = UUID().uuidString
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            // Not in a backup either: the shape of your home stays on this phone.
+            var (own, values) = (folder, URLResourceValues())
+            values.isExcludedFromBackup = true
+            try own.setResourceValues(values)
             try JSONEncoder().encode(scan).write(to: file(id), options: .atomic)
         } catch { return nil }
         let date = { (url: URL) in (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast }
@@ -31,6 +35,7 @@ enum ScanArchive {
         guard (try? FileManager.default.copyItem(at: file(id), to: copy)) != nil else { return false }
         while let next = top.presentedViewController { top = next }
         let sheet = UIActivityViewController(activityItems: [copy], applicationActivities: nil)
+        sheet.completionWithItemsHandler = { _, _, _, _ in try? FileManager.default.removeItem(at: copy) }
         // On an iPad the sheet needs a place to point at.
         sheet.popoverPresentationController?.sourceView = view
         sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 80, width: 1, height: 1)

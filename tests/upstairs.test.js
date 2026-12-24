@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { roomFromScan } from '../src/js/room-scanned.js';
 import { readRoom, upstairsOf, wallsOf, wallEdge, heightAt, roomReach } from '../src/js/room-shape.js';
-import { roomDimensions, hiddenFaces, orientation, turnCentre } from '../src/js/room-scene.js';
+import { roomDimensions, hiddenFaces, orientation, turnCentre, spanSpots } from '../src/js/room-scene.js';
 import { drawShell } from '../src/js/room-shell.js';
 import * as edit from '../src/js/room-edit.js';
 import { openRoomEditor } from '../src/js/room-editor.js';
@@ -92,6 +92,15 @@ describe('the room turns around what you choose', () => {
   it('is the middle of the room, or the middle of the chosen piece', () => {
     expect(turnCentre(dims, null)).toEqual([0, 1.5, 0]);
     expect(turnCentre(dims, { x: 1, z: -1, bottom: 0.2, h: 0.6 })).toEqual([1, 0.5, -1]);
+  });
+  it('tells the phone page where the room stands, also when it turns around a low piece in a corner', () => {
+    const heights = (spots) => [Math.min(...spots.map(([y]) => y)), Math.max(...spots.map(([y]) => y))];
+    const wide = (spots) => Math.max(...spots.map(([, z]) => z));
+    const [middle, bed] = [spanSpots(dims, [0, 1.5, 0]), spanSpots(dims, [2, 0.2, -1])];
+    expect(heights(middle)).toEqual([-1.5, 1.5]);
+    expect(wide(middle)).toBeCloseTo(Math.hypot(5, 4) / 2, 4);
+    expect(heights(bed).map((v) => +v.toFixed(2))).toEqual([-0.2, 2.8]); // the room moved up on the screen
+    expect(wide(bed)).toBeCloseTo(Math.hypot(5, 4) / 2 + Math.hypot(2, 1), 4);
   });
   it('still hides the walls between you and the room', () => {
     // Close to the right wall and turned a little: seen from the piece you look past the inside of that wall.

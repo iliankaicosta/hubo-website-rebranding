@@ -1,6 +1,6 @@
 // Pure logic for the room, shared by the CSS room and the WebGL room (plan-3d-kamer.md, step 1).
 // No DOM and no three.js here, so it can be tested in Node.
-import { scaledRoom, wallsOf, roofFaces, upstairsOf } from './room-shape.js';
+import { scaledRoom, wallsOf, roofFaces, upstairsOf, roomReach } from './room-shape.js';
 
 // Reference sizes in meters: a wall job has a fixed room depth, a floor job a fixed ceiling height.
 export const WALL_JOB = { width: 6, depth: 3.4, height: 4 };
@@ -86,6 +86,12 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 // Where the room turns around (feedback Ilian, 24 Dec): its middle, or the middle of the piece you chose.
 export const turnCentre = ({ height }, piece) => (piece ? [piece.x, piece.bottom + piece.h / 2, piece.z] : [0, height / 2, 0]);
+
+// The outer spots [height, forward] of the room around that centre, the same however you turn it.
+export function spanSpots(dims, [x, y, z]) {
+  const reach = roomReach(dims) + Math.hypot(x, z);
+  return [-y, dims.height - y].flatMap((height) => [-reach, reach].map((forward) => [height, forward]));
+}
 
 // rotate turns a room vector to the screen; the camera looks from (0, 0, distance) at the centre (a spot in the room,
 // with y from the floor up).

@@ -14,7 +14,7 @@ import { createResizer } from './room-lifecycle.js';
 import { spanOnStage } from './room-fold.js';
 import { startPress } from './room-press.js';
 import { createCoaster, releaseVelocity, rubberBand, pullPastEdge } from './momentum.js';
-import { roomDimensions, surfacesFor, plankRects, hiddenFaces, turnCentre, dragAngles, keyAngles, orientation, clampTilt, clampZoom, START_ZOOM, ZOOM_STEP, swipeZoomFactor, wheelZoomFactor, keyZoomFactor } from './room-scene.js';
+import { roomDimensions, surfacesFor, plankRects, hiddenFaces, turnCentre, spanSpots, dragAngles, keyAngles, orientation, clampTilt, clampZoom, START_ZOOM, ZOOM_STEP, swipeZoomFactor, wheelZoomFactor, keyZoomFactor } from './room-scene.js';
 
 const DEFAULT_SIZE = { width: 420, second: 260, isFloor: false };
 const TILT = 24; // degrees: the first view from above, as in the CSS room
@@ -868,9 +868,8 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
   let toldSpan = '';
   function tellSpan() {
     const ys = [];
-    const reach = Math.hypot(dims.width, dims.depth) / 2;
-    for (const y of [-0.5, 0.5]) for (const z of [-reach, reach]) {
-      corner.set(0, y * dims.height, z).applyQuaternion(tiltTurn).project(camera);
+    for (const [y, z] of spanSpots(dims, centre)) {
+      corner.set(0, y, z).applyQuaternion(tiltTurn).project(camera);
       ys.push(corner.y);
     }
     const height = stage.clientHeight;
@@ -902,7 +901,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     }
     placeCamera();
     const goal = askedCentre();
-    const there = !centre || goal.every((v, i) => Math.abs(v - centre[i]) < 0.002);
+    const there = !centre || lessMotion() || goal.every((v, i) => Math.abs(v - centre[i]) < 0.002);
     centre = there ? goal : centre.map((v, i) => v + (goal[i] - v) * 0.2);
     room.position.set(...centre.map((v) => -v));
     // First the yaw around the room's vertical, then the tilt around the screen's x axis: never a roll.
@@ -912,7 +911,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     hideNearFaces();
     renderer.render(scene, camera);
     placeFan();
-    tellSpan();
+    if (there) tellSpan(); // not while it glides to another centre: the page would move along
     // Frames per second while turning, as a measure for phones (read it in data-fps).
     frameTimes.push(now ?? win.performance.now());
     while (frameTimes.length && frameTimes[frameTimes.length - 1] - frameTimes[0] > 1000) frameTimes.shift();

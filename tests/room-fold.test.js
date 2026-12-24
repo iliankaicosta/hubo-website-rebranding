@@ -147,7 +147,7 @@ describe('where the room is drawn', () => {
   it('the 3D room tells it, for every direction it can turn to, so it does not jump while you turn it', () => {
     const js = readFileSync(resolve(process.cwd(), 'src/js/room-webgl.js'), 'utf8');
     expect(js).toMatch(/new win\.CustomEvent\('room-span'/);
-    expect(js).toMatch(/Math\.hypot\(dims\.width, dims\.depth\) \/ 2/);
+    expect(js).toMatch(/of spanSpots\(dims, centre\)/); // its sizes: tests/upstairs.test.js
   });
 });
 
