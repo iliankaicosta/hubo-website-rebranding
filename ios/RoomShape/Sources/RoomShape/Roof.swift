@@ -57,6 +57,12 @@ struct RoofPlane: Equatable {
     }
 }
 
+/// One side of a roof: a single plane, or more when it gets less steep on its way down. Then the highest plane counts.
+struct RoofSide: Equatable {
+    var planes: [RoofPlane]
+    func height(_ x: Double, _ y: Double) -> Double { planes.map { $0.height(x, y) }.max() ?? 0 }
+}
+
 /// An extra floor inside the room: a rectangle on the plan, at the height of its boards.
 struct Loft: Equatable {
     var x: Double
@@ -67,14 +73,16 @@ struct Loft: Equatable {
 }
 
 /// Finds the sides of a sloping roof and an extra floor in the patches of a scan, on the finished floor plan.
-/// The roof is the lowest of its planes at every spot. That fits a pointed roof, a lean-to and a slope that ends in
-/// a flat ceiling; a dormer, which rises above the slope, is left out.
+/// The roof is the lowest of its sides at every spot. That fits a pointed roof, a lean-to, a slope that ends in a flat
+/// ceiling and a slope with a bend; a dormer, which rises above the slope, is left out.
 struct Roof {
     struct Spot { var x: Double; var y: Double; var height: Double }
     private struct Cell: Hashable { var x: Int; var y: Int }
 
-    private(set) var planes: [RoofPlane] = []
+    private(set) var planes: [RoofSide] = []
     private(set) var loft: Loft?
+    /// What Apple does not name but the surface shows: a steep stair to the extra floor and a low mattress.
+    private(set) var pieces: [ScannedObject] = []
     private(set) var top = 0.0
 
     private static let cell = 0.1
@@ -84,7 +92,7 @@ struct Roof {
     private static let gain = 0.5 * 0.5 / (cell * cell) * reach
     private static let mostSides = 6
 
-    init(_ patches: [ScannedPatch], corners: [Point]) {
+    init(_ patches: [ScannedPatch], corners: [Point], known: [ScannedObject] = []) {
         let inside = patches.filter { Self.contains($0.middle, corners) }
         let key = { (p: Point) in Cell(x: Int((p.x / Self.cell).rounded(.down)), y: Int((p.y / Self.cell).rounded(.down))) }
         // Looking straight up, the highest surface that faces down is the roof.
@@ -108,9 +116,10 @@ struct Roof {
         let found = Self.sides(spots, near: Self.neighbourhoods(cells, spots))
         guard let first = found.first else { return }
         let envelope = { (x: Double, y: Double) in found.map { $0.height(x, y) }.min() ?? 0 }
-        let flat = found.count == 1 && first.isFlat
+        let flat = found.count == 1 && first.planes.allSatisfy(\.isFlat)
         // Under a flat ceiling a lowered part looks the same from below: there only boards seen from above count.
-        loft = Self.loft(flat ? inside.filter { $0.up > 0 } : inside, under: envelope, corners: corners)
+        loft = Self.loft(flat ? inside.filter { $0.up > 0 } : patches, under: envelope, corners: corners)
+        pieces = [Self.mattress(inside, known), loft.flatMap { Self.stair(patches, to: $0, under: envelope, corners: corners, known) }].compactMap(\.self)
         // One flat ceiling is an ordinary room.
         if flat { return }
         planes = found
@@ -131,7 +140,8 @@ struct Roof {
     }
 
     /// The highest point of the roof: at a corner, where a ridge meets a wall, or where three sides meet.
-    private static func highest(_ planes: [RoofPlane], _ corners: [Point]) -> Double {
+    private static func highest(_ sides: [RoofSide], _ corners: [Point]) -> Double {
+        let planes = sides.flatMap(\.planes)
         var points = corners
         for i in planes.indices {
             for j in planes.indices where j > i {
@@ -150,7 +160,7 @@ struct Roof {
                 }
             }
         }
-        return points.map { p in planes.map { $0.height(p.x, p.y) }.min() ?? 0 }.max() ?? 0
+        return points.map { seen(sides, $0.x, $0.y).height }.max() ?? 0
     }
 
     /// A slope has to be wide or high enough: a boxed-in beam along the ceiling is no side of a roof.
@@ -167,80 +177,207 @@ struct Roof {
         return reach > 0.6 || reach * steep > 0.7
     }
 
-    /// Adds one side at a time, each time the one that explains most of what was seen.
-    private static func sides(_ spots: [Spot], near candidates: [RoofPlane]) -> [RoofPlane] {
-        var chosen: [RoofPlane] = []
+    /// Adds one plane at a time, each time the one that explains most of what was seen: as a new side of the roof, or
+    /// as the less steep end of a side that is already there.
+    private static func sides(_ spots: [Spot], near candidates: [RoofPlane]) -> [RoofSide] {
+        var chosen: [RoofSide] = []
         var candidates = candidates
-        var heights = [Double](repeating: .infinity, count: spots.count)
-        // What does not fit yet, with this plane added. A plain loop: it runs hundreds of times on a phone.
-        func loss(with plane: RoofPlane?) -> Double {
+        // Plain loops: they run hundreds of times on a phone.
+        func loss(_ plane: RoofPlane, low: [Double], high: [Double]) -> Double {
             var (sum, i) = (0.0, 0)
             while i < spots.count {
                 let spot = spots[i]
-                var height = heights[i]
-                if let plane { height = min(height, plane.a * spot.x + plane.b * spot.y + plane.c) }
-                sum += min(abs(spot.height - height), reach)
+                sum += min(abs(spot.height - min(high[i], max(low[i], plane.a * spot.x + plane.b * spot.y + plane.c))), reach)
                 i += 1
             }
             return sum
         }
-        var best = loss(with: nil)
-        while chosen.count < mostSides {
-            var pick: (plane: RoofPlane, loss: Double)?
-            for plane in candidates {
-                let now = loss(with: plane)
-                if now < pick?.loss ?? .infinity { pick = (plane, now) }
+        var best = reach * Double(spots.count)
+        while chosen.reduce(0, { $0 + $1.planes.count }) < mostSides {
+            var pick: (plane: RoofPlane, side: Int?, loss: Double)?
+            // nil: a new side next to the others. A number: that side becomes the highest of itself and the new plane.
+            for side in [nil] + chosen.indices.map(Optional.some) {
+                let others = chosen.indices.filter { $0 != side }
+                let high = spots.map { s in others.map { chosen[$0].height(s.x, s.y) }.min() ?? .infinity }
+                let low = spots.map { s in side.map { chosen[$0].height(s.x, s.y) } ?? -.infinity }
+                for plane in candidates {
+                    let now = loss(plane, low: low, high: high)
+                    if now < pick?.loss ?? .infinity { pick = (plane, side, now) }
+                }
             }
             guard let pick, best - pick.loss > gain else { break }
-            let next = refined(chosen + [pick.plane], spots)
-            guard chosen.isEmpty || isSide(next[next.count - 1], of: next, spots) else {
+            var next = chosen
+            if let side = pick.side { next[side].planes.append(pick.plane) } else { next.append(RoofSide(planes: [pick.plane])) }
+            next = refined(next, spots)
+            let added = (side: pick.side ?? next.count - 1, plane: pick.side.map { next[$0].planes.count - 1 } ?? 0)
+            guard chosen.isEmpty || isPart(added, of: next, spots) else {
                 candidates.removeAll { abs($0.a - pick.plane.a) + abs($0.b - pick.plane.b) < 0.3 && abs($0.c - pick.plane.c) < 1 }
                 continue
             }
             chosen = next
-            heights = spots.map { spot in chosen.map { $0.height(spot.x, spot.y) }.min()! }
-            best = loss(with: nil)
+            best = spots.reduce(0) { sum, s in sum + min(abs(s.height - (chosen.map { $0.height(s.x, s.y) }.min() ?? 0)), reach) }
         }
         return chosen
     }
 
-    /// Lays every side exactly through the spots where it is the lowest one.
-    private static func refined(_ planes: [RoofPlane], _ spots: [Spot]) -> [RoofPlane] {
-        var planes = planes
-        for _ in 0..<4 {
-            var own = [[Spot]](repeating: [], count: planes.count)
-            for spot in spots {
-                let heights = planes.map { $0.height(spot.x, spot.y) }
-                let lowest = heights.indices.min { heights[$0] < heights[$1] }!
-                if abs(heights[lowest] - spot.height) < 0.12 { own[lowest].append(spot) }
-            }
-            for i in planes.indices where own[i].count >= 20 { planes[i] = RoofPlane(through: own[i]) ?? planes[i] }
+    /// The plane you see at this spot: the lowest side, and of that side the highest plane.
+    private static func seen(_ sides: [RoofSide], _ x: Double, _ y: Double) -> (side: Int, plane: Int, height: Double) {
+        var found = (side: 0, plane: 0, height: Double.infinity)
+        for (i, side) in sides.enumerated() {
+            var top = (plane: 0, height: -Double.infinity)
+            for (k, plane) in side.planes.enumerated() where plane.height(x, y) > top.height { top = (k, plane.height(x, y)) }
+            if top.height < found.height { found = (i, top.plane, top.height) }
         }
-        return planes
+        return found
     }
 
-    /// Flat boards well under the roof and well above your head: at least 1.5 m², and deeper than a cabinet.
+    /// Lays every plane exactly through the spots where it is the one you see.
+    private static func refined(_ sides: [RoofSide], _ spots: [Spot]) -> [RoofSide] {
+        var sides = sides
+        for _ in 0..<4 {
+            var own = sides.map { [[Spot]](repeating: [], count: $0.planes.count) }
+            for spot in spots {
+                let at = seen(sides, spot.x, spot.y)
+                if abs(at.height - spot.height) < 0.12 { own[at.side][at.plane].append(spot) }
+            }
+            for i in sides.indices {
+                for k in sides[i].planes.indices where own[i][k].count >= 20 { sides[i].planes[k] = RoofPlane(through: own[i][k]) ?? sides[i].planes[k] }
+            }
+        }
+        return sides
+    }
+
+    /// A slope has to be wide or high enough: a boxed-in beam along the ceiling is no side of a roof.
+    private static func isPart(_ part: (side: Int, plane: Int), of sides: [RoofSide], _ spots: [Spot]) -> Bool {
+        let plane = sides[part.side].planes[part.plane]
+        let own = spots.filter { spot in
+            let at = seen(sides, spot.x, spot.y)
+            return at.side == part.side && at.plane == part.plane && abs(at.height - spot.height) < 0.06
+        }
+        guard Double(own.count) * cell * cell > 0.8 else { return false }
+        if plane.isFlat { return true }
+        let steep = hypot(plane.a, plane.b)
+        let along = own.map { ($0.x * plane.a + $0.y * plane.b) / steep }.sorted()
+        let reach = along[along.count - 1 - along.count / 20] - along[along.count / 20]
+        return reach > 0.6 || reach * steep > 0.7
+    }
+
+    /// A block of cells without its loose ends: a beam or a strip that sticks out does not make it larger.
+    private struct Block { var left, right, back, front: Double; var filled: Double; var width: Double { right - left }; var length: Double { front - back } }
+    private static func block(_ cells: Set<Cell>) -> Block? {
+        /// From the fullest line to both sides, as long as a line is at least half as full.
+        func run(_ lines: [Int]) -> ClosedRange<Int>? {
+            let count = Dictionary(lines.map { ($0, 1) }, uniquingKeysWith: +)
+            guard let full = count.max(by: { ($0.value, $1.key) < ($1.value, $0.key) }) else { return nil }
+            let enough = { (line: Int) in Double(count[line] ?? 0) >= Double(full.value) * 0.5 }
+            var (low, high) = (full.key, full.key)
+            // One line that was badly seen does not end it.
+            while enough(low - 1) || enough(low - 2) { low -= 1 }
+            while enough(high + 1) || enough(high + 2) { high += 1 }
+            return low...high
+        }
+        guard let columns = run(cells.map(\.x)), let rows = run(cells.filter { columns.contains($0.x) }.map(\.y)) else { return nil }
+        let own = cells.filter { columns.contains($0.x) && rows.contains($0.y) }.count
+        return Block(left: Double(columns.lowerBound) * cell, right: Double(columns.upperBound + 1) * cell, back: Double(rows.lowerBound) * cell, front: Double(rows.upperBound + 1) * cell, filled: Double(own) / Double(columns.count * rows.count))
+    }
+    private static func cells(_ patches: [ScannedPatch]) -> Set<Cell> {
+        Set(patches.map { Cell(x: Int(($0.middle.x / cell).rounded(.down)), y: Int(($0.middle.y / cell).rounded(.down))) })
+    }
+    private static func mean(_ patches: [ScannedPatch]) -> Double { patches.reduce(0) { $0 + $1.height } / Double(max(1, patches.count)) }
+    /// The level on which most of these patches lie, and those patches.
+    private static func fullest(_ patches: [ScannedPatch], within: Double) -> [ScannedPatch] {
+        Set(patches.map { ($0.height / 0.05).rounded() * 0.05 }).sorted()
+            .map { level in patches.filter { abs($0.height - level) < within } }
+            .max { cells($0).count < cells($1).count } ?? []
+    }
+
+    /// Flat boards well under the roof and well above your head: at least 1.5 m², and deeper than a cabinet. Under a
+    /// roof they may run on past the walls of the room below.
     private static func loft(_ patches: [ScannedPatch], under roof: (Double, Double) -> Double, corners: [Point]) -> Loft? {
-        let flat = patches.filter { abs($0.up) > 0.9 && $0.height > 1.5 && roof($0.middle.x, $0.middle.y) - $0.height > 0.5 }
+        let walls = (x: (corners.map(\.x).min()!, corners.map(\.x).max()!), y: (corners.map(\.y).min()!, corners.map(\.y).max()!))
+        let flat = patches.filter {
+            abs($0.up) > 0.9 && $0.height > 1.5 && roof($0.middle.x, $0.middle.y) - $0.height > 0.5
+                && $0.middle.x > walls.x.0 - 2 && $0.middle.x < walls.x.1 + 2 && $0.middle.y > walls.y.0 - 2 && $0.middle.y < walls.y.1 + 2
+        }
         for seen in [flat.filter { $0.up > 0 }, flat.filter { $0.up < 0 }] {
-            func at(_ height: Double) -> [ScannedPatch] { seen.filter { abs($0.height - height) < 0.08 } }
-            func cells(_ found: [ScannedPatch]) -> Int { Set(found.map { Cell(x: Int(($0.middle.x / cell).rounded(.down)), y: Int(($0.middle.y / cell).rounded(.down))) }).count }
-            let heights = Set(seen.map { ($0.height / 0.05).rounded() * 0.05 }).sorted()
-            let levels = heights.map { (height: $0, size: cells(at($0))) }
-            guard let level = levels.max(by: { $0.size < $1.size }), level.size > 0 else { continue }
-            let found = at(level.height)
-            let (xs, ys) = (found.map(\.middle.x).sorted(), found.map(\.middle.y).sorted())
-            // A few loose patches at the edge do not count.
-            let (low, high) = (found.count * 2 / 100, found.count - 1 - found.count * 2 / 100)
-            let walls = (x: (corners.map(\.x).min()!, corners.map(\.x).max()!), y: (corners.map(\.y).min()!, corners.map(\.y).max()!))
-            let (left, right) = (edge(xs[low] - cell / 2, walls.x.0), edge(xs[high] + cell / 2, walls.x.1))
-            let (back, front) = (edge(ys[low] - cell / 2, walls.y.0), edge(ys[high] + cell / 2, walls.y.1))
+            let found = fullest(seen, within: 0.08)
+            guard let block = block(cells(found)) else { continue }
+            let (left, right) = (edge(block.left, walls.x.0), edge(block.right, walls.x.1))
+            let (back, front) = (edge(block.back, walls.y.0), edge(block.front, walls.y.1))
             let (width, length) = (right - left, front - back)
-            let size = Double(level.size) * cell * cell
-            guard size > 1.5, min(width, length) > 0.9, size > width * length * 0.5 else { continue }
-            return Loft(x: left, y: back, width: width, length: length, height: found.reduce(0) { $0 + $1.height } / Double(found.count))
+            guard width * length * block.filled > 1.5, min(width, length) > 0.9, block.filled > 0.5 else { continue }
+            let within = { (p: ScannedPatch) in p.middle.x > left && p.middle.x < right && p.middle.y > back && p.middle.y < front }
+            let height = mean(found.filter(within))
+            // Seen from below: the boards you stand on are a little higher, when a part of them was seen.
+            let above = fullest(patches.filter { $0.up > 0.9 && $0.height > height + 0.02 && $0.height < height + 0.4 && within($0) }, within: 0.05)
+            return Loft(x: left, y: back, width: width, length: length, height: cells(above).count >= 30 ? mean(above) : height)
         }
         return nil
+    }
+
+    /// A mattress on the floor or on slats: flat, low, and the size of a bed.
+    private static func mattress(_ patches: [ScannedPatch], _ known: [ScannedObject]) -> ScannedObject? {
+        let found = fullest(patches.filter { $0.up > 0.8 && $0.height > 0.12 && $0.height < 0.65 }, within: 0.1)
+        guard let block = block(cells(found)), block.filled > 0.6 else { return nil }
+        let (wide, long) = (min(block.width, block.length), max(block.width, block.length))
+        guard (0.75...2.1).contains(wide), (1.75...2.35).contains(long) else { return nil }
+        let middle = Point(x: (block.left + block.right) / 2, y: (block.back + block.front) / 2)
+        guard !known.contains(where: { $0.middle.distance(to: middle) < 0.8 && $0.bottom < 0.5 }) else { return nil }
+        return ScannedObject(kind: "mattress", middle: middle, angle: block.width > block.length ? 90 : 0, width: wide, depth: long, height: mean(found), bottom: 0)
+    }
+
+    /// A steep stair from the edge of the extra floor down to the floor. Apple only knows ordinary stairs, but its steps
+    /// and sides lie on one slanting line, filled from top to bottom.
+    private static func stair(_ patches: [ScannedPatch], to loft: Loft, under roof: (Double, Double) -> Double, corners: [Point], _ known: [ScannedObject]) -> ScannedObject? {
+        guard !known.contains(where: { $0.kind == "stairs" }) else { return nil }
+        let top = loft.height
+        let free = patches.filter { abs($0.up) > 0.2 && $0.height > 0.2 && $0.height < top - 0.15 && roof($0.middle.x, $0.middle.y) - $0.height > 0.2 && contains($0.middle, corners) }
+        // Every edge of the boards: where it begins, the way along it and the way into the room.
+        let edges: [(start: Point, along: Point, out: Point, length: Double)] = [
+            (Point(x: loft.x + loft.width, y: loft.y), Point(x: 0, y: 1), Point(x: 1, y: 0), loft.length),
+            (Point(x: loft.x, y: loft.y), Point(x: 0, y: 1), Point(x: -1, y: 0), loft.length),
+            (Point(x: loft.x, y: loft.y + loft.length), Point(x: 1, y: 0), Point(x: 0, y: 1), loft.width),
+            (Point(x: loft.x, y: loft.y), Point(x: 1, y: 0), Point(x: 0, y: -1), loft.width),
+        ]
+        let (bin, wide) = (0.2, 0.5)
+        let bins = Int((top - 0.35) / bin)
+        var best: (score: Int, edge: Int, along: Double, run: Double, spots: [(along: Double, up: Double)])?
+        for (e, edge) in edges.enumerated() {
+            let near = free.compactMap { p -> (along: Double, out: Double, height: Double, up: Double)? in
+                let (dx, dy) = (p.middle.x - edge.start.x, p.middle.y - edge.start.y)
+                let (along, out) = (dx * edge.along.x + dy * edge.along.y, dx * edge.out.x + dy * edge.out.y)
+                return out > -0.05 && out < 2.6 && along > 0 && along < edge.length ? (along, out, p.height, p.up) : nil
+            }
+            for run in stride(from: 0.6, through: 2.5, by: 0.1) {
+                // At most 9 cm from the line, measured straight across it.
+                let slack = 0.09 * hypot(top, run) / run
+                let line = near.filter { abs($0.height - top * (1 - $0.out / run)) < slack }
+                for start in stride(from: 0, through: max(0, edge.length - wide), by: 0.1) {
+                    let here = line.filter { $0.along >= start && $0.along < start + wide }
+                    var (count, steps) = ([Int](repeating: 0, count: bins), [Int](repeating: 0, count: bins))
+                    for p in here {
+                        let k = Int((p.height - 0.2) / bin)
+                        guard count.indices.contains(k) else { continue }
+                        count[k] += 1
+                        if p.up > 0.6 { steps[k] += 1 }
+                    }
+                    let filled = count.filter { $0 >= 12 }.count
+                    guard filled >= bins - 1, steps.filter({ $0 > 0 }).count >= bins / 2 else { continue }
+                    // The emptiest parts tell most: a stair is filled everywhere.
+                    let score = count.sorted().prefix(max(1, bins / 2)).reduce(0, +)
+                    if score > best?.score ?? 0 { best = (score, e, start, run, line.filter { $0.up > 0.6 && abs($0.along - start - wide / 2) < 0.6 }.map { ($0.along, $0.up) }) }
+                }
+            }
+        }
+        guard let best else { return nil }
+        // Its width: between the outer ends of the steps.
+        let along = best.spots.map(\.along).sorted()
+        let ends = along.count >= 10 ? (along[along.count / 20], along[along.count - 1 - along.count / 20]) : (best.along, best.along + wide)
+        let (width, middle) = (min(1.2, max(0.4, ends.1 - ends.0 + 0.05)), (ends.0 + ends.1) / 2)
+        let edge = edges[best.edge]
+        let spot = Point(x: edge.start.x + edge.along.x * middle + edge.out.x * best.run / 2, y: edge.start.y + edge.along.y * middle + edge.out.y * best.run / 2)
+        // Its back is at the boards; with angle 0 the front points down on the plan.
+        return ScannedObject(kind: "stairs", form: "steep", middle: spot, angle: -atan2(edge.out.x, edge.out.y) * 180 / .pi, width: width, depth: best.run, height: top, bottom: 0)
     }
 
     /// Boards that end just before a wall reach that wall.

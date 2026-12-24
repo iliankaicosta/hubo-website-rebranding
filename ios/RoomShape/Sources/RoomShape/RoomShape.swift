@@ -16,6 +16,15 @@ struct ScannedWall: Equatable, Codable {
     var height: Double
 
     var length: Double { start.distance(to: end) }
+    /// How far a spot lies from this wall.
+    func distance(to p: Point) -> Double {
+        let t = max(0, min(1, ((p.x - start.x) * (end.x - start.x) + (p.y - start.y) * (end.y - start.y)) / (length * length)))
+        return p.distance(to: Point(x: start.x + t * (end.x - start.x), y: start.y + t * (end.y - start.y)))
+    }
+    /// The sine of the angle between two walls: 0 when they run the same way.
+    func cross(_ other: ScannedWall) -> Double {
+        ((end.x - start.x) * (other.end.y - other.start.y) - (end.y - start.y) * (other.end.x - other.start.x)) / max(length * other.length, 1e-9)
+    }
     var reversed: ScannedWall { ScannedWall(start: end, end: start, height: height) }
 }
 
@@ -51,6 +60,21 @@ struct ScannedRoom: Equatable, Codable {
     var patches: [ScannedPatch] = []
     /// The corners of the floor as Apple sees it, for when the walls do not close.
     var floor: [Point] = []
+
+    /// A second scan of the same room, made in the same coordinates (the camera kept running): what it saw extra is added.
+    func merged(with other: ScannedRoom) -> ScannedRoom {
+        var both = self
+        let known = walls
+        both.walls += other.walls.filter { wall in
+            let middle = wall.start.middle(to: wall.end)
+            return !known.contains { $0.length > 0.05 && $0.distance(to: middle) < 0.4 && abs($0.cross(wall)) < 0.35 }
+        }
+        both.openings += other.openings.filter { new in !openings.contains { $0.middle.distance(to: new.middle) < 0.5 && $0.bottom < new.top && new.bottom < $0.top } }
+        both.objects += other.objects.filter { new in !objects.contains { $0.middle.distance(to: new.middle) < 0.6 && $0.bottom < new.bottom + new.height && new.bottom < $0.bottom + $0.height } }
+        both.patches = ScannedPatch.thinned(patches + other.patches)
+        if floor.isEmpty { both.floor = other.floor }
+        return both
+    }
 }
 
 /// The closed outline of a room, made from loose walls.
@@ -66,7 +90,7 @@ struct RoomShape {
     let objects: [ScannedObject]
     let height: Double
     /// The sides of a sloping roof; empty under a flat ceiling. The lowest side counts.
-    let roof: [RoofPlane]
+    let roof: [RoofSide]
     let loft: Loft?
     /// True when a corner closes a wide gap: a short wall may be missing.
     let hasDoubt: Bool
@@ -83,17 +107,22 @@ struct RoomShape {
 
     init?(_ scan: ScannedRoom) {
         let closed = Self.loop(scan.walls)
-        guard let loop = closed ?? Self.loop(Self.walls(around: scan.floor, height: Self.middle(scan.walls.map(\.height)))) else { return nil }
-        let corners = Self.withoutStraightCorners(loop.indices.map { Self.corner(loop[($0 + loop.count - 1) % loop.count], loop[$0]) })
+        let wallHeights = Self.middle(scan.walls.map(\.height))
+        // Walls that do not meet: the floor Apple found, else the walls joined over their gaps, else a rectangle around them.
+        // The visitor corrects it in the planner; that beats scanning everything again (feedback Ilian, 24 Dec).
+        guard let loop = closed ?? Self.loop(Self.walls(around: scan.floor, height: wallHeights)) ?? Self.loop(scan.walls, reach: .infinity)
+            ?? Self.loop(Self.walls(around: Self.box(scan.walls), height: wallHeights)) else { return nil }
+        let corners = Self.withoutStraightCorners(loop.indices.flatMap { Self.corner(loop[($0 + loop.count - 1) % loop.count], loop[$0]) })
         guard corners.count >= 3 else { return nil }
         let level = Level(corners)
         self.corners = level.corners
         openings = scan.openings.map { var opening = $0; opening.middle = level.place($0.middle); return opening }
-        objects = scan.objects.map { var object = $0; object.middle = level.place($0.middle); object.angle += level.angle * 180 / .pi; return object }
+        let known = scan.objects.map { var object = $0; object.middle = level.place($0.middle); object.angle += level.angle * 180 / .pi; return object }
         hasDoubt = closed == nil || loop.indices.contains { loop[$0].end.distance(to: loop[($0 + 1) % loop.count].start) > Self.doubt }
         // The middle value: one badly seen wall does not change the height.
         let wallHeight = Self.middle(loop.map(\.height))
-        let above = Roof(scan.patches.map { var patch = $0; patch.middle = level.place($0.middle); return patch }, corners: level.corners)
+        let above = Roof(scan.patches.map { var patch = $0; patch.middle = level.place($0.middle); return patch }, corners: level.corners, known: known)
+        objects = known + above.pieces
         roof = above.planes
         loft = above.loft
         height = above.planes.isEmpty ? wallHeight : above.top
@@ -114,7 +143,14 @@ struct RoomShape {
     /// What "Scan mijn kamer" on the website needs (src/js/panel.js, scannedSizes).
     var forWebsite: [String: Any] {
         var answer = plainRoom
-        if !roof.isEmpty { answer["roof"] = roof.map { [$0.a, $0.b, $0.c] } }
+        if !roof.isEmpty {
+            // A side with a bend is a list of planes, of which the highest counts.
+            answer["roof"] = roof.map { side in
+                let planes = side.planes.map { [$0.a, $0.b, $0.c] }
+                return planes.count == 1 ? planes[0] as Any : planes as Any
+            }
+        }
+        if hasDoubt { answer["doubt"] = true }
         if let loft { answer["lofts"] = [["x": loft.x, "y": loft.y, "width": loft.width, "length": loft.length, "height": loft.height]] }
         return answer
     }
@@ -139,7 +175,7 @@ struct RoomShape {
     }
 
     /// Follows the walls from end to end, from the longest one, until it is back where it began.
-    private static func loop(_ walls: [ScannedWall]) -> [ScannedWall]? {
+    private static func loop(_ walls: [ScannedWall], reach: Double = reach) -> [ScannedWall]? {
         var left = walls.filter { $0.length > 0.05 }.sorted { $0.length > $1.length }
         guard left.count >= 3 else { return nil }
         var chain = [left.removeFirst()]
@@ -158,15 +194,29 @@ struct RoomShape {
     }
 
     /// Where the lines of two walls cross; walls in line meet halfway.
-    private static func corner(_ a: ScannedWall, _ b: ScannedWall) -> Point {
+    private static func corner(_ a: ScannedWall, _ b: ScannedWall) -> [Point] {
         let middle = a.end.middle(to: b.start)
+        let gap = a.end.distance(to: b.start)
         let (ax, ay) = (a.end.x - a.start.x, a.end.y - a.start.y)
         let (bx, by) = (b.end.x - b.start.x, b.end.y - b.start.y)
         let cross = ax * by - ay * bx
-        guard abs(cross) > sin(straight) * a.length * b.length else { return middle }
+        guard abs(cross) > sin(straight) * a.length * b.length else { return gap > reach ? [a.end, b.start] : [middle] }
         let t = ((b.start.x - a.start.x) * by - (b.start.y - a.start.y) * bx) / cross
         let point = Point(x: a.start.x + t * ax, y: a.start.y + t * ay)
-        return point.distance(to: middle) <= reach * 2 ? point : middle
+        if gap <= reach { return [point.distance(to: middle) <= reach * 2 ? point : middle] }
+        // Over a wide gap: the walls run on until they meet, or a new wall joins their ends.
+        return point.distance(to: middle) <= gap ? [point] : [a.end, b.start]
+    }
+
+    /// The rectangle around a few walls, along the longest one. Nil-like (empty) when there is only one direction.
+    private static func box(_ walls: [ScannedWall]) -> [Point] {
+        guard let longest = walls.max(by: { $0.length < $1.length }), longest.length > 0.5 else { return [] }
+        let (ux, uy) = ((longest.end.x - longest.start.x) / longest.length, (longest.end.y - longest.start.y) / longest.length)
+        let ends = walls.flatMap { [$0.start, $0.end] }
+        let (along, across) = (ends.map { $0.x * ux + $0.y * uy }, ends.map { $0.y * ux - $0.x * uy })
+        let (l, r, t, b) = (along.min()!, along.max()!, across.min()!, across.max()!)
+        guard b - t > 0.5 else { return [] }
+        return [(l, t), (r, t), (r, b), (l, b)].map { Point(x: $0.0 * ux - $0.1 * uy, y: $0.0 * uy + $0.1 * ux) }
     }
 
     private static func turn(_ a: Point, _ b: Point, _ c: Point) -> Double {

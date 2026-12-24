@@ -112,10 +112,12 @@ private let lShape = [(0.0, 0.0), (5.0, 0.0), (5.0, 2.5), (3.0, 2.5), (3.0, 4.0)
     #expect(try #require(RoomShape(walls: walls(lShape, gap: 0.12))).hasDoubt == false)
 }
 
-@Test func anUnfinishedScanGivesNoRoom() {
+@Test func anUnfinishedScanIsClosedAndCanBeCorrected() throws {
     #expect(RoomShape(walls: []) == nil)
-    #expect(RoomShape(walls: Array(walls(rectangle).prefix(3))) == nil)
-    #expect(RoomShape(walls: Array(walls(lShape).prefix(4))) == nil)
+    // Three walls of a rectangle: the fourth runs between their loose ends.
+    let three = try #require(RoomShape(walls: Array(walls(rectangle).prefix(3))))
+    #expect(three.hasDoubt && close(three.area, 20) && three.corners.count == 4)
+    #expect(try #require(RoomShape(walls: Array(walls(lShape).prefix(4)))).hasDoubt)
 }
 
 @Test func sizesAreWrittenTheBelgianWay() {
