@@ -1,6 +1,6 @@
 // Pure logic for the room, shared by the CSS room and the WebGL room (plan-3d-kamer.md, step 1).
 // No DOM and no three.js here, so it can be tested in Node.
-import { scaledRoom, wallsOf, roofFaces } from './room-shape.js';
+import { scaledRoom, wallsOf, roofFaces, upstairsOf } from './room-shape.js';
 
 // Reference sizes in meters: a wall job has a fixed room depth, a floor job a fixed ceiling height.
 export const WALL_JOB = { width: 6, depth: 3.4, height: 4 };
@@ -84,18 +84,23 @@ const FACE_NORMALS = { back: [0, 0, 1], front: [0, 0, -1], left: [1, 0, 0], righ
 const halfAlong = ([x, y], { width, height, depth }) => (x ? width : y ? height : depth) / 2;
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-// rotate turns a room vector to the screen; the camera looks from (0, 0, distance) at the centre.
+// Where the room turns around (feedback Ilian, 24 Dec): its middle, or the middle of the piece you chose.
+export const turnCentre = ({ height }, piece) => (piece ? [piece.x, piece.bottom + piece.h / 2, piece.z] : [0, height / 2, 0]);
+
+// rotate turns a room vector to the screen; the camera looks from (0, 0, distance) at the centre (a spot in the room,
+// with y from the floor up).
 // A face is hidden when the camera is on its outer side, so you always look into the room.
-export function hiddenFaces(rotate, dims, distance) {
+export function hiddenFaces(rotate, dims, distance, centre = turnCentre(dims)) {
+  const upper = upstairsOf(dims);
   const faces = Object.entries(FACE_NORMALS).map(([name, normal]) => [name, normal, normal.map((c) => -c * halfAlong(normal, dims))]);
-  const scanned = dims.outline && wallsOf(dims).map(({ id, normal: [x, z], ...wall }) => [id, [x, 0, z], [wall.x, 0, wall.z]]);
+  const scanned = dims.outline && [...wallsOf(dims), ...upper.walls].map(({ id, normal: [x, z], ...wall }) => [id, [x, 0, z], [wall.x, 0, wall.z]]);
   // The middle of the room lies halfway its height, and so do the places of the sides of a sloping roof.
-  const roof = roofFaces(dims).map(({ id, normal, middle: [x, y, z] }) => [id, normal, [x, y - dims.height / 2, z]]);
+  const roof = [...roofFaces(dims), ...(dims.roof?.length ? upper.faces : [])].map(({ id, normal, middle: [x, y, z] }) => [id, normal, [x, y - dims.height / 2, z]]);
   const level = faces.filter(([name]) => name === 'floor' || (name === 'ceiling' && !roof.length));
   return (scanned ? [...level, ...scanned, ...roof] : faces)
     .filter(([, normal, middle]) => {
       const n = rotate(normal);
-      const p = rotate(middle);
+      const p = rotate([middle[0] - centre[0], middle[1] - (centre[1] - dims.height / 2), middle[2] - centre[2]]);
       return dot([-p[0], -p[1], distance - p[2]], n) < -1e-9;
     })
     .map(([name]) => name);

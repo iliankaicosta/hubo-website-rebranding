@@ -67,7 +67,7 @@ export function editableRoom(room, size) {
   const corners = dims.outline.map(({ x, z }) => [x, z]);
   const lengths = wallLengths({ corners });
   return measured({
-    id: room.id, corners, height: dims.height,
+    id: room.id, corners, height: dims.height, ...(room.raw && { raw: room.raw }),
     openings: openings.map(({ kind, wall, center, width, bottom, top }) => {
       const index = Number(wall.slice(1));
       return { kind, wall: index, at: mm(center + lengths[index] / 2), width, bottom, top };

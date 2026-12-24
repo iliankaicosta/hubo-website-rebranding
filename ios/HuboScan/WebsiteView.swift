@@ -45,6 +45,8 @@ struct WebsiteView: UIViewRepresentable {
                     }
                 }
             }
+            // "Deel de ruwe scan" in the editor (src/js/room-scan.js, shareScan).
+            if let id = (message.body as? [String: Any])?["share"] as? String { return replyHandler(ScanArchive.share(id, from: message.webView), nil) }
             scanner.scan { room in replyHandler(room?.forWebsite ?? NSNull(), nil) }
         }
 

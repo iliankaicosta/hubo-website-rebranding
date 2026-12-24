@@ -51,7 +51,11 @@ struct ScanFlow: View {
                 screen = .result(scan, RoomShape(scan), isExample: false)
             }
         case .result(let scan, let room, let isExample):
-            ResultView(scan: scan, room: room, isExample: isExample, notice: notice, use: finish, extend: !isExample && camera.knowsThePlace ? { screen = .adding(scan) } : nil, again: RoomCaptureSession.isSupported ? self.scan : nil, close: { finish(nil) })
+            ResultView(scan: scan, room: room, isExample: isExample, notice: notice, use: { room in
+                var room = room
+                if !isExample { room.raw = ScanArchive.keep(scan) }
+                finish(room)
+            }, extend: !isExample && camera.knowsThePlace ? { screen = .adding(scan) } : nil, again: RoomCaptureSession.isSupported ? self.scan : nil, close: { finish(nil) })
         }
     }
 

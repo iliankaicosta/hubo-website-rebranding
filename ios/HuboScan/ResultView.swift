@@ -63,6 +63,7 @@ struct ResultView: View {
             row(room.roof.isEmpty ? "Hoogte" : "Hoogste punt", metersText(room.height))
             if !room.roof.isEmpty { row("Dakvlakken", "\(room.roof.count)") }
             if let loft = room.loft { row("Extra verdiep op", metersText(loft.height)) }
+            if let upstairs = room.upstairs { row("Loopt door voorbij de muur", metersText(min(upstairs.width, upstairs.length))) }
             row("Meubels en toestellen", "\(room.objects.count)")
             row("Deuren en ramen", "\(room.openings.count)")
             ForEach(room.sides.indices, id: \.self) { row("Muur \($0 + 1)", metersText(room.sides[$0].length)) }

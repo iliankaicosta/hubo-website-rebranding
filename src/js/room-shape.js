@@ -4,6 +4,7 @@
 // Under a sloping roof (feedback Ilian, 24 Dec) it also has roof: [[a, b, c]], planes at height a*x + b*z + c above the
 // floor (the lowest one counts; a side with a bend is a list of planes, of which the highest counts), lofts: extra floors [{ x, z, width, depth, height }] with x, z the back left corner,
 // and skylights: windows in the slope [{ x, z, width, long }] by their middle. A room without a roof lacks these.
+// A floor may run on past the walls (upstairsOf). raw: the number of the scan in the app, to share it later.
 // In the 3D room ("dims") the middle of the room is 0, 0 and the walls are called w0, w1, ...
 const EPS = 1e-9;
 const number = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -27,7 +28,8 @@ export function readRoom(room) {
   if (!Array.isArray(corners) || corners.length < 3 || corners.length > 60) return null;
   if (!corners.every((c) => Array.isArray(c) && c.length === 2 && c.every(number)) || signedArea(corners) < 0.5) return null;
   const good = (o) => o && ['door', 'window', 'opening'].includes(o.kind) && Number.isInteger(o.wall) && o.wall >= 0 && o.wall < corners.length && number(o.at) && positive(o.width) && number(o.bottom) && number(o.top) && o.top > o.bottom;
-  return { id, width, length, wall, height, corners, openings: Array.isArray(openings) ? openings.filter(good) : [], ...readRoof(room) };
+  const raw = typeof room.raw === 'string' && /^[\w-]{1,64}$/.test(room.raw) ? { raw: room.raw } : {};
+  return { id, width, length, wall, height, corners, openings: Array.isArray(openings) ? openings.filter(good) : [], ...readRoof(room), ...raw };
 }
 
 const goodPlane = (plane) => Array.isArray(plane) && plane.length === 3 && plane.every(number);
@@ -77,7 +79,7 @@ export function shapeFromScan(measured, id) {
     openings.push({ kind, wall: nearest, at: mm(at), width: mm(wide), bottom: mm(Math.max(0, bottom)), top: mm(top) });
   }
   const lofts = (Array.isArray(measured.lofts) ? measured.lofts : []).map((l) => l && { x: l.x, z: l.y, width: l.width, depth: l.length, height: l.height });
-  return withMainWall(readRoom({ id, width, length, wall, height, corners, openings, roof, lofts, skylights }));
+  return withMainWall(readRoom({ id, width, length, wall, height, corners, openings, roof, lofts, skylights, raw: measured.raw }));
 }
 
 // Do two walls of this outline cross each other?
@@ -140,13 +142,14 @@ export const heightAt = ({ height, roof }, { x, z }) => (roof?.length ? Math.max
 const spotOn = (wall, along) => ({ x: wall.x + wall.along[0] * along, z: wall.z + wall.along[1] * along });
 
 // The upper edge of a wall as [along, height], from its first to its last corner: under a pointed roof it has a point.
-export function wallTop(dims, wall) {
+// floor: nothing lies lower than this (a wall that stands on an extra floor).
+export function wallTop(dims, wall, floor = 0) {
   const half = wall.length / 2;
   // Every plane is a straight line on the wall; the edge can only bend where two of them cross.
-  const lines = [[0, 0], [0, dims.height], ...(dims.roof ?? []).flatMap(planesOf).map(([a, b, c]) => [a * wall.along[0] + b * wall.along[1], a * wall.x + b * wall.z + c])];
+  const lines = [[0, floor], [0, dims.height], ...(dims.roof ?? []).flatMap(planesOf).map(([a, b, c]) => [a * wall.along[0] + b * wall.along[1], a * wall.x + b * wall.z + c])];
   const bends = lines.flatMap(([p, q], i) => lines.slice(i + 1).map(([r, s]) => (s - q) / (p - r))).filter((t) => t > -half + EPS && t < half - EPS);
   const ordered = bends.sort((a, b) => a - b).filter((t, i, all) => i === 0 || t - all[i - 1] > 1e-6);
-  const edge = [-half, ...ordered, half].map((t) => [t, heightAt(dims, spotOn(wall, t))]);
+  const edge = [-half, ...ordered, half].map((t) => [t, Math.max(floor, heightAt(dims, spotOn(wall, t)))]);
   return edge.filter(([t, y], i) => {
     if (i === 0 || i === edge.length - 1) return true;
     const [[t0, y0], [t1, y1]] = [edge[i - 1], edge[i + 1]];
@@ -154,7 +157,7 @@ export function wallTop(dims, wall) {
   });
 }
 
-const wallArea = (dims, wall) => pairs(wallTop(dims, wall)).slice(0, -1).reduce((sum, [[t0, y0], [t1, y1]]) => sum + ((t1 - t0) * (y0 + y1)) / 2, 0);
+const wallArea = (dims, wall) => pairs(wallEdge(dims, wall)).slice(0, -1).reduce((sum, [[t0, y0], [t1, y1]]) => sum + ((t1 - t0) * (y0 + y1)) / 2, 0);
 // The wall a wall job is about: the longest one (always the first), or under a roof the one with the most surface.
 export function mainWall(dims) {
   const walls = wallsOf(dims);
@@ -178,6 +181,110 @@ function cut(spots, value) {
     return va >= 0 ? [a, ...cross] : cross;
   });
 }
+
+// An extra floor may run on past the walls of the room below (feedback Ilian, 24 Dec): up there is more space, with its
+// own walls and the same roof. Boards that stick out less than this are only a scan that is not exact.
+const BEYOND = 0.3;
+const ON_LINE = 0.02;
+const lineOf = (a, b) => {
+  const length = Math.hypot(b.x - a.x, b.z - a.z);
+  const along = [(b.x - a.x) / length, (b.z - a.z) / length];
+  return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, along, normal: [-along[1], along[0]], length };
+};
+const linesAround = (spots) => pairs(spots).filter(([a, b]) => Math.hypot(b.x - a.x, b.z - a.z) > 1e-6).map(([a, b]) => lineOf(a, b));
+const areaOf = (spots) => pairs(spots).reduce((sum, [a, b]) => sum + a.x * b.z - b.x * a.z, 0) / 2;
+// Does this wall run through the inside of a shape without dents?
+function runsThrough(wall, spots) {
+  let [from, to] = [-wall.length / 2, wall.length / 2];
+  for (const side of linesAround(spots)) {
+    const at = fromWall(side, wall).into - 0.005;
+    const slope = wall.along[0] * side.normal[0] + wall.along[1] * side.normal[1];
+    if (Math.abs(slope) < EPS) {
+      if (at < 0) return false;
+    } else if (slope > 0) from = Math.max(from, -at / slope);
+    else to = Math.min(to, -at / slope);
+  }
+  return to - from > 0.001;
+}
+// The stretches [from, to, height] of a wall that one of these parts lies against.
+const against = (wall, parts) => parts.flatMap(({ spots, height }) => pairs(spots).flatMap((ends) => {
+  const [p, q] = ends.map((spot) => fromWall(wall, spot));
+  if (Math.abs(p.into) > ON_LINE || Math.abs(q.into) > ON_LINE) return [];
+  const [from, to] = [Math.max(-wall.length / 2, Math.min(p.along, q.along)), Math.min(wall.length / 2, Math.max(p.along, q.along))];
+  return to - from > 0.01 ? [[from, to, height]] : [];
+}));
+
+const upstairs = new WeakMap();
+// parts: the boards outside the room below, faces: the roof above them (as in roofFaces), walls: as in wallsOf, with the
+// floor they stand on and the number of their extra floor.
+export function upstairsOf(dims) {
+  if (!dims.outline || !dims.lofts?.length) return { parts: [], walls: [], faces: [] };
+  if (upstairs.has(dims)) return upstairs.get(dims);
+  const below = wallsOf(dims);
+  const parts = dims.lofts.flatMap(({ x, z, width, depth, height }, loft) => {
+    const [l, r, t, b] = [x - width / 2, x + width / 2, z - depth / 2, z + depth / 2];
+    let pieces = [[{ x: l, z: t }, { x: r, z: t }, { x: r, z: b }, { x: l, z: b }]];
+    for (const wall of below) {
+      pieces = pieces.flatMap((spots) => (runsThrough(wall, spots) ? [1, -1].map((side) => cut(spots, (p) => side * fromWall(wall, p).into)) : [spots]));
+    }
+    return pieces.filter((spots) => {
+      const middle = { x: spots.reduce((s, p) => s + p.x, 0) / spots.length, z: spots.reduce((s, p) => s + p.z, 0) / spots.length };
+      return height < dims.height - 0.1 && !pointInside(middle, dims.outline) && areaOf(spots) / Math.max(...linesAround(spots).map(({ length }) => length)) > BEYOND;
+    }).map((spots) => ({ spots, height, loft }));
+  });
+  const walls = parts.flatMap((part) => {
+    const others = parts.filter((other) => other !== part);
+    return linesAround(part.spots).flatMap((line) => {
+      // Open to the room below and to the next floor; the rest of the edge is a wall.
+      const open = [...against(line, others), ...against(line, [{ spots: dims.outline, height: 0 }])].sort((a, b) => a[0] - b[0]);
+      let from = -line.length / 2;
+      const closed = [];
+      for (const [start, end] of [...open, [line.length / 2, line.length / 2]]) {
+        if (start - from > 0.05) closed.push([from, start]);
+        from = Math.max(from, end);
+      }
+      return closed.map(([start, end]) => ({ ...line, ...spotOn(line, (start + end) / 2), length: end - start, floor: part.height, loft: part.loft }))
+        .filter((wall) => !others.some(({ spots }) => pointInside(wall, spots)) && Math.max(...wallTop(dims, wall, part.height).map(([, y]) => y)) > part.height + 0.02);
+    });
+  }).map((wall, i) => ({ id: `up${i}`, ...wall, right: 1 }));
+  const faces = parts.flatMap(({ spots, height }) => {
+    const over = dims.roof?.length ? roofFaces({ ...dims, outline: spots })
+      : [{ id: 'ceiling', plane: [0, 0, dims.height], spots: spots.map((p) => ({ ...p, y: dims.height })), normal: [0, -1, 0], level: true }];
+    return over.map((face) => {
+      const [a, b, c] = face.plane;
+      const kept = cut(face.spots, (p) => onPlane(face.plane, p.x, p.z) - height).map(({ x, z }) => ({ x, z, y: a * x + b * z + c }));
+      return { ...face, spots: kept, middle: ['x', 'y', 'z'].map((key) => kept.reduce((sum, p) => sum + p[key], 0) / kept.length) };
+    }).filter((face) => face.spots.length >= 3 && Math.abs(areaOf(face.spots)) > 0.01);
+  });
+  const found = { parts, walls, faces };
+  upstairs.set(dims, found);
+  return found;
+}
+
+// The upper edge of a wall as it really is: open from the boards up where an extra floor runs on behind it.
+export function wallEdge(dims, wall) {
+  let edge = wallTop(dims, wall);
+  const heightOn = (line, t) => {
+    const i = Math.max(1, line.findIndex(([at]) => at >= t));
+    const [[t0, y0], [t1, y1]] = [line[i - 1], line[i]];
+    return t1 - t0 < EPS ? y1 : y0 + ((y1 - y0) * (t - t0)) / (t1 - t0);
+  };
+  const top = edge;
+  for (const [from, to, height] of against(wall, upstairsOf(dims).parts)) {
+    const inner = [[from, heightOn(top, from)], ...top.filter(([t]) => t > from && t < to), [to, heightOn(top, to)]];
+    // Where the roof comes down below the boards the wall ends at the roof.
+    const low = inner.flatMap(([t, y], i) => {
+      const [t1, y1] = inner[i + 1] ?? [t, y];
+      const cross = (y - height) * (y1 - height) < 0 ? [[t + ((t1 - t) * (height - y)) / (y1 - y), height]] : [];
+      return [[t, Math.min(y, height)], ...cross];
+    });
+    edge = [...edge.filter(([t]) => t < from), inner[0], ...low, inner.at(-1), ...edge.filter(([t]) => t > to)];
+  }
+  return edge.filter(([t, y], i) => i === 0 || Math.abs(t - edge[i - 1][0]) + Math.abs(y - edge[i - 1][1]) > 1e-6);
+}
+
+// From the middle to the farthest spot on the plan: how far away you have to look from.
+export const roomReach = (dims) => Math.max(Math.hypot(dims.width, dims.depth) / 2, ...upstairsOf(dims).parts.flatMap(({ spots }) => spots.map(({ x, z }) => Math.hypot(x, z))));
 
 // The planes of a roof with their number, side by side. The highest point closes the roof off, unless a flat part of
 // the roof already lies there.

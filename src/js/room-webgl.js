@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { pieceOf, shapeOf, noRoomMessage, openings, addPiece, moveTo, moveOnWall, moveToWall, resize as resizePiece, recolor, nudge, raise, shift, turn, nextWall, removePiece, fitLayout, keepWishes, wallBehind } from './room-furniture.js';
 import { loadFurniture, saveFurniture } from './furniture-store.js';
-import { wallsOf, wallTurn, fromWall, middleOf, mainWall, heightAt, ceilingAt } from './room-shape.js';
+import { wallsOf, wallTurn, fromWall, middleOf, mainWall, heightAt, ceilingAt, roomReach } from './room-shape.js';
 import { drawShell, sunSpot } from './room-shell.js';
 import { drawPiece } from './room-pieces.js';
 import { createPieceFan, barFits } from './room-fan.js';
@@ -14,7 +14,7 @@ import { createResizer } from './room-lifecycle.js';
 import { spanOnStage } from './room-fold.js';
 import { startPress } from './room-press.js';
 import { createCoaster, releaseVelocity, rubberBand, pullPastEdge } from './momentum.js';
-import { roomDimensions, surfacesFor, plankRects, hiddenFaces, dragAngles, keyAngles, orientation, clampTilt, clampZoom, START_ZOOM, ZOOM_STEP, swipeZoomFactor, wheelZoomFactor, keyZoomFactor } from './room-scene.js';
+import { roomDimensions, surfacesFor, plankRects, hiddenFaces, turnCentre, dragAngles, keyAngles, orientation, clampTilt, clampZoom, START_ZOOM, ZOOM_STEP, swipeZoomFactor, wheelZoomFactor, keyZoomFactor } from './room-scene.js';
 
 const DEFAULT_SIZE = { width: 420, second: 260, isFloor: false };
 const TILT = 24; // degrees: the first view from above, as in the CSS room
@@ -381,7 +381,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     sun.shadow.camera.updateProjectionMatrix();
 
     room.add(parts);
-    room.position.y = -H / 2;
+    centre = null; // another room: its middle at once, without gliding there
   }
 
   // The normal room: four walls, a window on the left and a door on the right.
@@ -474,12 +474,20 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
   // Keep the whole room in view from any side: distance from its size, the field of view and the stage shape.
   function frame(dims) {
     const aspect = camera.aspect || 1;
-    const radius = 0.5 * Math.hypot(dims.width, dims.depth, dims.height);
+    const radius = Math.hypot(roomReach(dims), dims.height / 2);
     const vertical = (FOV * DEG) / 2;
     const horizontal = Math.atan(Math.tan(vertical) * aspect);
     // At zoom 1 the room just fits from any side; the zoom moves the camera closer or farther (see draw).
     baseDistance = radius / Math.sin(Math.min(vertical, horizontal));
     placeCamera();
+  }
+  // The spot the room turns around (feedback Ilian, 24 Dec): the chosen piece, or else the middle of the room.
+  let centre = null;
+  function askedCentre() {
+    if (carry && centre) return centre; // while you drag a piece the room stays still under your finger
+    const item = layout.find((other) => other.uid === selected);
+    const piece = item && shapeOf(item);
+    return turnCentre(dims, piece && { x: item.x, z: item.z, bottom: piece.mount === 'freewall' ? item.lift : piece.lift ?? 0, h: piece.h });
   }
   let baseDistance = 10;
   const zoom = { asked: START_ZOOM, shown: START_ZOOM };
@@ -518,7 +526,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
 
   let shelfOn = false;
   function hideNearFaces() {
-    const hidden = hiddenFaces(orientation(totalYaw(), shown.tilt), dims, camera.position.z);
+    const hidden = hiddenFaces(orientation(totalYaw(), shown.tilt), dims, camera.position.z, centre);
     parts.traverse((mesh) => {
       const { face, through } = mesh.userData;
       if (through) {
@@ -893,6 +901,10 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
       zoom.shown = zoom.asked;
     }
     placeCamera();
+    const goal = askedCentre();
+    const there = !centre || goal.every((v, i) => Math.abs(v - centre[i]) < 0.002);
+    centre = there ? goal : centre.map((v, i) => v + (goal[i] - v) * 0.2);
+    room.position.set(...centre.map((v) => -v));
     // First the yaw around the room's vertical, then the tilt around the screen's x axis: never a roll.
     yawTurn.setFromAxisAngle(Y_AXIS, totalYaw() * DEG);
     tiltTurn.setFromAxisAngle(X_AXIS, (shown.tilt + rubberBand(stretch)) * DEG);
@@ -905,7 +917,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     frameTimes.push(now ?? win.performance.now());
     while (frameTimes.length && frameTimes[frameTimes.length - 1] - frameTimes[0] > 1000) frameTimes.shift();
     if (frameTimes.length > 10) stage.dataset.fps = String(Math.round((frameTimes.length - 1) / ((frameTimes.at(-1) - frameTimes[0]) / 1000)));
-    if (shownYaw !== target || !settled || (stretch && !held)) request();
+    if (shownYaw !== target || !settled || !there || (stretch && !held)) request();
   }
   const request = () => {
     if (!frameRequest) frameRequest = win.requestAnimationFrame(draw);
@@ -1037,7 +1049,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     drag = null;
     held = false;
     lastDraw = win.performance.now();
-    if (stretch) request();
+    request(); // springs back, and turns around the piece where you left it
     const rolling = wasTurning && pointers.size === 0 && coaster.start(releaseVelocity(samples, event.timeStamp));
     samples = [];
     if (pointers.size === 0 && !rolling) stage.removeAttribute('data-dragging');

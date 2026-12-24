@@ -11,7 +11,7 @@ const degrees = { unit: '°', step: 1, stepText: '1 graad', show: (v) => String(
 const LISTS = { opening: 'openings', skylight: 'skylights', loft: 'lofts' };
 let editors = 0;
 
-export function openRoomEditor(document, { room: first, doubt = false, guessed = [], onDone, onClose = () => {} }) {
+export function openRoomEditor(document, { room: first, doubt = false, guessed = [], share = null, onDone, onClose = () => {} }) {
   editors += 1;
   const from = document.activeElement;
   const el = (tag, props = {}, ...children) => {
@@ -192,7 +192,8 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
         row('Vanaf achter', () => item().z - edge(1), set((v) => ({ z: edge(1) + v }))),
       ],
     }[kind]();
-    return [...sizes, actions(button('Weghalen', () => apply(edit.removeItem(room, key, i), 'height')))];
+    const hint = kind === 'loft' ? [el('p', { className: 'editor-hint' }, 'Loopt het verdiep verder dan de muur eronder? Maak het dan groter: de muren en het dak boven groeien mee.')] : [];
+    return [...sizes, ...hint, actions(button('Weghalen', () => apply(edit.removeItem(room, key, i), 'height')))];
   }
 
   function refresh({ keepStatus = false } = {}) {
@@ -270,7 +271,12 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
       note,
       el('label', { htmlFor: choose.id, className: 'editor-label' }, 'Wat wil je aanpassen?'),
       el('span', { className: 'select-wrap' }, choose),
-      fields, status),
+      fields,
+      ...(share ? [el('div', { className: 'editor-share' }, el('p', { className: 'editor-hint' }, 'Klopt de scan niet? Deel dan wat je iPhone echt gemeten heeft.'), actions(button('Deel de ruwe scan', async () => {
+        const shared = await share().catch(() => false);
+        status.textContent = shared ? '' : 'Deze scan staat niet meer op je iPhone. Scan de kamer opnieuw om hem te delen.';
+      })))] : []),
+      status),
     el('div', { className: 'editor-foot' }, undo, button('Klaar', () => {
       close();
       onDone(room);

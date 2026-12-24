@@ -1,6 +1,6 @@
 // The bare room as a drawing you can turn (feedback Ilian, 24 Dec): only walls, roof, extra floor and openings, each
 // part to be chosen with a tap and every corner to be dragged. SVG, so it is sharp, light and also works without WebGL.
-import { scaledRoom, wallsOf, wallTop, roofFaces, heightAt, ceilingAt } from './room-shape.js';
+import { scaledRoom, wallsOf, wallTop, wallEdge, roofFaces, heightAt, ceilingAt, upstairsOf, roomReach } from './room-shape.js';
 import { orientation, hiddenFaces, dragAngles, clampTilt } from './room-scene.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -30,7 +30,10 @@ export function createDraft(document, { onSelect, onDrag, onDrop }) {
     return { width: width || 400, height: height || 400 };
   }
   // How many pixels a meter gets, so the room just fits from where you look.
-  function scaleOf({ width: W, height: H, depth: D }) {
+  function scaleOf(dims) {
+    // A floor that runs on past the walls has to fit too.
+    const more = roomReach(dims) / (Math.hypot(dims.width, dims.depth) / 2);
+    const [W, H, D] = [dims.width * more, dims.height, dims.depth * more];
     const { width, height } = sizeOf();
     const [yaw, tilt] = [angle.yaw, angle.tilt].map((v) => (v * Math.PI) / 180);
     const [across, along] = [Math.abs(Math.cos(yaw)), Math.abs(Math.sin(yaw))];
@@ -63,6 +66,7 @@ export function createDraft(document, { onSelect, onDrag, onDrop }) {
     const line = (spots) => spots.map((spot) => { const p = place(spot); return `${p.x.toFixed(2)},${p.y.toFixed(2)}`; }).join(' ');
     const hidden = hiddenFaces(rotate, dims, distance);
     const walls = wallsOf(dims);
+    const upper = upstairsOf(dims);
     const on = (wall, along, y) => ({ x: wall.x + wall.along[0] * along, y, z: wall.z + wall.along[1] * along });
     const openings = (room.openings ?? []).map((o, i) => {
       const wall = walls[o.wall];
@@ -85,8 +89,11 @@ export function createDraft(document, { onSelect, onDrag, onDrop }) {
     }).filter(Boolean);
     const surfaces = [
       { part: 'floor', face: 'floor', className: 'is-floor', spots: dims.outline.map((p) => ({ ...p, y: 0 })) },
-      ...walls.map((wall, i) => ({ part: `wall-${i}`, face: wall.id, className: 'is-wall', guessed: guessed.includes(i), spots: [on(wall, -wall.length / 2, 0), on(wall, wall.length / 2, 0), ...wallTop(dims, wall).toReversed().map(([t, y]) => on(wall, t, y))] })),
-      ...roofFaces(dims).map(({ id, spots, level }) => ({ part: Number(id.slice(4)) < shown.planes ? `slope-${id.slice(4)}` : 'height', face: id, className: level ? 'is-ceiling' : 'is-slope', spots })),
+      ...walls.map((wall, i) => ({ part: `wall-${i}`, face: wall.id, className: 'is-wall', guessed: guessed.includes(i), spots: [on(wall, -wall.length / 2, 0), on(wall, wall.length / 2, 0), ...wallEdge(dims, wall).toReversed().map(([t, y]) => on(wall, t, y))] })),
+      // Upstairs, past the walls of the room below: these belong to their extra floor.
+      ...upper.walls.map((wall) => ({ part: `loft-${wall.loft}`, face: wall.id, className: 'is-wall', spots: [on(wall, -wall.length / 2, wall.floor), on(wall, wall.length / 2, wall.floor), ...wallTop(dims, wall, wall.floor).toReversed().map(([t, y]) => on(wall, t, y))] })),
+      ...(dims.roof?.length ? [] : upper.faces.map(({ spots }) => ({ part: 'height', face: 'ceiling', className: 'is-ceiling', spots }))),
+      ...[...roofFaces(dims), ...(dims.roof?.length ? upper.faces : [])].map(({ id, spots, level }) => ({ part: Number(id.slice(4)) < shown.planes ? `slope-${id.slice(4)}` : 'height', face: id, className: level ? 'is-ceiling' : 'is-slope', spots })),
       ...(dims.roof?.length ? [] : [{ part: 'height', face: 'ceiling', className: 'is-ceiling', spots: dims.outline.map((p) => ({ ...p, y: dims.height })) }]),
     ].map((s) => ({ ...s, away: hidden.includes(s.face), depth: s.spots.reduce((sum, p) => sum + place(p).depth, 0) / s.spots.length }));
     const show = ({ part, className, spots, away, guessed: unseen }) => put('polygon', {

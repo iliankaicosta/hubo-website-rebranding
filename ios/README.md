@@ -29,7 +29,9 @@ Controleer ook of de plattegrond niet gespiegeld is en of elk meubel op de juist
 
 Daarna opent de site **Klopt je kamer?**: verbeter er elke maat, hoek en helling. Muren die de scan niet zag, staan er in stippellijn.
 
-Klopt het dak niet, tik dan op **Deel de ruwe scan**: dat bestand toont wat de iPhone echt gemeten heeft. Het bevat de vorm van je kamer, geen foto's.
+Loopt het verdiep verder dan de muur eronder, film dan ook daar het dak: de app tekent het stuk erbij.
+
+Klopt het dak niet, tik dan op **Deel de ruwe scan**: dat bestand toont wat de iPhone echt gemeten heeft. Dat kan meteen na de scan en later in **Klopt je kamer?**. De app bewaart de laatste 3 scans, alleen op je iPhone. Het bevat de vorm van je kamer, geen foto's.
 
 Niet herkend: een dakkapel, een trapgat, meer dan één extra verdiep en een dakraam in de tweede scan. Een verdiep of dakraam voeg je toe in **Klopt je kamer?**.
 

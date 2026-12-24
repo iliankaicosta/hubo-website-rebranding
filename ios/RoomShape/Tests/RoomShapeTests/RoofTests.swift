@@ -296,3 +296,24 @@ private func boards(_ more: [ScannedPatch] = []) -> ScannedRoom {
     let points = [(0.0, 0.0), (5.0, 0.0), (0.0, 4.0), (5.0, 4.0)]
     #expect(try #require(RoomShape(walls: walls(points, degrees: 0))).hasDoubt)
 }
+
+/// Feedback Ilian, 24 Dec: upstairs the space runs on past the wall with the door. Only its roof was seen from below.
+private func upstairs(roofFits: Bool = true) -> ScannedRoom {
+    var scan = attic()
+    scan.patches += patches(x: 1.4...4.8, y: 4...5.5, up: -0.8) { x, y in roofFits ? pointedRoof(x, y) : 2.6 }
+    return scan
+}
+@Test func theUpperFloorRunsOnPastTheWallBelow() throws {
+    // The extra floor of this attic lies in the back; the roof goes on in front.
+    let room = try #require(RoomShape(upstairs()))
+    #expect(abs(room.height - 4) < 0.06 && room.corners.count == 4)
+    let beyond = try #require(room.upstairs)
+    #expect(abs(beyond.y - 4) < 0.01 && abs(beyond.length - 1.5) < 0.15)
+    #expect(beyond.x < 1.6 && beyond.x + beyond.width > 4.6)
+    #expect(beyond.height == room.loft?.height)
+    #expect((room.forWebsite["lofts"] as? [[String: Double]])?.count == 2)
+}
+@Test func somethingElseOutsideTheRoomIsNoUpperFloor() throws {
+    #expect(try #require(RoomShape(attic())).upstairs == nil)
+    #expect(try #require(RoomShape(upstairs(roofFits: false))).upstairs == nil)
+}

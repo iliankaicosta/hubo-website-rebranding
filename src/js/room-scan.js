@@ -13,6 +13,13 @@ const STEPS = [
 ];
 const LABEL = 'Scan mijn kamer';
 
+// Shares what the iPhone really measured for this room (feedback Ilian, 24 Dec). Null in a browser and for a room that
+// was not scanned with the app; else a function that answers whether the app still had the scan.
+export function shareScan(win, room) {
+  const app = win.webkit?.messageHandlers?.huboScan;
+  return app && room?.raw ? () => app.postMessage({ share: room.raw }) : null;
+}
+
 export function createScan(document, { figure, room, onDone }) {
   const win = document.defaultView;
   const make = (tag, props) => Object.assign(document.createElement(tag), props);

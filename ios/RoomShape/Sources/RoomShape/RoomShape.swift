@@ -92,6 +92,10 @@ struct RoomShape {
     /// The sides of a sloping roof; empty under a flat ceiling. The lowest side counts.
     let roof: [RoofSide]
     let loft: Loft?
+    /// The part of the extra floor past the walls of this room.
+    let upstairs: Loft?
+    /// The number under which the app keeps the raw scan, to share it later from the website.
+    var raw: String?
     /// True when a corner closes a wide gap: a short wall may be missing.
     let hasDoubt: Bool
     /// The sides that only close the plan: the scan saw no wall there.
@@ -137,6 +141,7 @@ struct RoomShape {
         objects = known + above.pieces
         roof = above.planes
         loft = above.loft
+        upstairs = above.upstairs
         height = above.planes.isEmpty ? wallHeight : above.top
     }
 
@@ -164,7 +169,9 @@ struct RoomShape {
         }
         if hasDoubt { answer["doubt"] = true }
         if !guessed.isEmpty { answer["guessed"] = guessed }
-        if let loft { answer["lofts"] = [["x": loft.x, "y": loft.y, "width": loft.width, "length": loft.length, "height": loft.height]] }
+        let lofts = [loft, upstairs].compactMap(\.self)
+        if !lofts.isEmpty { answer["lofts"] = lofts.map { ["x": $0.x, "y": $0.y, "width": $0.width, "length": $0.length, "height": $0.height] } }
+        if let raw { answer["raw"] = raw }
         return answer
     }
 

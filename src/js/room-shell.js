@@ -2,7 +2,7 @@
 // wall, and the doors, windows and passages where the scan saw them. Under a roof (feedback Ilian, 24 Dec) also its
 // sloping sides, the windows in them and an extra floor. Only drawing: the shape is in room-shape.js.
 import * as THREE from 'three';
-import { wallsOf, wallTurn, wallTop, heightAt, roofFaces, ceilingAt } from './room-shape.js';
+import { wallsOf, wallTurn, wallTop, wallEdge, heightAt, roofFaces, ceilingAt, upstairsOf } from './room-shape.js';
 
 // on(face, ...objects) puts objects on a face, so they hide together with it.
 export function drawShell(dims, { materials, box, on }) {
@@ -26,9 +26,10 @@ export function drawShell(dims, { materials, box, on }) {
   floor.rotation.x = -Math.PI / 2;
   on('floor', floor);
   const sides = roofFaces(dims);
+  const upper = upstairsOf(dims);
   if (sides.length) {
     // Seen from outside a side turns see-through instead of disappearing, so you always see the shape of the roof.
-    for (const side of sides) {
+    for (const side of [...sides, ...upper.faces]) {
       const mesh = surface(slope(side, dims), side.level ? materials.ceiling : materials.wall); // a slope is painted like the walls
       const edges = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(side.spots.map(({ x, y, z }) => new THREE.Vector3(x, y, z))), materials.edge);
       on(side.id, mesh, edges);
@@ -40,6 +41,7 @@ export function drawShell(dims, { materials, box, on }) {
     ceiling.rotation.x = Math.PI / 2;
     ceiling.position.y = H;
     on('ceiling', ceiling);
+    for (const face of upper.faces) on('ceiling', surface(slope(face, dims), materials.ceiling));
   }
   for (const skylight of dims.skylights ?? []) drawSkylight(skylight, sides.find(({ id }) => id === ceilingAt(dims, skylight)), dims, { materials, box, surface, on });
   for (const loft of dims.lofts ?? []) drawLoft(loft, { materials, box, on });
@@ -55,7 +57,7 @@ export function drawShell(dims, { materials, box, on }) {
     };
     const L = wall.length;
     const holes = openings.filter((o) => o.wall === wall.id);
-    const edge = wallTop(dims, wall);
+    const edge = upper.parts.length ? wallEdge(dims, wall) : wallTop(dims, wall);
     const face = new THREE.Shape([[-L / 2, 0], [L / 2, 0], ...edge.toReversed()].map(([x, y]) => new THREE.Vector2(x, y)));
     for (const { kind, center, width, bottom, top } of holes) {
       if (kind !== 'opening') continue;
@@ -91,6 +93,22 @@ export function drawShell(dims, { materials, box, on }) {
       }
     }
     on(wall.id, group);
+  }
+
+  // Upstairs, past the walls of the room below: boards you can stand on and the walls around them.
+  for (const { spots, height } of upper.parts) {
+    const boards = surface(new THREE.ShapeGeometry(new THREE.Shape(spots.map(({ x, z }) => new THREE.Vector2(x, -z)))), materials.wood);
+    boards.rotation.x = -Math.PI / 2;
+    boards.position.y = height + 0.002;
+    on('floor', boards);
+  }
+  for (const wall of upper.walls) {
+    const L = wall.length;
+    const face = new THREE.Shape([[-L / 2, wall.floor], [L / 2, wall.floor], ...wallTop(dims, wall, wall.floor).toReversed()].map(([x, y]) => new THREE.Vector2(x, y)));
+    const mesh = surface(scaleUv(new THREE.ShapeGeometry(face), (x) => (x + L / 2) / W, (y) => y / H), materials.wall);
+    mesh.position.set(wall.x, 0, wall.z);
+    mesh.rotation.y = wallTurn(wall);
+    on(wall.id, mesh);
   }
 }
 

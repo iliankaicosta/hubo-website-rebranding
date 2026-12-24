@@ -81,6 +81,8 @@ struct Roof {
 
     private(set) var planes: [RoofSide] = []
     private(set) var loft: Loft?
+    /// Where the space on the extra floor runs on past the walls of the room below, at the same height.
+    private(set) var upstairs: Loft?
     /// What Apple does not name but the surface shows: a steep stair to the extra floor and a low mattress.
     private(set) var pieces: [ScannedObject] = []
     private(set) var top = 0.0
@@ -122,6 +124,10 @@ struct Roof {
         pieces = [Self.mattress(inside, known), loft.flatMap { Self.stair(patches, to: $0, under: envelope, corners: corners, known) }].compactMap(\.self)
         // One flat ceiling is an ordinary room.
         if flat { return }
+        if let own = loft, let beyond = Self.upstairs(patches, at: own.height, under: envelope, corners: corners) {
+            upstairs = beyond
+            loft = Self.trimmed(own, beside: beyond)
+        }
         planes = found
         top = Self.highest(found, corners)
     }
@@ -299,6 +305,44 @@ struct Roof {
             return Loft(x: left, y: back, width: width, length: length, height: cells(above).count >= 30 ? mean(above) : height)
         }
         return nil
+    }
+
+    /// The roof seen outside the walls, exactly where the roof of the room runs on and well above the boards: there is
+    /// more space upstairs. Its boards cannot be seen from below, only the roof over them.
+    private static func upstairs(_ patches: [ScannedPatch], at height: Double, under roof: (Double, Double) -> Double, corners: [Point]) -> Loft? {
+        let (xs, ys) = (corners.map(\.x), corners.map(\.y))
+        let near = 4.0
+        let seen = patches.filter { p in
+            let (x, y) = (p.middle.x, p.middle.y)
+            return p.up < -0.15 && p.height > height + 0.3 && abs(p.height - roof(x, y)) < 0.12
+                && x > xs.min()! - near && x < xs.max()! + near && y > ys.min()! - near && y < ys.max()! + near && !contains(p.middle, corners)
+        }
+        guard let block = block(cells(seen)), block.filled > 0.5 else { return nil }
+        // Boards that end just before a wall reach it.
+        let snap = { (value: Double, walls: [Double]) in walls.min { abs($0 - value) < abs($1 - value) }.flatMap { abs($0 - value) < 0.3 ? $0 : nil } ?? value }
+        let (left, right, back, front) = (snap(block.left, xs), snap(block.right, xs), snap(block.back, ys), snap(block.front, ys))
+        guard min(right - left, front - back) > 0.6, (right - left) * (front - back) * block.filled > 1 else { return nil }
+        // It has to lie against the room, not somewhere outside.
+        let grid = stride(from: 0.05, to: 1, by: 0.1)
+        let touches = grid.contains { t in
+            let (x, y) = (left + t * (right - left), back + t * (front - back))
+            return [Point(x: x, y: back - 0.1), Point(x: x, y: front + 0.1), Point(x: left - 0.1, y: y), Point(x: right + 0.1, y: y)].contains { contains($0, corners) }
+        }
+        return touches ? Loft(x: left, y: back, width: right - left, length: front - back, height: height) : nil
+    }
+
+    /// The boards end where those of the space next to them begin.
+    private static func trimmed(_ loft: Loft, beside other: Loft) -> Loft {
+        var own = loft
+        let across = min(own.x + own.width, other.x + other.width) - max(own.x, other.x)
+        let along = min(own.y + own.length, other.y + other.length) - max(own.y, other.y)
+        guard across > 0, along > 0 else { return own }
+        if along < across {
+            if own.y < other.y { own.length -= along } else { own.y += along; own.length -= along }
+        } else {
+            if own.x < other.x { own.width -= across } else { own.x += across; own.width -= across }
+        }
+        return own.width > 0.3 && own.length > 0.3 ? own : loft
     }
 
     /// A mattress on the floor or on slats: flat, low, and the size of a bed.

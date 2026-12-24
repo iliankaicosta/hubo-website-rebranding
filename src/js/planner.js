@@ -2,6 +2,7 @@
 import { matchProjects } from './match-projects.js';
 import { keepScanned, loadFurniture, saveFurniture } from './furniture-store.js';
 import { scannedSizes } from './room-shape.js';
+import { shareScan } from './room-scan.js';
 import { editableRoom, finishRoom } from './room-edit.js';
 import { openRoomEditor } from './room-editor.js';
 import { createRoomPanel } from './panel.js';
@@ -399,6 +400,7 @@ export function initPlanner({ document, data, search = '', container }) {
     }
     openRoomEditor(document, {
       room: before,
+      share: shareScan(win, before),
       ...found,
       onDone(corrected) {
         if (corrected === before) return;
