@@ -140,6 +140,17 @@ describe('"Scan mijn kamer" in the app', () => {
       expect(flat(editor(w).querySelector('.editor-note').textContent)).toMatch(/sloten niet overal/);
       expect(editor(w).querySelector('select').value).toBe('wall-3');
     });
+    it('your own furniture moves along with its wall', async () => {
+      const { w } = await scan(async () => withSofa, 'laminaat-leggen');
+      const own = { uid: 'k', id: 'hangkast', wall: 'w0', along: 1, x: 1, z: -2 };
+      w.localStorage.setItem('hubo-meubels:gast', JSON.stringify([...JSON.parse(w.localStorage.getItem('hubo-meubels:gast')), own]));
+      choose(w, 'wall-1');
+      type(w, 'Lengte', '9'); // now this wall is the longest, and comes first
+      inEditor(w, 'Klaar').click();
+      const pieces = JSON.parse(w.localStorage.getItem('hubo-meubels:gast'));
+      expect(pieces.map(({ id }) => id).sort()).toEqual(['hangkast', 'zetel']);
+      expect(pieces.find(({ uid }) => uid === 'k').wall).not.toBe('w0');
+    });
     it('without a scanned room there is nothing to correct', async () => {
       const { w } = await scan(async () => null);
       expect(editor(w)).toBeNull();

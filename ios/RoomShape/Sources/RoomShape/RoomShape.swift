@@ -124,7 +124,7 @@ struct RoomShape {
         self.corners = level.corners
         openings = scan.openings.map { var opening = $0; opening.middle = level.place($0.middle); return opening }
         let known = scan.objects.map { var object = $0; object.middle = level.place($0.middle); object.angle += level.angle * 180 / .pi; return object }
-        hasDoubt = closed == nil || loop.indices.contains { loop[$0].end.distance(to: loop[($0 + 1) % loop.count].start) > Self.doubt }
+        hasDoubt = closed != loop || loop.indices.contains { loop[$0].end.distance(to: loop[($0 + 1) % loop.count].start) > Self.doubt }
         let seen = scan.walls.filter { $0.length > 0.05 }.map { ScannedWall(start: level.place($0.start), end: level.place($0.end), height: $0.height) }
         guessed = !hasDoubt ? [] : level.corners.indices.filter { i in
             let side = ScannedWall(start: level.corners[i], end: level.corners[(i + 1) % level.corners.count], height: 0)

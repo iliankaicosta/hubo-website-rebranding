@@ -163,20 +163,6 @@ struct Roof {
         return points.map { seen(sides, $0.x, $0.y).height }.max() ?? 0
     }
 
-    /// A slope has to be wide or high enough: a boxed-in beam along the ceiling is no side of a roof.
-    private static func isSide(_ plane: RoofPlane, of planes: [RoofPlane], _ spots: [Spot]) -> Bool {
-        let own = spots.filter { spot in
-            let height = plane.height(spot.x, spot.y)
-            return abs(height - spot.height) < 0.06 && planes.allSatisfy { $0.height(spot.x, spot.y) >= height - 1e-9 }
-        }
-        guard Double(own.count) * cell * cell > 0.8 else { return false }
-        if plane.isFlat { return true }
-        let steep = hypot(plane.a, plane.b)
-        let along = own.map { ($0.x * plane.a + $0.y * plane.b) / steep }.sorted()
-        let reach = along[along.count - 1 - along.count / 20] - along[along.count / 20]
-        return reach > 0.6 || reach * steep > 0.7
-    }
-
     /// Adds one plane at a time, each time the one that explains most of what was seen: as a new side of the roof, or
     /// as the less steep end of a side that is already there.
     private static func sides(_ spots: [Spot], near candidates: [RoofPlane]) -> [RoofSide] {

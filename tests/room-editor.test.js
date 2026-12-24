@@ -130,4 +130,40 @@ describe('correcting the room after a scan', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
     expect(onDone).not.toHaveBeenCalled();
   });
+  it('typing a size and tapping plus right after it counts both', () => {
+    open();
+    pick('wall-0');
+    const plus = button('Lengte 5 cm meer');
+    type('Lengte', '5,40');
+    expect(plus.isConnected).toBe(true); // a new button would swallow the tap
+    plus.click();
+    expect(field('Lengte').value).toBe('5,45');
+  });
+  it('while it asks to throw changes away, nothing else can be used, and Escape means going on', () => {
+    open();
+    pick('wall-0');
+    type('Lengte', '6');
+    button('Sluiten').click();
+    expect($('.editor-panel').hasAttribute('inert') && $('.editor-foot').hasAttribute('inert') && $('.editor-stage').hasAttribute('inert')).toBe(true);
+    const dialog = doc.querySelector('.room-editor');
+    dialog.dispatchEvent(new doc.defaultView.Event('cancel', { cancelable: true }));
+    expect($('.editor-ask').hidden).toBe(true);
+    expect($('.editor-panel').hasAttribute('inert')).toBe(false);
+  });
+  it('a browser that closes the window anyway does not throw changes away', () => {
+    open();
+    pick('wall-0');
+    type('Lengte', '6');
+    const dialog = doc.querySelector('.room-editor');
+    dialog.removeAttribute('open');
+    dialog.dispatchEvent(new doc.defaultView.Event('close'));
+    expect(dialog.hasAttribute('open')).toBe(true);
+    expect($('.editor-ask').hidden).toBe(false);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+  it('both halves of a wall that was not seen stay marked', () => {
+    open({ doubt: true, guessed: [2] });
+    button('Hoek toevoegen').click();
+    expect([...$('select').options].filter((o) => o.textContent.includes('niet gezien')).map((o) => o.value)).toEqual(['wall-2', 'wall-3']);
+  });
 });

@@ -34,6 +34,7 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
   let selected = guessed.length ? `wall-${guessed[0]}` : 'height';
   const history = [];
   let dragging = null; // the room before this drag
+  let laidOut = ''; // the part and buttons that are shown now
 
   const title = el('h2', { id: `room-editor-${editors}`, tabIndex: -1, textContent: 'Klopt je kamer?' });
   const status = el('p', { className: 'editor-status' });
@@ -90,12 +91,16 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
   }
 
   let rows = 0;
+  let shown = []; // puts the sizes of now in the fields
   // One size: less, the number itself, more.
+  // value() reads the size as it is now, so the same buttons go on working after a change.
   function row(label, value, change, kind = meters) {
     rows += 1;
     const id = `room-size-${editors}-${rows}`;
-    const input = el('input', { id, type: 'text', inputMode: 'decimal', autocomplete: 'off', value: kind.show(value) });
-    input.dataset.key = label;
+    const input = el('input', { id, type: 'text', inputMode: 'decimal', autocomplete: 'off' });
+    const show = () => { input.value = kind.show(value()); };
+    show();
+    shown.push(show);
     const set = (to) => apply(change(to));
     input.addEventListener('change', () => {
       const typed = Number(input.value.trim().replace(',', '.'));
@@ -103,12 +108,12 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
         status.textContent = 'Vul een getal in, bijvoorbeeld 2,50.';
         return refresh({ keepStatus: true });
       }
-      if (kind.show(typed) !== kind.show(value)) set(typed);
+      if (kind.show(typed) !== kind.show(value())) set(typed);
+      else show();
       return undefined;
     });
     const step = (sign, text, word) => {
-      const node = labelled(button(text, () => set(value + sign * kind.step), 'editor-step'), `${label} ${kind.stepText} ${word}`);
-      node.dataset.key = `${label}${word}`;
+      const node = labelled(button(text, () => set(value() + sign * kind.step), 'editor-step'), `${label} ${kind.stepText} ${word}`);
       return node;
     };
     return el('div', { className: 'editor-row' }, el('label', { htmlFor: id }, label, el('span', { className: 'editor-unit' }, ` (${kind === degrees ? 'graden' : kind.unit})`)), step(-1, '−', 'minder'), input, step(1, '+', 'meer'));
@@ -121,31 +126,29 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
     const i = Number(number);
     if (kind === 'height') {
       return [
-        row(room.roof ? 'Hoogste punt' : 'Hoogte', room.height, (v) => edit.setHeight(room, v)),
+        row(room.roof ? 'Hoogste punt' : 'Hoogte', () => room.height, (v) => edit.setHeight(room, v)),
         actions(button('Verdiep toevoegen', () => apply(edit.addItem(room, 'lofts'), `loft-${last('lofts')}`))),
       ];
     }
     if (kind === 'wall') {
       return [
-        row('Lengte', edit.wallLengths(room)[i], (v) => edit.setWall(room, i, v)),
+        row('Lengte', () => edit.wallLengths(room)[i], (v) => edit.setWall(room, i, v)),
         actions(
-          button('Hoek toevoegen', () => apply(edit.addCorner(room, i), `corner-${(i + 1) % (room.corners.length + 1)}`, unseen.map((w) => (w > i ? w + 1 : w)))),
+          button('Hoek toevoegen', () => apply(edit.addCorner(room, i), `corner-${(i + 1) % (room.corners.length + 1)}`, unseen.flatMap((w) => (w === i ? [w, w + 1] : [w > i ? w + 1 : w])))),
           ...WALL_NEW.map(([what, text]) => button(text, () => apply(edit.addItem(room, 'openings', i, what), `opening-${last('openings')}`))),
           button('Schuin dak vanaf deze muur', () => apply(edit.addSlope(room, i), `slope-${edit.slopesOf(room).length}`)),
         ),
       ];
     }
     if (kind === 'corner') {
-      const [x, z] = room.corners[i];
       const move = (text, dx, dz) => {
-        const node = labelled(button(text, () => apply(edit.moveCorner(room, i, [x + dx * CORNER_STEP, z + dz * CORNER_STEP])), 'editor-step'), `Hoek naar ${{ '←': 'links', '→': 'rechts', '↑': 'achter', '↓': 'voor' }[text]}`);
-        node.dataset.key = `move${text}`;
+        const node = labelled(button(text, () => apply(edit.moveCorner(room, i, [room.corners[i][0] + dx * CORNER_STEP, room.corners[i][1] + dz * CORNER_STEP])), 'editor-step'), `Hoek naar ${{ '←': 'links', '→': 'rechts', '↑': 'achter', '↓': 'voor' }[text]}`);
         return node;
       };
       const remove = button('Hoek weghalen', () => apply(edit.removeCorner(room, i), 'height', unseen.filter((w) => w !== i).map((w) => (w > i ? w - 1 : w))));
       remove.disabled = room.corners.length <= 3;
       return [
-        row('Hoek', edit.anglesOf(room)[i], (v) => edit.setAngle(room, i, v), degrees),
+        row('Hoek', () => edit.anglesOf(room)[i], (v) => edit.setAngle(room, i, v), degrees),
         el('div', { className: 'editor-row' }, el('span', { className: 'editor-label' }, 'Verschuif 5 cm'), move('←', -1, 0), move('→', 1, 0), move('↑', 0, -1), move('↓', 0, 1)),
         el('p', { className: 'editor-hint' }, 'Je kunt een hoek ook slepen in de tekening. Dat gaat het best van boven.'),
         actions(remove),
@@ -155,8 +158,8 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
       const slope = edit.slopeOf(room, i);
       const remove = button('Dakvlak weghalen', () => apply(edit.removeSlope(room, i), 'height'));
       return [
-        ...(slope.level ? [] : [row('Helling', slope.degrees, (v) => edit.setSlope(room, i, v), degrees)]),
-        row(slope.level ? 'Hoogte' : 'Hoogte onderaan', slope.low, (v) => edit.setLow(room, i, v)),
+        ...(slope.level ? [] : [row('Helling', () => edit.slopeOf(room, i).degrees, (v) => edit.setSlope(room, i, v), degrees)]),
+        row(slope.level ? 'Hoogte' : 'Hoogte onderaan', () => edit.slopeOf(room, i).low, (v) => edit.setLow(room, i, v)),
         actions(
           ...(slope.level ? [] : [button('Knik toevoegen', () => apply(edit.addBend(room, i)))]),
           button('Dakraam toevoegen', () => apply(edit.addItem(room, 'skylights', i), `skylight-${last('skylights')}`)),
@@ -165,36 +168,36 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
       ];
     }
     const key = LISTS[kind];
-    const item = room[key][i];
-    const set = (change) => (v) => edit.setItem(room, key, i, change(v));
-    const [left, back] = [0, 1].map((k) => Math.min(...room.corners.map((c) => c[k])));
+    const item = () => room[key][i];
+    const set = (change) => (v) => edit.setItem(room, key, i, change(v, item()));
+    const edge = (k) => Math.min(...room.corners.map((c) => c[k]));
     const sizes = {
       opening: () => [
-        row('Breedte', item.width, set((v) => ({ width: v }))),
-        row('Hoogte', item.top - item.bottom, set((v) => ({ top: item.bottom + v }))),
-        row('Vanaf de vloer', item.bottom, set((v) => ({ bottom: v, top: item.top + v - item.bottom }))),
-        row('Vanaf de hoek', item.at - item.width / 2, set((v) => ({ at: v + item.width / 2 }))),
+        row('Breedte', () => item().width, set((v) => ({ width: v }))),
+        row('Hoogte', () => item().top - item().bottom, set((v, { bottom }) => ({ top: bottom + v }))),
+        row('Vanaf de vloer', () => item().bottom, set((v, { bottom, top }) => ({ bottom: v, top: top + v - bottom }))),
+        row('Vanaf de hoek', () => item().at - item().width / 2, set((v, { width }) => ({ at: v + width / 2 }))),
       ],
       skylight: () => [
-        row('Breedte', item.width, set((v) => ({ width: v }))),
-        row('Lengte', item.long, set((v) => ({ long: v }))),
-        row('Midden vanaf links', item.x - left, set((v) => ({ x: left + v }))),
-        row('Midden vanaf achter', item.z - back, set((v) => ({ z: back + v }))),
+        row('Breedte', () => item().width, set((v) => ({ width: v }))),
+        row('Lengte', () => item().long, set((v) => ({ long: v }))),
+        row('Midden vanaf links', () => item().x - edge(0), set((v) => ({ x: edge(0) + v }))),
+        row('Midden vanaf achter', () => item().z - edge(1), set((v) => ({ z: edge(1) + v }))),
       ],
       loft: () => [
-        row('Hoogte', item.height, set((v) => ({ height: v }))),
-        row('Breedte', item.width, set((v) => ({ width: v }))),
-        row('Diepte', item.depth, set((v) => ({ depth: v }))),
-        row('Vanaf links', item.x - left, set((v) => ({ x: left + v }))),
-        row('Vanaf achter', item.z - back, set((v) => ({ z: back + v }))),
+        row('Hoogte', () => item().height, set((v) => ({ height: v }))),
+        row('Breedte', () => item().width, set((v) => ({ width: v }))),
+        row('Diepte', () => item().depth, set((v) => ({ depth: v }))),
+        row('Vanaf links', () => item().x - edge(0), set((v) => ({ x: edge(0) + v }))),
+        row('Vanaf achter', () => item().z - edge(1), set((v) => ({ z: edge(1) + v }))),
       ],
     }[kind]();
     return [...sizes, actions(button('Weghalen', () => apply(edit.removeItem(room, key, i), 'height')))];
   }
 
   function refresh({ keepStatus = false } = {}) {
-    const focused = document.activeElement?.dataset?.key;
-    const inside = fields.contains(document.activeElement);
+    const focused = document.activeElement;
+    const inside = fields.contains(focused);
     if (!keepStatus) status.textContent = '';
     const groups = parts();
     if (!groups.some(([, list]) => list.some(([id]) => id === selected))) selected = 'height';
@@ -203,11 +206,19 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
       return group;
     }));
     choose.value = selected;
-    fields.replaceChildren(...controls());
-    undo.disabled = !history.length;
+    // The same part with the same buttons: only the sizes change. A new button would swallow a tap that is under way.
+    const [kind, number] = selected.split('-');
+    const layout = [selected, Boolean(room.roof), room.corners.length, kind === 'slope' && edit.slopeOf(room, Number(number)).level].join('|');
+    if (layout === laidOut) shown.forEach((show) => show());
+    else {
+      shown = [];
+      fields.replaceChildren(...controls());
+      laidOut = layout;
+    }
+    undo.disabled = !history.length || Boolean(dragging);
     draft.show(room, selected, unseen);
-    // The buttons are new after every change: the keyboard stays where it was.
-    if (inside) ([...fields.querySelectorAll('[data-key]')].find((node) => node.dataset.key === focused) ?? choose).focus({ preventScroll: true });
+    // The focused button is gone with its part: the keyboard goes on at the list of parts.
+    if (inside && !focused.isConnected) choose.focus({ preventScroll: true });
   }
   choose.addEventListener('change', () => {
     selected = choose.value;
@@ -229,15 +240,23 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
   };
   const ask = el('div', { className: 'editor-ask', hidden: true },
     el('p', {}, 'Je aanpassingen zijn nog niet bewaard. Toch sluiten?'),
-    button('Verder aanpassen', () => { ask.hidden = true; title.focus(); }, 'btn-primary'),
+    button('Verder aanpassen', () => goOn(), 'btn-primary'),
     button('Gooi weg', leave));
   ask.setAttribute('role', 'alertdialog');
   ask.setAttribute('aria-label', 'Aanpassingen weggooien?');
   const stop = () => {
     if (!history.length) return leave();
     ask.hidden = false;
+    for (const part of behind()) part.setAttribute('inert', '');
     return ask.querySelector('button').focus();
   };
+  // While it asks, only the two answers can be used.
+  const behind = () => [...dialog.children].filter((part) => part !== ask);
+  function goOn() {
+    ask.hidden = true;
+    for (const part of behind()) part.removeAttribute('inert');
+    title.focus({ preventScroll: true });
+  }
 
   const note = el('p', { className: 'editor-note' }, doubt
     ? 'De muren sloten niet overal op elkaar aan. We hebben ze voor je dichtgetekend. Kijk ze na en pas aan wat niet klopt.'
@@ -261,11 +280,18 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
   // Escape asks first when there is something to lose.
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
+    if (ask.hidden) stop();
+    else goOn();
+  });
+  const show = () => (dialog.showModal ? dialog.showModal() : dialog.setAttribute('open', ''));
+  // A browser may close it anyway on a second Escape: then it comes back with the question.
+  dialog.addEventListener('close', () => {
+    if (closed) return;
+    if (history.length) show();
     stop();
   });
   document.body.append(dialog);
-  if (dialog.showModal) dialog.showModal();
-  else dialog.setAttribute('open', '');
+  show();
   const Observer = document.defaultView.ResizeObserver;
   const observer = Observer ? new Observer(() => draft.redraw()) : null;
   observer?.observe(draft.element);

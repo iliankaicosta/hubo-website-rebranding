@@ -1,4 +1,5 @@
 import ARKit
+import Combine
 import RealityKit
 import SwiftUI
 
@@ -8,6 +9,8 @@ struct ExtraScanView: View {
     @ObservedObject var camera: ScanCamera
     let done: ([ScannedPatch]) -> Void
     let cancel: () -> Void
+    /// The app was away, so the camera no longer knows its place.
+    let lost: () -> Void
     @State private var isLost = false
     private let clock = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
 
@@ -33,7 +36,7 @@ struct ExtraScanView: View {
             .onReceive(clock) { _ in
                 if case .normal = camera.session.currentFrame?.camera.trackingState { isLost = false } else { isLost = true }
             }
-            .onChange(of: camera.knowsThePlace) { if !camera.knowsThePlace { cancel() } }
+            .onChange(of: camera.knowsThePlace) { if !camera.knowsThePlace { lost() } }
             .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
             .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }

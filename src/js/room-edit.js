@@ -23,8 +23,16 @@ const outlineOf = ({ corners }) => corners.map(([x, z]) => ({ x, z }));
 const facesOf = (room) => roofFaces({ roof: room.roof, outline: outlineOf(room), height: room.height });
 const planesIn = (room) => (room.roof ?? []).flatMap(planesOf);
 // Does a flat ceiling close the slopes off, or do they meet in a ridge?
-const isCapped = (room) => facesOf(room).some(({ id }) => id === `roof${planesIn(room).length}`);
+// A height just under the ridge comes from rounding to whole millimeters.
 const peakOf = (room) => Math.max(...facesOf({ ...room, height: 99 }).flatMap(({ spots }) => spots.map(({ y }) => y)));
+const isCapped = (room) => peakOf(room) - room.height > 0.005;
+
+// What is wrong with an outline. A scan may already have a very short wall; a change may only not add anything.
+const faults = ({ corners, height }) => {
+  const lengths = wallLengths({ corners });
+  const sizes = [...boundsOf(corners).map(([from, to]) => to - from), height];
+  return [lengths.filter((v) => v < SHORTEST - 1e-6).length, sizes.filter((v) => v > LONGEST).length, Number(crossesItself(corners))];
+};
 
 // Checks a changed room and measures it again. before: the room it was, to know what closed its roof.
 function measured(changed, before = changed) {
@@ -36,14 +44,18 @@ function measured(changed, before = changed) {
   room.wall = Math.max(...lengths);
   delete room.main;
   delete room.wallShare;
-  if (Math.min(...lengths) < SHORTEST || Math.max(room.width, room.length, room.height) > LONGEST || !(room.height > 0.5) || crossesItself(corners)) return null;
+  const old = faults(before);
+  if (Math.min(...lengths) < 0.01 || !(room.height > 0.5) || faults(room).some((count, i) => count > old[i])) return null;
+  // A lower ceiling takes an extra floor along.
+  if (room.lofts) room.lofts = room.lofts.map((l) => (l.height < room.height - 0.1 ? l : { ...l, height: mm(room.height - 0.2) }));
   const good = readRoom(room);
   if (!good || good.openings.length !== room.openings.length) return null;
   for (const key of ['roof', 'lofts', 'skylights']) if ((room[key]?.length ?? 0) !== (good[key]?.length ?? 0)) return null;
-  if (good.openings.some(({ wall, width, bottom, top }) => width > lengths[wall] + 0.001 || bottom < 0 || top > good.height + 0.001)) {
-    // A wall that got shorter or a lower ceiling takes its doors and windows along.
-    good.openings = good.openings.map((o) => ({ ...o, width: Math.min(o.width, lengths[o.wall]), bottom: Math.max(0, o.bottom), top: Math.min(o.top, good.height) })).filter((o) => o.top - o.bottom > 0.1);
-  }
+  // A wall that got shorter or a lower ceiling takes its doors and windows along.
+  good.openings = good.openings.map((o) => {
+    const [long, width] = [lengths[o.wall], Math.min(o.width, lengths[o.wall])];
+    return { ...o, width, at: Math.max(width / 2, Math.min(long - width / 2, o.at)), bottom: Math.max(0, o.bottom), top: Math.min(o.top, good.height) };
+  }).filter((o) => o.top - o.bottom > 0.1);
   return withMainWall(good);
 }
 
@@ -120,7 +132,7 @@ export function removeCorner(room, i) {
 
 export function setHeight(room, height) {
   if (!(height > 0)) return null;
-  if (!room.roof || isCapped(room)) return measured({ ...room, height });
+  if (!room.roof || isCapped(room)) return measured({ ...room, height }, room);
   // A pointed roof keeps its shape and goes up as a whole.
   return measured({ ...room, height, roof: mapRoof(room.roof, ([a, b, c]) => [a, b, c + height - room.height]) }, room);
 }
@@ -222,8 +234,30 @@ export function addItem(room, key, on = 0, kind = 'window') {
   return add({ kind, wall: on, at: mm(long / 2), width: mm(Math.min(0.9, long)), bottom: kind === 'door' ? 0 : Math.min(0.9, top / 2), top });
 }
 
-// The corrected room under a new name, with the furniture of the scan at the same spots.
-export function finishRoom(room, pieces, id) {
+const linesOf = ({ corners }) => corners.map((a, i) => {
+  const b = next(corners, i);
+  const length = between(a, b);
+  return { length, middle: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], along: [(b[0] - a[0]) / length, (b[1] - a[1]) / length] };
+});
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+
+// Your own piece on a wall goes to that same wall, also when it got another number or moved.
+function onSameWall(piece, before, after) {
+  const old = linesOf(before)[Number(/^w(\d+)$/.exec(piece.wall)?.[1] ?? -1)];
+  if (!old) return piece;
+  const spot = old.middle.map((v, k) => v + old.along[k] * piece.along);
+  const lines = linesOf(after).map((line, i) => {
+    const off = spot.map((v, k) => v - line.middle[k]);
+    const along = Math.max(-line.length / 2, Math.min(line.length / 2, dot(off, line.along)));
+    return { i, along, same: dot(line.along, old.along) > 0.7, far: Math.hypot(...off.map((v, k) => v - line.along[k] * along)) };
+  });
+  const same = lines.filter((line) => line.same);
+  const { i, along } = (same.length ? same : lines).reduce((best, line) => (line.far < best.far ? line : best));
+  return { ...piece, wall: `w${i}`, along: mm(along) };
+}
+
+// The corrected room under a new name, with all furniture at the same spots. before: the room as it was.
+export function finishRoom(room, pieces, id, before = room) {
   let { corners, openings } = room;
   if (!room.roof) {
     // Without a roof the first wall is the one a wall job is about.
@@ -235,6 +269,9 @@ export function finishRoom(room, pieces, id) {
   const [mx, mz] = boundsOf(room.corners).map(([from, to]) => (from + to) / 2);
   return {
     room: { ...room, id, corners, openings },
-    pieces: pieces.map((piece, i) => ({ ...piece, uid: `${piece.id}-${id}-${i + 1}`, scan: id, x: mm(piece.x - mx), z: mm(piece.z - mz) })),
+    pieces: pieces.map((piece, i) => ({
+      ...(piece.scan ? { ...piece, uid: `${piece.id}-${id}-${i + 1}`, scan: id } : onSameWall(piece, before, { corners })),
+      x: mm(piece.x - mx), z: mm(piece.z - mz),
+    })),
   };
 }

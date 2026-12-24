@@ -2095,7 +2095,7 @@ main[data-page="bedankt"] { box-sizing: border-box; max-width: 60rem; margin: 0 
 
 /* The step after a scan: the bare room in 3D with its sizes (feedback Ilian, 24 Dec). */
 .room-edit { position: absolute; z-index: 2; left: 16px; bottom: 212px; box-sizing: border-box; width: auto; min-height: 48px; margin: 0; padding: 8px 16px; font-size: 1rem; cursor: pointer; }
-.planner-app .planner-stage .room-edit.room-edit { width: auto; }
+.planner-app .planner-stage .room-edit.room-edit { width: auto; font-size: 1rem; }
 .room-edit.room-edit[hidden] { display: none; }
 .room-editor { position: fixed; inset: 0; box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); overflow: hidden; color: var(--color-text); background: var(--color-white); border: 0; }
 .room-editor[open] { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 26rem; }

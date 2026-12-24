@@ -290,3 +290,9 @@ private func boards(_ more: [ScannedPatch] = []) -> ScannedRoom {
         }
     }
 }
+
+@Test func aPlanThatWasNotMeasuredIsNeverShownAsCertain() throws {
+    // The walls meet, but cross each other like an hourglass: the rectangle around them is a guess.
+    let points = [(0.0, 0.0), (5.0, 0.0), (0.0, 4.0), (5.0, 4.0)]
+    #expect(try #require(RoomShape(walls: walls(points, degrees: 0))).hasDoubt)
+}

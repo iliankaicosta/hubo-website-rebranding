@@ -1,6 +1,6 @@
 // Klusplanner screen (US-03.2): four steps, one question at a time.
 import { matchProjects } from './match-projects.js';
-import { keepScanned, loadFurniture } from './furniture-store.js';
+import { keepScanned, loadFurniture, saveFurniture } from './furniture-store.js';
 import { scannedSizes } from './room-shape.js';
 import { editableRoom, finishRoom } from './room-edit.js';
 import { openRoomEditor } from './room-editor.js';
@@ -393,14 +393,23 @@ export function initPlanner({ document, data, search = '', container }) {
     const own = scannedSizes(state.room, second);
     const size = { width: parseMeters(state.width) ?? own[0], second: parseMeters(state.height) ?? own[1], isFloor: second !== 'hoogte' };
     const before = editableRoom(state.room, size) ?? editableRoom(state.room, { width: state.room.width * 100, second: state.room.length * 100, isFloor: true });
-    if (!before) return;
+    if (!before) {
+      roomPanel.tools.querySelector('.room-status').textContent = 'Deze kamer kunnen we niet laten aanpassen. Scan ze opnieuw of vul je maten in.';
+      return;
+    }
     openRoomEditor(document, {
       room: before,
       ...found,
       onDone(corrected) {
         if (corrected === before) return;
-        const kept = () => { try { return loadFurniture(win.localStorage); } catch { return []; } };
-        const { room, pieces } = finishRoom(corrected, kept().filter((piece) => piece.scan === state.room.id), `s${Date.now()}-${(edits += 1)}`);
+        let kept = [];
+        try { kept = loadFurniture(win.localStorage); } catch { /* storage blocked: no furniture to move */ }
+        const here = (piece) => !piece.scan || piece.scan === state.room.id;
+        const { room, pieces: moved } = finishRoom(corrected, kept.filter(here), `s${Date.now()}-${(edits += 1)}`, before);
+        const pieces = moved.filter((piece) => piece.scan);
+        // Your own pieces belong to every room; the ones of this scan stay too, as long as saved work uses them.
+        const own = new Map(moved.filter((piece) => !piece.scan).map((piece) => [piece.uid, piece]));
+        try { saveFurniture(win.localStorage, kept.map((piece) => own.get(piece.uid) ?? piece)); } catch { /* storage blocked */ }
         const [width, other] = scannedSizes(room, second).map(formatMeters);
         if (state.step === 2) {
           useRoom(width, other, room, pieces);

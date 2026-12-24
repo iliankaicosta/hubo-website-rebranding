@@ -4,6 +4,7 @@ struct ResultView: View {
     let scan: ScannedRoom
     let room: RoomShape?
     let isExample: Bool
+    let notice: String?
     let use: (RoomShape) -> Void
     /// A second scan of the roof or the extra floor; nil when the camera no longer knows its place.
     let extend: (() -> Void)?
@@ -17,6 +18,7 @@ struct ResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 if isExample { Text("Voorbeeld, niet gemeten").font(.subheadline).foregroundStyle(.secondary) }
+                if let notice { Text(notice).foregroundStyle(Color.huboRed) }
                 if let room { measured(room) } else { unfinished }
                 if !isExample { ShareLink("Deel de ruwe scan", item: ScanFile(scan: scan), preview: SharePreview("Ruwe scan van je kamer")) }
                 Divider().padding(.top, 24)

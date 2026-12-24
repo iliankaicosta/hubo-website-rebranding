@@ -151,3 +151,61 @@ describe('ready', () => {
     expect(lengths(room)[door.wall]).toBe(5);
   });
 });
+
+// Findings of the review of 24 Dec.
+describe('what must not go wrong', () => {
+  const cabinet = { uid: 'k', id: 'hangkast', wall: 'w2', along: 0.5, x: 0, z: 2 };
+  const plant = { uid: 'p', id: 'plant', x: 1, z: -1.77, rot: 0 };
+  const spotOf = (room, { wall, along }) => {
+    const i = Number(wall.slice(1));
+    const [a, b] = [room.corners[i], room.corners[(i + 1) % room.corners.length]];
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return [0, 1].map((k) => (a[k] + b[k]) / 2 + ((b[k] - a[k]) / long) * along);
+  };
+  it.each([
+    ['another wall becomes the longest', (room) => edit.setWall(room, 1, 6)],
+    ['a corner more', (room) => edit.addCorner(room, 0)],
+    ['a corner less', (room) => edit.removeCorner(edit.addCorner(room, 0), 1)],
+    ['nothing moves', (room) => edit.setHeight(room, 2.6)],
+  ])('your own cabinet stays on its wall, your plant on its spot: %s', (_, change) => {
+    const before = flat();
+    const changed = change(before);
+    const { room, pieces } = edit.finishRoom(changed, [cabinet, plant], 's2', before);
+    const front = Math.max(...changed.corners.map(([, z]) => z));
+    const [x, z] = spotOf(room, pieces[0]);
+    close(x, -0.5); // wall 2 runs from right to left
+    close(z, front);
+    expect(pieces[0]).toMatchObject({ uid: 'k' });
+    expect(pieces[0]).not.toHaveProperty('scan');
+    const middle = [0, 1].map((k) => (Math.min(...changed.corners.map((c) => c[k])) + Math.max(...changed.corners.map((c) => c[k]))) / 2);
+    close(pieces[1].x + middle[0], 1);
+    close(pieces[1].z + middle[1], -1.77);
+  });
+  it('a room with a very short wall can be corrected too', () => {
+    const corners = [[0, 0], [5, 0], [5, 4], [2, 4], [2, 3.92], [0, 3.92]];
+    const room = start({ ...L_SCAN, corners, openings: [] });
+    expect(room).not.toBeNull();
+    expect(edit.setWall(room, 0, 5.5)).not.toBeNull();
+    expect(edit.setHeight(room, 2.7).height).toBe(2.7);
+    expect(edit.setWall(room, 1, 0.05)).toBeNull();
+    expect(edit.setHeight(room, 25)).toBeNull();
+  });
+  it('a pointed roof always goes up, however the height was rounded', () => {
+    for (let degrees = 5; degrees < 60; degrees += 5) {
+      for (let width = 3; width < 6; width += 0.31) {
+        const steep = Math.tan((degrees * Math.PI) / 180);
+        const height = 2 + (steep * width) / 2;
+        const room = start({ ...ATTIC_SCAN, width, corners: [[0, 0], [width, 0], [width, 4], [0, 4]], height, roof: [[steep, 0, 2], [-steep, 0, 2 + steep * width]], lofts: [], openings: [] });
+        expect(edit.setHeight(room, room.height + 0.5).height).toBeCloseTo(height + 0.5, 1);
+      }
+    }
+  });
+  it('a door or window stays inside a wall that got shorter', () => {
+    const room = edit.setWall(flat(), 0, 2);
+    for (const { at, width } of room.openings) expect(at + width / 2).toBeLessThanOrEqual(2.001);
+  });
+  it('an extra floor never sticks through a lower ceiling', () => {
+    const room = edit.setHeight(edit.setItem(edit.addItem(flat(), 'lofts'), 'lofts', 0, { height: 2.3 }), 2);
+    expect(room.lofts[0].height).toBeLessThan(2);
+  });
+});

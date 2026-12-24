@@ -14,6 +14,7 @@ struct ScanFlow: View {
     @StateObject private var camera = ScanCamera()
     @State private var screen = Screen.start
     @State private var problem: String?
+    @State private var notice: String?
 
     var body: some View {
         // In a stack, so the camera only stops when the whole flow closes and not at every next screen.
@@ -29,6 +30,7 @@ struct ScanFlow: View {
                 switch result {
                 case .success(let scan): screen = .result(scan, RoomShape(scan), isExample: false)
                 case .failure(let error):
+                    camera.stop()
                     problem = "De scan is gestopt: \(error.localizedDescription)"
                     screen = .start
                 }
@@ -42,14 +44,20 @@ struct ScanFlow: View {
                 let extra = ScannedRoom(walls: [], patches: patches.map { var patch = $0; patch.height -= floor; return patch })
                 let both = scan.merged(with: extra)
                 screen = .result(both, RoomShape(both), isExample: false)
-            } cancel: { screen = .result(scan, RoomShape(scan), isExample: false) }
+            } cancel: {
+                screen = .result(scan, RoomShape(scan), isExample: false)
+            } lost: {
+                notice = "De tweede scan is gestopt omdat je de app even verliet. Je eerste scan is er nog."
+                screen = .result(scan, RoomShape(scan), isExample: false)
+            }
         case .result(let scan, let room, let isExample):
-            ResultView(scan: scan, room: room, isExample: isExample, use: finish, extend: !isExample && camera.knowsThePlace ? { screen = .adding(scan) } : nil, again: RoomCaptureSession.isSupported ? self.scan : nil, close: { finish(nil) })
+            ResultView(scan: scan, room: room, isExample: isExample, notice: notice, use: finish, extend: !isExample && camera.knowsThePlace ? { screen = .adding(scan) } : nil, again: RoomCaptureSession.isSupported ? self.scan : nil, close: { finish(nil) })
         }
     }
 
     private func scan() {
         problem = nil
+        notice = nil
         camera.startOver()
         screen = .scanning
     }
