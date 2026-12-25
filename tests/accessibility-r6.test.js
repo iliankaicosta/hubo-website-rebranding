@@ -68,6 +68,11 @@ const rendered = {
     return w;
   },
   'scan-proef.html': async () => win('scan-proef.html'),
+  'hoeken-proef.html': async () => {
+    const w = win('hoeken-proef.html');
+    (await load('hoeken-proef.js')).initCornerTrial({ document: w.document });
+    return w;
+  },
 };
 async function inStore(hash) {
   const w = win('in-de-winkel.html', hash);
