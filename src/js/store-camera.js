@@ -48,21 +48,6 @@ export function project(view, p, aspect) {
   return { x: right / (ahead * half * aspect), y: up / (ahead * half), ahead };
 }
 
-// As close as possible with every place in the picture; room is left at the top for the pin.
-function fitted(view, places, aspect, { side = 0.86, top = 0.4, bottom = -0.84 } = {}) {
-  let [near, far] = [3, 140];
-  for (let i = 0; i < 24; i += 1) {
-    const distance = (near + far) / 2;
-    const fits = places.every((p) => {
-      const at = project({ ...view, distance }, p, aspect);
-      return at.ahead > 0 && Math.abs(at.x) < side && at.y < top && at.y > bottom;
-    });
-    if (fits) far = distance;
-    else near = distance;
-  }
-  return { ...view, distance: far };
-}
-
 // What one finger means after moving this many pixels; null: too early to tell.
 export function dragMeans(dx, dy) {
   if (Math.hypot(dx, dy) < 8) return null;
@@ -70,6 +55,30 @@ export function dragMeans(dx, dy) {
 }
 
 const middle = (values) => (Math.min(...values) + Math.max(...values)) / 2;
+
+// As close as possible with every place in the picture; room is left at the top for the pin.
+function fitted(view, places, aspect, { side = 0.86, top = 0.4, bottom = -0.84 } = {}) {
+  let best = view;
+  for (let turn = 0; turn < 6; turn += 1) {
+    let [near, far] = [3, 140];
+    for (let i = 0; i < 24; i += 1) {
+      const distance = (near + far) / 2;
+      const fits = places.every((p) => {
+        const at = project({ ...best, distance }, p, aspect);
+        return at.ahead > 0 && Math.abs(at.x) < side && at.y < top && at.y > bottom;
+      });
+      if (fits) far = distance;
+      else near = distance;
+    }
+    best = { ...best, distance: far };
+    if (turn === 5) break;
+    // Look a little further up or down, so there is as much room above as below; then it can come closer.
+    const heights = places.map((p) => project(best, p, aspect).y);
+    const off = middle(heights) - (top + bottom) / 2;
+    best.z -= (off * far * Math.tan(FIELD / 2)) / Math.sin(view.pitch);
+  }
+  return best;
+}
 
 // The way from you to the product, with some of the store around it.
 export function wayView(path, aspect) {

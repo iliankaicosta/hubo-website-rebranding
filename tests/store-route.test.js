@@ -94,6 +94,12 @@ describe('the camera in the 3D store', () => {
       expect(Math.abs(y)).toBeLessThan(0.95);
     }
   });
+  it('fills the picture, with room for the photo above a product far away', () => {
+    const far = metres(walk(null, line('5', 'A5')));
+    const heights = far.map((p) => project(wayView(far, 1.16), p, 1.16).y);
+    expect(Math.max(...heights)).toBeLessThan(0.42);
+    expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(1.05);
+  });
   it('comes closer for a product next to you', () => {
     const near = wayView(metres(walk(line('3', 'C4'), line('3', 'C2'))), 1.1);
     expect(near.distance).toBeLessThan(wayView(path, 1.1).distance / 2);

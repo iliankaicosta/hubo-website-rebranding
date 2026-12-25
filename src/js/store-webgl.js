@@ -172,7 +172,8 @@ export function createStoreScene({ host, photoOf, onMove, onLost }) {
   // "De weg" walks ahead of you to the shelf, shows the product there, and ends with the whole way in the picture.
   function lookAt(next) {
     look = next;
-    const now = view ?? storeView(aspect());
+    view ??= storeView(aspect()); // also before the first picture: a finger may be faster
+    const now = view;
     if (look !== 'way' || !goal) return play([glide(now, views[look]())]);
     const length = lengthAlong(path);
     const shelf = views.shelf();
@@ -199,7 +200,7 @@ export function createStoreScene({ host, photoOf, onMove, onLost }) {
     drawRoute();
     layer.replaceChildren();
     labels = [];
-    for (const z of [BACK + 0.4, FRONT - 0.4]) { // at both ends: you also come in from the back
+    for (const z of from ? [BACK + 0.4, FRONT - 0.4] : [FRONT - 0.4]) { // later you also come in from the back
       for (let n = 1; n <= AISLES; n += 1) label(`store-sign${String(n) === String(to?.aisle) ? ' is-current' : ''}`, { x: n * 3, y: 0, z }, String(n));
     }
     if (from) label('store-door', { ...placeOf(null), y: 0 }, 'Ingang');

@@ -5,7 +5,7 @@ Zegt Ilian "next step" of "volgende stap"? Voer dan het commando `/next` uit (`.
 
 ## Nu
 - **Huidige stap:** 7 review en demo, ronde 6, tussenstop T5. Review met Ilian op zo 27 dec. Ronde 5 is goedgekeurd (tag `mijlpaal-T4`).
-- **Status (25 dec):** alles is gebouwd, gepusht en online. 3035 tests groen (plus 51 van de app). Niets is half af.
+- **Status (25 dec):** alles is gebouwd, gepusht en online. 3036 tests groen (plus 51 van de app). Niets is half af.
 - **Site online:** https://iliankaicosta.github.io/hubo-website-rebranding/
 - **Volgende actie:** wacht op Ilian: zijn test op een echte gsm en zijn antwoorden op de open vragen in `docs/project/demos/ronde-06.md`. Verwerk wat hij meldt. Na zijn akkoord in de review: tag `mijlpaal-T5`. Oefendagen op 29 en 31 dec.
 - **Laatst gedaan (25 dec, avond):** looproute, 3D-winkel en scanpagina voor wie niets kent (zie "Wegwijzer").
