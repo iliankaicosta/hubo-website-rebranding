@@ -145,7 +145,11 @@ struct RoomShape {
         roof = above.planes
         loft = above.loft
         upstairs = above.upstairs
-        let windows = openings.filter { $0.kind == .window }
+        // Only a window that Apple found in the slope itself is the same one; a window in the wall below is not.
+        let windows = openings.filter { window in
+            let slope = above.planes.map { $0.height(window.middle.x, window.middle.y) }.min() ?? 0
+            return window.kind == .window && abs((window.bottom + window.top) / 2 - slope) < 0.3
+        }
         skylights = Roof.skylights(patches, in: above.planes, corners: level.corners).filter { found in
             !windows.contains { $0.middle.distance(to: Point(x: found.x, y: found.y)) < 0.6 }
         }

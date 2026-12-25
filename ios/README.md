@@ -35,7 +35,7 @@ Klopt het dak niet, tik dan op **Deel de ruwe scan**: dat bestand toont wat de i
 
 Niet herkend: een dakkapel, een trapgat, en meer dan één extra verdiep. Een verdiep of dakraam dat ontbreekt, voeg je toe in **Klopt je kamer?**.
 
-Dakramen herkent de app aan het kader rond het glas (`Skylight.swift`). Scan daarom de onderkant en minstens één zijkant van dat kader goed; het glas zelf ziet de iPhone niet.
+Dakramen herkent de app aan het kader rond het glas (`Skylight.swift`). Scan daarom de onderkant en minstens één zijkant van dat kader goed; het glas zelf ziet de iPhone niet. Een kleine dakkapel of een open vak tussen twee balken kan ook als dakraam verschijnen: haal het dan weg in **Klopt je kamer?**.
 
 ## Voor ontwikkeling
 - Zet je eigen team-ID in `ios/Team.xcconfig` (`DEVELOPMENT_TEAM = ...`). Dat bestand komt niet in de repo. Vult Xcode het team toch in `project.pbxproj` in, commit die regel dan niet.

@@ -52,7 +52,7 @@ extension Roof {
             let spot = Spot2(across: Int((across / grid).rounded(.down)), up: Int((up / grid).rounded(.down)))
             if depth < grid { roof.insert(spot) } else if frameDepth.contains(depth) { beyond[spot, default: []].append((across, up, depth)) }
         }
-        var frames = groups(dense(beyond.mapValues(\.count))).compactMap { frame($0.flatMap { beyond[$0]! }, roof) }
+        var frames = groups(dense(beyond.mapValues(\.count))).flatMap { parted($0, by: roof) }.compactMap { frame($0.flatMap { beyond[$0]! }, roof) }
         // Windows next to each other are the same length: the one with a top tells where the other one ends.
         for i in frames.indices where !frames[i].hasTop {
             guard let other = frames.first(where: { $0.hasTop && abs($0.up.lowerBound - frames[i].up.lowerBound) < 0.15 }) else { continue }
@@ -80,6 +80,18 @@ extension Roof {
             found.append(group)
         }
         return found
+    }
+
+    /// Two windows with a narrow strip of roof between them are two.
+    private static func parted(_ group: [Spot2], by roof: Set<Spot2>) -> [[Spot2]] {
+        let (columns, rows) = (group.map(\.across), group.map(\.up))
+        let (left, right, low, high) = (columns.min()!, columns.max()!, rows.min()!, rows.max()!)
+        // With room for a window on both sides.
+        let least = Int(sizes.lowerBound / grid)
+        let strips = (left...right).filter { column in
+            column - left >= least && right - column >= least && Double((low...high).filter { roof.contains(Spot2(across: column, up: $0)) }.count) > Double(high - low + 1) * 0.5
+        }
+        return Dictionary(grouping: group) { spot in strips.filter { $0 < spot.across }.count }.sorted { $0.key < $1.key }.map(\.value)
     }
 
     /// A few loose measurements would join two windows, or make one wider.
@@ -125,7 +137,13 @@ extension Roof {
             }
             return edge
         }
-        if !isHigh { high = grown(high, 1, most: 16) { isRoof(across: left...right, up: $0, share: 0.5) } }
+        var hasTop = isHigh
+        if !isHigh {
+            let seen = high
+            high = grown(high, 1, most: 16) { isRoof(across: left...right, up: $0, share: 0.5) }
+            // Roof right above what was seen: that is where it ends. Further up the frame may have been missed.
+            hasTop = isRoof(across: left...right, up: high...high + grid, share: 0.5) && high - seen < 0.12
+        }
         if !isLow { low = grown(low, -1, most: 16) { isRoof(across: left...right, up: $0, share: 0.5) } }
         if !isLeft { left = grown(left, -1, most: 5) { isRoof(across: $0, up: low...high, share: 0.5) } }
         if !isRight { right = grown(right, 1, most: 5) { isRoof(across: $0, up: low...high, share: 0.5) } }
@@ -133,6 +151,6 @@ extension Roof {
         // Behind the glass there is no roof.
         let inset = 0.1
         guard !isRoof(across: left + inset...right - inset, up: low + inset...high - inset, share: 0.25) else { return nil }
-        return Frame(across: left...right, up: low...high, hasTop: isHigh)
+        return Frame(across: left...right, up: low...high, hasTop: hasTop)
     }
 }

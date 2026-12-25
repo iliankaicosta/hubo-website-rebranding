@@ -114,3 +114,25 @@ private func expect(_ window: Skylight, is hole: Hole, sourceLocation: SourceLoc
     #expect(Set(window.keys) == ["x", "y", "width", "length"])
     #expect(try #require(RoomShape(attic([]))).forWebsite["skylights"] == nil)
 }
+
+// Found by the review of 25 Dec.
+@Test func aShorterRoofWindowKeepsItsOwnLength() throws {
+    let holes = [Hole(y: 1, length: 1.4), Hole(y: 2.5, length: 0.7, sides: ["bottom", "right"])]
+    let found = try #require(RoomShape(attic(holes))).skylights.sorted { $0.y < $1.y }
+    try #require(found.count == 2)
+    for (window, hole) in zip(found, holes) { expect(window, is: hole) }
+}
+
+@Test func aWindowInTheWallDoesNotHideTheRoofWindowNextToIt() throws {
+    let hole = Hole(y: 0.55)
+    var scan = attic([hole])
+    scan.openings = [ScannedOpening(kind: .window, middle: place(hole.low - hole.length / 2 / long, 0, 0), width: 0.8, bottom: 0.5, top: 1.2)]
+    #expect(try #require(RoomShape(scan)).skylights.count == 1)
+}
+
+@Test(arguments: [0.1, 0.15, 0.2]) func twoRoofWindowsCloseTogetherStayTwo(gap: Double) throws {
+    let holes = [Hole(y: 1.5), Hole(y: 2.3 + gap)]
+    let found = try #require(RoomShape(attic(holes))).skylights.sorted { $0.y < $1.y }
+    try #require(found.count == 2)
+    for (window, hole) in zip(found, holes) { expect(window, is: hole) }
+}
