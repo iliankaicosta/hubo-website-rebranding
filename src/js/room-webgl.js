@@ -3,7 +3,7 @@
 // Not tested in jsdom (no WebGL): checked in the browser on desktop and at 375 px.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { pieceOf, shapeOf, noRoomMessage, openings, addPiece, moveTo, moveOnWall, moveToWall, resize as resizePiece, recolor, nudge, raise, shift, turn, nextWall, removePiece, fitLayout, keepWishes, wallBehind } from './room-furniture.js';
+import { pieceOf, shapeOf, noRoomMessage, openings, addPiece, moveTo, moveOnWall, moveToWall, resize as resizePiece, recolor, nudge, raise, shift, turn, nextWall, removePiece, fitLayout, keepWishes, belongsIn, wallBehind } from './room-furniture.js';
 import { loadFurniture, saveFurniture } from './furniture-store.js';
 import { wallsOf, wallTurn, fromWall, middleOf, mainWall, heightAt, ceilingAt, roomReach } from './room-shape.js';
 import { drawShell, sunSpot } from './room-shell.js';
@@ -535,7 +535,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
         return;
       }
       // The bench and plant are only decoration: they make way as soon as you place your own furniture.
-      if (mesh.userData.face) mesh.visible = !hidden.includes(mesh.userData.face) && (mesh.name !== 'shelf' || shelfOn) && !(mesh.userData.decor && (layout.length || wished.some((item) => !item.scan)));
+      if (mesh.userData.face) mesh.visible = !hidden.includes(mesh.userData.face) && (mesh.name !== 'shelf' || shelfOn) && !(mesh.userData.decor && (layout.length || wished.some((item) => !item.scan && belongsIn(item, dims.scan))));
     });
     // Furniture against a hidden wall turns see-through, so it does not block your view but you still see it.
     for (const group of furniture.children) {
@@ -776,7 +776,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
   function setLayout(next, uid, message = '') {
     if (disposed) return;
     if (next !== layout) {
-      wished = keepWishes(wished, layout, next);
+      wished = keepWishes(wished, layout, next, dims.scan ?? '');
       // Kept per profile (feedback 20 dec).
       try {
         saveFurniture(win.localStorage, wished);
@@ -1148,7 +1148,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
       // The first time this also draws the kept furniture.
       const fitted = fitLayout(wished, dims);
       if (firstBuild || JSON.stringify(fitted) !== JSON.stringify(layout)) {
-        const hidden = wished.filter((item) => !item.scan || item.scan === dims.scan).length - fitted.length;
+        const hidden = wished.filter((item) => belongsIn(item, dims.scan)).length - fitted.length;
         showLayout(fitted, selected, hidden ? 'Niet alle meubels passen nu in je kamer. Maak je de kamer groter, dan komen ze terug.' : '');
       }
       firstBuild = false;

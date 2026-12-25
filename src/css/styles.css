@@ -2093,6 +2093,17 @@ main[data-page="bedankt"] { box-sizing: border-box; max-width: 60rem; margin: 0 
 }
 @media (min-width: 64em) { .footer-grid { grid-template-columns: .9fr 1.1fr 1.2fr 1.2fr; } }
 
+/* A scan is a project with a name (feedback Ilian, 25 Dec). */
+.name-project.site-dialog { width: min(26rem, calc(100vw - 24px)); }
+.name-project form { display: grid; gap: 10px; }
+.name-project label { font-weight: 700; }
+.name-project input { box-sizing: border-box; width: 100%; height: 52px; padding: 0 14px; font: inherit; font-size: 1.25rem; border: 2px solid var(--color-blue-20); border-radius: 8px; }
+.name-project input:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+.name-project-note { margin: 0 0 6px; font-size: .9375rem; }
+.name-project :is(.btn-primary, .btn-secondary) { width: 100%; min-height: 48px; margin: 0; }
+.project-card .project-room { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 10px; background: var(--color-paper); cursor: pointer; touch-action: auto; }
+.project-name-form { display: grid; gap: 8px; }
+
 /* The step after a scan: the bare room in 3D with its sizes (feedback Ilian, 24 Dec). */
 .room-edit { position: absolute; z-index: 2; left: 16px; bottom: 212px; box-sizing: border-box; width: auto; min-height: 48px; margin: 0; padding: 8px 16px; font-size: 1rem; cursor: pointer; }
 .planner-app .planner-stage .room-edit.room-edit { width: auto; font-size: 1rem; }
@@ -2132,14 +2143,19 @@ main[data-page="bedankt"] { box-sizing: border-box; max-width: 60rem; margin: 0 
 .editor-label { font-weight: 700; }
 .editor-panel .select-wrap { display: block; margin: 6px 0 12px; }
 .editor-panel select { box-sizing: border-box; width: 100%; min-height: 48px; font: inherit; }
-.editor-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px 6rem 48px; align-items: center; gap: 6px; padding: 6px 0; }
-.editor-row:has(.editor-step + .editor-step) { grid-template-columns: minmax(0, 1fr) repeat(4, 48px); }
+.editor-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 5.75rem; align-items: center; gap: 10px; padding: 4px 0; }
+.editor-row:has(.editor-step) { grid-template-columns: minmax(0, 1fr) repeat(4, 48px); gap: 6px; }
 .editor-row label { font-weight: 700; }
-.editor-unit { font-weight: 400; }
-.editor-row input { box-sizing: border-box; width: 100%; height: 48px; padding: 0 8px; font: inherit; font-size: 1.125rem; font-variant-numeric: tabular-nums; text-align: center; border: 2px solid var(--color-blue-20); border-radius: 8px; }
+/* The number with its unit in one box. */
+.editor-size { position: relative; }
+.editor-size input { box-sizing: border-box; width: 100%; height: 44px; padding: 0 1.75rem 0 6px; font: inherit; font-size: 1.125rem; font-variant-numeric: tabular-nums; text-align: right; border: 2px solid var(--color-blue-20); border-radius: 8px; }
+.editor-unit { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+/* The tape of step "Maten" in small: only the marks and the red line. */
+.size-tape.is-small { --marks: 20px; position: relative; box-sizing: border-box; height: 44px; padding: 12px 0; color: var(--color-white); background: var(--color-blue); border-radius: 12px; overflow: hidden; }
+.is-small .tape-now { left: calc(50% - 1.5px); top: 7px; width: 3px; height: 30px; }
 .editor-step { height: 48px; padding: 0; font: inherit; font-size: 1.5rem; line-height: 1; color: var(--color-blue); background: var(--color-blue-10); border: 0; border-radius: 8px; cursor: pointer; }
 .editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.editor-actions .btn-secondary { min-height: 44px; padding: 6px 12px; font-size: 1rem; }
+.editor-actions .btn-secondary { width: auto; min-height: 44px; padding: 6px 10px; font-size: 1rem; }
 .editor-hint { margin: 6px 0 0; font-size: .9375rem; }
 .editor-status { min-height: 1.4em; margin: 10px 0 0; color: var(--color-red); font-weight: 700; }
 .editor-foot { display: flex; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--color-blue-20); }

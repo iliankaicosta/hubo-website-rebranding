@@ -1,6 +1,6 @@
 // The furniture in the realistic room, kept per profile with a guest slot (feedback 20 dec), like the cart.
 import { getStoredProfileId } from './profile.js';
-import { pieceOf } from './room-furniture.js';
+import { pieceOf, roomOf } from './room-furniture.js';
 
 const keyOf = (storage) => `hubo-meubels:${getStoredProfileId(storage) ?? 'gast'}`;
 const WALL = /^(back|left|right|front|w\d+)$/; // w0, w1, ... are the walls of a scanned room
@@ -12,6 +12,7 @@ function valid(item) {
   if (!piece) return false;
   if (item.size !== undefined && !(Number.isInteger(item.size) && piece.sizes[item.size])) return false;
   if (item.color !== undefined && !piece.colors?.some((c) => c.id === item.color)) return false;
+  if (item.room !== undefined && typeof item.room !== 'string') return false;
   if (item.scan !== undefined) {
     // Measured by a scan: its own size (unless it got a standard one since) and any turn.
     const { w, d, h, lift = 0 } = item;
@@ -44,10 +45,11 @@ export function saveFurniture(storage, layout) {
   }
 }
 
-// Adds the furniture of a new scan. Your own pieces stay, and those of the scans that saved work still uses
-// (inUse, their ids); furniture of any other scan can never be shown again and goes.
+// Adds the furniture of a room (and your own pieces in it). What stands in no scanned room stays, and so does the
+// furniture of the rooms that saved work still uses (inUse, their ids); that of any other room can never be shown again.
 export function keepScanned(storage, pieces, inUse) {
-  const others = loadFurniture(storage).filter((item) => !item.scan || (inUse.includes(item.scan) && item.scan !== pieces[0]?.scan));
+  const now = pieces.length ? roomOf(pieces[0]) : null;
+  const others = loadFurniture(storage).filter((item) => !roomOf(item) || (inUse.includes(roomOf(item)) && roomOf(item) !== now));
   const taken = new Set(others.map((item) => item.uid));
   return saveFurniture(storage, [...others, ...pieces.filter((piece) => !taken.has(piece.uid))]);
 }

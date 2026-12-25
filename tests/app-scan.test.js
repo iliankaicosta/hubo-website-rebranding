@@ -58,15 +58,16 @@ describe('"Scan mijn kamer" in the app', () => {
     const [sofa] = JSON.parse(w.localStorage.getItem('hubo-meubels:gast'));
     expect(sofa).toMatchObject({ id: 'zetel', scan: draft.room.id, w: 1.9 });
   });
-  it('a second scan replaces the first one completely', async () => {
+  it('a second scan shows only its own furniture; the first stays with its own project (Ilian, 25 Dec)', async () => {
     const { w } = await scan(async () => withSofa, 'laminaat-leggen');
     await new Promise((r) => setTimeout(r, 2)); // another moment, so another scan
     button(w, 'Scan opnieuw').click();
     await new Promise((r) => setTimeout(r, 0));
-    const kept = JSON.parse(w.localStorage.getItem('hubo-meubels:gast'));
-    expect(kept).toHaveLength(1);
     button(w, 'Volgende').click();
-    expect(kept[0].scan).toBe(JSON.parse(w.localStorage.getItem('hubo-draft:gast')).room.id);
+    const { room } = JSON.parse(w.localStorage.getItem('hubo-draft:gast'));
+    const kept = JSON.parse(w.localStorage.getItem('hubo-meubels:gast'));
+    expect(kept.filter((piece) => piece.scan === room.id)).toHaveLength(1);
+    expect(JSON.parse(w.localStorage.getItem('hubo-werk:gast'))).toHaveLength(2);
   });
   it('scanning again keeps the furniture of the scan that saved work still uses', async () => {
     const { w } = await scan(async () => withSofa, 'laminaat-leggen');
@@ -111,7 +112,7 @@ describe('"Scan mijn kamer" in the app', () => {
       const { w, value } = await scan(async () => withSofa, 'laminaat-leggen');
       expect(editor(w)).toBeTruthy();
       choose(w, 'wall-0');
-      type(w, 'Lengte', '6');
+      type(w, 'Breedte', '6');
       inEditor(w, 'Klaar').click();
       expect([value('breedte'), value('lengte')]).toEqual(['6,00', '4,00']);
       button(w, 'Volgende').click();
@@ -145,7 +146,7 @@ describe('"Scan mijn kamer" in the app', () => {
       const own = { uid: 'k', id: 'hangkast', wall: 'w0', along: 1, x: 1, z: -2 };
       w.localStorage.setItem('hubo-meubels:gast', JSON.stringify([...JSON.parse(w.localStorage.getItem('hubo-meubels:gast')), own]));
       choose(w, 'wall-1');
-      type(w, 'Lengte', '9'); // now this wall is the longest, and comes first
+      type(w, 'Breedte', '9'); // now this wall is the longest, and comes first
       inEditor(w, 'Klaar').click();
       const pieces = JSON.parse(w.localStorage.getItem('hubo-meubels:gast'));
       expect(pieces.map(({ id }) => id).sort()).toEqual(['hangkast', 'zetel']);

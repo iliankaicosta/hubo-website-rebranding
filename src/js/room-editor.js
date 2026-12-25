@@ -2,12 +2,14 @@
 // the part you choose. The same screen opens later with "Pas je kamer aan". The rules are in room-edit.js.
 import { createDraft } from './room-draft.js';
 import * as edit from './room-edit.js';
+import { createTape } from './size-tape.js';
 
 const CORNER_STEP = 0.05;
-const WALL_NEW = [['door', 'Deur toevoegen'], ['window', 'Raam toevoegen'], ['opening', 'Doorgang toevoegen']];
+const WALL_NEW = [['door', 'Deur'], ['window', 'Raam'], ['opening', 'Doorgang']];
 const OPENINGS = { door: 'Deur', window: 'Raam', opening: 'Doorgang' };
-const meters = { unit: 'm', step: 0.05, stepText: '5 cm', show: (v) => v.toFixed(2).replace('.', ',') };
-const degrees = { unit: '°', step: 1, stepText: '1 graad', show: (v) => String(Math.round(v * 10) / 10).replace('.', ',') };
+// tape: how the small tape counts: in centimeters, or in whole degrees.
+const meters = { unit: 'm', step: 0.05, tape: { min: 0, max: 2000, per: 100 }, show: (v) => v.toFixed(2).replace('.', ',') };
+const degrees = { unit: '°', step: 1, tape: { min: 0, max: 360, per: 1, coarse: 1 }, show: (v) => String(Math.round(v * 10) / 10).replace('.', ',') };
 const LISTS = { opening: 'openings', skylight: 'skylights', loft: 'lofts' };
 let editors = 0;
 
@@ -46,13 +48,14 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
     refresh();
   }, 'editor-undo');
 
-  // Takes a changed room, or says why it stays as it was. part: what to choose next.
-  function apply(changed, part = selected, walls = unseen) {
+  // Takes a changed room, or says why it stays as it was. part: what to choose next. pull: one pull on a tape is one
+  // step back, however many sizes it passes.
+  function apply(changed, part = selected, walls = unseen, pull = null) {
     if (!changed) {
       status.textContent = 'Die maat past niet: de muren zouden elkaar kruisen, of het wordt te klein of te groot.';
       return refresh({ keepStatus: true });
     }
-    history.push({ room, unseen, selected });
+    if (!pull || history.at(-1)?.pull !== pull) history.push({ room, unseen, selected, pull });
     [room, selected, unseen] = [changed, part, walls];
     return refresh();
   }
@@ -80,7 +83,7 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
     const slopes = edit.slopesOf(room);
     const names = (key, name) => (room[key] ?? []).map((item, i) => [`${name}-${i}`, i]);
     return [
-      ['Kamer', [['height', 'Hoogte']]],
+      ['Kamer', [['height', 'Hele kamer']]],
       ['Muren', room.corners.map((_, i) => [`wall-${i}`, `Muur ${i + 1}${unseen.includes(i) ? ' (niet gezien)' : ''}`])],
       ['Hoeken', room.corners.map((_, i) => [`corner-${i}`, `Hoek ${i + 1}`])],
       ['Dak', slopes.flatMap(({ seen }, n) => (seen ? [[`slope-${n}`, `Dakvlak ${n + 1}`]] : []))],
@@ -91,14 +94,34 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
   }
 
   let rows = 0;
+  const unitOf = ({ unit }) => {
+    const node = el('span', { className: 'editor-unit' }, unit);
+    node.setAttribute('aria-hidden', 'true');
+    return node;
+  };
   let shown = []; // puts the sizes of now in the fields
-  // One size: less, the number itself, more.
-  // value() reads the size as it is now, so the same buttons go on working after a change.
+  // One size: its name, a small tape to pull and the number itself.
+  // value() reads the size as it is now, so the same field and tape go on working after a change.
   function row(label, value, change, kind = meters) {
     rows += 1;
     const id = `room-size-${editors}-${rows}`;
     const input = el('input', { id, type: 'text', inputMode: 'decimal', autocomplete: 'off' });
-    const show = () => { input.value = kind.show(value()); };
+    const { per, ...range } = kind.tape;
+    let pull = null; // the pull that is going on
+    const tape = createTape(document, {
+      ...range, small: true,
+      onPick(to) {
+        const changed = change(to / per);
+        apply(changed, selected, unseen, pull);
+        return Boolean(changed);
+      },
+    });
+    tape.element.addEventListener('pointerdown', () => { pull = {}; }, { capture: true });
+    const show = () => {
+      input.value = kind.show(value());
+      // While you pull, the tape itself says where it is.
+      if (kind.show(tape.value() / per) !== input.value) tape.show(value() * per);
+    };
     show();
     shown.push(show);
     const set = (to) => apply(change(to));
@@ -112,13 +135,16 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
       else show();
       return undefined;
     });
-    const step = (sign, text, word) => {
-      const node = labelled(button(text, () => set(value() + sign * kind.step), 'editor-step'), `${label} ${kind.stepText} ${word}`);
-      return node;
-    };
-    return el('div', { className: 'editor-row' }, el('label', { htmlFor: id }, label, el('span', { className: 'editor-unit' }, ` (${kind === degrees ? 'graden' : kind.unit})`)), step(-1, '−', 'minder'), input, step(1, '+', 'meer'));
+    input.addEventListener('keydown', (event) => {
+      const sign = { ArrowUp: 1, ArrowDown: -1 }[event.key];
+      if (!sign) return;
+      event.preventDefault();
+      set(value() + sign * kind.step);
+    });
+    return el('div', { className: 'editor-row' }, el('label', { htmlFor: id }, label, el('span', { className: 'visually-hidden' }, ` in ${kind === degrees ? 'graden' : 'meter'}`)), tape.element, el('div', { className: 'editor-size' }, input, unitOf(kind)));
   }
   const actions = (...buttons) => el('div', { className: 'editor-actions' }, ...buttons);
+  const add = (what, onClick) => labelled(button(`+ ${what}`, onClick), `${what} toevoegen`);
   const last = (key) => (room[key] ?? []).length;
 
   function controls() {
@@ -127,16 +153,19 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
     if (kind === 'height') {
       return [
         row(room.roof ? 'Hoogste punt' : 'Hoogte', () => room.height, (v) => edit.setHeight(room, v)),
-        actions(button('Verdiep toevoegen', () => apply(edit.addItem(room, 'lofts'), `loft-${last('lofts')}`))),
+        row('Breedte', () => room.width, (v) => edit.setFloor(room, 0, v)),
+        row('Diepte', () => room.length, (v) => edit.setFloor(room, 1, v)),
+        actions(add('Verdiep', () => apply(edit.addItem(room, 'lofts'), `loft-${last('lofts')}`))),
       ];
     }
     if (kind === 'wall') {
       return [
-        row('Lengte', () => edit.wallLengths(room)[i], (v) => edit.setWall(room, i, v)),
+        row('Breedte', () => edit.wallLengths(room)[i], (v) => edit.setWall(room, i, v)),
+        row('Hoogte', () => edit.wallHeight(room, i), (v) => edit.setWallHeight(room, i, v)),
         actions(
-          button('Hoek toevoegen', () => apply(edit.addCorner(room, i), `corner-${(i + 1) % (room.corners.length + 1)}`, unseen.flatMap((w) => (w === i ? [w, w + 1] : [w > i ? w + 1 : w])))),
-          ...WALL_NEW.map(([what, text]) => button(text, () => apply(edit.addItem(room, 'openings', i, what), `opening-${last('openings')}`))),
-          button('Schuin dak vanaf deze muur', () => apply(edit.addSlope(room, i), `slope-${edit.slopesOf(room).length}`)),
+          add('Hoek', () => apply(edit.addCorner(room, i), `corner-${(i + 1) % (room.corners.length + 1)}`, unseen.flatMap((w) => (w === i ? [w, w + 1] : [w > i ? w + 1 : w])))),
+          ...WALL_NEW.map(([what, text]) => add(text, () => apply(edit.addItem(room, 'openings', i, what), `opening-${last('openings')}`))),
+          add('Schuin dak', () => apply(edit.addSlope(room, i), `slope-${edit.slopesOf(room).length}`)),
         ),
       ];
     }
@@ -158,11 +187,15 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
       const slope = edit.slopeOf(room, i);
       const remove = button('Dakvlak weghalen', () => apply(edit.removeSlope(room, i), 'height'));
       return [
-        ...(slope.level ? [] : [row('Helling', () => edit.slopeOf(room, i).degrees, (v) => edit.setSlope(room, i, v), degrees)]),
-        row(slope.level ? 'Hoogte' : 'Hoogte onderaan', () => edit.slopeOf(room, i).low, (v) => edit.setLow(room, i, v)),
+        ...(slope.level ? [] : [
+          row('Breedte', () => edit.slopeSize(room, i).width, (v) => edit.setSlopeWidth(room, i, v)),
+          row('Hoogte langs het dak', () => edit.slopeSize(room, i).long, (v) => edit.setSlopeLong(room, i, v)),
+          row('Helling', () => edit.slopeOf(room, i).degrees, (v) => edit.setSlope(room, i, v), degrees),
+        ]),
+        row(slope.level ? 'Hoogte' : 'Onderkant vanaf de vloer', () => edit.slopeOf(room, i).low, (v) => edit.setLow(room, i, v)),
         actions(
-          ...(slope.level ? [] : [button('Knik toevoegen', () => apply(edit.addBend(room, i)))]),
-          button('Dakraam toevoegen', () => apply(edit.addItem(room, 'skylights', i), `skylight-${last('skylights')}`)),
+          ...(slope.level ? [] : [add('Knik', () => apply(edit.addBend(room, i)))]),
+          add('Dakraam', () => apply(edit.addItem(room, 'skylights', i), `skylight-${last('skylights')}`)),
           remove,
         ),
       ];
@@ -180,7 +213,7 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
       ],
       skylight: () => [
         row('Breedte', () => item().width, set((v) => ({ width: v }))),
-        row('Lengte', () => item().long, set((v) => ({ long: v }))),
+        row('Hoogte', () => item().long, set((v) => ({ long: v }))),
         row('Midden vanaf links', () => item().x - edge(0), set((v) => ({ x: edge(0) + v }))),
         row('Midden vanaf achter', () => item().z - edge(1), set((v) => ({ z: edge(1) + v }))),
       ],
@@ -213,7 +246,7 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
     if (layout === laidOut) shown.forEach((show) => show());
     else {
       shown = [];
-      fields.replaceChildren(...controls());
+      fields.replaceChildren(...controls(), el('p', { className: 'editor-hint' }, 'Trek aan het wieltje. Hou het vast om preciezer te gaan.'));
       laidOut = layout;
     }
     undo.disabled = !history.length || Boolean(dragging);

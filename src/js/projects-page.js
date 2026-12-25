@@ -1,6 +1,8 @@
 // Page "Mijn projecten" (US-03.8): running and finished jobs of the active profile, plus the visitor's own work.
 import { getStoredProfileId, setStoredProfileId } from './profile.js';
-import { STATUS, loadProjects, saveChange, costOf, totalCost, leftoverText, progressOf, progressBar } from './project-state.js';
+import { STATUS, loadProjects, removeProject, saveChange, costOf, totalCost, leftoverText, progressOf, progressBar } from './project-state.js';
+import { renameWork } from './plan-store.js';
+import { roomPicture } from './room-draft.js';
 import { areaLabel, surfaceArea } from './planner-logic.js';
 import { showPage } from './show-page.js';
 
@@ -30,7 +32,13 @@ export async function initProjectsPage({ document, data, storage }) {
     const node = main.querySelector(`article.project-card[data-project="${id}"]`);
     (node?.querySelector('.project-more summary') ?? node)?.focus();
   }
-  let asking = null; // id of the card that asks for a reason
+  let asking = null; // { id, what }: the card that asks something: the reason it is stuck, a new name, or whether to remove it
+  const stop = (id) => { asking = null; render(); focusCard(id); };
+  const askOn = (id, what, focus) => {
+    asking = { id, what };
+    render();
+    main.querySelector(focus)?.focus();
+  };
 
   const projects = () => loadProjects(data, storage);
 
@@ -52,9 +60,37 @@ export async function initProjectsPage({ document, data, storage }) {
       change(id, { status: 'vastgelopen', stuckReason: reason });
     });
     const cancel = el('button', { type: 'button', className: 'btn-secondary' }, 'Annuleer');
-    cancel.addEventListener('click', () => { asking = null; render(); focusCard(id); });
+    cancel.addEventListener('click', () => stop(id));
     return [form, confirm, cancel];
   }
+
+  function nameForm(id, title) {
+    const input = el('input', { type: 'text', id: `naam-${id}`, className: 'project-reason-input', value: title, maxLength: 60, autocomplete: 'off' });
+    const form = el('form', { className: 'project-stuck-form project-name-form' }, el('label', { htmlFor: input.id }, 'Nieuwe naam'), input,
+      el('button', { type: 'submit', className: 'btn-primary' }, 'Bewaar'));
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      renameWork(storage, id, input.value); // an empty name changes nothing
+      stop(id);
+    });
+    const cancel = el('button', { type: 'button', className: 'btn-secondary' }, 'Annuleer');
+    cancel.addEventListener('click', () => stop(id));
+    return [form, cancel];
+  }
+
+  function removeQuestion(id, title) {
+    const yes = el('button', { type: 'button', className: 'btn-secondary' }, 'Ja, verwijder');
+    yes.addEventListener('click', () => {
+      asking = null;
+      removeProject(storage, id);
+      render();
+      main.querySelector('h1').focus();
+    });
+    const no = el('button', { type: 'button', className: 'btn-primary', id: `behoud-${id}` }, 'Behouden');
+    no.addEventListener('click', () => stop(id));
+    return [el('p', { className: 'project-remove-question' }, `${title} verwijderen, met de kamer en het plan? Dat kan niet ongedaan gemaakt worden.`), no, yes];
+  }
+  const question = (id, title) => ({ stuck: () => stuckForm(id), name: () => nameForm(id, title), remove: () => removeQuestion(id, title) })[asking.what]();
 
   // Everything but the main button sits behind "Meer", so a card asks one thing at a time.
   function moreMenu(title, buttons) {
@@ -70,28 +106,33 @@ export async function initProjectsPage({ document, data, storage }) {
   }
 
   function moreActions(item) {
-    const id = item.projectId;
+    const { id } = item;
     const act = (text, className, onClick) => {
       const button = el('button', { type: 'button', className }, text);
       button.addEventListener('click', onClick);
       return button;
     };
-    if (item.status === 'afgerond') return [act('Heropen', 'project-reopen', () => change(id, { status: 'lopend', progress: 90, finalCost: undefined }))];
-    if (item.status === 'vastgelopen') return [act('Toch weer verder', '', () => change(id, { status: 'lopend', stuckReason: null }))];
+    const own = item.own ? [
+      act('Wijzig de naam', '', () => askOn(id, 'name', `#naam-${id}`)),
+      act('Verwijder project', '', () => askOn(id, 'remove', `#behoud-${id}`)),
+    ] : [];
+    if (item.status === 'afgerond') return [act('Heropen', 'project-reopen', () => change(id, { status: 'lopend', progress: 90, finalCost: undefined })), ...own];
+    if (item.status === 'vastgelopen') return [act('Toch weer verder', '', () => change(id, { status: 'lopend', stuckReason: null })), ...own];
     return [
       act('Markeer als afgerond', 'project-finish', () => change(id, { status: 'afgerond', progress: 100, finalCost: costOf(item, data, storage) })),
-      act('Meld vastgelopen', '', () => { asking = id; render(); main.querySelector(`#reden-${id}`)?.focus(); }),
+      act('Meld vastgelopen', '', () => askOn(id, 'stuck', `#reden-${id}`)),
+      ...own,
     ];
   }
 
   // One red button on the page: the first running job; the others get the quiet button.
   function card(item, primary) {
-    const id = item.projectId;
-    const job = data.projects.find((p) => p.id === id);
+    const { id } = item;
+    const job = data.projects.find((p) => p.id === item.projectId);
     const answers = item.draft ?? item.plan;
     let step = 'Plan klaar';
     let label = 'Bekijk mijn klusplan';
-    let href = item.own ? 'klusplan.html' : `klusplan.html?voorbeeld=${id}`;
+    let href = !item.own ? `klusplan.html?voorbeeld=${id}` : item.current ? 'klusplan.html' : `klusplan.html?project=${id}`;
     if (item.status === 'afgerond') {
       step = item.statusLabel ?? 'Afgerond';
       label = 'Bekijk plan opnieuw';
@@ -106,8 +147,9 @@ export async function initProjectsPage({ document, data, storage }) {
     const title = item.title ?? shortName(job.name);
     const progress = progressOf(item);
     const bar = progressBar(document, 'project-bar', `Voortgang ${title}`, progress);
-    const photo = el('img', { className: 'project-photo', src: item.photo ?? job.image.src, alt: `${title}, ${shortName(job.name).toLowerCase()}` });
-    for (const [name, value] of [['loading', 'lazy'], ['width', '640'], ['height', '480']]) photo.setAttribute(name, value);
+    // A scanned room shows itself, any other job its photo.
+    const photo = answers.room ? roomPicture(document, answers.room, `De kamer van ${title}`) : el('img', { className: 'project-photo', src: item.photo ?? job.image.src, alt: `${title}, ${shortName(job.name).toLowerCase()}` });
+    if (!answers.room) for (const [name, value] of [['loading', 'lazy'], ['width', '640'], ['height', '480']]) photo.setAttribute(name, value);
     const fact = (className, name, value) => el('div', { className }, el('dt', {}, name), el('dd', {}, value));
     const node = el(
       'article',
@@ -121,8 +163,8 @@ export async function initProjectsPage({ document, data, storage }) {
       bar,
       el('dl', { className: 'project-facts' }, fact('project-cost', 'Totale kost', totalCost(item, data, storage)), fact('project-leftover', 'Overschot', leftoverText(item))),
       ...(item.status === 'vastgelopen' ? [el('p', { className: 'project-stuck-reason' }, item.stuckReason), el('a', { href: `winkel.html?klus=${job.id}`, className: 'project-help' }, 'Vraag hulp van een expert')] : []),
-      el('div', { className: 'project-actions' }, ...(asking === id
-        ? stuckForm(id)
+      el('div', { className: 'project-actions' }, ...(asking?.id === id
+        ? question(id, title)
         : [el('a', { href, className: primary ? 'btn-primary' : 'btn-secondary' }, label), moreMenu(title, moreActions(item))]))
     );
     node.dataset.status = key;

@@ -1,8 +1,8 @@
 // Shared state of a job (US-03.8, US-03.24): "Mijn projecten" and "Mijn klusplan" read and change the same data.
 import { findProfile, getStoredProfileId } from './profile.js';
-import { loadDraft, loadPlan, saveDraft, savePlan } from './plan-store.js';
+import { loadPlan, loadWorks, removeWork, saveDraft, savePlan, workId } from './plan-store.js';
 import { buildMaterials } from './planner-logic.js';
-import { cartContents, jobTools } from './cart-contents.js';
+import { cartContents, jobTools, planMaterials } from './cart-contents.js';
 
 export const STATUS = { lopend: ['bezig', 'Bezig'], vastgelopen: ['vastgelopen', 'Vastgelopen'], afgerond: ['afgerond', 'Afgerond'] };
 export const euro = (n) => `€ ${n.toFixed(2).replace('.', ',')}`;
@@ -30,14 +30,14 @@ const ANSWERS = ['project', 'width', 'height', 'answer3', 'answer4', 'level', 'c
 const sameAnswers = (a, b) => ANSWERS.every((key) => (a?.[key] || '') === (b?.[key] || '')) && a?.room?.id === b?.room?.id;
 
 function startAgain(storage, before, now) {
-  const { [now.project]: change, ...others } = loadChanges(storage);
+  const { [workId(now)]: change, ...others } = loadChanges(storage);
   if (change?.status !== 'afgerond' || sameAnswers(before, now)) return;
   try { storage.setItem(changesKey(storage), JSON.stringify(others)); } catch { /* storage blocked: the new work is not kept either */ }
 }
 
 export function saveNewPlan(storage, plan, before) {
   const own = loadPlan(storage);
-  startAgain(storage, own?.project === plan.project ? own : before, plan);
+  startAgain(storage, own && workId(own) === workId(plan) ? own : before, plan);
   return savePlan(storage, plan);
 }
 
@@ -46,15 +46,25 @@ export function saveNewDraft(storage, draft, before) {
   return saveDraft(storage, draft);
 }
 
-// Own work replaces the example of the same job; a draft is newer than a plan.
+// Removes your own project with everything you changed about it. An example of the same job comes back.
+export function removeProject(storage, id) {
+  removeWork(storage, id);
+  const { [id]: _, ...others } = loadChanges(storage);
+  try { storage.setItem(changesKey(storage), JSON.stringify(others)); } catch { /* storage blocked: nothing was kept */ }
+}
+
+// Scanned projects come first. Other own work replaces the example of the same job.
 export function loadProjects(data, storage) {
-  const byId = new Map((findProfile(data, getStoredProfileId(storage))?.projects ?? []).map((p) => [p.projectId, p]));
-  const plan = loadPlan(storage);
-  if (plan) byId.set(plan.project, { projectId: plan.project, status: 'lopend', plan, own: true });
-  const draft = loadDraft(storage);
-  if (draft) byId.set(draft.project, { projectId: draft.project, status: 'lopend', draft, own: true });
+  const now = loadPlan(storage);
+  const own = loadWorks(storage).map(({ step, ...answers }) => ({
+    id: workId(answers), projectId: answers.project, status: 'lopend', own: true,
+    ...(answers.title && { title: answers.title }),
+    ...(step === undefined ? { plan: answers, current: Boolean(now) && workId(now) === workId(answers) } : { draft: { ...answers, step } }),
+  }));
+  const examples = (findProfile(data, getStoredProfileId(storage))?.projects ?? []).map((p) => ({ id: p.projectId, ...p }));
+  const byId = new Map([...own.filter(({ id, projectId }) => id !== projectId), ...examples, ...own].map((p) => [p.id, p]));
   const changes = loadChanges(storage);
-  return [...byId.values()].map((p) => ({ ...p, ...changes[p.projectId] }));
+  return [...byId.values()].map((p) => ({ ...p, ...changes[p.id] }));
 }
 
 // The cost as a number, or null when it is not known yet. A finished job keeps the cost it had (`finalCost`).
@@ -64,6 +74,11 @@ export function costOf(item, data, storage) {
   if (typeof item.cost === 'number') return item.cost;
   const answers = item.draft ?? item.plan;
   if (!item.plan || !answers.level) return null;
+  if (item.own && !item.draft && !item.current) {
+    // Another project than the one in the cart: its own materials and the tools it needs.
+    const lines = [...planMaterials(storage, data, item.plan), ...jobTools(storage, item.plan)];
+    return Math.round(lines.reduce((sum, { lineTotal }) => sum + lineTotal, 0) * 100) / 100;
+  }
   if (item.own && !item.draft) {
     // Loose products are in the cart too, but they are not part of this job.
     const { total, totals } = cartContents(storage, data, item.plan);

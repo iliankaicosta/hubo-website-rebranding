@@ -10,7 +10,10 @@ import { attachWebglRoom } from './room-attach.js';
 import { createAppScreen } from './planner-app.js';
 import { createTape } from './size-tape.js';
 import { foldRoom } from './room-fold.js';
-import { loadPlan, loadDraft, clearDraft } from './plan-store.js';
+import { loadPlan, loadDraft, clearDraft, dropDraft, findWork, loadWorks, removeWork, titleOf, workId } from './plan-store.js';
+import { suggestName } from './room-name.js';
+import { askProjectName } from './name-project.js';
+import { belongsIn } from './room-furniture.js';
 import { saveNewDraft, saveNewPlan } from './project-state.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { isPaintColor } from './paint-colors.js';
@@ -76,13 +79,16 @@ export function initPlanner({ document, data, search = '', container }) {
     color: isPaintColor(params.get('kleur')) ? params.get('kleur') : '',
     sizesStarted: false,
     room: null, // the shape from a real scan
+    id: '', // a scan is a project of its own, with a name (feedback Ilian, 25 Dec)
+    title: '',
     preselected: Boolean(recognised) && !known(requested), // suggestion only, not yet confirmed by the visitor
     notFound: Boolean(requested) && !known(requested),
   };
 
+  const workHere = () => state.id || state.project;
   // Answers to resume: the visitor's own work first, then the example job of the active profile.
   function resumable(id) {
-    const own = [loadDraft(win.localStorage), loadPlan(win.localStorage)].find((work) => work?.project === id);
+    const own = findWork(win.localStorage, id);
     if (own) return own;
     const example = findProfile(data, getStoredProfileId(win.localStorage))?.projects.find((p) => p.projectId === id);
     const answers = example?.draft ?? example?.plan;
@@ -93,11 +99,11 @@ export function initPlanner({ document, data, search = '', container }) {
   let saved = null;
   try {
     if (params.has('wijzig')) saved = loadPlan(win.localStorage);
-    else if (known(params.get('hervat'))) saved = resumable(params.get('hervat'));
+    else if (params.has('hervat')) saved = resumable(params.get('hervat'));
   } catch { /* storage blocked: a fresh planner */ }
   if (saved) {
     const { project, answer3, answer4, level } = saved;
-    Object.assign(state, { project, answer3, answer4, level, color: saved.color ?? '', room: saved.room ?? null }, { width: formatMeters(saved.width), height: formatMeters(saved.height), sizesStarted: true });
+    Object.assign(state, { project, answer3, answer4, level, color: saved.color ?? '', room: saved.room ?? null, id: saved.id ?? '', title: saved.title ?? '' }, { width: formatMeters(saved.width), height: formatMeters(saved.height), sizesStarted: true });
   }
 
   // A recognised job of a demo profile needs no project picker; the visitor can still open it.
@@ -374,56 +380,118 @@ export function initPlanner({ document, data, search = '', container }) {
   }
   fab.addEventListener('click', () => (popup ? closePopup() : openPopup()));
 
+  const roomsInUse = () => [loadDraft(win.localStorage), ...loadWorks(win.localStorage)].map((work) => work?.room?.id).filter(Boolean);
   // A scan fills in the size fields as if the visitor had typed them. A real scan also brings the shape of the
   // room and its furniture; they take the place of the scan before.
   function useRoom(width, second, room, pieces) {
     try {
-      if (room) keepScanned(win.localStorage, pieces, [loadDraft(win.localStorage), loadPlan(win.localStorage)].map((work) => work?.room?.id));
+      if (room) keepScanned(win.localStorage, pieces, roomsInUse());
     } catch { /* storage blocked: the room gets its shape, without the furniture */ }
     state.room = room;
     roomPanel.setRoom(room, { fresh: true });
     fillSizes(width, second);
   }
   function useScan(width, second, room, pieces, found) {
+    if (!room) {
+      useRoom(width, second, room, pieces);
+      return;
+    }
+    const before = state.room && { id: state.id, title: state.title, room: state.room };
+    startProject(room, pieces);
     useRoom(width, second, room, pieces);
-    if (room) editRoom(found); // first a look at the bare room (feedback Ilian, 24 Dec)
+    keepRoom(); // at once: also when the app stops during the next step the scan is kept
+    editRoom(found, () => nameProject(before)); // first a look at the bare room (feedback Ilian, 24 Dec)
+  }
+  // Every scan is a project of its own (feedback Ilian, 25 Dec). The job you were filling in goes on in it.
+  function startProject(room, pieces) {
+    let works = [];
+    try {
+      if (!state.room) dropDraft(win.localStorage, workHere());
+      works = loadWorks(win.localStorage);
+    } catch { /* storage blocked: the project lasts until the page closes */ }
+    state.id = `k${Date.now().toString(36)}${(edits += 1)}`;
+    state.title = suggestName(pieces, room, works.map((work) => work.title));
+  }
+  // Keeps the work, and then lets go of furniture that no kept room needs any more.
+  function keepRoom() {
+    keepDraft();
+    try { keepScanned(win.localStorage, [], [...roomsInUse(), state.room?.id]); } catch { /* storage blocked */ }
+  }
+  const tell = (text) => { roomPanel.tools.querySelector('.room-status').textContent = text; };
+  // before: the project whose room was scanned again.
+  function nameProject(before) {
+    const isKept = () => loadWorks(win.localStorage).some((work) => workId(work) === state.id);
+    askProjectName(document, {
+      name: state.title,
+      replaces: before && (before.title || 'de vorige kamer'),
+      onName(name) {
+        state.title = titleOf(name) || state.title;
+        keepRoom();
+      },
+      onReplace() {
+        try {
+          const kept = loadFurniture(win.localStorage);
+          // Your own pieces go along to the new room; the 3D room finds a spot for them.
+          saveFurniture(win.localStorage, kept.map((piece) => (piece.room === before.room.id ? { ...piece, room: state.room.id } : piece)));
+          removeWork(win.localStorage, before.id ? state.id : state.project);
+        } catch { /* storage blocked */ }
+        if (before.id) state.id = before.id;
+        state.title = before.title || state.title;
+        keepRoom();
+        roomPanel.setRoom(state.room, { fresh: true });
+        showRoom();
+      },
+      onClose() {
+        try { if (isKept()) tell(`${state.title} staat bij Mijn projecten.`); } catch { /* storage blocked: nothing to tell */ }
+        roomEdit.focus({ preventScroll: true });
+      },
+    });
   }
   // The bare room in 3D, to correct sizes, corners and slopes. What comes back takes the place of the scan.
-  function editRoom(found = {}) {
+  // then: what comes after it, also when you change nothing.
+  function editRoom(found = {}, then = () => {}) {
     const second = secondSizeName(state.project);
     const own = scannedSizes(state.room, second);
     const size = { width: parseMeters(state.width) ?? own[0], second: parseMeters(state.height) ?? own[1], isFloor: second !== 'hoogte' };
     const before = editableRoom(state.room, size) ?? editableRoom(state.room, { width: state.room.width * 100, second: state.room.length * 100, isFloor: true });
     if (!before) {
-      roomPanel.tools.querySelector('.room-status').textContent = 'Deze kamer kunnen we niet laten aanpassen. Scan ze opnieuw of vul je maten in.';
+      tell('Deze kamer kunnen we niet laten aanpassen. Scan ze opnieuw of vul je maten in.');
+      then();
       return;
     }
     openRoomEditor(document, {
       room: before,
       share: shareScan(win, before),
       ...found,
+      onClose: then,
       onDone(corrected) {
-        if (corrected === before) return;
-        let kept = [];
-        try { kept = loadFurniture(win.localStorage); } catch { /* storage blocked: no furniture to move */ }
-        const here = (piece) => !piece.scan || piece.scan === state.room.id;
-        const { room, pieces: moved } = finishRoom(corrected, kept.filter(here), `s${Date.now()}-${(edits += 1)}`, before);
-        const pieces = moved.filter((piece) => piece.scan);
-        // Your own pieces belong to every room; the ones of this scan stay too, as long as saved work uses them.
-        const own = new Map(moved.filter((piece) => !piece.scan).map((piece) => [piece.uid, piece]));
-        try { saveFurniture(win.localStorage, kept.map((piece) => own.get(piece.uid) ?? piece)); } catch { /* storage blocked */ }
-        const [width, other] = scannedSizes(room, second).map(formatMeters);
-        if (state.step === 2) {
-          useRoom(width, other, room, pieces);
-          return;
-        }
-        Object.assign(state, { width, height: other });
-        useRoom(width, other, room, pieces);
-        render();
-        keepDraft();
-        roomEdit.focus({ preventScroll: true });
+        if (corrected !== before) correct(corrected);
+        then();
       },
     });
+    function correct(corrected) {
+      let kept = [];
+      try { kept = loadFurniture(win.localStorage); } catch { /* storage blocked: no furniture to move */ }
+      const here = (piece) => belongsIn(piece, state.room.id);
+      const { room, pieces: moved } = finishRoom(corrected, kept.filter(here), `s${Date.now()}-${(edits += 1)}`, before);
+      const isOf = (piece) => piece.scan === room.id || piece.room === room.id;
+      const pieces = moved.filter(isOf);
+      // Pieces from before projects had their own furniture stand in every room; the ones of the room as it was stay
+      // too, as long as saved work uses them.
+      const own = new Map(moved.filter((piece) => !isOf(piece)).map((piece) => [piece.uid, piece]));
+      try { saveFurniture(win.localStorage, kept.map((piece) => own.get(piece.uid) ?? piece)); } catch { /* storage blocked */ }
+      const [width, other] = scannedSizes(room, second).map(formatMeters);
+      if (state.step === 2) {
+        useRoom(width, other, room, pieces);
+        keepRoom();
+        return;
+      }
+      Object.assign(state, { width, height: other });
+      useRoom(width, other, room, pieces);
+      render();
+      keepRoom();
+      roomEdit.focus({ preventScroll: true });
+    }
   }
   function fillSizes(width, second) {
     if (state.step !== 2) return;
@@ -476,7 +544,7 @@ export function initPlanner({ document, data, search = '', container }) {
   function saveNow() {
     if (!state.project || state.preselected) return 'Kies eerst een klus, dan kunnen we je werk bewaren.';
     if (!state.sizesStarted || check(2)) return 'Vul eerst je maten in, dan kunnen we je werk bewaren.';
-    return saveNewDraft(win.localStorage, { ...answers(), step: state.step }, resumable(state.project)) ? 'Bewaard bij Mijn projecten' : 'Bewaren lukt niet in deze browser.';
+    return saveNewDraft(win.localStorage, { ...answers(), step: state.step }, resumable(workHere())) ? `${state.title ? `${state.title} is bewaard` : 'Bewaard'} bij Mijn projecten` : 'Bewaren lukt niet in deze browser.';
   }
 
   function progressBar() {
@@ -525,14 +593,14 @@ export function initPlanner({ document, data, search = '', container }) {
   }
 
   function answers() {
-    const { project, answer3, answer4, level, color, room } = state;
-    return { project, width: parseMeters(state.width), height: parseMeters(state.height), answer3, answer4, level, ...(color && { color }), ...(room && { room }) };
+    const { id, title, project, answer3, answer4, level, color, room } = state;
+    return { ...(id && { id }), ...(title && { title }), project, width: parseMeters(state.width), height: parseMeters(state.height), answer3, answer4, level, ...(color && { color }), ...(room && { room }) };
   }
 
   function keepDraft() {
     if (state.step < 2 || check(2)) return;
     try {
-      saveNewDraft(win.localStorage, { ...answers(), step: state.step }, resumable(state.project));
+      saveNewDraft(win.localStorage, { ...answers(), step: state.step }, resumable(workHere()));
     } catch {
       /* storage blocked: the planner works without a draft */
     }
@@ -540,8 +608,9 @@ export function initPlanner({ document, data, search = '', container }) {
 
   function saveAnswers() {
     try {
-      saveNewPlan(win.localStorage, answers(), resumable(state.project));
-      if (loadDraft(win.localStorage)?.project === state.project) clearDraft(win.localStorage);
+      saveNewPlan(win.localStorage, answers(), resumable(workHere()));
+      const draft = loadDraft(win.localStorage);
+      if (draft && workId(draft) === workHere()) clearDraft(win.localStorage);
     } catch {
       /* storage blocked: the klusplan page shows its empty state */
     }
@@ -805,7 +874,7 @@ export function initPlanner({ document, data, search = '', container }) {
     }
     let draft = null;
     try { draft = loadDraft(win.localStorage); } catch { /* storage blocked: start fresh */ }
-    const query = resumeQuery(draft?.project ?? null, search);
+    const query = resumeQuery(draft && workId(draft), search);
     const hash = `#stap-${draft ? draft.step : 1}`;
     win.history.replaceState(null, '', (container ? win.location.search : win.location.pathname + query) + hash);
     initPlanner({ document, data, search: query, container });

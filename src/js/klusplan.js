@@ -1,6 +1,6 @@
 // Page "Mijn klusplan" (US-03.5): summary of the answers and the material list.
 import { buildMaterials, levelPlan, formatMeters, areaLabel, isForOneWall } from './planner-logic.js';
-import { loadPlan } from './plan-store.js';
+import { loadPlan, openPlan, workId } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { createRoomPanel } from './panel.js';
 import { attachWebglRoom } from './room-attach.js';
@@ -43,6 +43,9 @@ const listeners = new WeakMap();
 export async function initKlusplan({ document, data, storage, search = '', stores = [], roomLoader, navigate }) {
   const main = document.getElementById('inhoud');
   const exampleId = new URLSearchParams(search).get('voorbeeld');
+  // "?project=<id>": the plan of one of your own projects; it becomes the plan you work on.
+  const chosen = new URLSearchParams(search).get('project');
+  if (chosen) openPlan(storage, chosen);
   // "?voorbeeld=<project>" shows the plan of an example job of the active profile, without saving it.
   function examplePlan() {
     const example = findProfile(data, getStoredProfileId(storage))?.projects.find((p) => p.projectId === exampleId);
@@ -385,7 +388,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
 
   // Status of the job in one line, from the same data and storage as "Mijn projecten"; cost and leftovers are there.
   function statusSection(plan, advisor) {
-    const item = loadProjects(data, storage).find((p) => p.projectId === plan.project);
+    const item = loadProjects(data, storage).find((p) => p.id === workId(plan));
     if (!item) return null;
     const [key, label] = STATUS[item.status] ?? STATUS.lopend;
     const progress = progressOf(item);
@@ -557,7 +560,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
     view = { plan, lines, store };
     const price = currentPrice();
     const level = plan.level || 'Beginner';
-    const chips = [areaLabel(plan.project, areaM2), plan.answer3, plan.answer4, level, plan.level && levelPlan(plan.project, plan.level).time].filter(Boolean);
+    const chips = [plan.title, areaLabel(plan.project, areaM2), plan.answer3, plan.answer4, level, plan.level && levelPlan(plan.project, plan.level).time].filter(Boolean);
     return [
       el('h1', {}, `Jouw klusplan: ${project.name.replace(/^Een /, '').toLowerCase()}`),
       el('ul', { className: 'plan-chips' }, ...chips.map((chip) => el('li', {}, chip))),

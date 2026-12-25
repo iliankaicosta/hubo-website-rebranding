@@ -1,4 +1,6 @@
 // The saved klusplan (US-03.5), kept per demo profile; visitors without a profile share the guest slot.
+// The plan and the draft are what you work on now. Every work is kept in a list too (feedback Ilian, 25 Dec), so a new
+// scan or job never replaces another: a scanned project has an id and a title, any other work goes by its job.
 import { getStoredProfileId } from './profile.js';
 import { isPaintColor } from './paint-colors.js';
 import { readRoom } from './room-shape.js';
@@ -7,6 +9,12 @@ import { MIN_CM, MAX_CM, getStepQuestions } from './planner-logic.js';
 const owner = (storage) => getStoredProfileId(storage) ?? 'gast';
 const keyFor = (storage) => `hubo-plan:${owner(storage)}`;
 const draftKeyFor = (storage) => `hubo-draft:${owner(storage)}`;
+const listKeyFor = (storage) => `hubo-werk:${owner(storage)}`;
+const isId = (value) => typeof value === 'string' && /^k[a-z0-9]{1,40}$/.test(value);
+const MAX_TITLE = 60;
+export const titleOf = (value) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, MAX_TITLE) : '');
+// What a work is called in the list and in every link to it.
+export const workId = (work) => work.id ?? work.project;
 const isSize = (value) => typeof value === 'number' && value >= MIN_CM && value <= MAX_CM;
 const LEVELS = ['Beginner', 'Gemiddeld', 'Gevorderd'];
 const text = (value) => (typeof value === 'string' ? value : '');
@@ -20,14 +28,88 @@ function save(key, storage, value) {
   }
 }
 
-function parse({ project, width, height, answer3, answer4, level, color, room }) {
+function parse({ id, title, project, width, height, answer3, answer4, level, color, room }) {
   getStepQuestions(project); // throws for an unknown project
   if (!isSize(width) || !isSize(height)) return null;
   const scanned = readRoom(room);
-  return { project, width, height, answer3: text(answer3), answer4: text(answer4), level: LEVELS.includes(level) ? level : '', ...(isPaintColor(color) && { color }), ...(scanned && { room: scanned }) };
+  const name = titleOf(title);
+  return { ...(isId(id) && { id }), ...(name && { title: name }), project, width, height, answer3: text(answer3), answer4: text(answer4), level: LEVELS.includes(level) ? level : '', ...(isPaintColor(color) && { color }), ...(scanned && { room: scanned }) };
 }
 
-export const savePlan = (storage, plan) => save(keyFor, storage, plan);
+// A work with the step the visitor reached is still a draft; without a step it is a finished plan.
+const withStep = (stored) => {
+  const answers = parse(stored);
+  const { step } = stored;
+  return answers && Number.isInteger(step) && step >= 1 && step <= 4 ? { ...answers, step } : null;
+};
+function parseWork(stored) {
+  try {
+    if (stored.id !== undefined && !isId(stored.id)) return null;
+    return stored.step === undefined ? parse(stored) : withStep(stored);
+  } catch {
+    return null;
+  }
+}
+
+// Every work of this profile, the newest first. A plan or draft from before the list counts too.
+export function loadWorks(storage) {
+  let list = [];
+  try {
+    const stored = JSON.parse(storage.getItem(listKeyFor(storage)));
+    if (Array.isArray(stored)) list = stored.map(parseWork);
+  } catch { /* nothing kept yet, or storage blocked */ }
+  const works = new Map();
+  for (const work of [...list, loadDraft(storage), loadPlan(storage)]) if (work && !works.has(workId(work))) works.set(workId(work), work);
+  return [...works.values()];
+}
+export const findWork = (storage, id) => loadWorks(storage).find((work) => workId(work) === id) ?? null;
+
+// The list is read before the plan or draft changes: what stood there stays in the list.
+function keep(key, storage, work) {
+  const others = loadWorks(storage).filter((other) => workId(other) !== workId(work));
+  const saved = save(key, storage, work);
+  return save(listKeyFor, storage, [work, ...others]) && saved;
+}
+
+export const savePlan = (storage, plan) => {
+  const { step: _, ...finished } = plan;
+  return keep(keyFor, storage, finished);
+};
+
+// Makes the finished plan of this project the one you work on.
+export function openPlan(storage, id) {
+  const works = loadWorks(storage);
+  const work = works.find((other) => workId(other) === id);
+  if (!work || work.step !== undefined) return;
+  save(listKeyFor, storage, works);
+  save(keyFor, storage, work);
+}
+
+const slots = [[keyFor, loadPlan], [draftKeyFor, loadDraft]];
+export function renameWork(storage, id, title) {
+  const name = titleOf(title);
+  if (!name) return;
+  save(listKeyFor, storage, loadWorks(storage).map((work) => (workId(work) === id ? { ...work, title: name } : work)));
+  for (const [key, load] of slots) {
+    const work = load(storage);
+    if (work && workId(work) === id) save(key, storage, { ...work, title: name });
+  }
+}
+export function removeWork(storage, id) {
+  const others = loadWorks(storage).filter((work) => workId(work) !== id);
+  for (const [key, load] of slots) {
+    const work = load(storage);
+    if (work && workId(work) === id) remove(key, storage);
+  }
+  save(listKeyFor, storage, others);
+}
+// An unfinished job that goes on as a scanned project: only the draft goes, a finished plan of that job stays.
+export function dropDraft(storage, id) {
+  const others = loadWorks(storage).filter((work) => workId(work) !== id || work.step === undefined);
+  const draft = loadDraft(storage);
+  if (draft && workId(draft) === id) clearDraft(storage);
+  save(listKeyFor, storage, others);
+}
 
 export function loadPlan(storage) {
   try {
@@ -38,23 +120,21 @@ export function loadPlan(storage) {
 }
 
 // The unfinished planner (US-03.8): the same answers plus the step the visitor reached.
-export const saveDraft = (storage, draft) => save(draftKeyFor, storage, draft);
+export const saveDraft = (storage, draft) => keep(draftKeyFor, storage, draft);
 
 export function loadDraft(storage) {
   try {
-    const stored = JSON.parse(storage.getItem(draftKeyFor(storage)));
-    const answers = parse(stored);
-    const { step } = stored;
-    return answers && Number.isInteger(step) && step >= 1 && step <= 4 ? { ...answers, step } : null;
+    return withStep(JSON.parse(storage.getItem(draftKeyFor(storage))));
   } catch {
     return null;
   }
 }
 
-export function clearDraft(storage) {
+function remove(key, storage) {
   try {
-    storage.removeItem(draftKeyFor(storage));
+    storage.removeItem(key(storage));
   } catch {
-    /* storage blocked: there is no draft to clear */
+    /* storage blocked: there is nothing to clear */
   }
 }
+export const clearDraft = (storage) => remove(draftKeyFor, storage);

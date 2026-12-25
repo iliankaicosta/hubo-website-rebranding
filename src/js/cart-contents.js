@@ -1,7 +1,7 @@
 // What is in the order: the materials of the plan and the tools, each with the amount the visitor chose.
 import { buildMaterials } from './planner-logic.js';
 import { loadCart, saveCart } from './cart-store.js';
-import { loadPlan } from './plan-store.js';
+import { loadPlan, workId } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { parseToolCartId, RENTAL_DESK, toolCartId, toolsFor } from './tools-list.js';
 import { materialAmount, rentDays, toolAmount } from './cart-amounts.js';
@@ -14,7 +14,7 @@ const sum = (lines) => cents(lines.reduce((total, line) => total + line.lineTota
 export function planMaterials(storage, data, plan) {
   const { lines } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level, plan.room);
   return lines.map((line) => {
-    const quantity = materialAmount(storage, plan.project, line.id, line.quantity);
+    const quantity = materialAmount(storage, workId(plan), line.id, line.quantity);
     return { ...line, need: line.quantity, quantity, lineTotal: cents(quantity * line.unitPrice) };
   });
 }

@@ -4,7 +4,7 @@ import UIKit
 /// Keeps the last raw scans on this iPhone, so you can still share one while you correct the room (feedback Ilian, 24 Dec).
 /// They only leave the phone when you share them.
 enum ScanArchive {
-    private static let most = 3
+    private static let most = 10
     private static let folder = URL.applicationSupportDirectory.appending(path: "Scans", directoryHint: .isDirectory)
 
     private static func file(_ id: String) -> URL { folder.appending(path: "\(id).json") }

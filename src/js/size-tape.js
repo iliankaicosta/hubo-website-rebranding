@@ -5,6 +5,7 @@ import { releaseVelocity } from './momentum.js';
 
 export const COARSE_PX = 1; // px per centimeter: a mark every 10 cm, 10 px apart
 export const FINE_PX = 10; // opened up: a mark every centimeter, 10 px apart
+// The small version beside a size field (feedback Ilian, 25 Dec): the same roll, without numbers.
 export const HOLD_MS = 380;
 const STAY_OPEN_MS = 900; // after letting go, to pull once more per centimeter
 const STILL_PX = 4; // a finger is never completely still
@@ -16,10 +17,10 @@ const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
 const text = (cm) => String(cm / 100).replace('.', ',');
 
 // The marks to draw: x from the left, and how visible the mark and its number are (0 to 1).
-export function marksInView({ pos, scale, width, min, max }) {
-  const fine = clamp((scale - 2) / 4, 0, 1);
+export function marksInView({ pos, scale, width, min, max, coarse = 10 }) {
+  const fine = coarse === 1 ? 1 : clamp((scale - 2) / 4, 0, 1);
   const fineLabel = clamp((scale - 5) / 4, 0, 1);
-  const step = fine > 0 ? 1 : 10;
+  const step = fine > 0 ? 1 : coarse;
   const reach = width / 2 / scale + step;
   const marks = [];
   const first = Math.ceil(Math.max(min, pos - reach) / step) * step;
@@ -27,7 +28,7 @@ export function marksInView({ pos, scale, width, min, max }) {
     marks.push({
       cm,
       x: width / 2 + (cm - pos) * scale,
-      strength: cm % 10 === 0 ? 1 : fine,
+      strength: cm % coarse === 0 ? 1 : fine,
       label: cm % 5 === 0 ? text(cm) : '',
       labelStrength: cm % 50 === 0 ? 1 : cm % 5 === 0 ? fineLabel : 0,
     });
@@ -35,7 +36,9 @@ export function marksInView({ pos, scale, width, min, max }) {
   return marks;
 }
 
-export function createTape(document, { min, max, onPick }) {
+// onPick may answer false: then that size cannot be, and the tape stops there. coarse: the steps before you hold it.
+export function createTape(document, { min, max, onPick, small = false, coarse = small ? 5 : 10 }) {
+  const COARSE = small ? FINE_PX / coarse : COARSE_PX; // px per centimeter; small: every step is a mark, 10 px apart
   const win = document.defaultView;
   const el = (tag, className, ...children) => {
     const node = Object.assign(document.createElement(tag), { className });
@@ -43,7 +46,7 @@ export function createTape(document, { min, max, onPick }) {
     return node;
   };
   const canvas = el('canvas', 'tape-marks');
-  const element = el('div', 'size-tape', canvas, el('span', 'tape-now'), el('span', 'tape-pointer'), el('span', 'tape-hint', 'Houd vast: preciezer'));
+  const element = el('div', `size-tape${small ? ' is-small' : ''}`, canvas, el('span', 'tape-now'), ...(small ? [] : [el('span', 'tape-pointer'), el('span', 'tape-hint', 'Houd vast: preciezer')]));
   element.setAttribute('aria-hidden', 'true');
   const calm = () => Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
@@ -59,15 +62,32 @@ export function createTape(document, { min, max, onPick }) {
   let last = 0;
   let size = { width: 0, height: 0 };
 
-  const scale = () => COARSE_PX * (FINE_PX / COARSE_PX) ** open;
-  const step = () => (fine ? 1 : 10);
+  const scale = () => COARSE * (FINE_PX / COARSE) ** open;
+  const step = () => (fine ? 1 : coarse);
   const nearest = (cm) => clamp(Math.round(cm / step()) * step(), min, max);
 
+  // The size asked for cannot be: go as far as it can, and ask once more so the reason is the last thing said.
+  function stopAt(good, bad) {
+    let [can, cannot] = [good, bad];
+    while (Math.abs(cannot - can) > step()) {
+      const half = nearest((can + cannot) / 2);
+      if (half === can || half === cannot) break;
+      picked = half;
+      if (onPick(half) === false) cannot = half;
+      else can = half;
+    }
+    picked = cannot;
+    onPick(cannot);
+    picked = can;
+    pos = can;
+    roll = null;
+  }
   function pick() {
     const cm = nearest(pos);
     if (cm === picked) return;
+    const before = picked;
     picked = cm;
-    onPick(cm);
+    if (onPick(cm) === false) stopAt(before, cm);
   }
 
   function draw() {
@@ -81,15 +101,15 @@ export function createTape(document, { min, max, onPick }) {
     pen.textAlign = 'center';
     pen.textBaseline = 'top';
     pen.font = `700 13px ${fontFamily}`;
-    const top = 18;
-    for (const mark of marksInView({ pos, scale: scale(), width: size.width, min, max })) {
+    const top = small ? 0 : 18;
+    for (const mark of marksInView({ pos, scale: scale(), width: size.width, min, max, coarse })) {
       const bright = mark.cm <= picked ? 1 : 0.4;
       pen.globalAlpha = bright * mark.strength;
       pen.beginPath();
       if (pen.roundRect) pen.roundRect(mark.x - 1.5, top, 3, size.height - top, 1.5);
       else pen.rect(mark.x - 1.5, top, 3, size.height - top);
       pen.fill();
-      if (mark.labelStrength > 0) {
+      if (!small && mark.labelStrength > 0) {
         pen.globalAlpha = mark.labelStrength * (mark.cm <= picked ? 1 : 0.65);
         pen.fillText(mark.label, mark.x, 1);
       }
@@ -192,7 +212,7 @@ export function createTape(document, { min, max, onPick }) {
     }
     if (!grab.moved) return;
     roll = null;
-    const asked = grab.from - (x - grab.x) / (fine ? FINE_PX : COARSE_PX);
+    const asked = grab.from - (x - grab.x) / (fine ? FINE_PX : COARSE);
     const end = clamp(asked, min, max);
     const over = (asked - end) * scale();
     pos = end + (over / (1 + Math.abs(over) / PAST_END_PX)) / scale(); // past the end it gives way less and less
@@ -215,7 +235,7 @@ export function createTape(document, { min, max, onPick }) {
     }
     const { vx } = releaseVelocity(samples, event.timeStamp);
     const far = calm() ? 0 : clamp(-vx * ROLL_S, -MAX_ROLL_PX, MAX_ROLL_PX);
-    const to = nearest(pos + far / (fine ? FINE_PX : COARSE_PX));
+    const to = nearest(pos + far / (fine ? FINE_PX : COARSE));
     rollTo(to, Math.abs(far) < 10 ? 70 : ROLL_S * 1000, true);
   };
   element.addEventListener('pointerup', letGo);

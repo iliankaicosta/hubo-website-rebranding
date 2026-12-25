@@ -1,5 +1,5 @@
 // Page "Winkelmandje" (feedback 21 dec): everything you are going to buy, recommended tools, one (demo) order button.
-import { loadPlan } from './plan-store.js';
+import { loadPlan, workId } from './plan-store.js';
 import { loadCart, saveCart } from './cart-store.js';
 import { getStoredProfileId } from './profile.js';
 import { missingEssentials, ownedTools } from './owned-tools.js';
@@ -267,7 +267,7 @@ export async function initCartPage({ document, data, storage, stores = [], navig
     });
 
     const views = {
-      materials: materials.map((m) => materialLine(m, plan.project)),
+      materials: materials.map((m) => materialLine(m, workId(plan))),
       bought: bought.map(toolLine),
       rented: rented.map(toolLine),
       loose: loose.map(looseLine),

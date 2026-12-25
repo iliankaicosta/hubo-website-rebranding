@@ -14,6 +14,7 @@ const field = (label) => [...doc.querySelectorAll('.room-editor label')].find((l
 const pick = (value) => { const select = $('select'); select.value = value; select.dispatchEvent(new doc.defaultView.Event('change', { bubbles: true })); };
 const type = (label, value) => { const input = field(label); input.value = value; input.dispatchEvent(new doc.defaultView.Event('change', { bubbles: true })); };
 
+const step = (label, key) => field(label).dispatchEvent(new doc.defaultView.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 function open(options = {}) {
   const { room } = roomFromScan(ATTIC_SCAN, 's1');
   openRoomEditor(doc, { room: editableRoom(room, { width: 500, second: 400, isFloor: true }), onDone, onClose, ...options });
@@ -37,9 +38,9 @@ describe('correcting the room after a scan', () => {
   it('a wall in meters, with a typed size and with the steps', () => {
     open();
     pick('wall-0');
-    expect(field('Lengte').value).toBe('5,00');
-    type('Lengte', '5,40');
-    button('Lengte 5 cm meer').click();
+    expect(field('Breedte').value).toBe('5,00');
+    type('Breedte', '5,40');
+    step('Breedte', 'ArrowUp');
     button('Klaar').click();
     expect(wallLengths(onDone.mock.calls[0][0])[0]).toBeCloseTo(5.45, 3);
     expect(doc.querySelector('.room-editor')).toBeNull();
@@ -48,7 +49,7 @@ describe('correcting the room after a scan', () => {
     open();
     pick('corner-1');
     expect(field('Hoek').value).toBe('90');
-    button('Hoek 1 graad meer').click();
+    step('Hoek', 'ArrowUp');
     expect(field('Hoek').value).toBe('91');
     button('Hoek naar links').click();
     button('Klaar').click();
@@ -65,19 +66,19 @@ describe('correcting the room after a scan', () => {
   it('a size that cannot exist is refused, with a reason, and nothing changes', () => {
     open();
     pick('wall-0');
-    type('Lengte', '99');
-    expect(field('Lengte').value).toBe('5,00');
+    type('Breedte', '99');
+    expect(field('Breedte').value).toBe('5,00');
     expect(flat($('[role="status"]').textContent)).toMatch(/past niet/);
-    type('Lengte', 'abc');
-    expect(field('Lengte').value).toBe('5,00');
+    type('Breedte', 'abc');
+    expect(field('Breedte').value).toBe('5,00');
   });
   it('steps can be undone', () => {
     open();
     expect(button('Maak ongedaan').disabled).toBe(true);
     pick('wall-0');
-    type('Lengte', '6');
+    type('Breedte', '6');
     button('Maak ongedaan').click();
-    expect(field('Lengte').value).toBe('5,00');
+    expect(field('Breedte').value).toBe('5,00');
   });
   it('adds and removes a corner, a bend, a door and a roof window', () => {
     open();
@@ -120,29 +121,29 @@ describe('correcting the room after a scan', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     open();
     pick('wall-0');
-    type('Lengte', '6');
+    type('Breedte', '6');
     button('Sluiten').click();
     expect(onClose).toHaveBeenCalledTimes(1);
     button('Verder aanpassen').click();
-    expect(field('Lengte').value).toBe('6,00');
+    expect(field('Breedte').value).toBe('6,00');
     button('Sluiten').click();
     button('Gooi weg').click();
     expect(onClose).toHaveBeenCalledTimes(2);
     expect(onDone).not.toHaveBeenCalled();
   });
-  it('typing a size and tapping plus right after it counts both', () => {
+  it('typing a size and stepping right after it counts both', () => {
     open();
     pick('wall-0');
-    const plus = button('Lengte 5 cm meer');
-    type('Lengte', '5,40');
-    expect(plus.isConnected).toBe(true); // a new button would swallow the tap
-    plus.click();
-    expect(field('Lengte').value).toBe('5,45');
+    const tape = field('Breedte').closest('.editor-row').querySelector('.size-tape');
+    type('Breedte', '5,40');
+    expect(tape.isConnected).toBe(true); // a new one would swallow the tap
+    step('Breedte', 'ArrowUp');
+    expect(field('Breedte').value).toBe('5,45');
   });
   it('while it asks to throw changes away, nothing else can be used, and Escape means going on', () => {
     open();
     pick('wall-0');
-    type('Lengte', '6');
+    type('Breedte', '6');
     button('Sluiten').click();
     expect($('.editor-panel').hasAttribute('inert') && $('.editor-foot').hasAttribute('inert') && $('.editor-stage').hasAttribute('inert')).toBe(true);
     const dialog = doc.querySelector('.room-editor');
@@ -153,7 +154,7 @@ describe('correcting the room after a scan', () => {
   it('a browser that closes the window anyway does not throw changes away', () => {
     open();
     pick('wall-0');
-    type('Lengte', '6');
+    type('Breedte', '6');
     const dialog = doc.querySelector('.room-editor');
     dialog.removeAttribute('open');
     dialog.dispatchEvent(new doc.defaultView.Event('close'));
@@ -165,5 +166,43 @@ describe('correcting the room after a scan', () => {
     open({ doubt: true, guessed: [2] });
     button('Hoek toevoegen').click();
     expect([...$('select').options].filter((o) => o.textContent.includes('niet gezien')).map((o) => o.value)).toEqual(['wall-2', 'wall-3']);
+  });
+  // Feedback Ilian, 25 Dec: the width and the height of every surface, with a small version of the tape of step "Maten".
+  it('every wall, slope, door and window has a width and a height, and so has the floor', () => {
+    open();
+    const values = [...$('select').options].map((o) => o.value);
+    for (const value of values.filter((v) => /^(wall|slope|opening|skylight)-/.test(v))) {
+      pick(value);
+      expect([value, Boolean(field('Breedte')), Boolean(field('Hoogte'))]).toEqual([value, true, true]);
+    }
+    pick('height');
+    expect(['Hoogste punt', 'Breedte', 'Diepte'].map((name) => Boolean(field(name)))).toEqual([true, true, true]);
+  });
+  it('the width of the room is the width of its floor', () => {
+    open();
+    type('Breedte', '6');
+    button('Klaar').click();
+    expect(onDone.mock.calls[0][0].width).toBe(6);
+  });
+  it('every size has its own small tape, and there are no loose plus and minus buttons', () => {
+    open();
+    pick('wall-0');
+    const rows = [...doc.querySelectorAll('.editor-row')];
+    expect(rows).toHaveLength(2);
+    expect(rows.every((row) => row.querySelectorAll('.size-tape.is-small').length === 1 && !row.querySelector('button'))).toBe(true);
+    expect(doc.querySelectorAll('.room-editor .tape-hint')).toHaveLength(0);
+  });
+  it('one pull on the tape is one step back', () => {
+    open();
+    pick('wall-0');
+    const tape = field('Breedte').closest('.editor-row').querySelector('.size-tape');
+    const at = (type, clientX) => tape.dispatchEvent(Object.assign(new doc.defaultView.MouseEvent(type, { bubbles: true, clientX, button: 0 }), { pointerId: 1 }));
+    at('pointerdown', 200);
+    for (const x of [185, 170, 155, 140]) at('pointermove', x);
+    at('pointerup', 140);
+    expect(field('Breedte').value).not.toBe('5,00');
+    button('Maak ongedaan').click();
+    expect(field('Breedte').value).toBe('5,00');
+    expect(button('Maak ongedaan').disabled).toBe(true);
   });
 });

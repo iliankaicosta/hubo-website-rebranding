@@ -209,3 +209,65 @@ describe('what must not go wrong', () => {
     expect(room.lofts[0].height).toBeLessThan(2);
   });
 });
+
+// Feedback Ilian, 25 Dec: the width and the height of every surface.
+describe('the width and height of every surface', () => {
+  const heights = (room) => room.corners.map((_, i) => +edit.wallHeight(room, i).toFixed(2));
+  it('under a flat ceiling all walls are as high as the room', () => {
+    expect(heights(flat())).toEqual([2.5, 2.5, 2.5, 2.5]);
+    expect(edit.setWallHeight(flat(), 2, 2.7).height).toBe(2.7);
+  });
+  it('a low wall under a slope gets higher, and the ridge stays', () => {
+    const room = attic();
+    const low = heights(room).indexOf(Math.min(...heights(room)));
+    const to = heights(room)[low] + 0.3;
+    const higher = edit.setWallHeight(room, low, to);
+    close(edit.wallHeight(higher, low), to);
+    close(higher.height, room.height);
+    expect(lengths(higher)).toEqual(lengths(room));
+    expect(edit.setWallHeight(room, low, 9)).toBeNull(); // higher than the ridge: that is no slope any more
+  });
+  it('the wall under the point lifts the whole roof', () => {
+    const room = attic();
+    const top = heights(room).indexOf(Math.max(...heights(room)));
+    close(edit.setWallHeight(room, top, room.height + 0.2).height, room.height + 0.2);
+  });
+  it('a wall that ends just beside the ridge takes the whole roof along', () => {
+    // 4 wide with the ridge in the middle; wall 1 runs from front to back 5 cm beside it.
+    const room = start({ ...L_SCAN, corners: [[0, 0], [2.05, 0], [2.05, 2], [4, 2], [4, 4], [0, 4]], openings: [], height: 3, area: 12, wall: 4, width: 4, length: 4, roof: [[1, 0, 1], [-1, 0, 5]] });
+    const wall = heights(room).findIndex((h, i) => Math.abs(h - 2.95) < 0.001 && Math.abs(room.corners[i][0] - room.corners[i + 1][0]) < 0.001);
+    const higher = edit.setWallHeight(room, wall, 3.05);
+    close(edit.wallHeight(higher, wall), 3.05);
+    close(higher.height, 3.1);
+  });
+  it('a slope is measured along the roof', () => {
+    const room = attic();
+    const { width, long } = edit.slopeSize(room, 0);
+    const longer = edit.setSlopeLong(room, 0, long + 0.2);
+    close(edit.slopeSize(longer, 0).long, long + 0.2);
+    close(longer.height, room.height);
+    const wider = edit.setSlopeWidth(room, 0, width + 0.5);
+    close(edit.slopeSize(wider, 0).width, width + 0.5);
+    expect(edit.setSlopeLong(room, 0, 0.5)).toBeNull(); // shorter than the floor under it
+  });
+  it('works for a slope with a bend too', () => {
+    const room = edit.addBend(attic(), 0);
+    for (const n of [0, 1]) {
+      const { long } = edit.slopeSize(room, n);
+      const changed = edit.setSlopeLong(room, n, long + 0.05);
+      if (changed) expect(Math.abs(edit.slopeSize(changed, n).long - long - 0.05)).toBeLessThan(0.01);
+    }
+    expect(edit.setSlopeLong(room, 0, edit.slopeSize(room, 0).long + 0.05)).not.toBeNull();
+  });
+  it('the floor stretches with everything on its walls and above it', () => {
+    const room = edit.setFloor(flat(), 0, 6);
+    expect([room.width, room.length]).toEqual([6, 4]);
+    expect(room.openings.map(({ at }) => at)).toEqual([1.2, 4.8]);
+    const tall = attic();
+    const wide = edit.setFloor(tall, 0, tall.width + 1);
+    expect(wide.width).toBe(tall.width + 1);
+    close(wide.height, tall.height);
+    expect(heights(wide)).toEqual(heights(tall));
+    expect(edit.setFloor(flat(), 1, 25)).toBeNull();
+  });
+});

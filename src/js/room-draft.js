@@ -9,7 +9,8 @@ const TAP_PX = 6;
 // Free edges around the room, in pixels: for the title, the buttons under it and the sizes beside it.
 const EDGE = { top: 64, bottom: 72, side: 44 };
 
-export function createDraft(document, { onSelect, onDrag, onDrop }) {
+export function createDraft(document, { onSelect, onDrag, onDrop, still = null }) {
+  const edge = still ? { top: 14, bottom: 14, side: 14 } : EDGE;
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('role', 'img');
   svg.setAttribute('class', 'editor-drawing');
@@ -26,6 +27,7 @@ export function createDraft(document, { onSelect, onDrag, onDrop }) {
 
   // The drawing is as large as its place on the screen, one unit for every pixel, with the room in the middle.
   function sizeOf() {
+    if (still) return still;
     const { width, height } = svg.getBoundingClientRect();
     return { width: width || 400, height: height || 400 };
   }
@@ -39,7 +41,7 @@ export function createDraft(document, { onSelect, onDrag, onDrop }) {
     const [across, along] = [Math.abs(Math.cos(yaw)), Math.abs(Math.sin(yaw))];
     const wide = W * across + D * along;
     const high = (W * along + D * across) * Math.abs(Math.sin(tilt)) + H * Math.cos(tilt);
-    return Math.max(4, Math.min((width - 2 * EDGE.side) / wide, (height - EDGE.top - EDGE.bottom) / high) * 0.92);
+    return Math.max(4, Math.min((width - 2 * edge.side) / wide, (height - edge.top - edge.bottom) / high) * 0.92);
   }
 
   function look() {
@@ -61,7 +63,7 @@ export function createDraft(document, { onSelect, onDrag, onDrop }) {
     const { dims, room, selected, guessed } = shown;
     const { place, rotate, distance } = look();
     const { width, height } = sizeOf();
-    svg.setAttribute('viewBox', `${-width / 2} ${-(height + EDGE.top - EDGE.bottom) / 2} ${width} ${height}`);
+    svg.setAttribute('viewBox', `${-width / 2} ${-(height + edge.top - edge.bottom) / 2} ${width} ${height}`);
     svg.replaceChildren();
     const line = (spots) => spots.map((spot) => { const p = place(spot); return `${p.x.toFixed(2)},${p.y.toFixed(2)}`; }).join(' ');
     const hidden = hiddenFaces(rotate, dims, distance);
@@ -114,6 +116,7 @@ export function createDraft(document, { onSelect, onDrag, onDrop }) {
       show({ ...surface });
       for (const hole of [...openings, ...skylights]) if (hole.face === surface.face) show({ ...hole, away: true });
     }
+    if (still) return;
     walls.forEach((wall, i) => {
       const { x, y } = place({ ...on(wall, 0, 0), x: wall.x - wall.normal[0] * 0.25, z: wall.z - wall.normal[1] * 0.25 });
       if (wall.length > 0.6 || selected === `wall-${i}`) put('text', { x: x.toFixed(2), y: y.toFixed(2), 'font-size': 15, 'data-part': `wall-${i}`, 'data-selected': selected === `wall-${i}` }, `${wall.length.toFixed(2).replace('.', ',')} m`);
@@ -137,7 +140,7 @@ export function createDraft(document, { onSelect, onDrag, onDrop }) {
 
   let pointer = null;
   svg.addEventListener('pointerdown', (event) => {
-    if (pointer) return;
+    if (pointer || still) return;
     const part = event.target.getAttribute?.('data-part');
     const corner = part?.startsWith('corner-') ? Number(part.slice(7)) : null;
     pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, part, corner, moved: false, angle: { ...angle } };
@@ -197,4 +200,13 @@ export function createDraft(document, { onSelect, onDrag, onDrop }) {
     draw();
   }
   return { element: svg, show, redraw: () => shown && draw(), fromAbove: () => turnTo(0, 90), inside: () => turnTo(START.yaw, START.tilt) };
+}
+
+// A still picture of the room, for the card of a project (feedback Ilian, 25 Dec).
+export function roomPicture(document, room, label) {
+  const { element, show } = createDraft(document, { still: { width: 400, height: 300 } });
+  show(room, null);
+  element.setAttribute('class', 'editor-drawing project-room');
+  element.setAttribute('aria-label', label);
+  return element;
 }

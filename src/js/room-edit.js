@@ -1,7 +1,8 @@
 // Corrects a scanned room by hand (feedback Ilian, 24 Dec). Pure logic, no DOM: every change takes a saved room
 // (room-shape.js) and gives a new one, or null when such a room cannot exist. Wall i runs from corner i to the next,
 // slope n is the n-th plane of the roof ("roofN" in roofFaces).
-import { readRoom, scaledRoom, withMainWall, roofFaces, planesOf, mapRoof, isLevel, crossesItself } from './room-shape.js';
+import { roomOf } from './room-furniture.js';
+import { readRoom, scaledRoom, withMainWall, roofFaces, planesOf, mapRoof, isLevel, crossesItself, wallsOf, wallTop, ceilingAt } from './room-shape.js';
 
 const DEG = Math.PI / 180;
 const LONGEST = 20; // meters, as in the size fields
@@ -137,6 +138,27 @@ export function setHeight(room, height) {
   return measured({ ...room, height, roof: mapRoof(room.roof, ([a, b, c]) => [a, b, c + height - room.height]) }, room);
 }
 
+// The floor gets wider (k = 0) or deeper (k = 1), and everything on the walls and above it stretches along.
+export function setFloor(room, k, size) {
+  if (!(size >= SHORTEST)) return null;
+  const [from, to] = boundsOf(room.corners)[k];
+  const grow = size / (to - from);
+  const at = (v) => from + (v - from) * grow;
+  const corners = room.corners.map((c) => c.map((v, axis) => (axis === k ? at(v) : v)));
+  const [before, after] = [wallLengths(room), wallLengths({ corners })];
+  const [spot, side] = [['x', 'z'][k], ['width', 'depth'][k]];
+  return measured({
+    ...room, corners,
+    openings: room.openings.map((o) => ({ ...o, at: mm((o.at * after[o.wall]) / before[o.wall]) })),
+    ...(room.roof && { roof: mapRoof(room.roof, ([a, b, c]) => {
+      const steep = [a, b][k];
+      return [...[a, b].map((v, axis) => (axis === k ? v / grow : v)), c + steep * from * (1 - 1 / grow)];
+    }) }),
+    ...(room.lofts && { lofts: room.lofts.map((l) => ({ ...l, [spot]: mm(at(l[spot])), [side]: mm(l[side] * grow) })) }),
+    ...(room.skylights && { skylights: room.skylights.map((s) => ({ ...s, [spot]: mm(at(s[spot])) })) }),
+  }, room);
+}
+
 // Every plane of the roof: its degrees, the height of its lowest edge and whether you see any of it.
 export function slopesOf(room) {
   const faces = facesOf(room);
@@ -165,6 +187,71 @@ export function setSlope(room, n, degrees) {
 }
 
 export const setLow = (room, n, low) => (low >= 0 ? changePlane(room, n, ([a, b, c]) => [a, b, c + low - slopeOf(room, n).low]) : null);
+
+// The highest spot of a wall: { x, z, y }.
+function topOf(room, i) {
+  const dims = { outline: outlineOf(room), height: room.height, roof: room.roof };
+  const wall = wallsOf(dims)[i];
+  const [t, y] = wallTop(dims, wall).reduce((best, spot) => (spot[1] > best[1] ? spot : best));
+  return { dims, x: wall.x + wall.along[0] * t, z: wall.z + wall.along[1] * t, y };
+}
+export const wallHeight = (room, i) => topOf(room, i).y;
+
+// A wall that reaches the highest point takes the ceiling or the ridge along. Any other stands under a slope: that
+// one gets flatter or steeper, and its highest edge stays.
+export function setWallHeight(room, i, height) {
+  const { dims, y, ...spot } = topOf(room, i);
+  if (!(height > 0)) return null;
+  if (!room.roof || y > room.height - 0.005) return setHeight(room, height);
+  const n = Number(ceilingAt(dims, spot).slice(4));
+  const { level, high, degrees } = slopeOf(room, n);
+  const run = (high - y) / Math.tan(degrees * DEG);
+  if (!level && run > 0.3) return setSlope(room, n, Math.atan((high - height) / run) / DEG);
+  // So close to the ridge there is nothing left to tilt: the roof goes up or down as a whole.
+  if (!level && !isCapped(room)) return setHeight(room, room.height + height - y);
+  return changePlane(room, n, ([a, b, c]) => [a, b, c + height - y]);
+}
+
+// A slope as you would measure it: its width, and its length along the roof (long).
+export function slopeSize(room, n) {
+  const [a, b] = planesIn(room)[n];
+  const steep = Math.hypot(a, b);
+  const spots = facesOf(room).filter(({ id }) => id === `roof${n}`).flatMap((face) => face.spots);
+  if (!spots.length || steep < 1e-6) return null;
+  const extent = ([p, q]) => {
+    const values = spots.map(({ x, z }) => (x * p + z * q) / steep);
+    return Math.max(...values) - Math.min(...values);
+  };
+  return { width: extent([-b, a]), long: extent([a, b]) * Math.hypot(1, steep) };
+}
+// Longer along the roof means another tilt: the floor under it stays as it is. Beside a bend the edge moves along with
+// the tilt, so this looks for the right degrees in a few steps.
+export function setSlopeLong(room, n, long) {
+  const tilted = (degrees) => {
+    const changed = setSlope(room, n, degrees);
+    const size = changed && slopeSize(changed, n);
+    return size && { room: changed, degrees, off: size.long - long };
+  };
+  let before = tilted(slopeOf(room, n).degrees);
+  let now = tilted(slopeOf(room, n).degrees + (long > slopeSize(room, n).long ? 0.5 : -0.5));
+  for (let step = 0; before && now && step < 12; step += 1) {
+    if (Math.abs(now.off) < 0.003) return now.room;
+    const change = (now.off * (now.degrees - before.degrees)) / (now.off - before.off);
+    if (!Number.isFinite(change)) return null;
+    [before, now] = [now, tilted(now.degrees - Math.max(-15, Math.min(15, change)))];
+  }
+  return null;
+}
+// The wall that the slope comes down to gets longer.
+export function setSlopeWidth(room, n, width) {
+  const size = slopeSize(room, n);
+  const [a, b] = planesIn(room)[n];
+  const steep = Math.hypot(a, b);
+  const walls = linesOf(room).map(({ length, middle, along }, i) => ({ i, length, up: dot(middle, [a, b]) / steep, off: Math.abs(dot(along, [a, b])) / steep }));
+  const under = walls.filter(({ off }) => off < 0.1).sort((p, q) => p.up - q.up)[0];
+  const changed = under && size && setWall(room, under.i, under.length + width - size.width);
+  return changed && Math.abs((slopeSize(changed, n)?.width ?? 0) - width) < 0.01 ? changed : null;
+}
 
 // The lower half gets half the degrees.
 export function addBend(room, n) {
@@ -270,7 +357,9 @@ export function finishRoom(room, pieces, id, before = room) {
   return {
     room: { ...room, id, corners, openings },
     pieces: pieces.map((piece, i) => ({
-      ...(piece.scan ? { ...piece, uid: `${piece.id}-${id}-${i + 1}`, scan: id } : onSameWall(piece, before, { corners })),
+      ...(piece.scan ? { ...piece, scan: id } : onSameWall(piece, before, { corners })),
+      ...(roomOf(piece) !== undefined && { uid: `${piece.id}-${id}-${i + 1}` }),
+      ...(piece.room !== undefined && { room: id }),
       x: mm(piece.x - mx), z: mm(piece.z - mz),
     })),
   };

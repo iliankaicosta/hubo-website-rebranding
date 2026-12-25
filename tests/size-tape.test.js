@@ -311,3 +311,43 @@ describe('styles', () => {
     expect(css).toMatch(/\.is-sizes \.planner-nav, \.is-sizes \.planner-furniture, \.is-sizes \.planner-help \{ order: 4; \}/);
   });
 });
+
+// Feedback Ilian, 25 Dec: a small version beside the size fields of "Klopt je kamer?".
+describe('the small tape', () => {
+  function small(options, value) {
+    const w = new JSDOM('<main></main>', { pretendToBeVisual: true }).window;
+    const time = clock(w);
+    const picked = [];
+    const t = createTape(w.document, { min: 10, max: 2000, small: true, onPick: (v) => { picked.push(v); return options.accept?.(v); }, ...options });
+    w.document.querySelector('main').append(t.element);
+    t.show(value);
+    return { w, t, picked, time, hand: finger(w, t.element, time) };
+  }
+  it('has no text of its own and goes per 5 cm', () => {
+    const s = small({}, 243);
+    expect(s.t.element.classList.contains('is-small')).toBe(true);
+    expect(s.t.element.textContent).toBe('');
+    pull(s, -40);
+    expect(s.picked.length).toBeGreaterThan(0);
+    expect(s.picked.every((cm) => cm % 5 === 0)).toBe(true);
+    expect(s.picked.at(-1)).toBeGreaterThan(243);
+  });
+  it('held still it goes per centimeter', () => {
+    const s = small({}, 240);
+    s.hand.down(200);
+    s.time.run(HOLD_MS + 100);
+    s.hand.move(190);
+    s.hand.move(170);
+    expect(s.picked.at(-1)).toBe(243);
+  });
+  it('for degrees it goes per degree', () => {
+    const s = small({ min: 4, max: 85, coarse: 1 }, 45);
+    pull(s, -40);
+    expect([s.picked.at(-1), s.picked.every(Number.isInteger)]).toEqual([49, true]);
+  });
+  it('stops at a size that is refused', () => {
+    const s = small({ accept: (v) => v <= 260 }, 240);
+    pull(s, -200);
+    expect(s.t.value()).toBe(260);
+  });
+});

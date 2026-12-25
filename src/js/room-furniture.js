@@ -488,6 +488,11 @@ function onWallHere(item, dims) {
   return { ...item, wall: nearest.id, along: mm(fromWall(nearest, item).along) };
 }
 
+// The scanned room a piece belongs to: '' is a room without a scan. Your own pieces got one on 25 Dec, so every project
+// has its own furniture; one from before that has none and shows in every room.
+export const roomOf = (item) => item.scan ?? item.room;
+export const belongsIn = (item, room = '') => roomOf(item) === undefined || roomOf(item) === room;
+
 // The pieces as they stand in a room of this size (feedback 22 dec). "wished" holds where you put each piece and
 // is never changed here, so a larger room brings everything back to exactly that spot. A piece that can stay
 // where it is stays; a pushed one moves along with the wall, or to the nearest free spot; a piece that really
@@ -499,7 +504,7 @@ export function fitLayout(wished, dims) {
   // What the scan saw stands first; your own pieces make way for it.
   for (const wish of [...wished.filter((item) => item.scan), ...wished.filter((item) => !item.scan)]) {
     const piece = shapeOf(wish);
-    if (!piece || (wish.scan && wish.scan !== dims.scan)) continue;
+    if (!piece || !belongsIn(wish, dims.scan)) continue;
     if (wish.scan && standsScanned(wish, piece, dims)) {
       put(wish);
       continue;
@@ -522,7 +527,8 @@ export function fitLayout(wished, dims) {
 const SPOT = ['wall', 'along', 'lift', 'x', 'z'];
 // Your change (before -> after, as shown in the room) written into the wished pieces. Hidden pieces stay, and a
 // piece only gets a new spot when you moved it yourself, not when a wall had pushed it.
-export function keepWishes(wished, before, after) {
+// room: the scanned room you are in; a new piece belongs to it.
+export function keepWishes(wished, before, after, room) {
   const kept = wished
     .filter((item) => !find(before, item.uid) || find(after, item.uid))
     .map((item) => {
@@ -534,9 +540,11 @@ export function keepWishes(wished, before, after) {
       // Another size or a turn can shift a piece along the wall that pushed it: that is not moving it yourself.
       const reshaped = old.size !== now.size || old.rot !== now.rot;
       const movedByYou = differs(old, now) && !(reshaped && differs(item, old));
-      return movedByYou ? now : { ...now, ...Object.fromEntries(SPOT.filter((key) => key in item).map((key) => [key, item[key]])) };
+      const home = item.room === undefined ? {} : { room: item.room };
+      return movedByYou ? { ...now, ...home } : { ...now, ...home, ...Object.fromEntries(SPOT.filter((key) => key in item).map((key) => [key, item[key]])) };
     });
-  return [...kept, ...after.filter((item) => !find(wished, item.uid))];
+  const added = after.filter((item) => !find(wished, item.uid));
+  return [...kept, ...added.map((item) => (room === undefined || item.scan ? item : { ...item, room }))];
 }
 
 // The wall behind a tall scanned piece: it turns see-through when that wall stands between you and the room.
