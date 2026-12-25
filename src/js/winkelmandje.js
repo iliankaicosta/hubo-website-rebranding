@@ -44,7 +44,7 @@ export async function initCartPage({ document, data, storage, stores = [], navig
     saveCart(storage, { ids, total: loadCart(storage).total });
     changed();
     // The clicked button is gone after the redraw: keep the keyboard at the list.
-    const heading = main.querySelector('.cart-items h2') ?? main.querySelector('h1');
+    const heading = main.querySelector('.cart-items > h2') ?? main.querySelector('h1');
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
   }
@@ -243,6 +243,12 @@ export async function initCartPage({ document, data, storage, stores = [], navig
     return [el('div', { className: 'cart-missing' }, el('p', {}, el('strong', {}, `${missingText(missing.length)}.`), ` ${missing.map((t) => t.name).join(', ')}.`), choose)];
   }
 
+  // What the phone does for you in the store. Not the main button: that one orders.
+  const liveBlock = () => el('div', { className: 'cart-live' },
+    el('h2', {}, 'Sta je in de winkel?'),
+    el('p', {}, 'Wij tonen je de kortste weg langs al je producten. Scan wat je pakt en het staat meteen in je kar.'),
+    link('in-de-winkel.html#route', 'btn-secondary', 'Vind je producten'));
+
   // Builds the page and returns a function that shows new amounts in it.
   function draw(plan, { materials, tools, bought, rented, loose }, store, owned) {
     const heading = el('h1', {}, 'Je winkelmandje');
@@ -288,6 +294,7 @@ export async function initCartPage({ document, data, storage, stores = [], navig
       heading,
       el('div', { className: 'cart-layout' },
         el('section', { className: 'cart-items' },
+          ...(tools.length || loose.length || materials.some((m) => m.quantity > 0) ? [liveBlock()] : []),
           ...missingNotice(plan),
           el('h2', {}, 'Dit ga je kopen'),
           el('p', { className: 'cart-announce visually-hidden', role: 'status' }),

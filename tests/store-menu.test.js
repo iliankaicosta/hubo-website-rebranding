@@ -42,25 +42,24 @@ describe('store menu in the header', () => {
     expect(new Set(markup).size).toBe(1);
   });
 
-  it('has a title and three links to the in-store screens', () => {
+  it('has a title and two links to the in-store screens', () => {
     const panel = dom('index.html').document.getElementById('store-panel');
     expect(flat(panel.textContent)).toContain('Mee naar de winkel');
     const links = [...panel.querySelectorAll('a')].map((a) => [flat(a.textContent), a.getAttribute('href')]);
     expect(links).toEqual([
-      ['Scan een product', 'in-de-winkel.html#scan'],
-      ['Mijn looproute', 'in-de-winkel.html#route'],
+      ['Vind je producten in de winkel', 'in-de-winkel.html#route'],
       ['Toon je plan aan een expert', 'in-de-winkel.html'],
     ]);
   });
 
-  it('shows the links as tiles with a short explanation, the scan tile first and as the main action', () => {
+  it('shows the links as tiles with a short explanation, the way to your products first and as the main action', () => {
     const links = [...dom('index.html').document.querySelectorAll('#store-panel a')];
     links.forEach((a) => {
       expect(a.classList.contains('store-link')).toBe(true);
       expect((a.dataset.hint ?? '').length).toBeGreaterThan(10);
     });
-    expect(links[0].classList.contains('store-link-scan')).toBe(true);
-    expect(links.slice(1).some((a) => a.classList.contains('store-link-scan'))).toBe(false);
+    expect(links[0].classList.contains('store-link-live')).toBe(true);
+    expect(links.slice(1).some((a) => a.classList.contains('store-link-live'))).toBe(false);
   });
 
   // Changed 21 Dec (optimalisaties, ronde 1): the footer says it once.
@@ -180,9 +179,9 @@ describe('store menu styling', () => {
     expect(size('min-width') || size('width')).toBeGreaterThanOrEqual(44);
   });
 
-  it('styles the scan tile as the main action with an icon and gives every tile an icon and a hint', () => {
+  it('styles the first tile as the main action with an icon and gives every tile an icon and a hint', () => {
     const has = (sel, re) => storeRules.concat([...css.matchAll(/([^{}]+){([^}]*)}/g)]).some(([, s, b]) => s.includes(sel) && re.test(b));
-    expect(has('.store-link-scan', /background(-color)?:\s*var\(--color-blue\)/)).toBe(true);
+    expect(has('.store-link-live', /background(-color)?:\s*var\(--color-blue\)/)).toBe(true);
     expect(has('.store-link::before', /mask:/)).toBe(true);
     expect(has('.store-link::after', /content:\s*attr\(data-hint\)/)).toBe(true);
     expect(has('.store-link', /min-height:\s*(5\d|6\d)px/)).toBe(true);

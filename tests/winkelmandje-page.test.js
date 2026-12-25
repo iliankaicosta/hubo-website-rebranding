@@ -111,6 +111,23 @@ describe('the cart panel leads to the cart page', () => {
     const link = $(w, '#store-panel a.store-cart-link');
     expect(link.getAttribute('href')).toBe('winkelmandje.html');
     expect(flat(link.textContent)).toBe('Bekijk winkelmandje');
-    expect(link.compareDocumentPosition($(w, '#store-panel a.store-link-scan')) & 4).toBeTruthy();
+    expect(link.compareDocumentPosition($(w, '#store-panel a.store-link-live')) & 4).toBeTruthy();
+  });
+});
+
+describe('in the store: the way to your products (feedback Ilian, 25 Dec)', () => {
+  it('says above the list what it does for you, with one button, next to the main button for ordering', async () => {
+    const w = await open();
+    const block = $(w, 'main .cart-live');
+    expect(flat(block.querySelector('h2').textContent)).toBe('Sta je in de winkel?');
+    expect(flat(block.querySelector('p').textContent)).toBe('Wij tonen je de kortste weg langs al je producten. Scan wat je pakt en het staat meteen in je kar.');
+    const button = block.querySelector('a');
+    expect(flat(button.textContent)).toBe('Vind je producten');
+    expect(button.getAttribute('href')).toBe('in-de-winkel.html#route');
+    expect(button.className).not.toContain('btn-primary');
+    expect(block.compareDocumentPosition($(w, 'main .cart-lines')) & 4).toBeTruthy();
+  });
+  it('is not there when the cart is empty', async () => {
+    expect($(await open({ withPlan: false }), '.cart-live')).toBeNull();
   });
 });

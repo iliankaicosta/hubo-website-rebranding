@@ -85,15 +85,17 @@ describe('tools on the walking route', () => {
 });
 
 describe('scanning a tool', () => {
-  it('puts it in the cart after your yes, and keeps it in the order', async () => {
+  it('puts it in the cart at once, and keeps it in the order; also after taking it out again', async () => {
     const s = await store();
     s.type(await codeOf('hobbymes'));
-    expect(s.text('.scan-result[data-result="ok"]')).toContain('Hobbymes');
-    expect(s.all('.scan-result img[src="assets/images/tools/hobbymes.jpg"]')).toHaveLength(1);
-    expect(s.cart().picked ?? []).toEqual([]);
-    s.button('Ja, in mijn kar').click();
+    expect(s.text('.route-added')).toContain('Hobbymes');
+    expect(s.all('.route-added img[src="assets/images/tools/hobbymes.jpg"]')).toHaveLength(1);
     expect(s.text('.route-progress')).toBe('1 van 5 in je kar');
     expect(s.cart()).toMatchObject({ ids: ['tool:hobbymes', 'tool:vloerzaag:rent'], picked: ['tool:hobbymes'] });
+    s.button('Haal er weer uit').click();
+    expect(s.cart().ids).toEqual(['tool:hobbymes', 'tool:vloerzaag:rent']);
+    expect(s.cart().picked ?? []).toEqual([]);
+    s.type(await codeOf('hobbymes'));
     s.type(await codeOf('hobbymes'));
     expect(s.text('.scan-result h2')).toBe('Al in je kar');
   });
@@ -101,9 +103,7 @@ describe('scanning a tool', () => {
   it('knows a rented tool, and names a tool that is not on your list', async () => {
     const s = await store();
     s.type(await codeOf('vloerzaag'));
-    expect(s.text('.scan-result[data-result="ok"]')).toContain('Vloerzaag (huur, 1 dag)');
-    s.button('Scan opnieuw').click();
-    s.button('Annuleer').click();
+    expect(s.text('.route-added')).toContain('Vloerzaag (huur, 1 dag)');
     s.type(await codeOf('hamer'));
     expect(s.text('.scan-result[data-result="wrong"]')).toContain('Hamer, € 9,95');
   });
@@ -112,11 +112,9 @@ describe('scanning a tool', () => {
     const s = await store(['tool:hobbymes']);
     for (const p of ['p06', 'p07', 'p08']) {
       s.type(data.products.find((item) => item.id === p).barcode);
-      s.button('Ja, in mijn kar').click();
     }
     expect(s.text('.route-next h2')).toBe('Hobbymes');
     s.type(await codeOf('hobbymes'));
-    s.button('Ja, in mijn kar').click();
     expect(s.text('.route-done')).toBe('Je lijst is klaar');
     s.button('Begin opnieuw').click();
     expect(s.text('.route-progress')).toBe('0 van 4 in je kar');
@@ -144,7 +142,6 @@ describe('what is taken stays right elsewhere', () => {
   it.each([['a guest with only tools', { plan: null }], ['an example job', { plan: null, profile: 'jeroen' }]])('the count at the cart button follows a tool you add later: %s', async (_, options) => {
     const s = await store(['tool:hobbymes', 'tool:meetlint'], options);
     s.type(await codeOf('hobbymes'));
-    s.button('Ja, in mijn kar').click();
     const { loadCart, saveCart } = await load('cart-store.js');
     const cart = loadCart(s.w.localStorage);
     saveCart(s.w.localStorage, { ids: [...cart.ids, 'tool:vloerzaag:rent'], total: cart.total });
@@ -166,7 +163,6 @@ describe('the same tool more than once', () => {
     const s = await store(['tool:waterpas', 'tool:tegelwaterpas'], { plan: null });
     for (const count of ['1 van 2 in je kar', '2 van 2 in je kar']) {
       s.type(await codeOf('waterpas'));
-      s.button('Ja, in mijn kar').click();
       expect(s.text('.route-progress')).toBe(count);
     }
     expect(s.text('.route-done')).toBe('Je lijst is klaar');
@@ -176,7 +172,7 @@ describe('the same tool more than once', () => {
     const s = await store(['tool:vloerzaag'], { plan: null });
     s.w.localStorage.setItem('hubo-barcodes', JSON.stringify({ '4006381333931': 'tool:vloerzaag:rent' }));
     s.type('4006381333931');
-    expect(s.text('.scan-result[data-result="ok"]')).toContain('Vloerzaag');
+    expect(s.text('.route-added')).toContain('Vloerzaag');
   });
 
   it('a rented tool waits at the rental desk, with its own photo', async () => {

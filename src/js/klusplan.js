@@ -238,7 +238,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       el('h2', {}, '1. Dit heb je nodig'),
       el('p', { className: 'plan-reason' }, 'Berekend op jouw maten.'),
       // The walking route is for in the store, on a phone. It is the route of your own plan.
-      ...(examplePlan() ? [] : [el('a', { className: 'plan-route-link btn-secondary', href: 'in-de-winkel.html#route' }, 'Start mijn looproute')]),
+      ...(examplePlan() ? [] : [el('a', { className: 'plan-route-link btn-secondary', href: 'in-de-winkel.html#route' }, 'Vind je producten in de winkel')]),
       ...storeChoice(),
       el(
         'table',

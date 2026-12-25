@@ -659,13 +659,13 @@ Test cases:
 
 Acceptatiecriteria:
 - [x] Het paneel toont bovenaan "Jouw lijst" met per product naam, aantal en prijs, plus het totaal; zonder plan een lege staat met "Start een project".
-- [x] "Scan een product" staat alleen in het paneel onder 59em (zelfde breekpunt als het hamburgermenu); de pagina `in-de-winkel.html#scan` blijft bereikbaar.
-- [x] "Mijn looproute" en "Toon je plan aan een expert" blijven als kleine links onder de lijst.
+- [x] Gewijzigd 25 dec (Ilian): één tegel "Vind je producten in de winkel" onder de lijst, op gsm en computer, in plaats van "Scan een product" en "Mijn looproute"; `in-de-winkel.html#scan` blijft bereikbaar.
+- [x] "Toon je plan aan een expert" blijft als kleine link onder de lijst.
 
 Test cases:
 - TC-05.6.a: Gegeven een plan, dan staat de lijst met producten en totaal in het paneel.
 - TC-05.6.b: Gegeven geen plan, dan staat er een lege staat met link naar de planner.
-- TC-05.6.c: Gegeven de stijlen, dan is de scan-tegel verborgen vanaf 59em en zichtbaar eronder.
+- TC-05.6.c: Vervallen op 25 dec: de tegel staat nu op elk scherm.
 (Tests: `tests/store-panel-list.test.js`.)
 
 ### US-03.16: Wat het plan je bespaart
@@ -817,13 +817,13 @@ Test cases:
 Acceptatiecriteria:
 - [x] De scan vergelijkt de barcode met de materiaallijst van het plan.
 - [x] Het resultaat is "Klopt met je plan" of "Klopt niet", met uitleg en het juiste product.
-- [x] De klant of expert bevestigt; de scan keurt nooit zelf goed.
+- [x] Gewijzigd 25 dec (Ilian): een juiste scan gaat meteen in de kar, met "Haal er weer uit" als weg terug.
 - [x] "Twijfel? Vraag de expert" is zichtbaar.
 
 Test cases:
-- TC-05.4.a: Gegeven een plan met product P, wanneer ik de barcode van P scan, dan zie ik "Klopt met je plan".
+- TC-05.4.a: Gegeven een plan met product P, wanneer ik de barcode van P scan, dan ligt P in mijn kar en zie ik "Klopt!" met naam en foto.
 - TC-05.4.b: Gegeven een plan met P, wanneer ik de barcode van product Q scan, dan zie ik "Klopt niet" met het juiste product P.
-- TC-05.4.c: Gegeven een goede scan, wanneer ik nog niet bevestig, dan is het product niet afgevinkt.
+- TC-05.4.c: Gegeven een goede scan, wanneer ik op "Haal er weer uit" klik, dan is het product niet meer afgevinkt en zoek ik het opnieuw.
 
 ### US-05.5: Bevestiging en verder
 **Als** klant **wil ik** zien hoever ik ben, **zodat ik** vlot naar het volgende product ga.

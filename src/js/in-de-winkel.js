@@ -8,7 +8,7 @@ import { productFor, rememberBarcode } from './own-barcodes.js';
 import { directions, sideOnArrival, wayRound } from './store-map.js';
 import { stopsOf, walkingOrder } from './store-route.js';
 import { createStoreView } from './store-view.js';
-import { emptyInStore, loadCart, takeInStore, takenIds } from './cart-store.js';
+import { emptyInStore, loadCart, putBackInStore, takeInStore, takenIds } from './cart-store.js';
 import { planInStore, storeLines } from './cart-contents.js';
 import { allTools, findTool } from './tools-list.js';
 import { showPage } from './show-page.js';
@@ -35,11 +35,12 @@ export async function initInStorePage({ document, data, storage, search = '', re
   let position = 0;
   let finished = false;
   let lastId = null; // the product you took or skipped last: that is where you stand
+  let walking = null; // { line, lines }: the product that is shown and the whole list
   let index = 0; // place in the route of the product that is shown
   let scan = null; // null, { step: 'aim' } or { step: 'result', code }
   let stopReader = null; // turns the camera off, while it is on
   let pauseScan = () => {}; // the same, and tells it on the scan panel
-  let added = null; // the product you just put in your cart
+  let added = null; // what the last scan put in your cart: { id, code, own, before }, or null
   let exampleKind = 'right'; // the switch next to the example scan
 
   function el(tag, props = {}, ...children) {
@@ -90,7 +91,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
         el('textarea', { rows: 3 })),
       call,
       status,
-      link('#route', 'btn-secondary', 'Start mijn looproute'),
+      link('#route', 'btn-secondary', 'Vind je producten in de winkel'),
     ];
   }
 
@@ -157,15 +158,44 @@ export async function initInStorePage({ document, data, storage, search = '', re
 
   const announceCart = () => document.dispatchEvent(new window.CustomEvent('hubo-cart-changed'));
 
-  function confirmProduct(id, isNext, total) {
-    takeInStore(storage, id, total);
+  // A right scan goes straight into the cart (Ilian, 25 Dec); the message on the route has a way back.
+  function takeProduct(id, code, own) {
+    const { line, lines } = walking;
+    added = { id, code, own, before: lastId };
+    takeInStore(storage, id, lines.length);
     announceCart();
     lastId = id;
-    added = id;
-    if (isNext) advance();
-    else showScan(null, '[data-scan="open"]'); // from further down the list: the next product stays the next
-    if (!finished) root.querySelector('[data-scan="open"]')?.focus({ preventScroll: true });
+    scan = null;
+    if (id === line.id) position = index + 1; // from further down the list: the product you look for stays the next
+    render();
+    root.querySelector(finished ? '.route-done' : '[data-scan="open"]')?.focus({ preventScroll: true });
     toTop();
+  }
+
+  function takeOut() {
+    const { id, code, own, before } = added;
+    putBackInStore(storage, id);
+    announceCart();
+    lastId = before;
+    position = Math.min(position, walkingOrder(walking.lines).findIndex((item) => item.id === id));
+    added = null;
+    if (own) {
+      rememberBarcode(storage, code); // it was linked to the wrong product
+      return showCode(code);
+    }
+    render();
+    root.querySelector('[data-scan="open"]')?.focus({ preventScroll: true });
+    toTop();
+  }
+
+  function addedNote(lines) {
+    const item = added && lines.find((line) => line.id === added.id);
+    if (!item) return [];
+    const amount = item.quantity > 1 && !item.rent ? ` Neem er ${item.quantity}.` : '';
+    return [el('div', { className: 'route-added' },
+      photoOf(item),
+      el('p', { id: 'route-added' }, el('strong', {}, 'Klopt!'), ` ${item.name} ligt in je kar.${amount}`),
+      scanButton('undo', 'scan-cancel', added.own ? 'Dit is een ander product' : 'Haal er weer uit', takeOut))];
   }
 
   // A next product: begin at the top of its card, where the way is.
@@ -179,7 +209,12 @@ export async function initInStorePage({ document, data, storage, search = '', re
     toTop();
   }
 
-  const showCode = (code) => showScan({ step: 'result', code }, '.scan-result');
+  // Right and not in the cart yet: done. Everything else gets a screen that says what is going on.
+  function showCode(code) {
+    const { product, own } = checkCode(code);
+    if (product?.isListed && !product.isTaken) takeProduct(product.id, code, own);
+    else showScan({ step: 'result', code }, '.scan-result');
+  }
 
   // For who cannot scan: type the number under the barcode.
   function typeForm(status, onType) {
@@ -288,22 +323,22 @@ export async function initInStorePage({ document, data, storage, search = '', re
     return [...(open.includes(line) ? [line] : []), ...open, ...lines, ...data.products, ...allTools().map((tool) => ({ ...tool, id: `tool:${tool.id}`, tool: tool.id }))];
   }
 
+  function checkCode(code) {
+    const { line, lines } = walking;
+    const { product, own } = productFor(storage, code, everything(line, lines));
+    if (!product) return { product: null, own };
+    return { own, product: { ...product, isListed: lines.some((item) => item.id === product.id), isTaken: takenIds(loadCart(storage)).includes(product.id) } };
+  }
+
+  // Only when there is something to say: wrong, unknown or already in the cart.
   function scanResult(line, lines, code) {
-    const { product: scanned, own } = productFor(storage, code, everything(line, lines));
+    const { product: scanned, own } = checkCode(code);
     const list = currentPlan() ? 'plan' : 'lijst';
-    const listed = Boolean(scanned) && lines.some((item) => item.id === scanned.id);
-    const double = listed && takenIds(loadCart(storage)).includes(scanned.id);
-    const ok = listed && !double;
     const result = el('div', { className: 'scan-result', tabIndex: -1, role: 'status' });
-    result.dataset.result = ok ? 'ok' : double ? 'double' : scanned ? 'wrong' : 'unknown';
+    result.dataset.result = scanned?.isListed ? 'double' : scanned ? 'wrong' : 'unknown';
     const place = () => el('p', {}, 'Nu zoek je: ', el('strong', {}, line.name), `. Je vindt het in Gang ${line.aisle}, rek ${line.shelf}.`);
-    if (listed) {
-      result.append(
-        el('h2', {}, ok ? `Klopt met je ${list}` : 'Al in je kar'),
-        photoOf(scanned),
-        el('p', {}, el('strong', {}, scanned.name)),
-        ...(own ? [el('p', {}, 'Je koos dit product zelf bij deze barcode.')] : []),
-        ok ? el('p', {}, 'Heb je dit in je hand? Leg het in je kar en tik op de knop.') : place());
+    if (scanned?.isListed) {
+      result.append(el('h2', {}, 'Al in je kar'), photoOf(scanned), el('p', {}, el('strong', {}, scanned.name)), place());
     } else {
       result.append(
         el('h2', {}, scanned ? 'Klopt niet' : 'Barcode niet herkend'),
@@ -313,9 +348,8 @@ export async function initInStorePage({ document, data, storage, search = '', re
     }
     return [
       result,
-      ...(ok ? [scanButton('confirm', 'btn-primary', 'Ja, in mijn kar', () => confirmProduct(scanned.id, scanned.id === line.id, lines.length))] : []),
       ...(!scanned && barcodeFrom(code) ? [chooseProduct(lines, code)] : []),
-      scanButton('again', ok || !scanned ? 'btn-secondary' : 'btn-primary', 'Scan opnieuw', () => showScan({ step: 'aim' }, '.scan-panel h2')),
+      scanButton('again', scanned ? 'btn-primary' : 'btn-secondary', 'Scan opnieuw', () => showScan({ step: 'aim' }, '.scan-panel h2')),
       ...(own ? [scanButton('forget', 'scan-cancel', 'Dit is een ander product', () => {
         rememberBarcode(storage, code);
         showCode(code);
@@ -347,6 +381,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
     if (index < 0) index = route.length;
     const line = route[index];
     finished = !line;
+    walking = { line, lines };
     const count = route.filter((item) => inCart.has(item.id)).length;
     const counter = el('p', { className: 'route-progress' }, `${count} van ${route.length} in je kar`);
     counter.setAttribute('aria-live', 'polite');
@@ -365,10 +400,10 @@ export async function initInStorePage({ document, data, storage, search = '', re
         advance();
       });
       const open = scanButton('open', 'btn-primary', 'Scan dit product', () => showScan({ step: 'aim' }, '.scan-panel h2'));
-      const isNew = lines.find((item) => item.id === added);
-      if (isNew) open.setAttribute('aria-describedby', 'route-added'); // the focus goes there, so it is read out
+      const note = addedNote(lines);
+      if (note.length) open.setAttribute('aria-describedby', 'route-added'); // the focus goes there, so it is read out
       top = [
-        ...(isNew ? [el('p', { className: 'route-added', id: 'route-added' }, `In je kar: ${isNew.name}.`)] : []),
+        ...note,
         ...(count ? [] : [howTo()]),
         nextCard(line, route), open, button];
     } else {
@@ -389,13 +424,16 @@ export async function initInStorePage({ document, data, storage, search = '', re
         render();
         root.querySelector('h1')?.focus();
       });
+      const done = el('h2', { className: 'route-done', tabIndex: -1 }, 'Je lijst is klaar');
+      if (added) done.setAttribute('aria-describedby', 'route-added');
       top = [
-        el('h2', { className: 'route-done', tabIndex: -1 }, 'Je lijst is klaar'),
+        ...addedNote(lines),
+        done,
         el('p', {}, 'Je hebt alles gehad. ', count === route.length ? 'Alles staat in je kar.' : `${count} van ${route.length} producten staan in je kar.`),
         ...(count > 0 ? [checkout] : []), status, reset];
     }
     return [
-      el('h1', { tabIndex: -1 }, 'Jouw route'),
+      el('h1', { tabIndex: -1 }, 'Vind je producten'),
       progress,
       ...top,
       ...(line && scan ? [] : routeOverview(route, line, inCart)),
@@ -435,6 +473,15 @@ export async function initInStorePage({ document, data, storage, search = '', re
     closeReader();
     const plan = currentPlan();
     const { lines, total } = storeLines(storage, data);
+    const onWay = ['#route', '#scan'].includes(window.location.hash);
+    if (!plan && !lines.length && onWay) {
+      root.replaceChildren(
+        el('h1', { tabIndex: -1 }, 'Vind je producten'),
+        el('p', {}, 'Je hebt nog geen lijst. Maak een klusplan of kies producten, dan tonen wij je de weg.'),
+        link('klusplanner.html', 'btn-primary', 'Start een project'),
+        link('producten.html', 'btn-secondary', 'Kies producten'));
+      return;
+    }
     if (!plan && !lines.length) {
       root.replaceChildren(
         el('h1', { tabIndex: -1 }, 'Toon je plan aan een expert'),
@@ -444,13 +491,13 @@ export async function initInStorePage({ document, data, storage, search = '', re
     }
     if (!lines.length) {
       root.replaceChildren(
-        el('h1', { tabIndex: -1 }, 'Je looproute is leeg'),
+        el('h1', { tabIndex: -1 }, 'Je lijst is leeg'),
         el('p', {}, 'Je hebt geen materiaal in je bestelling.'),
         link('winkelmandje.html', 'btn-primary', 'Naar je winkelmandje'));
       return;
     }
     // Without a plan there is nothing to show an expert, only the products to walk past.
-    root.replaceChildren(...(!plan || ['#route', '#scan'].includes(window.location.hash) ? routeScreen(lines) : expertScreen(plan, lines, total)));
+    root.replaceChildren(...(!plan || onWay ? routeScreen(lines) : expertScreen(plan, lines, total)));
   }
 
   applyLinkedProfile(document, storage, search);

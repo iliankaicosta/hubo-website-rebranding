@@ -251,7 +251,7 @@ describe('TC-01.5.e: touch targets of at least 44x44 px on a phone', () => {
     const w = win('index.html');
     expectTouchTarget(q(w, '.store-toggle'), '.store-toggle');
     const links = [...w.document.querySelectorAll('#store-panel .store-link')];
-    expect(links).toHaveLength(3);
+    expect(links).toHaveLength(2);
     links.forEach((l) => expectTouchTarget(l, `.store-link ${l.getAttribute('href')}`));
   });
 
@@ -333,7 +333,7 @@ describe('TC-01.5.d: contrast of the new text and background pairs (at least 4.5
   const token = tokens();
   const hex = (name) => token(name);
   it.each([
-    ['.store-link-scan', '.store-link-scan', 'color', 'background-color'],
+    ['.store-link-live', '.store-link-live', 'color', 'background-color'],
     ['.advisor-fab-label', '.advisor-fab-label', 'color', 'background'],
   ])('%s: white text on blue', (_n, selector, fg, bg) => {
     const fgToken = tokenIn(declOf(selector, fg));
@@ -377,11 +377,10 @@ async function route(hash = '#route', products = mockdata()) {
 const scanBtn = (w, a) => w.document.querySelector(`main [data-scan="${a}"]`);
 
 describe('In de winkel: focus and screen reader support', () => {
-  it('after "Ja, in mijn kar" the focus goes to "Scan dit product", not to "Volgend product"', async () => {
+  it('after a right scan the focus goes to "Scan dit product", not to "Volgend product"', async () => {
     const w = await route();
     scanBtn(w, 'open').click();
     scanBtn(w, 'example').click();
-    scanBtn(w, 'confirm').click();
     const active = w.document.activeElement;
     expect(active.dataset.scan, `focus is on "${flat(active.textContent)}"`).toBe('open');
   });
@@ -396,6 +395,7 @@ describe('In de winkel: focus and screen reader support', () => {
   it('the scan result is a status message', async () => {
     const w = await route();
     scanBtn(w, 'open').click();
+    scanBtn(w, 'wrong').click();
     scanBtn(w, 'example').click();
     const result = w.document.querySelector('.scan-result');
     expect(result.getAttribute('role') === 'status' || result.getAttribute('aria-live') === 'polite' || result.closest('[role="status"]') !== null).toBe(true);
@@ -405,7 +405,6 @@ describe('In de winkel: focus and screen reader support', () => {
     const w = await route();
     scanBtn(w, 'open').click();
     scanBtn(w, 'example').click();
-    scanBtn(w, 'confirm').click();
     const items = [...w.document.querySelectorAll('.route-list li')];
     const done = items.filter((li) => li.classList.contains('is-done'));
     expect(done.length).toBeGreaterThanOrEqual(1);

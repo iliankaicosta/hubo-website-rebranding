@@ -59,8 +59,7 @@ describe('the route says everything in plain words', () => {
     const s = await store();
     s.button('Scan dit product').click();
     s.sees('p03');
-    s.button('Ja, in mijn kar').click();
-    expect(s.text('.route-added')).toBe('In je kar: Verfroller 18 cm met beugel.');
+    expect(s.text('.route-added p')).toBe('Klopt! Verfroller 18 cm met beugel ligt in je kar. Neem er 3.');
     s.button('Volgend product').click();
     expect(s.all('.route-added')).toHaveLength(0);
   });
@@ -71,18 +70,23 @@ describe('starting again and other screens', () => {
     const s = await store({ cart: { ids: ['p01', 'p02', 'p04', 'p05'], total: 5 } });
     s.button('Scan dit product').click();
     s.sees('p03');
-    s.button('Ja, in mijn kar').click();
     s.button('Begin opnieuw').click();
     expect(s.text('.route-progress')).toBe('0 van 5 in je kar');
     expect(s.all('.route-added')).toHaveLength(0);
+  });
+
+  it('without a list it says how to get one', async () => {
+    const s = await store({ profile: 'niemand' });
+    expect(s.text('h1')).toBe('Vind je producten');
+    expect(s.text('p')).toBe('Je hebt nog geen lijst. Maak een klusplan of kies producten, dan tonen wij je de weg.');
+    expect(s.all('a').map((a) => a.getAttribute('href'))).toEqual(['klusplanner.html', 'producten.html']);
   });
 
   it('reads out what went into the cart', async () => {
     const s = await store();
     s.button('Scan dit product').click();
     s.sees('p03');
-    s.button('Ja, in mijn kar').click();
-    expect(s.all('[data-scan="open"]')[0].getAttribute('aria-describedby')).toBe(s.all('.route-added')[0].id);
+    expect(s.all('[data-scan="open"]')[0].getAttribute('aria-describedby')).toBe(s.all('.route-added p')[0].id);
   });
 });
 
@@ -105,9 +109,6 @@ describe('the scan page explains itself', () => {
 
   it('tells after a scan what to do with the product in your hand', async () => {
     const s = await store({ hash: '#scan' });
-    s.sees('p03');
-    expect(s.text('.scan-result')).toContain('Leg het in je kar en tik op de knop.');
-    s.button('Scan opnieuw').click();
     s.sees('p06');
     expect(s.text('.scan-result')).toContain('Dit staat niet op je plan. Leg het terug.');
     expect(s.text('.scan-result')).toContain('Gang 3, rek C4');

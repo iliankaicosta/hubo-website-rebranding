@@ -24,7 +24,7 @@ async function open(withPlan) {
 afterEach(() => vi.resetModules());
 
 describe('TC-05.6.a: the panel shows the list of the saved plan', () => {
-  it('has a "Jouw lijst" heading above the three links', async () => {
+  it('has a "Jouw lijst" heading above the links', async () => {
     const w = await open(true);
     const list = w.document.querySelector('#store-panel .store-list');
     expect(list).not.toBeNull();
@@ -56,10 +56,10 @@ describe('TC-05.6.a: the panel shows the list of the saved plan', () => {
     expect(w.document.querySelector('#store-panel .store-empty')).toBeNull();
   });
 
-  it('keeps the route and expert links as small links under the list', async () => {
+  it('keeps the links to the store screens under the list', async () => {
     const w = await open(true);
     const list = w.document.querySelector('#store-panel .store-list');
-    for (const cls of ['store-link-route', 'store-link-expert']) {
+    for (const cls of ['store-link-live', 'store-link-expert']) {
       const a = w.document.querySelector(`#store-panel a.${cls}`);
       expect(a).not.toBeNull();
       expect(list.compareDocumentPosition(a) & 4).toBeTruthy();
@@ -82,25 +82,5 @@ describe('TC-05.6.b: without a plan the panel shows an empty state', () => {
     const w = await open(false);
     expect(w.document.querySelector('#store-panel .store-list-item')).toBeNull();
     expect(w.document.querySelector('#store-panel .store-list-total')).toBeNull();
-  });
-});
-
-describe('TC-05.6.c: the scan link only shows below 64em', () => {
-  const css = read('css/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  const at = css.search(/@media\s*\(min-width:\s*64em\)\s*{[^{}]*\.store-link-scan[^{}]*{[^}]*display:\s*none/);
-
-  it('hides .store-link-scan from 64em up', () => {
-    expect(at).toBeGreaterThanOrEqual(0);
-  });
-
-  it('does not hide it by default (so it shows on a phone)', () => {
-    const outside = css.replace(/@media[^{]*{(?:[^{}]*{[^}]*})*\s*}/g, '');
-    const rule = [...outside.matchAll(/([^{}]+){([^}]*)}/g)].filter(([, sel, body]) => /\.store-link-scan\s*$/.test(sel.trim()) && /display:\s*none/.test(body));
-    expect(rule).toHaveLength(0);
-  });
-
-  it('keeps the scan link in the panel markup and the scan page reachable', () => {
-    const d = new JSDOM(read('index.html')).window.document;
-    expect(d.querySelector('#store-panel a.store-link-scan').getAttribute('href')).toBe('in-de-winkel.html#scan');
   });
 });

@@ -79,51 +79,47 @@ describe('US-05.4: opening the scanner', () => {
   });
 });
 
+// 25 Dec (Ilian): a right scan goes straight into the cart, without a question.
 describe('US-05.4: scanning the right product', () => {
-  it('TC-05.4.a: says "Klopt met je plan" with the name and photo of the product', async () => {
+  it('puts it in the cart at once, says so with its photo, and shows the next one', async () => {
     const w = await route();
     scan(w, 'right');
-    expect(text(w, '.scan-result[data-result="ok"]')).toContain('Klopt met je plan');
-    expect(text(w, '.scan-result[data-result="ok"]')).toContain(P.name);
-    expect(one(w, '.scan-result img[src="assets/images/products/p07.jpg"]')).toBeDefined();
+    expect(one(w, '.scan-panel')).toBeUndefined();
+    expect(text(w, '.route-added')).toContain(`Klopt! ${P.name} ligt in je kar.`);
+    expect(one(w, '.route-added img[src="assets/images/products/p07.jpg"]')).toBeDefined();
+    const done = visible(w, 'main .route-list li.is-done');
+    expect(done).toHaveLength(1);
+    expect(done[0].textContent).toContain(P.name);
+    expect(text(w, '.route-next')).toContain(product('p06').name);
+    expect(JSON.parse(w.localStorage.getItem('hubo-kar:jeroen')).ids).toEqual(['p07']);
   });
 
   it('TC-05.4.a: compares on barcode, so a product without a valid barcode is never a match', async () => {
     const w = await route(mockdata({ p07: { barcode: '123' } }));
     scan(w, 'right');
-    expect(one(w, '[data-result="ok"]')).toBeUndefined();
-    expect(one(w, '[data-scan="confirm"]')).toBeUndefined();
-  });
-
-  it('TC-05.4.c: nothing is checked off as long as I have not confirmed', async () => {
-    const w = await route();
-    scan(w, 'right');
-    expect(text(w, '[data-scan="confirm"]')).toBe('Ja, in mijn kar');
+    expect(text(w, '.scan-result')).toContain('niet herkend');
     expect(w.localStorage.getItem('hubo-kar:jeroen')).toBeNull();
-    click(w, 'again');
-    click(w, 'cancel');
-    expect(one(w, '.route-list li[aria-current="step"]')?.textContent).toContain(P.name);
   });
 
-  it('"Ja, in mijn kar" checks the product off and shows the next one', async () => {
+  it('"Haal er weer uit" takes it out again and goes back to it', async () => {
     const w = await route();
     scan(w, 'right');
-    click(w, 'confirm');
-    const done = visible(w, 'main .route-list li.is-done');
-    expect(done).toHaveLength(1);
-    expect(done[0].textContent).toContain(P.name);
-    expect(text(w, '.route-next')).toContain(product('p06').name);
-    expect(one(w, '.scan-panel')).toBeUndefined();
+    expect(text(w, '[data-scan="undo"]')).toBe('Haal er weer uit');
+    click(w, 'undo');
+    expect(JSON.parse(w.localStorage.getItem('hubo-kar:jeroen')).ids).toEqual([]);
+    expect(text(w, '.route-next')).toContain(P.name);
+    expect(one(w, '.route-added')).toBeUndefined();
+    expect(text(w, '.route-progress')).toBe('0 van 3 in je kar');
+    expect(one(w, '.route-place').textContent).toContain('Gang 2');
   });
 
-  it('"Scan opnieuw" goes back to the viewfinder without checking anything off', async () => {
+  it('says it on the last screen too, where you can still take it out', async () => {
     const w = await route();
-    scan(w, 'right');
-    expect(text(w, '[data-scan="again"]')).toBe('Scan opnieuw');
-    click(w, 'again');
-    expect(one(w, '.scan-viewfinder')).toBeDefined();
-    expect(one(w, '.scan-result')).toBeUndefined();
-    expect(visible(w, 'main .route-list li.is-done')).toHaveLength(0);
+    for (let i = 0; i < 3; i += 1) scan(w, 'right');
+    expect(text(w, '.route-done')).toBe('Je lijst is klaar');
+    expect(text(w, '.route-added')).toContain(product('p08').name);
+    click(w, 'undo');
+    expect(text(w, '.route-next')).toContain(product('p08').name);
   });
 });
 
@@ -149,7 +145,6 @@ describe('US-05.4: scanning the wrong product', () => {
 describe('US-05.4: help and state', () => {
   it.each([
     ['in the viewfinder', null],
-    ['after a right scan', 'right'],
     ['after a wrong scan', 'wrong'],
   ])('shows "Twijfel? Vraag de expert" %s', async (_, kind) => {
     const w = await route();
@@ -159,9 +154,9 @@ describe('US-05.4: help and state', () => {
     expect(link?.getAttribute('href')).toBe('winkel.html?klus=laminaat-leggen');
   });
 
-  it.each(['right', 'wrong'])('announces the result of a %s scan (live region or focus)', async (kind) => {
+  it('announces the result of a wrong scan (live region or focus)', async () => {
     const w = await route();
-    scan(w, kind);
+    scan(w, 'wrong');
     const result = one(w, '.scan-result');
     expect(result).not.toBeUndefined();
     const live = result.closest('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"]')
@@ -179,7 +174,7 @@ describe('US-05.4: help and state', () => {
 
   it('leaving the route and coming back closes the scanner', async () => {
     const w = await route();
-    scan(w, 'right');
+    scan(w, 'wrong');
     go(w, '');
     go(w, '#route');
     expect(one(w, '.scan-panel')).toBeUndefined();

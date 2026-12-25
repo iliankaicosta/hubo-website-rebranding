@@ -26,7 +26,6 @@ const skip = (w) => {
 const confirmRight = (w) => {
   click(w, '[data-scan="open"]');
   click(w, '[data-scan="example"]');
-  click(w, '[data-scan="confirm"]');
 };
 
 // A storage that outlives a page, so a "reload" is a new DOM on the same storage.
@@ -147,7 +146,7 @@ describe('US-05.5: progress on the route screen', () => {
     expect(text(w, '.route-progress')).toBe('4 van 5 in je kar');
   });
 
-  it('"Ja, in mijn kar" adds the product to the saved cart and the counter goes up', async () => {
+  it('a right scan adds the product to the saved cart and the counter goes up', async () => {
     const w = await route();
     confirmRight(w);
     expect(text(w, '.route-progress')).toBe('1 van 3 in je kar');

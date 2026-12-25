@@ -1,4 +1,4 @@
-// The store on "Jouw route": the flat map of store-map.js at once, and the moving 3D store as soon as it is loaded.
+// The store on "Vind je producten": the flat map of store-map.js at once, and the moving 3D store as soon as it is loaded.
 // Without WebGL, or when loading fails, the flat map stays. It keeps one 3D store for the whole visit.
 import { isAisle, renderStoreMap } from './store-map.js';
 

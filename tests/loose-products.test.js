@@ -166,7 +166,7 @@ describe('loose products on the plan page and the walking route', () => {
   it('without a plan the route is only the loose products', async () => {
     const w = windowFor('in-de-winkel', { loose: { p11: 2 } });
     await (await load('in-de-winkel.js')).initInStorePage({ document: w.document, data, storage: w.localStorage });
-    expect(flat($(w, 'h1').textContent)).toBe('Jouw route');
+    expect(flat($(w, 'h1').textContent)).toBe('Vind je producten');
     expect($$(w, '.route-list li')).toHaveLength(1);
     expect(flat($(w, '.route-next').textContent)).toContain('2× meenemen');
   });
@@ -188,11 +188,12 @@ describe('loose products on the plan page and the walking route', () => {
     const scan = async (options) => {
       const w = await inStore(options, '#scan');
       $(w, '[data-scan="open"]')?.click();
+      $(w, '[data-scan="wrong"]').click();
       $(w, '[data-scan="example"]').click();
       return flat($(w, '.scan-result').textContent);
     };
-    expect(await scan({ loose: { p11: 1 } })).toContain('Klopt met je lijst');
-    expect(await scan({ withPlan: true })).toContain('Klopt met je plan');
+    expect(await scan({ loose: { p11: 1 } })).toContain('niet op je lijst');
+    expect(await scan({ withPlan: true })).toContain('niet op je plan');
   });
   it('taking a loose product out also takes it out of "in je kar", unless the plan needs it', async () => {
     const { loadCart, saveCart } = await load('cart-store.js');

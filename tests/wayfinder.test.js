@@ -101,7 +101,6 @@ describe('the card with the next product', () => {
       button('Scan dit product').click();
       w.document.querySelector('.scan-type input').value = products.products.find((p) => p.id === id).barcode;
       w.document.querySelector('.scan-type').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
-      button('Ja, in mijn kar').click();
     };
     const you = () => ({ x: Number(q(w, '.map-you').dataset.x), y: Number(q(w, '.map-you').dataset.y) });
     const { locate } = await load('store-map.js');

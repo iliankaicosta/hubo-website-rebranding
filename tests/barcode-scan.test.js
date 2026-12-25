@@ -165,8 +165,7 @@ describe('scanning in the store', () => {
     const other = ['p06', 'p07', 'p08'].filter((id) => id !== now).at(-1);
     s.button('Scan dit product').click();
     s.sees(code(other));
-    expect(s.text('.scan-result[data-result="ok"]')).toContain(name(other));
-    s.button('Ja, in mijn kar').click();
+    expect(s.text('.route-added')).toContain(name(other));
     expect(JSON.parse(s.w.localStorage.getItem('hubo-kar:jeroen')).ids).toEqual([other]);
     expect(nextId(s)).toBe(now);
   });
@@ -177,7 +176,6 @@ describe('scanning in the store', () => {
     for (let i = 0; i < 2; i += 1) {
       s.button('Scan dit product').click();
       s.sees(code(now));
-      s.button('Ja, in mijn kar')?.click();
     }
     expect(s.text('.scan-result[data-result="double"]')).toContain('Al in je kar');
     expect(s.button('Ja, in mijn kar')).toBeUndefined();
@@ -201,16 +199,25 @@ describe('scanning in the store', () => {
     const choices = s.all('[data-scan="choose"]').map((b) => flat(b.textContent));
     expect(choices).toHaveLength(3);
     s.all('[data-scan="choose"]').find((b) => flat(b.textContent) === name(now)).click();
-    expect(s.text('.scan-result[data-result="ok"]')).toContain(name(now));
-    expect(s.text('.scan-result')).toContain('Je koos dit product zelf');
-    expect(s.w.localStorage.getItem('hubo-kar:jeroen')).toBeNull(); // still up to the customer to confirm
+    expect(s.text('.route-added')).toContain(name(now));
+    expect(JSON.parse(s.w.localStorage.getItem('hubo-kar:jeroen')).ids).toEqual([now]);
 
     const again = await store({ hash: '#scan', storage: { ...s.w.localStorage } });
     again.sees(REAL);
-    expect(again.text('.scan-result[data-result="ok"]')).toContain(name(now));
+    expect(again.text('.scan-result[data-result="double"]')).toContain(name(now));
     again.button('Dit is een ander product').click();
     expect(again.text('.scan-result[data-result="unknown"]')).toContain(REAL);
     expect(again.all('[data-scan="choose"]')).toHaveLength(3);
+  });
+
+  it('a wrong choice of your own can be put right at once', async () => {
+    const s = await store();
+    s.button('Scan dit product').click();
+    s.sees(REAL);
+    s.all('[data-scan="choose"]')[0].click();
+    s.button('Dit is een ander product').click();
+    expect(s.text('.scan-result[data-result="unknown"]')).toContain(REAL);
+    expect(JSON.parse(s.w.localStorage.getItem('hubo-kar:jeroen')).ids).toEqual([]);
   });
 
   it('a barcode from our own list is never replaced by an own choice', async () => {
@@ -232,7 +239,7 @@ describe('scanning in the store', () => {
     expect(s.text('.scan-panel [role="status"]')).toMatch(/klopt niet/i);
     input.value = '5 400900 006969';
     send();
-    expect(s.text('.scan-result[data-result="ok"]')).toContain(name('p06'));
+    expect(s.text('.route-added')).toContain(name('p06'));
     expect(s.stop).toHaveBeenCalled();
   });
 

@@ -29,6 +29,12 @@ export function takeInStore(storage, id, total) {
   saveCart(storage, { ids: [...new Set([...cart.ids, id])], total, picked: [...(cart.picked ?? []), ...(isTool(id) ? [id] : [])] });
 }
 
+// Taken out again: a product is no longer in the cart, a tool stays in the order.
+export function putBackInStore(storage, id) {
+  const { ids, total, picked = [] } = loadCart(storage);
+  saveCart(storage, { ids: isTool(id) ? ids : ids.filter((other) => other !== id), total, picked: picked.filter((other) => other !== id) });
+}
+
 // Starting the route again: nothing is taken, the tools stay in the order.
 export function emptyInStore(storage) {
   const cart = loadCart(storage);

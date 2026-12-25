@@ -16,7 +16,4 @@ describe('TC-01.8: menu collapses on time', () => {
     expect(css).toMatch(/@media\s*\(max-width:\s*63\.99em\)/);
     expect(css).toMatch(/@media\s*\(min-width:\s*64em\)\s*{\s*\.js \.menu-toggle\s*{\s*display:\s*none/);
   });
-  it('hides the scan tile from the same breakpoint', () => {
-    expect(css).toMatch(/@media\s*\(min-width:\s*64em\)\s*{\s*\.store-link-scan\s*{\s*display:\s*none/);
-  });
 });

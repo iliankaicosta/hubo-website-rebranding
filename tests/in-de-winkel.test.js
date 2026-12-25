@@ -185,9 +185,9 @@ describe('screen 1: show the plan to an expert', () => {
     expect(sent).not.toHaveBeenCalled();
   });
 
-  it('"Start mijn looproute" leads to the route', async () => {
+  it('"Vind je producten in de winkel" leads to the route', async () => {
     const w = await open({ profile: 'karim' });
-    expect(find(w, 'main a', 'Start mijn looproute')?.getAttribute('href')).toBe('#route');
+    expect(find(w, 'main a', 'Vind je producten in de winkel')?.getAttribute('href')).toBe('#route');
   });
 });
 
@@ -228,15 +228,15 @@ describe('sortRoute', () => {
 });
 
 describe('screen 2: the route', () => {
-  it('opens with the heading "Jouw route"', async () => {
+  it('opens with the heading "Vind je producten"', async () => {
     const w = await route();
-    expect(visible(w, 'h1').map((h) => flat(h.textContent))).toEqual(['Jouw route']);
+    expect(visible(w, 'h1').map((h) => flat(h.textContent))).toEqual(['Vind je producten']);
   });
 
   it('follows the hash: #route opens the route and an empty hash goes back to the plan', async () => {
     const w = await open({ profile: 'jeroen' });
     go(w, '#route');
-    expect(visible(w, 'h1').map((h) => flat(h.textContent))).toEqual(['Jouw route']);
+    expect(visible(w, 'h1').map((h) => flat(h.textContent))).toEqual(['Vind je producten']);
     go(w, '');
     expect(visible(w, 'h1').map((h) => flat(h.textContent))).toEqual(['Toon je plan aan een expert']);
   });
