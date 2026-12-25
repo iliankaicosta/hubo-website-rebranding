@@ -213,7 +213,7 @@ struct Roof {
     }
 
     /// The plane you see at this spot: the lowest side, and of that side the highest plane.
-    private static func seen(_ sides: [RoofSide], _ x: Double, _ y: Double) -> (side: Int, plane: Int, height: Double) {
+    static func seen(_ sides: [RoofSide], _ x: Double, _ y: Double) -> (side: Int, plane: Int, height: Double) {
         var found = (side: 0, plane: 0, height: Double.infinity)
         for (i, side) in sides.enumerated() {
             var top = (plane: 0, height: -Double.infinity)
@@ -413,7 +413,7 @@ struct Roof {
     /// Boards that end just before a wall reach that wall.
     private static func edge(_ seen: Double, _ wall: Double) -> Double { abs(seen - wall) < 0.3 ? wall : seen }
 
-    private static func contains(_ p: Point, _ corners: [Point]) -> Bool {
+    static func contains(_ p: Point, _ corners: [Point]) -> Bool {
         var inside = false
         for i in corners.indices {
             let (a, b) = (corners[i], corners[(i + 1) % corners.count])

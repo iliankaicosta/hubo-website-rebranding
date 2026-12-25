@@ -33,7 +33,9 @@ Loopt het verdiep verder dan de muur eronder, film dan ook daar het dak: de app 
 
 Klopt het dak niet, tik dan op **Deel de ruwe scan**: dat bestand toont wat de iPhone echt gemeten heeft. Dat kan meteen na de scan en later in **Klopt je kamer?**. De app bewaart de laatste 10 scans, alleen op je iPhone. Het bevat de vorm van je kamer, geen foto's.
 
-Niet herkend: een dakkapel, een trapgat, meer dan één extra verdiep en een dakraam in de tweede scan. Een verdiep of dakraam voeg je toe in **Klopt je kamer?**.
+Niet herkend: een dakkapel, een trapgat, en meer dan één extra verdiep. Een verdiep of dakraam dat ontbreekt, voeg je toe in **Klopt je kamer?**.
+
+Dakramen herkent de app aan het kader rond het glas (`Skylight.swift`). Scan daarom de onderkant en minstens één zijkant van dat kader goed; het glas zelf ziet de iPhone niet.
 
 ## Voor ontwikkeling
 - Zet je eigen team-ID in `ios/Team.xcconfig` (`DEVELOPMENT_TEAM = ...`). Dat bestand komt niet in de repo. Vult Xcode het team toch in `project.pbxproj` in, commit die regel dan niet.

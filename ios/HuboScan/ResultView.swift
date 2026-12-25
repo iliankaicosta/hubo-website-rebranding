@@ -66,6 +66,7 @@ struct ResultView: View {
             if let upstairs = room.upstairs { row("Loopt door voorbij de muur", metersText(min(upstairs.width, upstairs.length))) }
             row("Meubels en toestellen", "\(room.objects.count)")
             row("Deuren en ramen", "\(room.openings.count)")
+            if !room.skylights.isEmpty { row("Dakramen", "\(room.skylights.count)") }
             ForEach(room.sides.indices, id: \.self) { row("Muur \($0 + 1)", metersText(room.sides[$0].length)) }
         }
         ShareLink("Deel de maten", item: summary(room))

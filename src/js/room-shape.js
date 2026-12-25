@@ -78,6 +78,10 @@ export function shapeFromScan(measured, id) {
     const at = ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / Math.hypot(b[0] - a[0], b[1] - a[1]);
     openings.push({ kind, wall: nearest, at: mm(at), width: mm(wide), bottom: mm(Math.max(0, bottom)), top: mm(top) });
   }
+  // Those the app found itself, by the frame around the glass (Skylight.swift).
+  for (const s of roof && Array.isArray(measured.skylights) ? measured.skylights : []) {
+    if (s && [s.x, s.y, s.width, s.length].every(number)) skylights.push({ x: mm(s.x), z: mm(s.y), width: mm(s.width), long: mm(s.length) });
+  }
   const lofts = (Array.isArray(measured.lofts) ? measured.lofts : []).map((l) => l && { x: l.x, z: l.y, width: l.width, depth: l.length, height: l.height });
   return withMainWall(readRoom({ id, width, length, wall, height, corners, openings, roof, lofts, skylights, raw: measured.raw }));
 }

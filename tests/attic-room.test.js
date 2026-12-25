@@ -61,6 +61,16 @@ describe('what is in the attic', () => {
     expect(dims.openings.map(({ kind }) => kind)).toEqual(['door']);
     expect(dims.skylights).toEqual([{ x: -1.5, z: 0.5, width: 0.8, long: 1 }]);
   });
+  // Feedback Ilian, 25 Dec: Apple misses the windows in his slope, the app finds their frames in the raw surface.
+  it('roof windows the app found itself join the one Apple named', () => {
+    const more = (skylights) => roomFromScan({ ...ATTIC_SCAN, skylights }, 's9').room.skylights;
+    const own = { x: 1.2, y: 3.1, width: 0.75, length: 1.09 };
+    expect(more([own])).toEqual([room.skylights[0], { x: 1.2, z: 3.1, width: 0.75, long: 1.09 }]);
+    for (const broken of [undefined, 'x', [null, 5, { x: 1 }, { ...own, width: 0 }]]) expect(more(broken)).toEqual(room.skylights);
+  });
+  it('without a roof there is nothing to put a roof window in', () => {
+    expect(roomFromScan({ ...L_SCAN, skylights: [{ x: 1, y: 1, width: 0.75, length: 1 }] }, 's9').room).not.toHaveProperty('skylights');
+  });
   it('the extra floor is there at its height', () => {
     expect(dims.lofts).toEqual([{ x: 0, z: -1.25, width: 5, depth: 1.5, height: 2.2 }]);
   });

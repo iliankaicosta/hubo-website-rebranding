@@ -94,6 +94,8 @@ struct RoomShape {
     let loft: Loft?
     /// The part of the extra floor past the walls of this room.
     let upstairs: Loft?
+    /// Windows in the roof that only the surface shows; those Apple named are in `openings`.
+    let skylights: [Skylight]
     /// The number under which the app keeps the raw scan, to share it later from the website.
     var raw: String?
     /// True when a corner closes a wide gap: a short wall may be missing.
@@ -137,11 +139,16 @@ struct RoomShape {
         }
         // The middle value: one badly seen wall does not change the height.
         let wallHeight = Self.middle(loop.map(\.height))
-        let above = Roof(scan.patches.map { var patch = $0; patch.middle = level.place($0.middle); return patch }, corners: level.corners, known: known)
+        let patches = scan.patches.map { var patch = $0; patch.middle = level.place($0.middle); return patch }
+        let above = Roof(patches, corners: level.corners, known: known)
         objects = known + above.pieces
         roof = above.planes
         loft = above.loft
         upstairs = above.upstairs
+        let windows = openings.filter { $0.kind == .window }
+        skylights = Roof.skylights(patches, in: above.planes, corners: level.corners).filter { found in
+            !windows.contains { $0.middle.distance(to: Point(x: found.x, y: found.y)) < 0.6 }
+        }
         height = above.planes.isEmpty ? wallHeight : above.top
     }
 
@@ -171,6 +178,7 @@ struct RoomShape {
         if !guessed.isEmpty { answer["guessed"] = guessed }
         let lofts = [loft, upstairs].compactMap(\.self)
         if !lofts.isEmpty { answer["lofts"] = lofts.map { ["x": $0.x, "y": $0.y, "width": $0.width, "length": $0.length, "height": $0.height] } }
+        if !skylights.isEmpty { answer["skylights"] = skylights.map { ["x": $0.x, "y": $0.y, "width": $0.width, "length": $0.length] } }
         if let raw { answer["raw"] = raw }
         return answer
     }
