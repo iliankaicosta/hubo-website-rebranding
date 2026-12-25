@@ -273,3 +273,82 @@ describe('"Mijn projecten" with scans', () => {
     expect(loadWorks(plan.localStorage)).toHaveLength(3);
   });
 });
+
+// Found by the review of 25 Dec: nothing may get lost without a question.
+describe('nothing gets lost', () => {
+  const shapeless = { ...L_SCAN, corners: [] };
+  const openWith = (fill, search) => {
+    const w = windowOf('klusplanner.html', search);
+    fill(w.localStorage);
+    const queue = [];
+    w.webkit = { messageHandlers: { huboScan: { postMessage: vi.fn(async () => queue.shift()) } } };
+    initPlanner({ document: w.document, data, search: search.split('#')[0] });
+    const click = (name) => [...w.document.querySelectorAll('button')].find((b) => flat(b.textContent) === name && !b.closest('[hidden]')).click();
+    return { w, storage: w.localStorage, click, async scan(answer) { queue.push(answer); w.document.querySelector('.room-scan').click(); await tick(); } };
+  };
+  const bedIn = (id) => ({ uid: `bed-${id}`, id: 'bed', scan: id, x: 0, z: 0, rot: 0, w: 1.6, d: 2, h: 0.5, lift: 0 });
+
+  it('a finished plan keeps its furniture while you correct its room', () => {
+    const p = openWith((storage) => {
+      savePlan(storage, work('k1', 'Slaapkamer'));
+      saveFurniture(storage, [bedIn('s-k1')]);
+    }, '?wijzig=1#stap-2');
+    p.click('Pas je kamer aan');
+    const input = p.w.document.querySelector('.room-editor .editor-row input');
+    input.value = '2,60';
+    input.dispatchEvent(new p.w.Event('change', { bubbles: true }));
+    p.click('Klaar');
+    expect(loadDraft(p.storage).room.id).not.toBe('s-k1');
+    expect(loadPlan(p.storage).room.id).toBe('s-k1');
+    expect(loadFurniture(p.storage).map(({ scan }) => scan).sort()).toEqual(['s-k1', loadDraft(p.storage).room.id].sort());
+  });
+  it('a scan without a shape leaves the project alone, and so does the scan after it', async () => {
+    const p = openWith((storage) => {
+      saveDraft(storage, { ...work('k1', 'Slaapkamer'), step: 2 });
+      saveFurniture(storage, [bedIn('s-k1')]);
+    }, '?hervat=k1#stap-2');
+    await p.scan(shapeless);
+    p.click('Volgende');
+    expect(findWork(p.storage, 'k1')).toMatchObject({ title: 'Slaapkamer', room: { id: 's-k1' } });
+    p.click('Terug');
+    await p.scan(LIVING);
+    p.click('Klaar');
+    p.click('Bewaar project');
+    expect(loadWorks(p.storage).map(({ title }) => title).sort()).toEqual(['Slaapkamer', 'Woonkamer']);
+    expect(loadFurniture(p.storage).some(({ scan }) => scan === 's-k1')).toBe(true);
+  });
+  it('a scan from before projects had a name stays when you start the same job again', async () => {
+    const { id: _, title: __, ...old } = work('k1', 'x');
+    const p = openWith((storage) => {
+      storage.setItem('hubo-draft:gast', JSON.stringify({ ...old, step: 4 }));
+      saveFurniture(storage, [bedIn('s-k1')]);
+    }, '?project=laminaat-leggen');
+    p.click('Volgende');
+    await p.scan(LIVING);
+    p.click('Klaar');
+    expect(loadWorks(p.storage).map((w) => w.room?.id)).toContain('s-k1');
+    expect(loadFurniture(p.storage).some(({ scan }) => scan === 's-k1')).toBe(true);
+  });
+  it('the scans of a guest go along to the first profile', async () => {
+    const p = openWith(() => {}, '?project=laminaat-leggen');
+    p.click('Volgende');
+    await p.scan(BEDROOM);
+    p.click('Klaar');
+    p.click('Bewaar project');
+    saveFurniture(p.storage, [...loadFurniture(p.storage)]);
+    p.storage.setItem('hubo-meubels:emma', JSON.stringify([bedIn('s-emma')]));
+    const { initProfileMenu } = await import('../src/js/profile-menu.js');
+    initProfileMenu(p.w.document, p.storage, data);
+    p.w.document.querySelector('header button[data-profile="emma"]').click();
+    expect(p.storage.getItem('hubo-profile')).toBe('emma');
+    const [mine] = loadWorks(p.storage);
+    expect(mine.title).toBe('Slaapkamer');
+    expect(loadFurniture(p.storage).map(({ scan }) => scan).sort()).toEqual([mine.room.id, 's-emma'].sort());
+  });
+  it('a full storage does not bring back older answers', () => {
+    const { localStorage: storage } = windowOf('klusplanner.html');
+    saveDraft(storage, { ...work('k1', 'Slaapkamer'), step: 2 });
+    storage.setItem('hubo-draft:gast', JSON.stringify({ ...work('k1', 'Slaapkamer', { width: 777 }), step: 3 }));
+    expect(findWork(storage, 'k1')).toMatchObject({ width: 777, step: 3 });
+  });
+});

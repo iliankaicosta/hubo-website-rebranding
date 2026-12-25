@@ -122,7 +122,7 @@ describe('the plan counts the real floor', () => {
     const storage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => delete store[k] };
     const plan = { project: 'laminaat-leggen', width: 500, height: 400, answer3: '', answer4: '', level: '' };
     savePlan(storage, { ...plan, room });
-    expect(loadPlan(storage)).toEqual({ ...plan, room });
+    expect(loadPlan(storage)).toEqual({ ...plan, id: 'ks1', room }); // a scanned room is a project of its own (25 Dec)
     savePlan(storage, { ...plan, room: { id: 's1' } });
     expect(loadPlan(storage)).toEqual(plan);
   });

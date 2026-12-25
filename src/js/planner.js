@@ -380,7 +380,7 @@ export function initPlanner({ document, data, search = '', container }) {
   }
   fab.addEventListener('click', () => (popup ? closePopup() : openPopup()));
 
-  const roomsInUse = () => [loadDraft(win.localStorage), ...loadWorks(win.localStorage)].map((work) => work?.room?.id).filter(Boolean);
+  const roomsInUse = () => [loadDraft(win.localStorage), loadPlan(win.localStorage), ...loadWorks(win.localStorage)].map((work) => work?.room?.id).filter(Boolean);
   // A scan fills in the size fields as if the visitor had typed them. A real scan also brings the shape of the
   // room and its furniture; they take the place of the scan before.
   function useRoom(width, second, room, pieces) {
@@ -393,6 +393,8 @@ export function initPlanner({ document, data, search = '', container }) {
   }
   function useScan(width, second, room, pieces, found) {
     if (!room) {
+      // Only sizes: another job than the scanned room you were in, which stays as it is.
+      if (state.id) Object.assign(state, { id: newId(), title: '' });
       useRoom(width, second, room, pieces);
       return;
     }
@@ -402,14 +404,21 @@ export function initPlanner({ document, data, search = '', container }) {
     keepRoom(); // at once: also when the app stops during the next step the scan is kept
     editRoom(found, () => nameProject(before)); // first a look at the bare room (feedback Ilian, 24 Dec)
   }
+  const newId = () => `k${Date.now().toString(36)}${(edits += 1)}`;
+  // Work that did not exist before this visit: a scan may take its place.
+  const startedHere = new Set();
+  function saveDraftHere() {
+    if (!findWork(win.localStorage, workHere())) startedHere.add(workHere());
+    return saveNewDraft(win.localStorage, { ...answers(), step: state.step }, resumable(workHere()));
+  }
   // Every scan is a project of its own (feedback Ilian, 25 Dec). The job you were filling in goes on in it.
   function startProject(room, pieces) {
     let works = [];
     try {
-      if (!state.room) dropDraft(win.localStorage, workHere());
+      if (!state.room && startedHere.has(workHere())) dropDraft(win.localStorage, workHere());
       works = loadWorks(win.localStorage);
     } catch { /* storage blocked: the project lasts until the page closes */ }
-    state.id = `k${Date.now().toString(36)}${(edits += 1)}`;
+    state.id = newId();
     state.title = suggestName(pieces, room, works.map((work) => work.title));
   }
   // Keeps the work, and then lets go of furniture that no kept room needs any more.
@@ -544,7 +553,7 @@ export function initPlanner({ document, data, search = '', container }) {
   function saveNow() {
     if (!state.project || state.preselected) return 'Kies eerst een klus, dan kunnen we je werk bewaren.';
     if (!state.sizesStarted || check(2)) return 'Vul eerst je maten in, dan kunnen we je werk bewaren.';
-    return saveNewDraft(win.localStorage, { ...answers(), step: state.step }, resumable(workHere())) ? `${state.title ? `${state.title} is bewaard` : 'Bewaard'} bij Mijn projecten` : 'Bewaren lukt niet in deze browser.';
+    return saveDraftHere() ? `${state.title ? `${state.title} is bewaard` : 'Bewaard'} bij Mijn projecten` : 'Bewaren lukt niet in deze browser.';
   }
 
   function progressBar() {
@@ -600,7 +609,7 @@ export function initPlanner({ document, data, search = '', container }) {
   function keepDraft() {
     if (state.step < 2 || check(2)) return;
     try {
-      saveNewDraft(win.localStorage, { ...answers(), step: state.step }, resumable(workHere()));
+      saveDraftHere();
     } catch {
       /* storage blocked: the planner works without a draft */
     }
@@ -870,6 +879,12 @@ export function initPlanner({ document, data, search = '', container }) {
       // First profile of the visit: only an untouched step 1 takes its job.
       profileId = storedProfileId();
       if (ownStart && state.step === 1) initPlanner({ document, data, search, container });
+      else {
+        // The work goes on under this profile, with the furniture of this profile (setStoredProfileId took the scans along).
+        keepDraft();
+        roomPanel.setRoom(state.room, { fresh: true });
+        showRoom();
+      }
       return;
     }
     let draft = null;

@@ -270,4 +270,20 @@ describe('the width and height of every surface', () => {
     expect(heights(wide)).toEqual(heights(tall));
     expect(edit.setFloor(flat(), 1, 25)).toBeNull();
   });
+  it('gives the size you asked for, or refuses: a slope never disappears', () => {
+    const room = edit.addSlope(flat(), 1);
+    for (const v of [0.5, 1.4, 2, 2.4, 2.6, 3, 5]) {
+      const changed = edit.setLow(room, 0, v);
+      if (changed) {
+        expect(edit.slopeOf(changed, 0).seen).toBe(true);
+        close(edit.slopeOf(changed, 0).low, v);
+      }
+    }
+    expect(edit.setLow(room, 0, 5)).toBeNull();
+    expect(edit.setLow(room, 0, 1.4)).not.toBeNull();
+    room.corners.forEach((_, i) => [0.4, 1, 2, 3, 5].forEach((v) => {
+      const changed = edit.setWallHeight(room, i, v);
+      if (changed) close(edit.wallHeight(changed, i), v);
+    }));
+  });
 });

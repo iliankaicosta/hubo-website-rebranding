@@ -107,16 +107,25 @@ export function openRoomEditor(document, { room: first, doubt = false, guessed =
     const id = `room-size-${editors}-${rows}`;
     const input = el('input', { id, type: 'text', inputMode: 'decimal', autocomplete: 'off' });
     const { per, ...range } = kind.tape;
-    let pull = null; // the pull that is going on
+    // The pull that is going on. Every size on the way starts from the room before it: a window that had to make way for
+    // a moment comes back when you pull back.
+    let pull = null;
     const tape = createTape(document, {
       ...range, small: true,
       onPick(to) {
-        const changed = change(to / per);
+        const [now, from] = [room, pull?.room ?? room];
+        room = from;
+        const changed = kind.show(to / per) === kind.show(value()) ? from : change(to / per);
+        room = now;
         apply(changed, selected, unseen, pull);
+        if (pull && changed === from) { // back where it began: no step to undo
+          history.pop();
+          refresh();
+        }
         return Boolean(changed);
       },
     });
-    tape.element.addEventListener('pointerdown', () => { pull = {}; }, { capture: true });
+    tape.element.addEventListener('pointerdown', () => { pull = { room }; }, { capture: true });
     const show = () => {
       input.value = kind.show(value());
       // While you pull, the tape itself says where it is.

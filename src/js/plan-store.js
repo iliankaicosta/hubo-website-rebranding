@@ -33,7 +33,9 @@ function parse({ id, title, project, width, height, answer3, answer4, level, col
   if (!isSize(width) || !isSize(height)) return null;
   const scanned = readRoom(room);
   const name = titleOf(title);
-  return { ...(isId(id) && { id }), ...(name && { title: name }), project, width, height, answer3: text(answer3), answer4: text(answer4), level: LEVELS.includes(level) ? level : '', ...(isPaintColor(color) && { color }), ...(scanned && { room: scanned }) };
+  // A scan from before projects had an id gets one from its room, so another job of the same kind never replaces it.
+  const own = isId(id) ? id : scanned && `k${scanned.id.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40)}`;
+  return { ...(own && { id: own }), ...(name && { title: name }), project, width, height, answer3: text(answer3), answer4: text(answer4), level: LEVELS.includes(level) ? level : '', ...(isPaintColor(color) && { color }), ...(scanned && { room: scanned }) };
 }
 
 // A work with the step the visitor reached is still a draft; without a step it is a finished plan.
@@ -59,7 +61,11 @@ export function loadWorks(storage) {
     if (Array.isArray(stored)) list = stored.map(parseWork);
   } catch { /* nothing kept yet, or storage blocked */ }
   const works = new Map();
-  for (const work of [...list, loadDraft(storage), loadPlan(storage)]) if (work && !works.has(workId(work))) works.set(workId(work), work);
+  for (const work of list) if (work && !works.has(workId(work))) works.set(workId(work), work);
+  // What you work on now goes before the list: that one stays behind when the storage is full. A draft is newer than a plan.
+  const [draft, plan] = [loadDraft(storage), loadPlan(storage)];
+  if (plan && works.get(workId(plan))?.step === undefined) works.set(workId(plan), plan);
+  if (draft) works.set(workId(draft), draft);
   return [...works.values()];
 }
 export const findWork = (storage, id) => loadWorks(storage).find((work) => workId(work) === id) ?? null;
@@ -73,7 +79,10 @@ function keep(key, storage, work) {
 
 export const savePlan = (storage, plan) => {
   const { step: _, ...finished } = plan;
-  return keep(keyFor, storage, finished);
+  const saved = keep(keyFor, storage, finished);
+  const draft = loadDraft(storage);
+  if (saved && draft && workId(draft) === workId(finished)) clearDraft(storage);
+  return saved;
 };
 
 // Makes the finished plan of this project the one you work on.
@@ -81,8 +90,7 @@ export function openPlan(storage, id) {
   const works = loadWorks(storage);
   const work = works.find((other) => workId(other) === id);
   if (!work || work.step !== undefined) return;
-  save(listKeyFor, storage, works);
-  save(keyFor, storage, work);
+  if (save(listKeyFor, storage, works)) save(keyFor, storage, work);
 }
 
 const slots = [[keyFor, loadPlan], [draftKeyFor, loadDraft]];

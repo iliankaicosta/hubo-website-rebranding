@@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom';
 import { openRoomEditor } from '../src/js/room-editor.js';
 import { editableRoom, wallLengths, slopeOf, setWall } from '../src/js/room-edit.js';
 import { roomFromScan } from '../src/js/room-scanned.js';
+import { L_SCAN } from './l-scan.js';
 import { ATTIC_SCAN } from './attic-scan.js';
 
 let doc, onDone, onClose;
@@ -204,5 +205,38 @@ describe('correcting the room after a scan', () => {
     button('Maak ongedaan').click();
     expect(field('Breedte').value).toBe('5,00');
     expect(button('Maak ongedaan').disabled).toBe(true);
+  });
+  const hand = (label) => {
+    const tape = field(label).closest('.editor-row').querySelector('.size-tape');
+    const at = (type, clientX) => tape.dispatchEvent(Object.assign(new doc.defaultView.MouseEvent(type, { bubbles: true, clientX, button: 0 }), { pointerId: 1 }));
+    return { down: () => at('pointerdown', 0), move: (x) => at('pointermove', x), up: (x) => at('pointerup', x), cancel: (x) => at('pointercancel', x) };
+  };
+  const openL = () => {
+    const { room } = roomFromScan(L_SCAN, 's1');
+    const first = editableRoom(room, { width: 500, second: 400, isFloor: true });
+    open({ room: first });
+    return first;
+  };
+  it.each([['height', 'Hoogte', 340], ['height', 'Breedte', 700], ['wall-0', 'Breedte', 400]])('pulling too far and back leaves doors and windows alone (%s, %s)', (part, label, far) => {
+    const first = openL();
+    pick(part);
+    const h = hand(label);
+    h.down();
+    h.move(far);
+    expect(button('Maak ongedaan').disabled).toBe(false);
+    h.move(0);
+    h.up(0);
+    button('Klaar').click();
+    expect(onDone.mock.calls[0][0]).toEqual(first);
+  });
+  it('a pull that turns out to be scrolling leaves nothing behind, not even a step back', () => {
+    const first = openL();
+    const h = hand('Hoogte');
+    h.down();
+    h.move(340);
+    h.cancel(340);
+    expect(button('Maak ongedaan').disabled).toBe(true);
+    button('Klaar').click();
+    expect(onDone.mock.calls[0][0]).toEqual(first);
   });
 });

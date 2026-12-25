@@ -186,7 +186,14 @@ export function setSlope(room, n, degrees) {
   });
 }
 
-export const setLow = (room, n, low) => (low >= 0 ? changePlane(room, n, ([a, b, c]) => [a, b, c + low - slopeOf(room, n).low]) : null);
+// Only a change that gives the size you asked for: a ceiling or another slope may be in the way.
+const reaches = (changed, sizeOf, wanted) => (changed && Math.abs(sizeOf(changed) - wanted) < 0.01 ? changed : null);
+
+export function setLow(room, n, low) {
+  if (!(low >= 0)) return null;
+  const changed = changePlane(room, n, ([a, b, c]) => [a, b, c + low - slopeOf(room, n).low]);
+  return reaches(changed, (now) => (slopeOf(now, n).seen ? slopeOf(now, n).low : NaN), low);
+}
 
 // The highest spot of a wall: { x, z, y }.
 function topOf(room, i) {
@@ -199,7 +206,8 @@ export const wallHeight = (room, i) => topOf(room, i).y;
 
 // A wall that reaches the highest point takes the ceiling or the ridge along. Any other stands under a slope: that
 // one gets flatter or steeper, and its highest edge stays.
-export function setWallHeight(room, i, height) {
+export const setWallHeight = (room, i, height) => reaches(raiseWall(room, i, height), (now) => wallHeight(now, i), height);
+function raiseWall(room, i, height) {
   const { dims, y, ...spot } = topOf(room, i);
   if (!(height > 0)) return null;
   if (!room.roof || y > room.height - 0.005) return setHeight(room, height);
@@ -250,7 +258,7 @@ export function setSlopeWidth(room, n, width) {
   const walls = linesOf(room).map(({ length, middle, along }, i) => ({ i, length, up: dot(middle, [a, b]) / steep, off: Math.abs(dot(along, [a, b])) / steep }));
   const under = walls.filter(({ off }) => off < 0.1).sort((p, q) => p.up - q.up)[0];
   const changed = under && size && setWall(room, under.i, under.length + width - size.width);
-  return changed && Math.abs((slopeSize(changed, n)?.width ?? 0) - width) < 0.01 ? changed : null;
+  return reaches(changed, (now) => slopeSize(now, n)?.width, width);
 }
 
 // The lower half gets half the degrees.
