@@ -351,4 +351,16 @@ describe('nothing gets lost', () => {
     storage.setItem('hubo-draft:gast', JSON.stringify({ ...work('k1', 'Slaapkamer', { width: 777 }), step: 3 }));
     expect(findWork(storage, 'k1')).toMatchObject({ width: 777, step: 3 });
   });
+  it('a finished scan from before projects had an id stays finished, with its cost and its amounts', () => {
+    const { localStorage: storage } = windowOf('mijn-projecten.html');
+    storage.setItem('hubo-profile', 'jeroen');
+    const { id: _, title: __, ...old } = work('k1', 'x');
+    storage.setItem('hubo-plan:jeroen', JSON.stringify(old));
+    storage.setItem('hubo-projecten:jeroen', JSON.stringify({ 'laminaat-leggen': { status: 'afgerond', finalCost: 999 } }));
+    storage.setItem('hubo-aantallen:jeroen', JSON.stringify({ materials: { 'laminaat-leggen': { p1: { n: 3, need: 2 } } }, tools: { t: 2 } }));
+    const projects = loadProjects(data, storage);
+    expect(projects.find(({ id }) => id === 'ksk1')).toMatchObject({ status: 'afgerond', finalCost: 999 });
+    expect(projects.find(({ id }) => id === 'laminaat-leggen')?.finalCost).toBeUndefined();
+    expect(JSON.parse(storage.getItem('hubo-aantallen:jeroen'))).toEqual({ materials: { ksk1: { p1: { n: 3, need: 2 } } }, tools: { t: 2 } });
+  });
 });

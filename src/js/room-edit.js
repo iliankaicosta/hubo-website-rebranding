@@ -191,8 +191,19 @@ const reaches = (changed, sizeOf, wanted) => (changed && Math.abs(sizeOf(changed
 
 export function setLow(room, n, low) {
   if (!(low >= 0)) return null;
-  const changed = changePlane(room, n, ([a, b, c]) => [a, b, c + low - slopeOf(room, n).low]);
-  return reaches(changed, (now) => (slopeOf(now, n).seen ? slopeOf(now, n).low : NaN), low);
+  const lowOf = (now) => (slopeOf(now, n).seen ? slopeOf(now, n).low : NaN);
+  const lifted = (by) => changePlane(room, n, ([a, b, c]) => [a, b, c + by]);
+  // Above a bend the lower edge moves along with the plane, faster or slower than the plane itself: a few steps find it.
+  let [before, by] = [{ by: 0, low: lowOf(room) }, low - lowOf(room)];
+  for (let step = 0; step < 12; step += 1) {
+    const changed = lifted(by);
+    if (!changed || reaches(changed, lowOf, low)) return changed;
+    const now = { by, low: lowOf(changed) };
+    by += ((low - now.low) * (now.by - before.by)) / (now.low - before.low);
+    if (!Number.isFinite(by)) return null;
+    before = now;
+  }
+  return null;
 }
 
 // The highest spot of a wall: { x, z, y }.

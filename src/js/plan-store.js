@@ -119,9 +119,31 @@ export function dropDraft(storage, id) {
   save(listKeyFor, storage, others);
 }
 
+// A scan from before projects had an id gets its id for good, and takes along what was kept under the name of its job:
+// its status and cost, and the amounts you changed.
+function readSlot(key, storage) {
+  const stored = JSON.parse(storage.getItem(key(storage)));
+  const id = stored && stored.id === undefined ? parse(stored)?.id : null;
+  if (!id) return stored;
+  const move = (name, part) => {
+    const kept = JSON.parse(storage.getItem(`${name}:${owner(storage)}`));
+    const values = part(kept);
+    if (!values?.[stored.project]) return;
+    values[id] ??= values[stored.project];
+    delete values[stored.project];
+    storage.setItem(`${name}:${owner(storage)}`, JSON.stringify(kept));
+  };
+  try {
+    storage.setItem(key(storage), JSON.stringify({ ...stored, id }));
+    move('hubo-projecten', (kept) => kept);
+    move('hubo-aantallen', (kept) => kept?.materials);
+  } catch { /* storage full or blocked: the scan itself is still read */ }
+  return { ...stored, id };
+}
+
 export function loadPlan(storage) {
   try {
-    return parse(JSON.parse(storage.getItem(keyFor(storage))));
+    return parse(readSlot(keyFor, storage));
   } catch {
     return null;
   }
@@ -132,7 +154,7 @@ export const saveDraft = (storage, draft) => keep(draftKeyFor, storage, draft);
 
 export function loadDraft(storage) {
   try {
-    return withStep(JSON.parse(storage.getItem(draftKeyFor(storage))));
+    return withStep(readSlot(draftKeyFor, storage));
   } catch {
     return null;
   }

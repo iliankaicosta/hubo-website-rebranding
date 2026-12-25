@@ -286,4 +286,9 @@ describe('the width and height of every surface', () => {
       if (changed) close(edit.wallHeight(changed, i), v);
     }));
   });
+  it('the lower edge above a bend goes to the height you asked for', () => {
+    const room = edit.addBend(attic(), 0);
+    const { low } = edit.slopeOf(room, 0);
+    for (const v of [low - 0.05, low + 0.05, low + 0.2]) close(edit.slopeOf(edit.setLow(room, 0, v), 0).low, v);
+  });
 });
