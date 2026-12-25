@@ -5,7 +5,7 @@ import { productPhoto, toolPhoto } from './product-photo.js';
 import { barcodeFrom, findProductByBarcode } from './scan-logic.js';
 import { openReader } from './barcode-reader.js';
 import { productFor, rememberBarcode } from './own-barcodes.js';
-import { directions, sideOnArrival } from './store-map.js';
+import { directions, sideOnArrival, wayRound } from './store-map.js';
 import { stopsOf, walkingOrder } from './store-route.js';
 import { createStoreView } from './store-view.js';
 import { emptyInStore, loadCart, takeInStore, takenIds } from './cart-store.js';
@@ -120,8 +120,10 @@ export async function initInStorePage({ document, data, storage, search = '', re
     arrow.dataset.turn = way.turn;
     arrow.setAttribute('aria-hidden', 'true');
     const side = sideOnArrival(from, line);
-    const more = route.slice(index + 1).filter((item) => item.aisle === line.aisle && !takenIds(loadCart(storage)).includes(item.id)).length;
-    storeView.show({ stops: route, done: index, current: index, from });
+    const round = wayRound(from, line);
+    const inCart = takenIds(loadCart(storage));
+    const more = route.slice(index + 1).filter((item) => item.aisle === line.aisle && !inCart.includes(item.id)).length;
+    storeView.show({ stops: route.map((item) => ({ ...item, taken: inCart.includes(item.id) })), done: index, current: index, from });
     return el('div', { className: 'route-next' },
       el('div', { className: 'way-product' },
         photoOf(line),
@@ -134,7 +136,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
         el('p', { className: 'route-place' }, `Gang ${line.aisle}, rek ${line.shelf}`),
         el('p', { className: 'way-text' }, way.text),
         ...(way.metres > 0 ? [el('p', { className: 'way-distance' }, `± ${way.metres} m`)] : []),
-        ...(side ? [el('p', { className: 'way-side' }, `Het ligt aan je ${side}.`)] : [])),
+        ...(side ? [el('p', { className: 'way-side' }, `${round ? `${round} ` : ''}Het ligt aan je ${side}.`)] : [])),
       storeView.node,
       ...(more ? [el('p', { className: 'way-more' }, `Hierna nog ${products(more)} in deze gang.`)] : []));
   }
@@ -362,11 +364,13 @@ export async function initInStorePage({ document, data, storage, search = '', re
         added = null;
         advance();
       });
+      const open = scanButton('open', 'btn-primary', 'Scan dit product', () => showScan({ step: 'aim' }, '.scan-panel h2'));
       const isNew = lines.find((item) => item.id === added);
+      if (isNew) open.setAttribute('aria-describedby', 'route-added'); // the focus goes there, so it is read out
       top = [
-        ...(isNew ? [el('p', { className: 'route-added' }, `In je kar: ${isNew.name}.`)] : []),
+        ...(isNew ? [el('p', { className: 'route-added', id: 'route-added' }, `In je kar: ${isNew.name}.`)] : []),
         ...(count ? [] : [howTo()]),
-        nextCard(line, route), scanButton('open', 'btn-primary', 'Scan dit product', () => showScan({ step: 'aim' }, '.scan-panel h2')), button];
+        nextCard(line, route), open, button];
     } else {
       const status = el('p', { className: 'instore-notice', role: 'status' });
       const checkout = el('button', { type: 'button', className: 'btn-primary' }, 'Reken mijn lijst af');
@@ -380,6 +384,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
         emptyInStore(storage);
         position = 0;
         lastId = null;
+        added = null;
         announceCart();
         render();
         root.querySelector('h1')?.focus();

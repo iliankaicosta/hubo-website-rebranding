@@ -39,11 +39,18 @@ export function createStoreView(document, { load = () => import('./store-webgl.j
     scene.show(state);
   }
 
+  // The phone took the 3D picture away (or gave it back): meanwhile the flat map shows.
+  function onLost(isLost) {
+    if (isLost) delete node.dataset.view;
+    else node.dataset.view = '3d';
+    looks.hidden = isLost || !isAisle(state.stops[state.current]?.aisle);
+  }
+
   async function start() {
     loading = true;
     try {
       const { createStoreScene } = await load();
-      scene = createStoreScene({ host, photoOf, onMove: () => mark(null) });
+      scene = createStoreScene({ host, photoOf, onMove: () => mark(null), onLost });
       node.dataset.view = '3d';
       showScene();
     } catch {
@@ -58,7 +65,7 @@ export function createStoreView(document, { load = () => import('./store-webgl.j
   function show(next) {
     state = next;
     map.replaceChildren(renderStoreMap(document, state));
-    const key = JSON.stringify([state.stops.map(place), place(state.stops[state.current]), place(state.from)]);
+    const key = JSON.stringify([state.stops.map(place), place(state.stops[state.current]), place(state.from), state.stops.map((stop) => Boolean(stop.taken))]);
     if (key === shown) return;
     shown = key;
     if (scene) showScene();

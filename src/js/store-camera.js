@@ -63,6 +63,12 @@ function fitted(view, places, aspect, { side = 0.86, top = 0.4, bottom = -0.84 }
   return { ...view, distance: far };
 }
 
+// What one finger means after moving this many pixels; null: too early to tell.
+export function dragMeans(dx, dy) {
+  if (Math.hypot(dx, dy) < 8) return null;
+  return Math.abs(dx) > Math.abs(dy) ? 'turn' : 'scroll';
+}
+
 const middle = (values) => (Math.min(...values) + Math.max(...values)) / 2;
 
 // The way from you to the product, with some of the store around it.

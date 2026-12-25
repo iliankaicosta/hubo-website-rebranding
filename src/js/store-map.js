@@ -51,6 +51,13 @@ export function sideOnArrival(from, to) {
   return (shelfSide(to.shelf) < 0) === (before.y > end.y) ? 'linkerkant' : 'rechterkant';
 }
 
+// From one aisle to another: round the back or along the front. Left and right on arrival depend on it.
+export function wayRound(from, to) {
+  const way = walk(from, to);
+  if (!isAisle(from?.aisle) || !isAisle(to.aisle) || way.length < 4) return null;
+  return way[1].y === CORRIDORS[0] ? 'Loop achteraan om.' : 'Loop vooraan om.';
+}
+
 // What to do now, in one sentence, seen with the entrance behind you.
 export function directions(from, to) {
   const metres = Math.round(lengthOf(walk(from, to)) / PER_METRE);
@@ -143,7 +150,7 @@ export function renderStoreMap(document, { stops, done, current, from }) {
   stops.forEach((stop, i) => {
     const p = placeOf(stop);
     const [x, y] = project(p.x, p.y);
-    const group = draw('g', { class: `map-stop${i === current ? ' is-current' : ''}${i < done ? ' is-done' : ''}`, 'data-index': i + 1, 'data-x': p.x, 'data-y': p.y });
+    const group = draw('g', { class: `map-stop${i === current ? ' is-current' : ''}${i < done || stop.taken ? ' is-done' : ''}`, 'data-index': i + 1, 'data-x': p.x, 'data-y': p.y });
     if (i === current) group.setAttribute('aria-current', 'step');
     else if (aisleNumber(stop.aisle) !== goal) group.append(draw('circle', { cx: x, cy: y, r: 4.5 }));
     map.append(group);

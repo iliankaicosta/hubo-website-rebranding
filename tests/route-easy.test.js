@@ -66,6 +66,26 @@ describe('the route says everything in plain words', () => {
   });
 });
 
+describe('starting again and other screens', () => {
+  it('forgets what you put in the cart last when you begin again', async () => {
+    const s = await store({ cart: { ids: ['p01', 'p02', 'p04', 'p05'], total: 5 } });
+    s.button('Scan dit product').click();
+    s.sees('p03');
+    s.button('Ja, in mijn kar').click();
+    s.button('Begin opnieuw').click();
+    expect(s.text('.route-progress')).toBe('0 van 5 in je kar');
+    expect(s.all('.route-added')).toHaveLength(0);
+  });
+
+  it('reads out what went into the cart', async () => {
+    const s = await store();
+    s.button('Scan dit product').click();
+    s.sees('p03');
+    s.button('Ja, in mijn kar').click();
+    expect(s.all('[data-scan="open"]')[0].getAttribute('aria-describedby')).toBe(s.all('.route-added')[0].id);
+  });
+});
+
 describe('the scan page explains itself', () => {
   it('shows what to take, where it is and where the barcode is', async () => {
     const s = await store({ hash: '#scan' });
@@ -153,6 +173,24 @@ describe('the moving 3D store', () => {
     await new Promise((done) => setTimeout(done));
     expect(broken.view.node.dataset.view).toBeUndefined();
     expect(broken.view.node.querySelector('.store-looks').hidden).toBe(true);
+  });
+
+  it('goes back to the flat map while the 3D picture is lost', async () => {
+    let options;
+    const { view } = setup({ load: async () => ({ createStoreScene: (given) => { options = given; return { show() {}, look() {} }; } }) });
+    view.show(state);
+    await vi.waitFor(() => expect(view.node.dataset.view).toBe('3d'));
+    options.onLost(true);
+    expect(view.node.dataset.view).toBeUndefined();
+    expect(view.node.querySelector('.store-looks').hidden).toBe(true);
+    options.onLost(false);
+    expect(view.node.dataset.view).toBe('3d');
+    expect(view.node.querySelector('.store-looks').hidden).toBe(false);
+  });
+
+  it('knows which products are already in the cart', async () => {
+    const { w } = await store({ cart: { ids: ['p01'], total: 5 } });
+    expect(w.document.querySelectorAll('.map-stop.is-done')).toHaveLength(1);
   });
 
   it('at the end of the route, or with an unknown aisle, there is only the store to see', async () => {

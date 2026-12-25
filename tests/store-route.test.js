@@ -2,8 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import { walkingOrder, stopsOf } from '../src/js/store-route.js';
 import { steps } from '../src/js/store-map.js';
-import { pointAlong, headingAlong, lengthAlong, metres, wayView, shelfView, storeView, followView, between, project } from '../src/js/store-camera.js';
-import { shelfSide, sideOnArrival, walk } from '../src/js/store-map.js';
+import { dragMeans, pointAlong, headingAlong, lengthAlong, metres, wayView, shelfView, storeView, followView, between, project } from '../src/js/store-camera.js';
+import { shelfSide, sideOnArrival, walk, wayRound } from '../src/js/store-map.js';
 
 const line = (aisle, shelf, id = `${aisle}${shelf}`) => ({ id, aisle, shelf });
 const ids = (lines) => lines.map(({ id }) => id);
@@ -53,6 +53,24 @@ describe('left or right in the aisle', () => {
     expect(sideOnArrival(line('3', 'A1'), line('5', 'B1'))).toBe('rechterkant'); // round the back, then towards the entrance
     expect(sideOnArrival(line('3', 'A1'), line('3', 'A1'))).toBeNull();
     expect(sideOnArrival(null, line('99', 'A1'))).toBeNull();
+  });
+});
+
+describe('round the back or along the front', () => {
+  it('says so between two aisles, because left and right depend on it', () => {
+    expect(wayRound(line('3', 'A1'), line('5', 'B1'))).toBe('Loop achteraan om.');
+    expect(wayRound(line('3', 'F4'), line('5', 'F1'))).toBe('Loop vooraan om.');
+  });
+  it('says nothing from the entrance, within an aisle or to an unknown one', () => {
+    for (const [from, to] of [[null, line('5', 'B1')], [line('3', 'A1'), line('3', 'F1')], [line('3', 'A1'), line('99', 'A1')]]) expect(wayRound(from, to)).toBeNull();
+  });
+});
+
+describe('a finger on the picture', () => {
+  it('turns it only when it goes sideways; up and down is for the page', () => {
+    expect(dragMeans(3, 4)).toBeNull(); // not clear yet
+    expect(dragMeans(-12, 4)).toBe('turn');
+    expect(dragMeans(2, 12)).toBe('scroll');
   });
 });
 

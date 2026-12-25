@@ -2,7 +2,7 @@
 // from store-camera.js and the places from store-map.js. Not tested in jsdom (no WebGL): checked in the browser.
 import * as THREE from 'three';
 import { entrance, isAisle, locate, shelfSide, walk } from './store-map.js';
-import { between, cameraOf, ease, FIELD_OF_VIEW, followView, headingAlong, lengthAlong, metres, pointAlong, project, shelfView, storeView, wayView } from './store-camera.js';
+import { between, cameraOf, dragMeans, ease, FIELD_OF_VIEW, followView, headingAlong, lengthAlong, metres, pointAlong, project, shelfView, storeView, wayView } from './store-camera.js';
 
 const AISLES = 10;
 const FRONT = 42; // where the shelves begin and end, in meters
@@ -15,7 +15,7 @@ const DISTANCE = [4, 75];
 const placeOf = (stop) => metres([stop ? locate(stop.aisle, stop.shelf) : entrance()])[0];
 const clamp = (value, [low, high]) => Math.min(high, Math.max(low, value));
 
-export function createStoreScene({ host, photoOf, onMove }) {
+export function createStoreScene({ host, photoOf, onMove, onLost }) {
   const document = host.ownerDocument;
   const win = document.defaultView;
   const styles = win.getComputedStyle(document.documentElement);
@@ -92,6 +92,7 @@ export function createStoreScene({ host, photoOf, onMove }) {
     return item;
   }
 
+  const fingers = new Map(); // on the picture now
   let path = [placeOf(null), placeOf(null)];
   let goal = null; // { x, z, side } of the product, or null when there is only the store to see
   let view = null;
@@ -188,6 +189,7 @@ export function createStoreScene({ host, photoOf, onMove }) {
   }
 
   function show({ stops, current, from }) {
+    fingers.clear(); // the picture may have left the page under a finger
     const target = stops[current];
     const to = target && isAisle(target.aisle) ? target : null;
     path = metres(walk(from, to ?? from));
@@ -202,7 +204,7 @@ export function createStoreScene({ host, photoOf, onMove }) {
     }
     if (from) label('store-door', { ...placeOf(null), y: 0 }, 'Ingang');
     stops.forEach((stop, i) => {
-      if (i <= current || !isAisle(stop.aisle) || (stop.aisle === to?.aisle && stop.shelf === to?.shelf)) return;
+      if (i <= current || stop.taken || !isAisle(stop.aisle) || (stop.aisle === to?.aisle && stop.shelf === to?.shelf)) return;
       const p = placeOf(stop);
       label('store-dot', { x: p.x + shelfSide(stop.shelf), y: 1.1, z: p.z });
     });
@@ -212,12 +214,13 @@ export function createStoreScene({ host, photoOf, onMove }) {
   }
 
   // One finger turns, two fingers move and zoom. A finger going up or down still scrolls the page.
-  const fingers = new Map();
   const middleOf = () => {
     const list = [...fingers.values()];
     const [a, b = a] = list;
     return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, gap: Math.hypot(a.x - b.x, a.y - b.y) };
   };
+  let means = null; // what the first finger does: 'turn', 'scroll' or not clear yet
+  let start = { x: 0, y: 0 };
   function free(change) {
     if (!view) return;
     turn += 1; // stops the animation
@@ -229,10 +232,17 @@ export function createStoreScene({ host, photoOf, onMove }) {
   host.addEventListener('pointerdown', (event) => {
     if (event.button) return;
     fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    means = event.pointerType === 'mouse' || fingers.size > 1 ? 'turn' : null;
+    start = { x: event.clientX, y: event.clientY };
     host.setPointerCapture(event.pointerId);
   });
   host.addEventListener('pointermove', (event) => {
     if (!fingers.has(event.pointerId)) return;
+    if (means !== 'turn') {
+      means ??= dragMeans(event.clientX - start.x, event.clientY - start.y);
+      fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      return;
+    }
     const old = middleOf();
     const count = fingers.size;
     fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -248,7 +258,7 @@ export function createStoreScene({ host, photoOf, onMove }) {
       distance: clamp(old.gap > 0 && now.gap > 0 ? (view.distance * old.gap) / now.gap : view.distance, DISTANCE),
     });
   });
-  for (const type of ['pointerup', 'pointercancel']) host.addEventListener(type, (event) => fingers.delete(event.pointerId));
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) host.addEventListener(type, (event) => fingers.delete(event.pointerId));
   host.addEventListener('touchmove', (event) => { if (event.touches.length > 1) event.preventDefault(); }, { passive: false });
   host.addEventListener('wheel', (event) => {
     if (!event.ctrlKey && !event.metaKey) return; // the page scrolls; a pinch on a trackpad zooms
@@ -268,7 +278,11 @@ export function createStoreScene({ host, photoOf, onMove }) {
     draw();
   }
   new win.ResizeObserver(resize).observe(host);
-  canvas.addEventListener('webglcontextrestored', draw);
+  canvas.addEventListener('webglcontextlost', () => onLost(true));
+  canvas.addEventListener('webglcontextrestored', () => {
+    onLost(false);
+    draw();
+  });
   resize();
 
   return { show, look: lookAt };
