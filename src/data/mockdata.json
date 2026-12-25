@@ -297,6 +297,7 @@
     {
       "id": "p01",
       "name": "Muurverf mat wit 10 L",
+      "why": "De verf voor je muur. Mat wit, voor binnen.",
       "barcode": "5400900000110",
       "price": 54.95,
       "aisle": "3",
@@ -306,6 +307,7 @@
     {
       "id": "p02",
       "name": "Voorstrijk muren 5 L",
+      "why": "De eerste laag op een kale of zuigende muur. Zo hecht de verf goed.",
       "barcode": "5400900001483",
       "price": 29.95,
       "aisle": "3",
@@ -315,6 +317,7 @@
     {
       "id": "p03",
       "name": "Verfroller 18 cm met beugel",
+      "why": "Hiermee breng je de verf snel en gelijkmatig aan op grote vlakken.",
       "barcode": "5400900002855",
       "price": 6.95,
       "aisle": "3",
@@ -324,6 +327,7 @@
     {
       "id": "p04",
       "name": "Afplaktape 50 m",
+      "why": "Plak je langs randen en stopcontacten, zodat je een rechte lijn schildert.",
       "barcode": "5400900004224",
       "price": 3.49,
       "aisle": "3",
@@ -333,6 +337,7 @@
     {
       "id": "p05",
       "name": "Afdekfolie 4 x 5 m",
+      "why": "Leg je over vloer en meubels, zodat er geen verf op komt.",
       "barcode": "5400900005597",
       "price": 2.99,
       "aisle": "3",
@@ -342,6 +347,7 @@
     {
       "id": "p06",
       "name": "Laminaat eiken grijs 2,2 m² per pak",
+      "why": "De planken van je nieuwe vloer. Ze klikken in elkaar.",
       "barcode": "5400900006969",
       "price": 19.95,
       "aisle": "5",
@@ -351,6 +357,7 @@
     {
       "id": "p07",
       "name": "Ondervloer 5 mm 10 m²",
+      "why": "Ligt onder het laminaat. Dempt je stappen en vangt kleine oneffenheden op.",
       "barcode": "5400900008338",
       "price": 24.5,
       "aisle": "5",
@@ -360,6 +367,7 @@
     {
       "id": "p08",
       "name": "Plinten wit 240 cm",
+      "why": "De lijst langs de muur. Die verbergt de open rand van je vloer.",
       "barcode": "5400900009700",
       "price": 7.25,
       "aisle": "5",
@@ -369,6 +377,7 @@
     {
       "id": "p09",
       "name": "Wandrek hout 80 cm",
+      "why": "Het rek zelf: een houten plank voor aan de muur.",
       "barcode": "5400900011079",
       "price": 21.95,
       "aisle": "7",
@@ -378,6 +387,7 @@
     {
       "id": "p10",
       "name": "Schroeven en pluggen set 120 stuks",
+      "why": "Hiermee maak je het rek stevig vast in de muur.",
       "barcode": "5400900012441",
       "price": 8.95,
       "aisle": "7",
@@ -387,6 +397,7 @@
     {
       "id": "p11",
       "name": "Wandtegel wit 30 x 60 cm per m²",
+      "why": "De tegels voor je muur. Eén verpakking is goed voor een vierkante meter.",
       "barcode": "5400900013813",
       "price": 22.5,
       "aisle": "6",
@@ -396,6 +407,7 @@
     {
       "id": "p12",
       "name": "Tegellijm flexibel 25 kg",
+      "why": "Hiermee plak je de tegels tegen de muur. Je mengt het poeder met water.",
       "barcode": "5400900015183",
       "price": 18.95,
       "aisle": "6",
@@ -405,6 +417,7 @@
     {
       "id": "p13",
       "name": "Voegmortel grijs 5 kg",
+      "why": "Vult de kieren tussen de tegels, zodat er geen water achter komt.",
       "barcode": "5400900016555",
       "price": 11.95,
       "aisle": "6",
@@ -414,6 +427,7 @@
     {
       "id": "p14",
       "name": "Tegelkruisjes 3 mm 200 stuks",
+      "why": "Kleine kruisjes tussen de tegels. Zo worden alle voegen even breed.",
       "barcode": "5400900017927",
       "price": 2.49,
       "aisle": "6",

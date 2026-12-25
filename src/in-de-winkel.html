@@ -8,6 +8,8 @@
   <script>document.documentElement.classList.add('js', 'loading'); setTimeout(() => document.documentElement.classList.remove('loading'), 4000);</script>
   <link rel="stylesheet" href="https://use.typekit.net/okf7pkx.css">
   <link rel="stylesheet" href="css/styles.css">
+  <!-- For the 3D store, which loads after the page (js/store-webgl.js). Must come before any module loads. -->
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
   <!-- Everything this page needs, asked for at once, so it shows complete (tests/page-loading.test.js checks the list). -->
   <link rel="preload" href="data/mockdata.json" as="fetch" crossorigin>
   <link rel="preload" href="data/stores.json" as="fetch" crossorigin>
@@ -21,6 +23,8 @@
   <link rel="modulepreload" href="js/barcode-reader.js">
   <link rel="modulepreload" href="js/own-barcodes.js">
   <link rel="modulepreload" href="js/store-map.js">
+  <link rel="modulepreload" href="js/store-route.js">
+  <link rel="modulepreload" href="js/store-view.js">
   <link rel="modulepreload" href="js/cart-store.js">
   <link rel="modulepreload" href="js/cart-amounts.js">
   <link rel="modulepreload" href="js/cart-contents.js">

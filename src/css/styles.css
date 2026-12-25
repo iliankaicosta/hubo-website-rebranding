@@ -1027,9 +1027,18 @@ body.has-appointment { overflow: hidden; }
 .instore .route-place { font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
 .instore .way-text { grid-column: 2 / 4; }
 .instore .way-distance { grid-area: 1 / 3; white-space: nowrap; font-weight: 700; }
-.way-product { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--color-white); border: 1px solid var(--color-blue-20); border-top: 0; border-radius: 0 0 20px 20px; }
+.instore .way-side { grid-column: 2 / 4; font-weight: 700; }
+.way-product { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--color-white); border: 1px solid var(--color-blue-20); border-bottom: 0; border-radius: 20px 20px 0 0; }
 .route-next h2 { color: var(--color-blue); font-size: 1.125rem; line-height: 1.2; }
-.route-list { display: flex; flex-direction: column; gap: 8px; padding: 0; list-style: none; }
+.instore .way-why { margin: 2px 0 4px; }
+.instore .way-more { padding: 10px 16px 12px; font-weight: 700; color: var(--color-blue); }
+.route-how { display: flex; justify-content: space-between; gap: 8px; padding: 0; list-style: none; counter-reset: step; }
+.route-how li { display: flex; align-items: center; gap: 6px; font-size: 0.9375rem; font-weight: 700; line-height: 1.2; color: var(--color-blue); counter-increment: step; }
+.route-how li::before, .scan-steps li::before { content: counter(step); flex: none; display: grid; place-items: center; width: 28px; height: 28px; font-size: 1rem; font-weight: 700; color: var(--color-white); background: var(--color-blue); border-radius: 50%; }
+.instore .route-added { padding: 12px 16px; font-weight: 700; color: var(--color-blue); background: var(--color-blue-10); border-radius: 14px; }
+.route-list, .route-list ol { display: flex; flex-direction: column; gap: 8px; padding: 0; list-style: none; }
+.route-list { gap: 20px; }
+.route-aisle h3 { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 8px; font-size: 1.125rem; color: var(--color-blue); }
 .route-list li { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--color-blue-20); border-radius: 4px; }
 .route-list li.is-now { border: 2px solid var(--color-blue); }
 .route-list li.is-done { text-decoration: line-through; background: var(--color-blue-10); }
@@ -1462,8 +1471,11 @@ body.has-appointment { overflow: hidden; }
 .site-app .scan-panel h2:focus, .site-app .scan-result:focus { outline: none; }
 .site-app .scan-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .site-app .scan-target { display: flex; align-items: center; gap: 12px; }
-.site-app .scan-target .product-photo { flex: none; width: 56px; height: 56px; object-fit: contain; background: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: 10px; }
+.site-app .scan-target .product-photo { flex: none; width: 88px; height: 88px; object-fit: contain; background: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: 10px; }
 .site-app .scan-target small { display: block; font-size: 0.875rem; }
+.site-app .scan-target small + small { margin-top: 4px; font-weight: 700; color: var(--color-blue); }
+.scan-steps { display: flex; flex-direction: column; gap: 10px; padding: 0; list-style: none; counter-reset: step; }
+.scan-steps li { display: flex; align-items: start; gap: 10px; line-height: 1.35; counter-increment: step; }
 .site-app .scan-viewfinder { position: relative; isolation: isolate; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; background: var(--color-blue-10); border-radius: 20px; }
 .site-app .scan-viewfinder video { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* The frame to aim at: only its corners. Everything around it is dimmed while the camera is on. */
@@ -1531,7 +1543,7 @@ body.has-dialog { overflow: hidden; }
 .store-count { position: absolute; top: 0; right: 0; box-sizing: border-box; min-width: 22px; min-height: 22px; padding: 0 5px; display: grid; place-items: center; font-size: 0.875rem; font-weight: 900; line-height: 1; color: var(--color-white); background: var(--color-blue); border: 2px solid var(--color-white); border-radius: 999px; }
 .store-count[hidden], .store-progress[hidden] { display: none; }
 .store-progress { margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--color-blue); }
-.route-progress-block { display: flex; flex-direction: column; gap: 6px; }
+.route-progress-block { scroll-margin-top: 96px; display: flex; flex-direction: column; gap: 6px; }
 .instore .route-progress { margin: 0; font-size: 1rem; font-weight: 700; color: var(--color-blue); }
 .route-bar { height: 6px; background: var(--color-blue-20); border-radius: 999px; overflow: hidden; }
 .route-bar span { display: block; height: 100%; background: var(--color-blue); border-radius: 999px; }
@@ -1586,6 +1598,38 @@ body.has-dialog { overflow: hidden; }
 }
 @keyframes map-pulse { from { transform: scale(0.8); opacity: 0.45; } to { transform: scale(1.6); opacity: 0; } }
 @keyframes map-flow { to { stroke-dashoffset: -14; } }
+/* The same store in 3D (store-view.js): it lies over the flat map as soon as it is loaded. */
+.store-view { position: relative; }
+.store-scene { display: none; position: absolute; inset: 0 0 auto; aspect-ratio: 400 / 344; overflow: hidden; background: var(--color-blue-10); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.store-scene:active { cursor: grabbing; }
+.store-view[data-view="3d"] .store-scene { display: block; }
+.store-view[data-view="3d"] .store-map { opacity: 0; }
+.store-scene canvas { display: block; width: 100%; height: 100%; }
+.store-labels { position: absolute; inset: 0; pointer-events: none; font-weight: 700; font-size: 0.875rem; line-height: 1; color: var(--color-blue); }
+.store-label { position: absolute; left: 0; top: 0; width: 0; height: 0; display: grid; place-items: center; place-content: center; white-space: nowrap; }
+.store-label[hidden] { display: none; }
+.store-sign.is-current::before { content: ""; position: absolute; z-index: -1; left: -13px; top: -13px; width: 26px; height: 26px; background: var(--color-blue); border-radius: 50%; }
+.store-sign.is-current { color: var(--color-white); font-size: 1rem; isolation: isolate; }
+.store-sign:not(.is-current), .store-door { text-shadow: 0 0 3px var(--color-white), 0 0 3px var(--color-white); }
+.store-dot::before { content: ""; width: 10px; height: 10px; background: var(--color-blue); border: 2px solid var(--color-white); border-radius: 50%; }
+.store-you { grid-auto-flow: column; justify-content: start; align-content: center; gap: 4px; text-shadow: 0 0 3px var(--color-white), 0 0 3px var(--color-white), 0 0 3px var(--color-white); }
+.store-you i { flex: none; box-sizing: border-box; width: 26px; height: 26px; margin-left: -13px; background: var(--color-blue); border: 3px solid var(--color-white); border-radius: 50%; box-shadow: 0 1px 4px color-mix(in srgb, var(--color-black) 40%, transparent); transform: rotate(var(--turn, 0rad)); }
+.store-you i::before { content: ""; display: block; width: 12px; height: 12px; margin: 4px; background: var(--color-white); clip-path: polygon(50% 0, 100% 100%, 50% 72%, 0 100%); }
+.store-pin { z-index: 1; align-items: end; }
+.store-pin::before { content: ""; position: absolute; bottom: 0; width: 14px; height: 14px; background: var(--color-red); transform: rotate(45deg); }
+.store-pin .product-photo { position: absolute; bottom: 7px; box-sizing: border-box; width: 60px; height: 60px; object-fit: contain; background: var(--color-white); border: 3px solid var(--color-red); border-radius: 14px; }
+.store-pin b { position: absolute; bottom: 58px; padding: 4px 8px; color: var(--color-white); background: var(--color-blue); border-radius: 999px; }
+.store-looks { display: flex; gap: 2px; padding: 8px 12px; background: var(--color-white); border: solid var(--color-blue-20); border-width: 0 1px; }
+.store-looks[hidden] { display: none; }
+.store-looks button { flex: 1; min-height: 44px; padding: 8px 4px; font: inherit; font-weight: 700; color: var(--color-blue); background: var(--color-blue-10); border: 0; cursor: pointer; }
+.store-looks button:first-child { border-radius: 999px 0 0 999px; }
+.store-looks button:last-child { border-radius: 0 999px 999px 0; }
+.store-looks button[aria-pressed="true"] { color: var(--color-white); background: var(--color-blue); }
+.store-looks button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+/* What to do next stays in reach on a phone, also while you look at the map. */
+@media (max-width: 47.99em) and (min-height: 660px) {
+  .instore > .btn-primary[data-scan="open"] { position: sticky; z-index: 2; bottom: calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 0 0 4px var(--color-white); }
+}
 .store-map-note { margin-top: 8px; font-size: 0.875rem; }
 
 /* Spike for the realistic room (?kamer=3d): the WebGL canvas replaces the CSS room. */

@@ -215,9 +215,9 @@ describe('sortRoute', () => {
     expect((await sorted([line('10', 'A1'), line('9', 'A1')])).map((l) => l.aisle)).toEqual(['9', '10']);
   });
 
-  it('sorts shelves naturally within an aisle, so B2 comes before B10', async () => {
+  it('takes the shelves in the order you pass them from the entrance, with B10 before B2', async () => {
     const result = await sorted([line('3', 'B10'), line('3', 'C1'), line('3', 'B2')]);
-    expect(result.map((l) => l.shelf)).toEqual(['B2', 'B10', 'C1']);
+    expect(result.map((l) => l.shelf)).toEqual(['C1', 'B10', 'B2']);
   });
 
   it('does not change the list it receives', async () => {

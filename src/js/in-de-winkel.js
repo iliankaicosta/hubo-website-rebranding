@@ -5,19 +5,18 @@ import { productPhoto, toolPhoto } from './product-photo.js';
 import { barcodeFrom, findProductByBarcode } from './scan-logic.js';
 import { openReader } from './barcode-reader.js';
 import { productFor, rememberBarcode } from './own-barcodes.js';
-import { directions, renderStoreMap } from './store-map.js';
+import { directions, sideOnArrival } from './store-map.js';
+import { stopsOf, walkingOrder } from './store-route.js';
+import { createStoreView } from './store-view.js';
 import { emptyInStore, loadCart, takeInStore, takenIds } from './cart-store.js';
 import { planInStore, storeLines } from './cart-contents.js';
-import { allTools } from './tools-list.js';
+import { allTools, findTool } from './tools-list.js';
 import { showPage } from './show-page.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
-const natural = (a, b) => String(a).localeCompare(String(b), 'nl', { numeric: true });
+const products = (n) => (n === 1 ? '1 product' : `${n} producten`);
 
-// Walking order: aisle first, then shelf.
-export function sortRoute(lines) {
-  return [...lines].sort((a, b) => natural(a.aisle, b.aisle) || natural(a.shelf, b.shelf));
-}
+export { walkingOrder as sortRoute } from './store-route.js';
 
 // One set of page listeners per document, also when the page is started again.
 const listeners = new WeakMap();
@@ -40,6 +39,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
   let scan = null; // null, { step: 'aim' } or { step: 'result', code }
   let stopReader = null; // turns the camera off, while it is on
   let pauseScan = () => {}; // the same, and tells it on the scan panel
+  let added = null; // the product you just put in your cart
   let exampleKind = 'right'; // the switch next to the example scan
 
   function el(tag, props = {}, ...children) {
@@ -102,6 +102,10 @@ export async function initInStorePage({ document, data, storage, search = '', re
 
   const photoOf = (item) => (item.tool ? toolPhoto(document, item.tool) : productPhoto(document, item.id));
 
+  const storeView = createStoreView(document, { photoOf });
+
+  const whyOf = (item) => (item.tool ? findTool(item.tool) : data.products.find((p) => p.id === item.id))?.why ?? '';
+
   function amountOf(line) {
     if (line.rent) return ['Haal dit af bij de verhuur.'];
     if (line.tool) return [`${line.quantity}× meenemen · gereedschap`];
@@ -115,18 +119,24 @@ export async function initInStorePage({ document, data, storage, search = '', re
     const arrow = el('span', { className: 'way-arrow' });
     arrow.dataset.turn = way.turn;
     arrow.setAttribute('aria-hidden', 'true');
+    const side = sideOnArrival(from, line);
+    const more = route.slice(index + 1).filter((item) => item.aisle === line.aisle && !takenIds(loadCart(storage)).includes(item.id)).length;
+    storeView.show({ stops: route, done: index, current: index, from });
     return el('div', { className: 'route-next' },
-      el('div', { className: 'way' },
-        arrow,
-        el('p', { className: 'route-place' }, `Gang ${line.aisle}, rek ${line.shelf}`),
-        el('p', { className: 'way-text' }, way.text),
-        ...(way.metres > 0 ? [el('p', { className: 'way-distance' }, `± ${way.metres} m`)] : [])),
-      renderStoreMap(document, { stops: route, done: index, current: index, from }),
       el('div', { className: 'way-product' },
         photoOf(line),
         el('div', {},
           el('h2', {}, line.name),
-          el('p', {}, ...amountOf(line)))));
+          el('p', { className: 'way-why' }, whyOf(line)),
+          el('p', {}, ...amountOf(line)))),
+      el('div', { className: 'way' },
+        arrow,
+        el('p', { className: 'route-place' }, `Gang ${line.aisle}, rek ${line.shelf}`),
+        el('p', { className: 'way-text' }, way.text),
+        ...(way.metres > 0 ? [el('p', { className: 'way-distance' }, `± ${way.metres} m`)] : []),
+        ...(side ? [el('p', { className: 'way-side' }, `Het ligt aan je ${side}.`)] : [])),
+      storeView.node,
+      ...(more ? [el('p', { className: 'way-more' }, `Hierna nog ${products(more)} in deze gang.`)] : []));
   }
 
   function scanButton(action, className, text, onClick) {
@@ -138,6 +148,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
 
   function showScan(next, focus) {
     scan = next;
+    if (next) added = null;
     render();
     root.querySelector(focus)?.focus();
   }
@@ -148,16 +159,22 @@ export async function initInStorePage({ document, data, storage, search = '', re
     takeInStore(storage, id, total);
     announceCart();
     lastId = id;
+    added = id;
     if (isNext) advance();
     else showScan(null, '[data-scan="open"]'); // from further down the list: the next product stays the next
-    if (!finished) root.querySelector('[data-scan="open"]')?.focus();
+    if (!finished) root.querySelector('[data-scan="open"]')?.focus({ preventScroll: true });
+    toTop();
   }
+
+  // A next product: begin at the top of its card, where the way is.
+  const toTop = () => root.querySelector('.route-progress-block')?.scrollIntoView?.({ block: 'start' });
 
   function advance() {
     position = index + 1;
     scan = null;
     render();
-    root.querySelector(finished ? '.route-done' : '.route-next ~ .btn-secondary')?.focus();
+    root.querySelector(finished ? '.route-done' : '.route-next ~ .btn-secondary')?.focus({ preventScroll: true });
+    toTop();
   }
 
   const showCode = (code) => showScan({ step: 'result', code }, '.scan-result');
@@ -202,6 +219,8 @@ export async function initInStorePage({ document, data, storage, search = '', re
 
   // The camera reads the barcode. While it is on you only aim; when it is off there is one main button.
   function viewfinder(line, lines) {
+    const taken = takenIds(loadCart(storage));
+    const open = lines.filter((item) => !taken.includes(item.id)).length;
     const video = el('video', { muted: true, playsInline: true, hidden: true });
     video.setAttribute('playsinline', '');
     const frame = el('div', { className: 'scan-viewfinder' }, video,
@@ -236,10 +255,14 @@ export async function initInStorePage({ document, data, storage, search = '', re
         scanButton('cancel', 'scan-cancel', 'Annuleer', () => showScan(null, '[data-scan="open"]'))),
       el('div', { className: 'scan-target' },
         photoOf(line),
-        el('p', {}, el('strong', {}, line.name), el('small', {}, `Gang ${line.aisle}, rek ${line.shelf}`))),
+        el('p', {}, el('strong', {}, line.name), el('small', {}, whyOf(line)), el('small', {}, `Gang ${line.aisle}, rek ${line.shelf}`))),
+      el('ol', { className: 'scan-steps' },
+        el('li', {}, 'Zoek de zwarte streepjes op het product. Ze staan meestal op de achterkant of onderkant.'),
+        el('li', {}, 'Hou de streepjes voor de camera. Scannen gaat vanzelf.')),
       frame,
       status,
       again,
+      ...(open > 1 ? [el('p', { className: 'scan-note' }, 'Heb je iets anders van je lijst vast? Dat mag je ook scannen.')] : []),
       others,
       exampleScan(line, lines),
     ];
@@ -278,11 +301,11 @@ export async function initInStorePage({ document, data, storage, search = '', re
         photoOf(scanned),
         el('p', {}, el('strong', {}, scanned.name)),
         ...(own ? [el('p', {}, 'Je koos dit product zelf bij deze barcode.')] : []),
-        ok ? el('p', {}, 'Kijk het zelf nog even na en bevestig.') : place());
+        ok ? el('p', {}, 'Heb je dit in je hand? Leg het in je kar en tik op de knop.') : place());
     } else {
       result.append(
         el('h2', {}, scanned ? 'Klopt niet' : 'Barcode niet herkend'),
-        el('p', {}, scanned ? `Je scande: ${scanned.name}, ${euro(scanned.price).replace(' ', '\u00a0')}.` : `Nummer ${code}. We kunnen dit product niet vergelijken met je ${list}.`),
+        el('p', {}, scanned ? `Je scande: ${scanned.name}, ${euro(scanned.price).replace(' ', '\u00a0')}. Dit staat niet op je ${list}. Leg het terug.` : `Nummer ${code}. We kunnen dit product niet vergelijken met je ${list}.`),
         place(),
         ...(scanned ? [photoOf(line)] : []));
     }
@@ -316,7 +339,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
   }
 
   function routeScreen(lines) {
-    const route = sortRoute(lines);
+    const route = walkingOrder(lines);
     const inCart = new Set(takenIds(loadCart(storage)));
     index = route.findIndex((item, i) => i >= position && !inCart.has(item.id));
     if (index < 0) index = route.length;
@@ -336,9 +359,14 @@ export async function initInStorePage({ document, data, storage, search = '', re
       const button = el('button', { type: 'button', className: 'btn-secondary' }, 'Volgend product');
       button.addEventListener('click', () => {
         lastId = line.id;
+        added = null;
         advance();
       });
-      top = [nextCard(line, route), scanButton('open', 'btn-primary', 'Scan dit product', () => showScan({ step: 'aim' }, '.scan-panel h2')), button];
+      const isNew = lines.find((item) => item.id === added);
+      top = [
+        ...(isNew ? [el('p', { className: 'route-added' }, `In je kar: ${isNew.name}.`)] : []),
+        ...(count ? [] : [howTo()]),
+        nextCard(line, route), scanButton('open', 'btn-primary', 'Scan dit product', () => showScan({ step: 'aim' }, '.scan-panel h2')), button];
     } else {
       const status = el('p', { className: 'instore-notice', role: 'status' });
       const checkout = el('button', { type: 'button', className: 'btn-primary' }, 'Reken mijn lijst af');
@@ -370,17 +398,26 @@ export async function initInStorePage({ document, data, storage, search = '', re
     ];
   }
 
+  const howTo = () => el('ol', { className: 'route-how' }, ...['Loop erheen', 'Pak het', 'Scan het'].map((step) => el('li', {}, step)));
+
   // Not while you scan: then there is one thing to do.
   function routeOverview(route, line, inCart) {
+    const row = (item) => {
+      const i = route.indexOf(item);
+      const done = i < index || inCart.has(item.id);
+      return current(i === index, el('li', { className: done ? 'is-done' : i === index ? 'is-now' : '' },
+        photoOf(item),
+        el('span', {}, item.name, ...(done ? [el('span', { className: 'visually-hidden' }, ' (gehad)')] : []), el('small', {}, `Rek ${item.shelf}`)),
+        el('span', {}, `${item.quantity}×`)));
+    };
+    if (!line) storeView.show({ stops: route, done: route.length, current: -1, from: whereYouAre(route) });
     return [
       helpLink('Niet gevonden? Vraag hulp'),
-      ...(line ? [] : [renderStoreMap(document, { stops: route, done: route.length, current: -1, from: whereYouAre(route) })]),
+      ...(line ? [] : [storeView.node]),
       el('p', { className: 'store-map-note' }, 'De kaart volgt je lijst, niet waar je echt staat.'),
-      el('ol', { className: 'route-list' }, ...route.map((item, i) => current(i === index, el('li',
-        { className: i < index || inCart.has(item.id) ? 'is-done' : i === index ? 'is-now' : '' },
-        photoOf(item),
-        el('span', {}, item.name, ...(i < index || inCart.has(item.id) ? [el('span', { className: 'visually-hidden' }, ' (gehad)')] : []), el('small', {}, `Gang ${item.aisle}, rek ${item.shelf}`)),
-        el('span', {}, `${item.quantity}×`))))),
+      el('div', { className: 'route-list' }, ...stopsOf(route).map(({ aisle, lines }) => el('section', { className: 'route-aisle' },
+        el('h3', {}, `Gang ${aisle} `, el('small', {}, products(lines.length))),
+        el('ol', {}, ...lines.map(row))))),
     ];
   }
 
@@ -422,6 +459,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
   window.addEventListener('pagehide', () => pauseScan(), { signal }); // the browser may show this page again as it was
   window.addEventListener('hashchange', () => {
     if (window.location.hash === '#inhoud') return; // the skip link does not change the screen
+    added = null;
     scan = window.location.hash === '#scan' ? { step: 'aim' } : null;
     if (finished && !['#route', '#scan'].includes(window.location.hash)) position = 0, lastId = null; // a finished route starts over next time
     render();
@@ -433,6 +471,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
     position = 0;
     lastId = null;
     scan = null;
+    added = null;
     render();
   }, { signal });
 }

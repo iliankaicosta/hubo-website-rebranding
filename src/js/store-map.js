@@ -15,6 +15,8 @@ export function entrance() {
 
 const aisleNumber = (aisle) => (Number.isInteger(Number(aisle)) && aisle >= 1 && aisle <= AISLES ? Number(aisle) : null);
 
+export const isAisle = (aisle) => aisleNumber(aisle) !== null;
+
 // Higher aisles are further right; shelf letter and number set the height inside the aisle.
 export function locate(aisle, shelf) {
   const n = aisleNumber(aisle);
@@ -33,6 +35,20 @@ export function walk(from, to) {
   if (a.x === b.x) return [a, b];
   return CORRIDORS.map((y) => [a, { x: a.x, y }, { x: b.x, y }, b])
     .reduce((best, route) => (lengthOf(route) < lengthOf(best) ? route : best));
+}
+
+// How far that is, on the plan.
+export const steps = (from, to) => lengthOf(walk(from, to));
+
+// Like house numbers: odd on the left and even on the right, seen from the entrance. -1 or 1.
+export const shelfSide = (shelf) => (Number(/\d+/.exec(String(shelf ?? ''))?.[0] ?? 1) % 2 ? -1 : 1);
+
+// On which hand the shelf is when you arrive; null when you do not walk or the aisle is unknown.
+export function sideOnArrival(from, to) {
+  const way = walk(from, to);
+  const [before, end] = way.slice(-2);
+  if (!isAisle(to.aisle) || before.y === end.y) return null;
+  return (shelfSide(to.shelf) < 0) === (before.y > end.y) ? 'linkerkant' : 'rechterkant';
 }
 
 // What to do now, in one sentence, seen with the entrance behind you.

@@ -50,8 +50,11 @@ struct BarcodeSheet: View {
         BarcodeCamera(found: finish)
             .ignoresSafeArea()
             .overlay(alignment: .top) {
-                HStack {
-                    Text("Richt op de barcode").font(.headline)
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Richt op de zwarte streepjes").font(.headline)
+                        Text("Ze staan meestal op de achterkant of onderkant. Scannen gaat vanzelf.").font(.subheadline)
+                    }
                     Spacer()
                     Button("Annuleer") { finish(.success(nil)) }
                 }
