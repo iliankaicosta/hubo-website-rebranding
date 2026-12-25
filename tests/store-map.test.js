@@ -1,4 +1,4 @@
-// Ronde 6, story US-05.7: a floor plan of the store on "Jouw route" with the products and "Jij".
+// Ronde 6, story US-05.7: a floor plan of the store on "Vind je producten" with the products and "Jij".
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -58,7 +58,7 @@ describe('src/js/store-map.js: from aisle and shelf to a place on the plan', () 
   });
 });
 
-describe('the store map on Jouw route', () => {
+describe('the store map on Vind je producten', () => {
   it('TC-05.7.a: shows an SVG map above the route list with aisles and the numbered products on their place', async () => {
     const { locate } = await load('store-map.js');
     const w = await route();

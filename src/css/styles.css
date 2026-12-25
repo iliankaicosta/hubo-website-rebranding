@@ -154,6 +154,7 @@ main { scroll-margin-top: 96px; }
 main > h1 { margin: 0; padding: 24px 16px 8px; color: var(--color-blue); }
 main > p, main > .hero-actions { padding: 0 16px; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+.route-added button:focus-visible, .cart-live a:focus-visible { outline-color: var(--color-white); }
 .on-dark a:focus-visible { outline-color: var(--color-white); }
 .site-footer { padding: 32px 16px max(24px, env(safe-area-inset-bottom)); }
 .site-footer img { display: block; height: 40px; width: auto; }
@@ -1572,7 +1573,7 @@ body.has-dialog { overflow: hidden; }
 .choice-other-input { font: inherit; padding: 0.5rem 0.75rem; border: 1px solid currentColor; border-radius: 0.25rem; }
 .choice-other-input:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 
-/* Store map on "Jouw route" (US-05.7) */
+/* Store map on "Vind je producten" (US-05.7) */
 .store-map { display: block; width: 100%; height: auto; font-family: inherit; }
 .store-map .map-floor { fill: var(--color-white); }
 .store-map .map-aisle { fill: transparent; }

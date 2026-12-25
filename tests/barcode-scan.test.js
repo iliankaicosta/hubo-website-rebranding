@@ -325,3 +325,67 @@ describe('scanning in the store', () => {
     expect(view.querySelector('.scan-frame .scan-bars')).not.toBeNull();
   });
 });
+
+describe('taking a scan back (review 25 Dec)', () => {
+  const skip = (s) => s.button('Volgend product').click();
+  const saved = (s) => JSON.parse(s.w.localStorage.getItem('hubo-kar:jeroen'));
+  const order = async () => {
+    const s = await store();
+    return s.all('.route-list li').map((li) => ['p06', 'p07', 'p08'].find((id) => li.textContent.includes(name(id))));
+  };
+  const scanIt = (s, id) => {
+    s.button('Scan dit product').click();
+    s.sees(code(id));
+  };
+
+  it('after skipping, you go back to the product you were looking for', async () => {
+    const [first, , third] = await order();
+    const s = await store();
+    skip(s);
+    skip(s);
+    scanIt(s, first);
+    s.button('Haal er weer uit').click();
+    expect(s.text('.route-next')).toContain(name(third));
+    expect(saved(s).ids).toEqual([]);
+  });
+
+  it('can also be done later, by scanning the product again', async () => {
+    const [first] = await order();
+    const s = await store();
+    scanIt(s, first);
+    scanIt(s, first);
+    expect(s.text('.scan-result h2')).toBe('Al in je kar');
+    s.button('Haal er weer uit').click();
+    expect(saved(s).ids).toEqual([]);
+    expect(s.text('.route-next')).toContain(name(first));
+  });
+
+  it('a barcode you linked wrongly takes the wrong product out, also later', async () => {
+    const s = await store();
+    s.button('Scan dit product').click();
+    s.sees(REAL);
+    s.all('[data-scan="choose"]')[0].click();
+    s.button('Scan dit product').click();
+    s.sees(REAL);
+    s.button('Dit is een ander product').click();
+    expect(s.text('.scan-result[data-result="unknown"]')).toContain(REAL);
+    expect(saved(s).ids).toEqual([]);
+  });
+
+  it('looks at your list as it is now, also when you changed it in another tab', async () => {
+    const s = await store();
+    const { saveCart, loadCart } = await load('cart-store.js');
+    saveCart(s.w.localStorage, { ids: ['tool:hobbymes'], total: 0 });
+    s.w.dispatchEvent(new s.w.Event('hashchange'));
+    s.button('Scan dit product').click();
+    saveCart(s.w.localStorage, { ids: [], total: 0 });
+    s.sees((await load('tools-list.js')).findTool('hobbymes').barcode);
+    expect(s.text('.scan-result[data-result="wrong"]')).toContain('Hobbymes');
+    expect(loadCart(s.w.localStorage).ids).toEqual([]);
+  });
+
+  it('shows the keyboard focus on the blue blocks', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/css/styles.css'), 'utf8');
+    expect(css).toMatch(/\.route-added button:focus-visible, \.cart-live a:focus-visible \{ outline-color: var\(--color-white\); \}/);
+  });
+});
