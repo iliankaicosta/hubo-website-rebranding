@@ -179,7 +179,11 @@ function blocks(css) {
   return out;
 }
 const topBlocks = blocks(cssAll);
-const toPx = (v) => (/^-?[\d.]+px$/.test(v ?? '') ? parseFloat(v) : /^-?[\d.]+rem$/.test(v ?? '') ? parseFloat(v) * 16 : null);
+const toPx = (v) => {
+  const token = /^var\((--[\w-]+)\)$/.exec(v ?? '')?.[1]; // a size from :root counts as its value
+  if (token) return toPx(new RegExp(`${token}:\\s*([^;]+);`).exec(cssAll)?.[1].trim());
+  return /^-?[\d.]+px$/.test(v ?? '') ? parseFloat(v) : /^-?[\d.]+rem$/.test(v ?? '') ? parseFloat(v) * 16 : null;
+};
 function applies(head, width) {
   const conds = [...head.matchAll(/\((min|max)-width:\s*([\d.]+)(em|px)\)/g)];
   if (/prefers-reduced-motion:\s*reduce/.test(head) || /hover:\s*hover/.test(head) || /print/.test(head)) return false;
