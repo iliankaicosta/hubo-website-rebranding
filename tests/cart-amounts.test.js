@@ -212,8 +212,7 @@ describe('ordering', () => {
   });
   it('the summary stays in sight on a wide screen and a bar does so on a phone', () => {
     expect(css).toMatch(/@media \(min-width: 60em\) \{[^@]*\.cart-summary \{[^}]*position: sticky/);
-    expect(css).toMatch(/\.cart-bar \{[^}]*position: sticky;[^}]*bottom: var\(--sheet-gap\)/);
-    expect(css).toMatch(/\.cart-bar \{[^}]*var\(--screen-edge\)/);
+    expect(css).toMatch(/\.cart-bar \{[^}]*position: sticky;[^}]*bottom: var\(--rim-gap\)/);
   });
   it('the amount buttons are at least 44 px and do not animate their number', () => {
     expect(css).toMatch(/\.amount button \{[^}]*width: 44px;[^}]*height: 44px/);

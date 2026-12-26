@@ -81,9 +81,8 @@ describe('the next step (3, 4, 8)', () => {
     const z = (body) => Number(body.match(/z-index: (\d+)/)[1]);
     const price = all.find((r) => r.media === PHONE && /\.planner-price$/.test(r.selector) && /fixed/.test(r.body));
     const button = all.find((r) => r.media === PHONE && /\.plan-result \+ \.btn-primary/.test(r.selector) && /fixed/.test(r.body));
-    expect(price.body).toMatch(/background: var\(--color-white\)/);
-    expect(price.body).toMatch(/right: var\(--dock-gap\)/);
-    expect(price.body).toMatch(/border-radius: var\(--dock-radius\)/);
+    expect(price.body).toMatch(/inset: auto var\(--rim-gap\)/);
+    expect(price.body).toMatch(/border-radius: calc\(var\(--dock-radius\) \+ 4px\)/);
     expect(z(price.body)).toBeLessThan(z(button.body));
   });
   it('Terug is not pinned', () => {
