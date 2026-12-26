@@ -72,7 +72,7 @@ describe('the next step (3, 4, 8)', () => {
     expect(pinned).toHaveLength(1);
     expect(pinned[0].selector).toMatch(/\.planner-nav \.btn-primary/);
     expect(pinned[0].selector).toMatch(/\.plan-result \+ \.btn-primary/);
-    expect(pinned[0].body).toMatch(/safe-area-inset-bottom/);
+    expect(pinned[0].body).toMatch(/bottom: var\(--dock-gap\)/);
   });
   it('the white bar lies under the button, also in the last step where the button comes first', () => {
     const z = (body) => Number(body.match(/z-index: (\d+)/)[1]);

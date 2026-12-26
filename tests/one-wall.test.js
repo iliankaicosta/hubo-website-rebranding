@@ -63,6 +63,6 @@ describe('around it', () => {
     expect(read('js/projects-page.js')).toMatch(/areaLabel\(/);
   });
   it('the button next to the price keeps room for "Bekijk mijn klusplan" on a phone of 320 px', () => {
-    expect(read('css/styles.css')).toMatch(/--next-left: 136px/);
+    expect(read('css/styles.css')).toMatch(/--next-left: calc\(120px \+ var\(--dock-gap\)\)/);
   });
 });

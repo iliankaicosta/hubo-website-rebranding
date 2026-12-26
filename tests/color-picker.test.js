@@ -275,7 +275,7 @@ describe('the stylesheet for the colour dialog', () => {
     const inPhone = [...css.matchAll(phone)].map(([, body]) => body).join('\n');
     const rule = /\.paint-dialog[^{,]*\{([^}]*)\}/.exec(inPhone)?.[1] ?? '';
     expect(rule).toMatch(/position\s*:\s*fixed/);
-    expect(rule).toMatch(/bottom\s*:\s*0/);
+    expect(rule).toMatch(/bottom: var\(--sheet-gap\)/);
     const max = /max-height\s*:\s*(\d+)dvh/.exec(rule) ?? /max-height\s*:\s*(\d+)dvh/.exec(rulesFor('.paint-dialog').map(([, , b]) => b).join(';'));
     expect(max, 'max-height in dvh').not.toBeNull();
     expect(Number(max[1])).toBeLessThanOrEqual(80);

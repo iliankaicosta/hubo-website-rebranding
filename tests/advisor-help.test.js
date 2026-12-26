@@ -268,7 +268,7 @@ describe('advisor styles', () => {
   it('turns the pop-up into a bottom sheet on a phone', () => {
     const body = rule('.advisor-popup', phone());
     expect(body).toMatch(/position:\s*fixed/);
-    expect(body).toMatch(/bottom:\s*0/);
+    expect(body).toMatch(/bottom: var\(--sheet-gap\)/);
     expect(body).toMatch(/max-height:\s*(\d+)dvh/);
     expect(Number(/max-height:\s*(\d+)dvh/.exec(body)[1])).toBeLessThanOrEqual(80);
     expect(body).toMatch(/overflow-y:\s*auto/);

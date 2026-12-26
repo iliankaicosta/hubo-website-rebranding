@@ -18,7 +18,7 @@ describe('meta tags on every page', () => {
 
 describe('safe edges', () => {
   it('keeps the tool tray and the footer clear of the home bar', () => {
-    expect(css).toMatch(/\.plan-tray[^{]*\{[^}]*env\(safe-area-inset-bottom\)/);
+    expect(css).toMatch(/\.plan-tray[^{]*\{[^}]*var\(--screen-edge\)/);
     expect(css).toMatch(/\.site-footer[^{]*\{[^}]*env\(safe-area-inset-bottom\)/);
   });
   it('keeps the page clear of the notch in landscape', () => {
@@ -26,7 +26,7 @@ describe('safe edges', () => {
     expect(css).toMatch(/env\(safe-area-inset-right\)/);
   });
   it('keeps the advisor sheet clear of the home bar', () => {
-    expect(css).toMatch(/\.advisor-popup[^{]*\{[^}]*env\(safe-area-inset-bottom\)/);
+    expect(css).toMatch(/\.advisor-popup[^{]*\{[^}]*bottom: var\(--sheet-gap\)[^}]*padding-bottom: var\(--dock-gap\)/);
   });
 });
 
