@@ -88,7 +88,7 @@ describe('buttons that fit how a piece is placed', () => {
     const { uid } = layout[0];
     panel.update(layout, uid);
     expect(button(doc, 'Kies onderkast').getAttribute('aria-pressed')).toBe('true');
-    expect(buttonLabels(doc)).toEqual(['Schuif naar links', 'Schuif naar rechts', 'Andere muur', 'Verwijder']);
+    expect(buttonLabels(doc)).toEqual(['Schuif naar links', 'Schuif naar rechts', 'Hoger', 'Lager', 'Andere muur', 'Verwijder']);
     button(doc, 'Schuif naar links').click();
     expect(calls.onNudge).toHaveBeenCalledWith(uid, -1);
     button(doc, 'Andere muur').click();
@@ -112,7 +112,7 @@ describe('buttons that fit how a piece is placed', () => {
     const layout = logic.addPiece([], 'tafel', ROOM);
     const { uid } = layout[0];
     panel.update(layout, uid);
-    expect(buttonLabels(doc)).toEqual(['Schuif naar links', 'Schuif naar rechts', 'Naar achter', 'Naar voor', 'Draai', 'Verwijder']);
+    expect(buttonLabels(doc)).toEqual(['Schuif naar links', 'Schuif naar rechts', 'Hoger', 'Lager', 'Naar achter', 'Naar voor', 'Draai', 'Verwijder']);
     button(doc, 'Naar achter').click();
     expect(calls.onShift).toHaveBeenCalledWith(uid, -1);
     button(doc, 'Naar voor').click();

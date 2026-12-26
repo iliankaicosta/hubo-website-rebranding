@@ -41,6 +41,7 @@ Dakramen herkent de app aan het kader rond het glas (`Skylight.swift`). Scan daa
 - Zet je eigen team-ID in `ios/Team.xcconfig` (`DEVELOPMENT_TEAM = ...`). Dat bestand komt niet in de repo. Vult Xcode het team toch in `project.pbxproj` in, commit die regel dan niet.
 - `WebsiteView.swift` toont de site en geeft de scan door; de afspraak staat in `forWebsite` (RoomShape) en `roomFromScan` (`src/js/room-scanned.js`). Een voorbeeld van het antwoord: `tests/l-scan.js`.
 - `BarcodeSheet.swift` leest de barcode; de site vraagt erom in `src/js/barcode-reader.js`. Werkt niet in de simulator: daar toont de site het vangnet.
+- `ScanPictures.swift` neemt tijdens het scannen kleine beelden (ze verlaten de iPhone niet); `RoomShape/.../ObjectColor.swift` haalt er de kleur van elk meubel uit.
 - `RoomMesh.swift` leest het ruwe oppervlak van de LiDAR; `RoomShape/.../Roof.swift` zoekt er de dakvlakken, het verdiep, een steile trap en een matras in.
 - `ExtraScanView.swift` is de tweede scan; `ScanCamera.swift` houdt de camera daarvoor aan. Samenvoegen gebeurt in `ScannedRoom.merged` (RoomShape).
 - `RoomShape/`: maakt van losse muren een gesloten vorm. Tests: `swift test --package-path ios/RoomShape`.

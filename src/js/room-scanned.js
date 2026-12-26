@@ -1,7 +1,7 @@
 // From the answer of the iPhone app to the room and the furniture of the website (feedback Ilian, 23 Dec).
 // The app sends what Apple's RoomPlan recognises: a kind, sometimes a form, a place, a turn and its measures.
 import { shapeFromScan, scaledRoom, wallsOf, fromWall, distanceToWall } from './room-shape.js';
-import { footprint, pieceOf } from './room-furniture.js';
+import { HEX, footprint, onTheirTops, pieceOf } from './room-furniture.js';
 
 const LOW_TABLE = 0.55;
 const KINDS = {
@@ -65,14 +65,16 @@ export function roomFromScan(measured, id) {
     let { width: w, depth: d, turn } = object;
     // A bed is longer than it is wide and a bath the other way round; the scan may call either side the width.
     if ((['bed', 'matras'].includes(kind) && w > d) || (kind === 'bad' && d > w)) [w, d, turn] = [d, w, turn + 90];
-    const colour = pieceOf(kind).colors?.[0].id;
+    const { colors } = pieceOf(kind);
+    // The colour the camera saw (feedback Ilian, 26 Dec), so a black cupboard is black here too.
+    const seen = colors && HEX.test(object.color) ? object.color : null;
     const piece = {
-      uid: `${kind}-${id}-${i + 1}`, id: kind, scan: id, ...(colour && { color: colour }),
+      uid: `${kind}-${id}-${i + 1}`, id: kind, scan: id, ...(colors && { color: seen ?? colors[0].id }), ...(seen && { seen }),
       x: object.x - middle.x, z: object.y - middle.z, rot: straightened(turn), w: mm(w), d: mm(d), h: mm(object.height), lift: mm(Math.max(0, object.bottom < 0.1 ? 0 : object.bottom)),
     };
     return besideWalls(HAS_BACK.includes(kind) ? backToWall(piece, dims) : piece, dims);
   });
   // doubt: the walls did not all meet; guessed: the walls (by number) that were drawn in between.
   const guessed = (Array.isArray(measured.guessed) ? measured.guessed : []).filter((i) => Number.isInteger(i) && i >= 0 && i < room.corners.length);
-  return { room, pieces, doubt: measured.doubt === true, guessed };
+  return { room, pieces: onTheirTops(pieces, dims), doubt: measured.doubt === true, guessed };
 }

@@ -42,8 +42,8 @@ De kamer staat nu standaard aan op de klusplanner. Wil je de oude kamer zien? Vo
   - Kasten: onderkast, hangkast, wastafelkast met lavabo, hoge kast.
   - Wonen: tv-meubel, tv aan de muur, zetel, tafel met stoelen, tapijt.
   - Decoratie: fotokader, plant.
-  - Je sleept ze in de kamer. Ze botsen niet met elkaar, met de deur (ook niet met de draaicirkel) of met het raam. Meubels tegen een muur die naar je toe staat, worden doorzichtig.
-- **De opties.** Klik een meubel aan. Er opent een waaier (op gsm een balk onderaan de kamer) met: Muur, Grootte (bv. tv 43/55/65 inch, tafel met 2/4/6 stoelen), Kleur, Draai, Verwijder en Sluit. Zo krijg je bv. de tv op de muur met de deur.
+  - Je sleept ze in de kamer. Randen klikken tegen elkaar vast, en een meubel springt vanzelf op wat eronder staat (sinds 26 dec). Ze botsen niet met de deur (ook niet met de draaicirkel) of met het raam. Meubels tegen een muur die naar je toe staat, worden doorzichtig.
+- **De opties.** Klik een meubel aan. Er opent een waaier (op gsm een balk onderaan de kamer) met: Muur, Grootte (vaste maten, of je eigen breedte, diepte en hoogte), Kleur (ook elke eigen kleur), Tillen (hoger of lager), Draai, Weg en Sluit. Zo krijg je bv. de tv op de muur met de deur.
 - **Op gsm (22 dec).** Als je scrolt blijft de kamer even groot; de knoppen en de witruimte errond verdwijnen en komen terug als je helemaal bovenaan bent. "Volgende" staat vast onderaan, met de richtprijs ernaast. De maten kies je met een rolmeter; houd hem vast om per centimeter te kiezen.
 - **Per profiel bewaard.** Je meubels blijven bewaard per profiel. Past een meubel niet meer in een kleinere kamer, dan verdwijnt het even; maak je de kamer weer groter, dan staat het terug op zijn plek. Verslepen kan pas nadat je het meubel aantikt.
 - **Profielwissel.** De oude 3D-kamer wordt netjes opgeruimd. Drie wissels na elkaar zijn in de browser getest.

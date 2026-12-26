@@ -1255,6 +1255,7 @@ body.has-appointment { overflow: hidden; }
   .planner-app .planner-stage .room-stage { position: sticky; top: calc(var(--planner-header) - var(--room-top, 0px)); inset-inline: 0; bottom: auto; z-index: 3; order: -2; flex: none; height: var(--room-full); min-height: 0; background: var(--color-white); clip-path: inset(0 0 var(--room-spare, 0px)); }
   .planner-app .planner-stage .room-stage:has(.piece-fan[data-docked]:not([hidden])) { clip-path: none; } /* the options of a piece need the whole stage */
   .planner-app .planner-stage[data-folded] .room-stage:has(.piece-fan[data-docked]:not([hidden])) { overflow: visible; }
+  .planner-app .planner-stage .room-stage:has(.piece-fan[data-docked]:not([hidden]) .fan-size) { overflow: visible; } /* your own size opens under the bar */
   .planner-stage[data-folded] .piece-fan[data-docked] { top: calc(8px + var(--room-top, 0px)); bottom: calc(var(--room-spare, 0px) - 48px); } /* from below the header to under the room */
   .planner-stage:has(.piece-fan:not([data-docked], [hidden], [data-moving])) :is(.room-axes, .room-turns, .paint-pause, .room-furnish) { visibility: hidden; }
   .planner-app .planner-stage .room-tools { position: absolute; inset: 0 0 auto; z-index: 4; height: var(--room-full); }
@@ -1691,23 +1692,46 @@ body.has-dialog { overflow: hidden; }
 .fan-main[aria-expanded="true"] { color: var(--color-white); background: var(--color-blue); }
 .fan-main.fan-close { color: var(--color-text); }
 @keyframes fan-in { from { opacity: 0; transform: translate(0, 0) scale(.4); } }
-.fan-options { position: absolute; left: 0; bottom: 124px; display: flex; gap: 6px; padding: 6px; background: var(--color-white); border-radius: 26px; box-shadow: 0 2px 10px color-mix(in srgb, var(--color-black) 20%, transparent); white-space: nowrap; transform: translateX(calc(-50% + var(--row-shift, 0px))); }
+.fan-options { position: absolute; left: 0; bottom: 142px; display: flex; gap: 6px; padding: 6px; background: var(--color-white); border-radius: 26px; box-shadow: 0 2px 10px color-mix(in srgb, var(--color-black) 20%, transparent); white-space: nowrap; transform: translateX(calc(-50% + var(--row-shift, 0px))); }
 .fan-options button { min-width: 44px; min-height: 44px; padding: 0 12px; font: inherit; font-size: 0.875rem; color: var(--color-blue); background: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: 22px; cursor: pointer; }
 .fan-options button[aria-pressed="true"] { color: var(--color-white); background: var(--color-blue); border-color: var(--color-blue); }
 .fan-options .fan-swatch, .fan-options .fan-swatch[aria-pressed="true"] { width: 44px; padding: 0; background: var(--swatch); border: 2px solid var(--color-blue-20); }
 .fan-options .fan-swatch[aria-pressed="true"] { border-color: var(--color-white); box-shadow: 0 0 0 3px var(--color-blue); }
+/* Any colour: the chooser of the device itself, in a ring with a plus on it. */
+.fan-own { position: relative; width: 44px; height: 44px; }
+.fan-own input { box-sizing: border-box; width: 44px; height: 44px; padding: 0; border: 2px dashed var(--color-blue); border-radius: 50%; background: none; overflow: hidden; cursor: pointer; appearance: none; }
+.fan-own input::-webkit-color-swatch-wrapper { padding: 0; }
+.fan-own input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.fan-own input::-moz-color-swatch { border: 0; border-radius: 50%; }
+.fan-own::after { content: "+"; position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; font-size: 1rem; font-weight: 700; line-height: 20px; text-align: center; color: var(--color-white); background: var(--color-blue); border-radius: 50%; pointer-events: none; }
+.fan-own[data-chosen] input { border: 2px solid var(--color-white); box-shadow: 0 0 0 3px var(--color-blue); }
+/* Your own size: a name, a wheel and the number, under the standard sizes. */
+.fan-options.fan-size { flex-direction: column; box-sizing: border-box; width: 300px; padding: 10px; border-radius: 12px; }
+.fan-presets { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.fan-size-row { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr) 5.25rem; align-items: center; gap: 8px; font-size: 1rem; }
+.fan-size-row label { font-weight: 700; }
+.fan-size-row .editor-size input { padding-right: 2.25rem; }
+.fan-note { margin: 0; color: var(--color-red); font-size: 0.9375rem; font-weight: 700; text-align: center; white-space: normal; }
+.fan-note:empty { display: none; }
 /* While you drag the piece the options are out of the way (feedback 22 dec). */
 .piece-fan[data-moving] { visibility: hidden; }
 /* In a small room (phones) the options are a bar along the bottom, so the piece and the room stay free. It takes
    the place of the furnish and save buttons for as long as a piece is chosen. */
 .piece-fan[data-docked] { left: 8px; right: 8px; top: 8px; bottom: 8px; width: auto; height: auto; display: flex; align-items: flex-end; pointer-events: none; filter: drop-shadow(0 1px 4px color-mix(in srgb, var(--color-black) 25%, transparent)); }
 .piece-fan[data-docked][hidden] { display: none; }
-.piece-fan[data-docked] .fan-main { position: static; flex: 1 1 0; width: auto; min-width: 0; height: 48px; margin: 0; border-radius: 0; box-shadow: none; transform: none; animation: none; pointer-events: auto; }
+.piece-fan[data-docked] .fan-main { position: static; flex: 1 1 auto; width: auto; min-width: 0; height: 48px; margin: 0; border-radius: 0; box-shadow: none; transform: none; animation: none; pointer-events: auto; }
 .piece-fan[data-docked] .fan-main:first-child { border-radius: 8px 0 0 8px; }
 .piece-fan[data-docked] .fan-main.fan-close { border-radius: 0 8px 8px 0; }
 /* The colours, sizes or walls go to the top edge, over the view buttons, so they never cover the piece. */
 .piece-fan[data-docked] .fan-options { right: 0; top: 0; bottom: auto; flex-wrap: wrap; justify-content: center; border-radius: 8px; box-shadow: none; transform: none; pointer-events: auto; }
-.planner-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving])) :is(.room-furnish, .planner-save, .room-scan, .room-edit), .planner-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving]) .fan-options) :is(.room-axes, .paint-pause, .planner-view) { visibility: hidden; }
+/* Your own size needs more room: it opens under the bar, so you see the piece change. */
+.piece-fan[data-docked] .fan-options.fan-size { width: auto; left: 0; top: calc(100% + 8px); flex-wrap: nowrap; }
+@media (orientation: landscape) { /* a phone on its side: next to each other */
+  .piece-fan[data-docked] .fan-options.fan-size { flex-flow: row wrap; padding: 6px; }
+  .piece-fan[data-docked] .fan-size > :is(.fan-presets, .fan-note) { flex: 1 0 100%; }
+  .piece-fan[data-docked] .fan-size-row { flex: 1 1 0; min-width: 0; grid-template-columns: auto minmax(0, 1fr) 5rem; }
+}
+.planner-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving])) :is(.room-furnish, .planner-save, .room-scan, .room-edit), .planner-stage:has(.piece-fan[data-docked]:not([hidden], [data-moving]) .fan-options) :is(.room-axes, .paint-pause, .planner-view, .room-status, .room-turns) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .piece-fan[data-opening] .fan-main { animation: none; } }
 
 /* "Richt je kamer in": the way from the room to the furniture part (feedback 20 dec). */

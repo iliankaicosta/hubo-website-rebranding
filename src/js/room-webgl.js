@@ -3,7 +3,7 @@
 // Not tested in jsdom (no WebGL): checked in the browser on desktop and at 375 px.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { pieceOf, shapeOf, noRoomMessage, openings, addPiece, moveTo, moveOnWall, moveToWall, resize as resizePiece, recolor, nudge, raise, shift, turn, nextWall, removePiece, fitLayout, keepWishes, belongsIn, wallBehind } from './room-furniture.js';
+import { pieceOf, shapeOf, colourOf, topsFor, measure, noRoomMessage, openings, addPiece, moveTo, moveOnWall, moveToWall, resize as resizePiece, recolor, nudge, raise, shift, turn, nextWall, removePiece, fitLayout, keepWishes, belongsIn, wallBehind } from './room-furniture.js';
 import { loadFurniture, saveFurniture } from './furniture-store.js';
 import { wallsOf, wallTurn, fromWall, middleOf, mainWall, heightAt, ceilingAt, roomReach } from './room-shape.js';
 import { drawShell, sunSpot } from './room-shell.js';
@@ -487,7 +487,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     if (carry && centre) return centre; // while you drag a piece the room stays still under your finger
     const item = layout.find((other) => other.uid === selected);
     const piece = item && shapeOf(item);
-    return turnCentre(dims, piece && { x: item.x, z: item.z, bottom: piece.mount === 'freewall' ? item.lift : piece.lift ?? 0, h: piece.h });
+    return turnCentre(dims, piece && { x: item.x, z: item.z, bottom: piece.lift, h: piece.h });
   }
   let baseDistance = 10;
   const zoom = { asked: START_ZOOM, shown: START_ZOOM };
@@ -599,11 +599,16 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
   // One piece in its size and colour, built from boxes around its own centre: x across, y up from its bottom,
   // back at -d/2. "main" is the part that takes the chosen colour.
   // These two have a fixed depth and height in their drawing; a measured one is drawn standard and then stretched.
-  const STRETCHED = { zetel: { d: 0.9, h: 0.85 }, tv: { d: 0.06 } };
+  const STRETCHED = { zetel: { d: 0.9, h: 0.85 }, tv: { d: 0.06 }, tafel: { d: 1.5, h: 0.9 } };
+  // Drawn at least this large and then made smaller, so handles and grooves stay on a very small one.
+  const SMALLEST = { w: 0.3, d: 0.2, h: 0.3 };
+  const DETAILED = ['onderkast', 'hangkast', 'wastafelkast', 'hogekast', 'tvmeubel', 'zetel', 'tafel'];
   function pieceMesh(item) {
     const measured = shapeOf(item);
     const piece = { ...measured, ...(item.w && STRETCHED[item.id]) };
-    const hex = piece.colors?.find((c) => c.id === item.color)?.hex ?? piece.colors?.[0]?.hex;
+    if (item.w && DETAILED.includes(item.id)) for (const k of ['w', 'd', 'h']) piece[k] = Math.max(piece[k], SMALLEST[k]);
+    if (item.w && item.id === 'plant') piece.d = piece.w; // round, so another depth is a stretch
+    const hex = colourOf(item);
     const roughness = ['zetel', 'hoekzetel', 'fauteuil', 'bureaustoel', 'bed', 'tapijt'].includes(piece.id) ? 0.95 : 0.55;
     const main = hex ? colourMaterial(hex, roughness) : materials.white;
     const group = new THREE.Group();
@@ -614,12 +619,12 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
       return mesh;
     };
     const handleBar = (x, y, vertical) => add(box(vertical ? 0.012 : 0.12, vertical ? 0.12 : 0.012, 0.02, materials.metal), x, y, d / 2 + 0.012);
-    group.scale.set(1, measured.h / piece.h, measured.d / piece.d);
+    group.scale.set(measured.w / piece.w, measured.h / piece.h, measured.d / piece.d);
     if (drawPiece(piece, { add, box, main, mats: { ...materials, ...furnitureMaterials } })) {
       // drawn in room-pieces.js
     } else if (piece.id === 'onderkast') {
       add(box(w - 0.004, h - 0.04, d - 0.03, main), 0, (h - 0.04) / 2, -0.015);
-      add(box(w, 0.04, d, materials.wood), 0, h - 0.02, 0);
+      add(box(w, 0.04, d, item.scan ? main : materials.wood), 0, h - 0.02, 0); // a scanned one is no kitchen cabinet for sure
       add(box(0.004, h - 0.12, 0.004, furnitureMaterials.groove), 0, (h - 0.04) / 2, d / 2 - 0.028);
       handleBar(-0.05, h - 0.16, true);
       handleBar(0.05, h - 0.16, true);
@@ -696,6 +701,11 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
   }
 
   function drawFurniture() {
+    // Pulling through the colour chooser passes many colours: start again when they pile up.
+    if (colourMaterials.size > 80) {
+      for (const material of colourMaterials.values()) material.dispose();
+      colourMaterials.clear();
+    }
     for (const group of [...furniture.children]) {
       furniture.remove(group);
       group.traverse((mesh) => mesh.geometry?.dispose());
@@ -705,10 +715,10 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
       const group = new THREE.Group();
       group.add(pieceMesh(item));
       if (piece.mount === 'floor') {
-        group.position.set(item.x, piece.lift ?? 0, item.z);
+        group.position.set(item.x, piece.lift, item.z);
         group.rotation.y = (item.rot ?? 0) * DEG;
       } else {
-        group.position.set(item.x, piece.mount === 'freewall' ? item.lift : piece.lift, item.z);
+        group.position.set(item.x, piece.lift, item.z);
         group.rotation.y = wallTurn(wallsOf(dims).find((wall) => wall.id === item.wall));
       }
       Object.assign(group.userData, { uid: item.uid, wall: wallBehind(item, dims) });
@@ -737,7 +747,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     },
     onRaise(uid, direction) {
       const next = raise(layout, uid, direction, dims);
-      setLayout(next, uid, next === layout ? 'Hoger of lager kan niet: het plafond, de vloer, het raam of een ander meubel zit in de weg.' : '');
+      setLayout(next, uid, next === layout ? 'Hoger of lager kan niet: het plafond, de vloer, een deur, een raam of een ander meubel zit in de weg.' : '');
     },
     onShift(uid, direction) {
       const next = shift(layout, uid, direction, dims);
@@ -751,7 +761,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
       const next = nextWall(layout, uid, dims);
       setLayout(next, uid, next === layout ? 'Op de andere muren is geen plaats.' : '');
     },
-    onRemove: (uid) => setLayout(removePiece(layout, uid), null, 'Het meubel is weg.'),
+    onRemove: (uid) => setLayout(removePiece(layout, uid, dims), null, 'Het meubel is weg.'),
   });
   // Options fan out around the chosen piece in the room (feedback 20 dec).
   const report = (next, uid, failMessage) => setLayout(next, uid, next === layout ? failMessage : '');
@@ -759,9 +769,16 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     onWall: (uid, wall) => report(moveToWall(layout, uid, wall, dims), uid, 'Op die muur is geen plaats: de deur, het raam of een ander meubel zit in de weg.'),
     onSize: (uid, size) => report(resizePiece(layout, uid, size, dims), uid, 'Die maat past nergens in je kamer.'),
     onColor: (uid, color) => report(recolor(layout, uid, color), uid, ''),
+    onRaise: (uid, direction) => report(raise(layout, uid, direction, dims), uid, 'Hoger of lager kan niet: het plafond, de vloer, een deur, een raam of een ander meubel zit in de weg.'),
+    onMeasure(uid, size) {
+      const next = measure(layout, uid, size, dims);
+      const fits = next !== layout || Object.entries(size).every(([key, v]) => Math.abs(shapeOf(layout.find((item) => item.uid === uid))[key] - v) < 0.006);
+      report(next, uid, fits ? '' : 'Die maat past hier niet.');
+      return fits;
+    },
     onTurn: (uid) => report(turn(layout, uid, dims), uid, 'Draaien kan hier niet: er is te weinig plaats.'),
     onRemove: (uid) => {
-      setLayout(removePiece(layout, uid), null, 'Het meubel is weg.');
+      setLayout(removePiece(layout, uid, dims), null, 'Het meubel is weg.');
       stage.focus(); // the fan is gone: keyboard users go on from the room
     },
     onClose: () => {
@@ -806,14 +823,13 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     fan.dock(docked);
     if (docked) return;
     const piece = shapeOf(item);
-    const lift = piece.mount === 'floor' ? piece.lift ?? 0 : piece.mount === 'freewall' ? item.lift : piece.lift;
-    fanPoint.set(item.x, lift + piece.h, item.z);
+    fanPoint.set(item.x, piece.lift + piece.h, item.z);
     room.localToWorld(fanPoint).project(camera);
     const { clientWidth: w, clientHeight: h } = stage;
-    // Keep the whole fan inside the stage: the arc reaches about 112 px to the sides and up, an open row of
-    // options about 180 px up. Near an edge the fan moves in, away from the piece.
-    const top = fan.hasRow() ? 190 : 122;
-    fan.place(Math.min(w - 116, Math.max(116, ((fanPoint.x + 1) / 2) * w)), Math.min(h - 24, Math.max(top, ((1 - fanPoint.y) / 2) * h)), w);
+    // Keep the whole fan inside the stage: the arc reaches about 130 px to the sides and up, an open row of
+    // options comes above that. Near an edge the fan moves in, away from the piece.
+    const top = fan.hasRow() ? Math.min(h - 24, fan.rowHeight() + 152) : 140;
+    fan.place(Math.min(w - 134, Math.max(134, ((fanPoint.x + 1) / 2) * w)), Math.min(h - 24, Math.max(top, ((1 - fanPoint.y) / 2) * h)), w);
   }
 
   // Pointer on the canvas to a point in the room, on a level plane at the given height.
@@ -991,8 +1007,8 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
           const at = wallPoint(event, item.wall);
           carry = at && { uid, mount: 'freewall', along: item.along - at.along, lift: item.lift - at.y };
         } else if (piece.mount === 'floor') {
-          const at = roomPoint(event, 0);
-          carry = at && { uid, mount: 'floor', x: item.x - at.x, z: item.z - at.z };
+          const at = roomPoint(event, piece.lift);
+          carry = at && { uid, mount: 'floor', height: piece.lift, x: item.x - at.x, z: item.z - at.z };
         } else {
           carry = { uid, mount: 'wall', height: piece.lift + piece.h / 2 };
         }
@@ -1020,8 +1036,16 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
         const at = item && wallPoint(event, item.wall);
         if (at) next = moveOnWall(layout, carry.uid, { along: at.along + carry.along, lift: at.y + carry.lift }, dims);
       } else if (carry.mount === 'floor') {
-        const at = roomPoint(event, 0);
-        if (at) next = moveTo(layout, carry.uid, { x: at.x + carry.x, z: at.z + carry.z }, dims);
+        const spotAt = (height) => {
+          const at = roomPoint(event, height);
+          return at && { x: at.x + carry.x, z: at.z + carry.z };
+        };
+        // Pointing at the top of another piece puts it there; everywhere else it follows the floor.
+        const top = carry.height < 0.05 || topsFor(layout, carry.uid, dims).some(({ top: height }) => Math.abs(height - carry.height) < 0.05)
+          ? topsFor(layout, carry.uid, dims).find(({ top: height, holds }) => { const spot = spotAt(height); return spot && holds(spot); })
+          : null;
+        const spot = spotAt(top ? top.top : carry.height);
+        if (spot) next = moveTo(layout, carry.uid, spot, dims);
       } else {
         const at = roomPoint(event, carry.height);
         if (at) next = moveTo(layout, carry.uid, at, dims);

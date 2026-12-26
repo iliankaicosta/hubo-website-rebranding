@@ -154,7 +154,7 @@ private let lShape = [(0.0, 0.0), (5.0, 0.0), (5.0, 2.5), (3.0, 2.5), (3.0, 4.0)
     let scan = ScannedRoom(
         walls: walls(rotated(lShape, degrees: degrees)),
         openings: [ScannedOpening(kind: .window, middle: turned(2, 0), width: 1.4, bottom: 0.9, top: 2.1)],
-        objects: [ScannedObject(kind: "sofa", form: "lShaped", middle: turned(1, 3), angle: degrees + 90, width: 2, depth: 0.9, height: 0.8, bottom: 0)]
+        objects: [ScannedObject(kind: "sofa", form: "lShaped", middle: turned(1, 3), angle: degrees + 90, width: 2, depth: 0.9, height: 0.8, bottom: 0, color: "#8a3b3b")]
     )
     let answer = try #require(RoomShape(scan)).forWebsite
     let window = try #require((answer["openings"] as? [[String: Any]])?.first)
@@ -164,6 +164,7 @@ private let lShape = [(0.0, 0.0), (5.0, 0.0), (5.0, 2.5), (3.0, 2.5), (3.0, 4.0)
     let sofa = try #require((answer["objects"] as? [[String: Any]])?.first)
     #expect(sofa["kind"] as? String == "sofa")
     #expect(sofa["form"] as? String == "lShaped")
+    #expect(sofa["color"] as? String == "#8a3b3b")
     #expect(close(try #require(sofa["x"] as? Double), 1))
     #expect(close(try #require(sofa["y"] as? Double), 3))
     // Its width runs down on the plan (90 degrees), which is a quarter turn to the right around the vertical.

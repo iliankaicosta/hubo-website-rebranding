@@ -1,6 +1,6 @@
 // The furniture in the realistic room, kept per profile with a guest slot (feedback 20 dec), like the cart.
 import { getStoredProfileId } from './profile.js';
-import { pieceOf, roomOf } from './room-furniture.js';
+import { HEX, pieceOf, roomOf } from './room-furniture.js';
 
 const keyOf = (storage) => `hubo-meubels:${getStoredProfileId(storage) ?? 'gast'}`;
 const WALL = /^(back|left|right|front|w\d+)$/; // w0, w1, ... are the walls of a scanned room
@@ -11,13 +11,16 @@ function valid(item) {
   const piece = item && typeof item.uid === 'string' && pieceOf(item.id);
   if (!piece) return false;
   if (item.size !== undefined && !(Number.isInteger(item.size) && piece.sizes[item.size])) return false;
-  if (item.color !== undefined && !piece.colors?.some((c) => c.id === item.color)) return false;
+  if (item.color !== undefined && !(piece.colors && (HEX.test(item.color) || piece.colors.some((c) => c.id === item.color)))) return false;
+  if (item.seen !== undefined && !HEX.test(item.seen)) return false;
+  // Its own measures: all three or none.
+  const own = [item.w, item.d, item.h];
+  if (!own.every((v) => number(v) && v > 0 && v < 10) && !own.every((v) => v === undefined)) return false;
+  if (item.lift !== undefined && !number(item.lift)) return false;
   if (item.room !== undefined && typeof item.room !== 'string') return false;
   if (item.scan !== undefined) {
-    // Measured by a scan: its own size (unless it got a standard one since) and any turn.
-    const { w, d, h, lift = 0 } = item;
-    const measured = [w, d, h].every((v) => number(v) && v > 0 && v < 10) || [w, d, h].every((v) => v === undefined);
-    return typeof item.scan === 'string' && measured && [item.x, item.z, item.rot, lift].every(number);
+    // Seen by a scan: any turn.
+    return typeof item.scan === 'string' && [item.x, item.z, item.rot].every(number);
   }
   if (piece.mount === 'floor') return number(item.x) && number(item.z) && [0, 90, 180, 270].includes(item.rot ?? 0);
   if (!WALL.test(item.wall) || !number(item.along) || !number(item.x) || !number(item.z)) return false;

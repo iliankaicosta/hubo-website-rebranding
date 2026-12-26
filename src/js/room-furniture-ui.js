@@ -77,10 +77,10 @@ export function createFurniturePanel(document, { onAdd, onSelect, onNudge, onRai
   };
   // The buttons for the chosen piece, by how it is placed.
   function actionsFor(item) {
-    const { mount } = shapeOf(item); // a scanned piece stands free, whatever it is
+    const { mount, flat } = shapeOf(item); // a scanned piece stands free, whatever it is
     const uid = item.uid;
     const list = [action('Schuif naar links', 'left', () => onNudge(uid, -1)), action('Schuif naar rechts', 'right', () => onNudge(uid, 1))];
-    if (mount === 'freewall') list.push(action('Hoger', 'up', () => onRaise(uid, 1)), action('Lager', 'down', () => onRaise(uid, -1)));
+    if (!flat) list.push(action('Hoger', 'up', () => onRaise(uid, 1)), action('Lager', 'down', () => onRaise(uid, -1)));
     if (mount === 'floor') list.push(action('Naar achter', 'back', () => onShift(uid, -1)), action('Naar voor', 'front', () => onShift(uid, 1)), action('Draai', 'turn', () => onTurn(uid)));
     else list.push(action('Andere muur', 'wall', () => onNextWall(uid)));
     list.push(action('Verwijder', 'remove', () => onRemove(uid)));

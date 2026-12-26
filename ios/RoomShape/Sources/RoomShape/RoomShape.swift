@@ -49,6 +49,8 @@ struct ScannedObject: Equatable, Codable {
     var depth: Double
     var height: Double
     var bottom: Double
+    /// What the camera saw (ObjectColor), as "#rrggbb".
+    var color: String?
 }
 
 /// Everything one scan found, in the coordinates of the scan.
@@ -193,7 +195,7 @@ struct RoomShape {
             "corners": corners.map { [$0.x, $0.y] },
             "openings": openings.map { ["kind": $0.kind.rawValue, "x": $0.middle.x, "y": $0.middle.y, "width": $0.width, "bottom": $0.bottom, "top": $0.top] as [String: Any] },
             // The website turns around the vertical, seen from above to the left; the plan has y down, so the other way.
-            "objects": objects.map { ["kind": $0.kind, "form": $0.form, "x": $0.middle.x, "y": $0.middle.y, "turn": -$0.angle, "width": $0.width, "depth": $0.depth, "height": $0.height, "bottom": $0.bottom] as [String: Any] },
+            "objects": objects.map { ["kind": $0.kind, "form": $0.form, "x": $0.middle.x, "y": $0.middle.y, "turn": -$0.angle, "width": $0.width, "depth": $0.depth, "height": $0.height, "bottom": $0.bottom].merging($0.color.map { ["color": $0] } ?? [:]) { $1 } as [String: Any] },
         ]
     }
 

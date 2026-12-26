@@ -41,6 +41,7 @@ private struct RoomCapture: UIViewRepresentable {
         let view = RoomCaptureView(frame: .zero, arSession: session)
         view.delegate = context.coordinator
         view.captureSession.run(configuration: RoomCaptureSession.Configuration())
+        context.coordinator.pictures.start(session)
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak coordinator = context.coordinator] in
             guard let coordinator, !coordinator.stopped, coordinator.done != nil else { return }
             RoomMesh.keepOn(coordinator.session)
@@ -51,6 +52,7 @@ private struct RoomCapture: UIViewRepresentable {
     func updateUIView(_ view: RoomCaptureView, context: Context) {
         guard finishing, !context.coordinator.stopped else { return }
         context.coordinator.stopped = true
+        context.coordinator.pictures.stop()
         context.coordinator.patches = RoomMesh.patches(in: context.coordinator.session)
         // The camera goes on: a second scan can follow in the same coordinates.
         view.captureSession.stop(pauseARSession: false)
@@ -58,6 +60,7 @@ private struct RoomCapture: UIViewRepresentable {
 
     static func dismantleUIView(_ view: RoomCaptureView, coordinator: Coordinator) {
         coordinator.done = nil
+        coordinator.pictures.stop()
         view.delegate = nil
         if !coordinator.stopped { view.captureSession.stop() }
     }
@@ -70,9 +73,10 @@ private struct RoomCapture: UIViewRepresentable {
         let camera: ScanCamera
         let session: ARSession
         var patches: [ScannedPatch] = []
+        let pictures: ScanPictures
 
         @MainActor init(camera: ScanCamera, done: @escaping (Result<ScannedRoom, Error>) -> Void) {
-            (self.camera, session, self.done) = (camera, camera.session, done)
+            (self.camera, session, self.done, pictures) = (camera, camera.session, done, ScanPictures())
         }
         required init?(coder: NSCoder) { nil }
         func encode(with coder: NSCoder) {}
@@ -85,8 +89,12 @@ private struct RoomCapture: UIViewRepresentable {
         func captureView(didPresent processedResult: CapturedRoom, error: Error?) {
             if let error { return finish(.failure(error)) }
             let floor = ScannedRoom.floorLevel(of: processedResult)
-            DispatchQueue.main.async { self.camera.floor = floor }
-            finish(.success(ScannedRoom(processedResult, patches: patches)))
+            DispatchQueue.main.async {
+                self.camera.floor = floor
+                var room = ScannedRoom(processedResult, patches: self.patches)
+                room.color(from: self.pictures.taken, floor: floor)
+                self.finish(.success(room))
+            }
         }
 
         private func finish(_ result: Result<ScannedRoom, Error>) {

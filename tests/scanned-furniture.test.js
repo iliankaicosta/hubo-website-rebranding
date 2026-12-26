@@ -83,7 +83,9 @@ describe('in the 3D room', () => {
     expect(moveTo(pieces, chair, { x: -1, z: -1.4 }, dims).find((p) => p.uid === chair)).toMatchObject({ x: -1, z: -1.4 });
   });
   it('but nothing goes into the corner that is not there', () => {
-    expect(moveTo(pieces, pieces[2].uid, { x: 1.7, z: 1 }, dims)).toBe(pieces);
+    const bed = moveTo(pieces, pieces[2].uid, { x: 1.7, z: 1 }, dims)[2];
+    expect(bed).not.toMatchObject({ x: 1.7, z: 1 });
+    expect(insideOutline(footprint(bed, dims), dims)).toBe(true);
   });
   it('turning keeps a slanted piece in quarter steps', () => {
     const { pieces: [slanted] } = scan(object('chair', 1.5, 2, { turn: 30 }));
