@@ -18,13 +18,26 @@ describe('one distance and one curve for the whole site', () => {
   });
 });
 
+describe('where there is no curve to follow', () => {
+  it('a computer keeps the normal corners', () => {
+    expect(css).toMatch(/@media \(min-width: 900px\) and \(min-height: 30\.01em\) \{\s*:root \{ --dock-radius: 8px; \}/);
+  });
+  it('on a phone of 320 px "Bekijk mijn klusplan" is smaller, so it stays inside the round ends', () => {
+    const narrow = css.slice(css.indexOf('@media (max-width: 359px) {\n  .planner-app .planner :is(.planner-nav'));
+    expect(narrow).toMatch(/^@media[^{]*\{\s*[^{]*\.plan-result \+ \.btn-primary\) \{ padding: 0 8px; font-size: 1rem; \}/);
+  });
+  it('a phone on its side has the round order button in the tray too', () => {
+    expect(css).toMatch(/\}\n\.site-app \.plan-cart-tools > \.plan-order\.btn-primary \{/);
+  });
+});
+
 describe('buttons', () => {
   it('"Scan dit product" is as far from the sides as from the bottom', () => {
     const body = rule('.instore > .btn-primary[data-scan="open"]');
     expect(body).toMatch(/bottom: var\(--dock-gap\)/);
     expect(body).toMatch(/margin-inline: calc\(var\(--dock-gap\) - 16px\)/);
     expect(body).toMatch(/width: auto/);
-    expect(body).toMatch(/box-shadow: [^;]*0 calc\(var\(--dock-gap\) \/ 2\) 0 calc\(var\(--dock-gap\) \/ 2\) var\(--color-white\)/); // no text peeps out under it
+    expect(body).toMatch(/box-shadow: [^;]*0 calc\(var\(--dock-gap\) \/ 2\) 0 calc\(var\(--dock-gap\) \/ 2 \+ 4px\) var\(--color-white\)/); // no text peeps out under it
     expect(body).toMatch(/border-radius: var\(--dock-radius\)/);
   });
   it('so are "Volgende" and "Bekijk mijn klusplan", with the price on the same line', () => {
@@ -56,7 +69,7 @@ describe('bars and sheets', () => {
     expect(rule(selector)).toMatch(/right: var\(--sheet-gap\); bottom: var\(--sheet-gap\); left: var\(--sheet-gap\); width: auto/);
     expect(rule(selector)).toMatch(/border-radius: 16px 16px var\(--sheet-radius\) var\(--sheet-radius\)/);
   });
-  it('the last button of the advice follows the sheet', () => {
+  it('the big button of the advice follows the sheet', () => {
     expect(rule('.advisor-popup .btn-secondary')).toMatch(/border-radius: var\(--dock-radius\)/);
   });
   it('the tray of Mijn klusplan is as far from the bottom as from the sides', () => {

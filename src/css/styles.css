@@ -95,6 +95,10 @@
     --layer-edge: inset 0 1px 0 color-mix(in srgb, var(--color-white) 80%, transparent);
   }
 }
+/* A computer has no curve to follow: the normal corners. */
+@media (min-width: 900px) and (min-height: 30.01em) {
+  :root { --dock-radius: 8px; }
+}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root { --layer-bg: var(--color-white); --layer-blur: none; --layer-edge: 0 0 transparent; }
 }
@@ -1675,7 +1679,7 @@ body.has-dialog { overflow: hidden; }
 .store-looks button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 /* What to do next stays in reach on a phone, also while you look at the map. */
 @media (max-width: 47.99em) and (min-height: 660px) {
-  .instore > .btn-primary[data-scan="open"] { position: sticky; z-index: 2; bottom: var(--dock-gap); width: auto; min-height: 56px; margin-inline: calc(var(--dock-gap) - 16px); margin-bottom: calc(var(--dock-gap) - 16px); padding-block: 12px; border-radius: var(--dock-radius); box-shadow: 0 0 0 4px var(--color-white), 0 calc(var(--dock-gap) / 2) 0 calc(var(--dock-gap) / 2) var(--color-white); }
+  .instore > .btn-primary[data-scan="open"] { position: sticky; z-index: 2; bottom: var(--dock-gap); width: auto; min-height: 56px; margin-inline: calc(var(--dock-gap) - 16px); margin-bottom: calc(var(--dock-gap) - 16px); padding-block: 12px; border-radius: var(--dock-radius); box-shadow: 0 0 0 4px var(--color-white), 0 calc(var(--dock-gap) / 2) 0 calc(var(--dock-gap) / 2 + 4px) var(--color-white); }
 }
 .store-map-note { margin-top: 8px; font-size: 0.875rem; }
 
@@ -1891,7 +1895,6 @@ body.has-dialog { overflow: hidden; }
   .plan-tool-tiles { display: flex; overflow-x: auto; touch-action: pan-x; }
   .plan-tool-tile { flex: none; width: 13.5rem; }
   .plan-cart-tools > .plan-order { width: 100%; margin-top: 8px; }
-  .site-app .plan-cart-tools > .plan-order.btn-primary { border-radius: var(--dock-radius); }
   /* The pill says: swipe up. The whole strip can be tapped. */
   .tray-grip { position: relative; display: grid; place-items: center; width: 100%; height: 20px; padding: 0; background: none; border: 0; cursor: pointer; }
   .tray-grip::before { content: ""; width: 40px; height: 5px; background: color-mix(in srgb, var(--color-blue) 35%, transparent); border-radius: 999px; }
@@ -1905,6 +1908,7 @@ body.has-dialog { overflow: hidden; }
   .plan-cart-tools.is-moving .plan-tool-tiles { max-height: none; overflow: hidden; transition: height .32s cubic-bezier(.22, 1, .36, 1); }
   .plan-cart-tools.is-held .plan-tool-tiles { transition: none; }
 }
+.site-app .plan-cart-tools > .plan-order.btn-primary { border-radius: var(--dock-radius); }
 @media (prefers-reduced-motion: reduce) { .plan-cart-tools.is-moving .plan-tool-tiles { transition: none; } }
 /* Cart page: materials, tools to buy and tools to rent apart. */
 .cart-group + .cart-group { margin-top: 24px; }
@@ -2068,6 +2072,10 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
   .planner-app .planner-nav .btn-secondary { margin-bottom: 4px; }
   .planner-app .planner-main :is(a, button, input, select) { scroll-margin-block: calc(var(--planner-header) + var(--room-small) + 12px) calc(var(--next-bar) + 12px); }
   .planner-app .planner .form-alert:not(:empty) { position: fixed; z-index: 2; left: 0; right: 0; bottom: var(--next-bar); margin: 0; padding-inline: var(--dock-gap); background: var(--color-white); border-width: 2px 0 0; border-radius: 0; }
+}
+@media (max-width: 359px) {
+  .planner-app .planner :is(.planner-nav .btn-primary, .plan-result + .btn-primary) { padding: 0 8px; font-size: 1rem; }
+  .planner-app .planner .form-alert:not(:empty) { padding-inline: 12px; }
 }
 /* The check before ordering: which essential tools are missing (feedback 21 dec, round 4). */
 .site-dialog { box-sizing: border-box; width: min(40rem, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 24px; overflow-y: auto; color: var(--color-text); background: var(--color-white); border: 0; border-radius: var(--card-radius); box-shadow: 0 16px 48px color-mix(in srgb, var(--color-black) 28%, transparent); }
