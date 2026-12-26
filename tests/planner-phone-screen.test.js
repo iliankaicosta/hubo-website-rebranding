@@ -74,11 +74,17 @@ describe('the next step (3, 4, 8)', () => {
     expect(pinned[0].selector).toMatch(/\.plan-result \+ \.btn-primary/);
     expect(pinned[0].body).toMatch(/bottom: var\(--dock-gap\)/);
   });
-  it('the white bar lies under the button, also in the last step where the button comes first', () => {
+  it('there is no white bar behind it, only the round button (Ilian, 26 Dec)', () => {
+    expect(all.some((r) => /\.planner-nav::before/.test(r.selector))).toBe(false);
+  });
+  it('the price stands in the same round shape, under the button', () => {
     const z = (body) => Number(body.match(/z-index: (\d+)/)[1]);
-    const bar = all.find((r) => r.media === PHONE && /\.planner-nav::before/.test(r.selector));
+    const price = all.find((r) => r.media === PHONE && /\.planner-price$/.test(r.selector) && /fixed/.test(r.body));
     const button = all.find((r) => r.media === PHONE && /\.plan-result \+ \.btn-primary/.test(r.selector) && /fixed/.test(r.body));
-    expect(z(bar.body)).toBeLessThan(z(button.body));
+    expect(price.body).toMatch(/background: var\(--color-white\)/);
+    expect(price.body).toMatch(/right: var\(--dock-gap\)/);
+    expect(price.body).toMatch(/border-radius: var\(--dock-radius\)/);
+    expect(z(price.body)).toBeLessThan(z(button.body));
   });
   it('Terug is not pinned', () => {
     expect(all.some((r) => /btn-secondary/.test(r.selector) && /position: (fixed|sticky)/.test(r.body))).toBe(false);

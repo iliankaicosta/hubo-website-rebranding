@@ -65,6 +65,7 @@
   --screen-edge: env(safe-area-inset-bottom, 0px);
   --dock-gap: clamp(16px, calc(var(--screen-edge) * .7), 24px); /* a button: as far from the sides as from the bottom */
   --dock-radius: 28px;
+  --dock-halo: 0 0 0 4px var(--color-white), 0 calc(var(--dock-gap) / 2) 0 calc(var(--dock-gap) / 2 + 4px) var(--color-white); /* no text peeps out under it */
   --sheet-gap: min(8px, var(--screen-edge)); /* a bar or a sheet floats just inside the screen */
   --sheet-radius: calc(var(--screen-edge) * 1.4);
   --tray-radius: max(14px, calc(var(--screen-edge) * 1.15));
@@ -1277,10 +1278,10 @@ body.has-appointment { overflow: hidden; }
   .planner-app .planner-rail button { flex: 1 1 0; justify-content: center; gap: 0; min-height: 44px; padding: 2px 0; font-size: 0.875rem; }
   /* The same header as on the other pages (Ilian, 22 dec). */
   .planner-app:has(.planner) .site-header { position: sticky; top: 0; z-index: 5; }
-  /* The price stands next to the pinned button for the next step. */
-  .planner-app .planner-price { position: fixed; top: auto; right: auto; left: var(--dock-gap); bottom: var(--dock-gap); align-items: flex-start; min-height: 56px; padding: 0; background: none; }
+  /* The price and the pinned button for the next step are one round shape: the price lies under the button. */
+  .planner-app .planner-price { position: fixed; z-index: 1; top: auto; right: var(--dock-gap); left: var(--dock-gap); bottom: var(--dock-gap); align-items: flex-start; height: 56px; padding: 0 0 0 15px; background: var(--color-white); border: 1px solid var(--color-blue-20); border-radius: var(--dock-radius); box-shadow: var(--dock-halo); }
   .planner-app .planner-price strong { font-size: 1.25rem; }
-  .planner-app:has(.planner-price:not([hidden])) { --next-left: calc(120px + var(--dock-gap)); }
+  .planner-app:has(.planner-price:not([hidden])) { --next-left: calc(132px + var(--dock-gap)); --next-halo: none; }
   .planner-app .planner-stage .room-caption { display: none; }
   /* The buttons stand on the edges of the room; a job with colours has a row for them under it. */
   .planner-app .planner-stage .room-turns { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; gap: 0; padding: 0 8px; background: none; pointer-events: none; }
@@ -1679,7 +1680,7 @@ body.has-dialog { overflow: hidden; }
 .store-looks button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 /* What to do next stays in reach on a phone, also while you look at the map. */
 @media (max-width: 47.99em) and (min-height: 660px) {
-  .instore > .btn-primary[data-scan="open"] { position: sticky; z-index: 2; bottom: var(--dock-gap); width: auto; min-height: 56px; margin-inline: calc(var(--dock-gap) - 16px); margin-bottom: calc(var(--dock-gap) - 16px); padding-block: 12px; border-radius: var(--dock-radius); box-shadow: 0 0 0 4px var(--color-white), 0 calc(var(--dock-gap) / 2) 0 calc(var(--dock-gap) / 2 + 4px) var(--color-white); }
+  .instore > .btn-primary[data-scan="open"] { position: sticky; z-index: 2; bottom: var(--dock-gap); width: auto; min-height: 56px; margin-inline: calc(var(--dock-gap) - 16px); margin-bottom: calc(var(--dock-gap) - 16px); padding-block: 12px; border-radius: var(--dock-radius); box-shadow: var(--dock-halo); }
 }
 .store-map-note { margin-top: 8px; font-size: 0.875rem; }
 
@@ -2064,18 +2065,19 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
   .planner-app .planner .planner-advisor .advisor-ask { display: flex; }
   .advisor-ask[data-new]::after { content: ""; width: 10px; height: 10px; margin-left: 8px; background: var(--color-red); border-radius: 50%; }
 }
-/* Planner on a phone: the way to the next step is always in reach, on a bar at the bottom (Ilian, 22 dec). */
+/* Planner on a phone: the way to the next step is always in reach, as a loose round button (Ilian, 22 and 26 dec). */
 @media (max-width: 899px) {
   .planner-app { --next-bar: calc(68px + var(--dock-gap)); }
-  .planner-app .planner-nav::before { content: ""; position: fixed; z-index: 1; inset: auto 0 0; height: var(--next-bar); background: var(--color-white); border-top: 1px solid var(--color-blue-20); }
-  .planner-app .planner :is(.planner-nav .btn-primary, .plan-result + .btn-primary) { position: fixed; z-index: 2; left: var(--next-left, var(--dock-gap)); right: var(--dock-gap); bottom: var(--dock-gap); width: auto; height: 56px; margin: 0; border-radius: var(--dock-radius); padding: 0 12px; white-space: nowrap; }
+  .planner-app .planner :is(.planner-nav .btn-primary, .plan-result + .btn-primary) { position: fixed; z-index: 2; left: var(--next-left, var(--dock-gap)); right: var(--dock-gap); bottom: var(--dock-gap); width: auto; height: 56px; margin: 0; border-radius: var(--dock-radius); box-shadow: var(--next-halo, var(--dock-halo)); padding: 0 12px; white-space: nowrap; }
   .planner-app .planner-nav .btn-secondary { margin-bottom: 4px; }
   .planner-app .planner-main :is(a, button, input, select) { scroll-margin-block: calc(var(--planner-header) + var(--room-small) + 12px) calc(var(--next-bar) + 12px); }
-  .planner-app .planner .form-alert:not(:empty) { position: fixed; z-index: 2; left: 0; right: 0; bottom: var(--next-bar); margin: 0; padding-inline: var(--dock-gap); background: var(--color-white); border-width: 2px 0 0; border-radius: 0; }
+  .planner-app .planner .form-alert:not(:empty) { position: fixed; z-index: 2; left: var(--dock-gap); right: var(--dock-gap); bottom: var(--next-bar); margin: 0; padding: 10px 16px; background: var(--color-white); border-radius: 22px; box-shadow: 0 0 0 4px var(--color-white), 0 4px 0 4px var(--color-white); }
+}
+@media (max-width: 389px) {
+  .planner-app .planner :is(.planner-nav .btn-primary, .plan-result + .btn-primary) { padding: 0 8px; font-size: 1rem; }
 }
 @media (max-width: 359px) {
-  .planner-app .planner :is(.planner-nav .btn-primary, .plan-result + .btn-primary) { padding: 0 8px; font-size: 1rem; }
-  .planner-app .planner .form-alert:not(:empty) { padding-inline: 12px; }
+  .planner-app .planner :is(.planner-nav .btn-primary, .plan-result + .btn-primary) { padding: 0 4px; font-size: .9375rem; }
 }
 /* The check before ordering: which essential tools are missing (feedback 21 dec, round 4). */
 .site-dialog { box-sizing: border-box; width: min(40rem, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 24px; overflow-y: auto; color: var(--color-text); background: var(--color-white); border: 0; border-radius: var(--card-radius); box-shadow: 0 16px 48px color-mix(in srgb, var(--color-black) 28%, transparent); }

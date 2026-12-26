@@ -24,7 +24,7 @@ describe('where there is no curve to follow', () => {
   });
   it('on a phone of 320 px "Bekijk mijn klusplan" is smaller, so it stays inside the round ends', () => {
     const narrow = css.slice(css.indexOf('@media (max-width: 359px) {\n  .planner-app .planner :is(.planner-nav'));
-    expect(narrow).toMatch(/^@media[^{]*\{\s*[^{]*\.plan-result \+ \.btn-primary\) \{ padding: 0 8px; font-size: 1rem; \}/);
+    expect(narrow).toMatch(/^@media[^{]*\{\s*[^{]*\.plan-result \+ \.btn-primary\) \{ padding: 0 4px; font-size: \.9375rem; \}/);
   });
   it('a phone on its side has the round order button in the tray too', () => {
     expect(css).toMatch(/\}\n\.site-app \.plan-cart-tools > \.plan-order\.btn-primary \{/);
@@ -37,7 +37,8 @@ describe('buttons', () => {
     expect(body).toMatch(/bottom: var\(--dock-gap\)/);
     expect(body).toMatch(/margin-inline: calc\(var\(--dock-gap\) - 16px\)/);
     expect(body).toMatch(/width: auto/);
-    expect(body).toMatch(/box-shadow: [^;]*0 calc\(var\(--dock-gap\) \/ 2\) 0 calc\(var\(--dock-gap\) \/ 2 \+ 4px\) var\(--color-white\)/); // no text peeps out under it
+    expect(body).toMatch(/box-shadow: var\(--dock-halo\)/);
+    expect(css).toMatch(/--dock-halo: [^;]*0 calc\(var\(--dock-gap\) \/ 2\) 0 calc\(var\(--dock-gap\) \/ 2 \+ 4px\) var\(--color-white\)/); // no text peeps out under it
     expect(body).toMatch(/border-radius: var\(--dock-radius\)/);
   });
   it('so are "Volgende" and "Bekijk mijn klusplan", with the price on the same line', () => {
@@ -46,6 +47,8 @@ describe('buttons', () => {
     expect(body).toMatch(/left: var\(--next-left, var\(--dock-gap\)\)/);
     expect(body).toMatch(/border-radius: var\(--dock-radius\)/);
     expect(rule('.planner-app .planner-price')).toMatch(/left: var\(--dock-gap\); bottom: var\(--dock-gap\)/);
+    expect(rule('.planner-app .planner-price')).toMatch(/box-shadow: var\(--dock-halo\)/);
+    expect(body).toMatch(/box-shadow: var\(--next-halo, var\(--dock-halo\)\)/);
   });
   it('the adviser stays clear of the corner, with the name under the photo', () => {
     expect(rule('.advisor-fab')).toMatch(/right: var\(--dock-gap\); bottom: calc\(var\(--dock-gap\) \+ 12px\)/);
