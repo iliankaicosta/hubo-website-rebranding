@@ -39,9 +39,9 @@ describe('showing the fan', () => {
     const { doc } = await setup('onderkast');
     expect(mains(doc)).toEqual(['Muur', 'Grootte', 'Kleur', 'Tillen', 'Weg', 'Sluit']);
   });
-  it('the tv has no colour', async () => {
+  it('the tv has a colour too', async () => {
     const { doc } = await setup('tv');
-    expect(mains(doc)).toEqual(['Muur', 'Grootte', 'Tillen', 'Weg', 'Sluit']);
+    expect(mains(doc)).toEqual(['Muur', 'Grootte', 'Kleur', 'Tillen', 'Weg', 'Sluit']);
   });
   it('a table on the floor: size, colour, turn, remove and close (no wall)', async () => {
     const { doc } = await setup('tafel');

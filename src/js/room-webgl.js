@@ -609,7 +609,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     if (item.w && DETAILED.includes(item.id)) for (const k of ['w', 'd', 'h']) piece[k] = Math.max(piece[k], SMALLEST[k]);
     if (item.w && item.id === 'plant') piece.d = piece.w; // round, so another depth is a stretch
     const hex = colourOf(item);
-    const roughness = ['zetel', 'hoekzetel', 'fauteuil', 'bureaustoel', 'bed', 'tapijt'].includes(piece.id) ? 0.95 : 0.55;
+    const roughness = ['zetel', 'hoekzetel', 'fauteuil', 'bureaustoel', 'bed', 'tapijt'].includes(piece.id) ? 0.95 : ['lavabo', 'toilet', 'bad'].includes(piece.id) ? 0.1 : 0.55;
     const main = hex ? colourMaterial(hex, roughness) : materials.white;
     const group = new THREE.Group();
     const { w, d, h } = piece;
@@ -654,7 +654,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
       for (const x of [-w / 2 + 0.05, w / 2 - 0.05]) add(box(0.04, 0.06, d - 0.06, materials.black), x, 0.03, 0);
       for (const x of [-w / 6, w / 6]) add(box(0.004, h - 0.12, 0.004, furnitureMaterials.groove), x, 0.06 + (h - 0.06) / 2, d / 2 + 0.001);
     } else if (piece.id === 'tv') {
-      add(box(w, h, d, furnitureMaterials.black), 0, h / 2, 0);
+      add(box(w, h, d, main), 0, h / 2, 0);
       add(box(w - 0.03, h - 0.03, 0.004, furnitureMaterials.screen), 0, h / 2, d / 2 + 0.002);
     } else if (piece.id === 'zetel') {
       add(box(w, 0.25, d, main), 0, 0.18, 0);

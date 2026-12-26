@@ -91,9 +91,13 @@ private struct RoomCapture: UIViewRepresentable {
             let floor = ScannedRoom.floorLevel(of: processedResult)
             DispatchQueue.main.async {
                 self.camera.floor = floor
-                var room = ScannedRoom(processedResult, patches: self.patches)
-                room.color(from: self.pictures.taken, floor: floor)
-                self.finish(.success(room))
+                let (room, pictures) = (ScannedRoom(processedResult, patches: self.patches), self.pictures.taken)
+                // Looking for the colours takes a moment: not on the main thread, or the spinner stands still.
+                DispatchQueue.global(qos: .userInitiated).async {
+                    var colored = room
+                    colored.color(from: pictures, floor: floor)
+                    self.finish(.success(colored))
+                }
             }
         }
 

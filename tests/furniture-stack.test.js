@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { roomFromScan } from '../src/js/room-scanned.js';
 import { roomDimensions } from '../src/js/room-scene.js';
-import { addPiece, canStand, colourOf, fitLayout, keepWishes, measure, moveOnWall, moveTo, nudge, raise, recolor, removePiece, shapeOf, topsFor, turn } from '../src/js/room-furniture.js';
+import { addPiece, canStand, colourOf, fitLayout, keepWishes, measure, moveOnWall, moveTo, moveToWall, nextWall, nudge, raise, recolor, removePiece, resize, shapeOf, topsFor, turn } from '../src/js/room-furniture.js';
 import { loadFurniture, saveFurniture } from '../src/js/furniture-store.js';
 import { L_SCAN } from './l-scan.js';
 
@@ -207,5 +207,57 @@ describe('any colour', () => {
     const storage = memory();
     saveFurniture(storage, [other]);
     expect(loadFurniture(storage)).toEqual([other]);
+  });
+});
+
+// Review 26 Dec: whatever stands on a piece goes along or comes down, it never stays in the air.
+describe('nothing stays in the air', () => {
+  const cabinetWithPlant = (room = box) => {
+    const [cabinet] = addPiece([], 'onderkast', room);
+    return [cabinet, { uid: 'plant-9', id: 'plant', size: 0, color: 'wit', x: cabinet.x, z: cabinet.z, rot: 0, lift: 0.88 }];
+  };
+  const onIt = ([carrier, rider]) => {
+    expect(Math.hypot(rider.x - carrier.x, rider.z - carrier.z)).toBeLessThan(0.3);
+    expect(rider.lift).toBeCloseTo(shapeOf(carrier).lift + shapeOf(carrier).h, 3);
+  };
+  it('to another wall it goes along', () => {
+    const layout = cabinetWithPlant();
+    onIt(moveToWall(layout, layout[0].uid, 'front', box));
+    onIt(nextWall(layout, layout[0].uid, box));
+  });
+  it('another size that moves the cabinet takes it along', () => {
+    let layout = cabinetWithPlant();
+    layout = [...layout, { ...layout[0], uid: 'h-1', id: 'hogekast', along: layout[0].along + 0.7 }];
+    const bigger = resize(layout, layout[0].uid, 2, box);
+    expect(bigger).not.toBe(layout);
+    onIt(bigger);
+  });
+  it('in a larger or smaller room it stays on the cabinet, and comes back', () => {
+    const layout = cabinetWithPlant();
+    onIt(fitLayout(layout, { ...box, depth: 5 }));
+    onIt(fitLayout(layout, { ...box, depth: 3, width: 4 }));
+    expect(fitLayout(layout, box)).toEqual(layout);
+  });
+  it('a smaller table keeps the plant on it', () => {
+    const table = scan(object('table', 1.5, 2, { width: 1.6, depth: 0.9, height: 0.75 })).pieces;
+    const layout = [...table, { uid: 'plant-9', id: 'plant', size: 0, color: 'wit', x: table[0].x + 0.65, z: table[0].z, rot: 0, lift: 0.75 }];
+    const [small, plant] = measure(layout, table[0].uid, { w: 0.8 }, dims);
+    expect(shapeOf(small).w).toBe(0.8);
+    expect(Math.abs(plant.x - small.x)).toBeLessThanOrEqual(0.4);
+    expect(plant.lift).toBe(0.75);
+  });
+  it('the buttons never push it into the air above a sofa', () => {
+    const pieces = scan(object('storage', 1.2, 1.5, { width: 1, height: 1 }), object('storage', 1.2, 1.5, { width: 0.5, depth: 0.4, height: 0.5, bottom: 1 }), object('sofa', 2.72, 1.5, { width: 2, depth: 0.9, height: 0.8 })).pieces;
+    let layout = pieces;
+    for (let i = 0; i < 12; i += 1) layout = nudge(layout, pieces[1].uid, 1, dims);
+    expect(layout[1].x - 0.25).toBeLessThan(layout[0].x + 0.5); // still on the edge of the cupboard
+  });
+});
+
+describe('every piece has a colour', () => {
+  it('also the tv, the washbasin, the toilet, the bath and the hearth', () => {
+    for (const kind of ['television', 'sink', 'toilet', 'bathtub', 'fireplace', 'stairs']) {
+      expect(colourOf(scan(object(kind, 2, 1.5, { color: '#1f2023' })).pieces[0]), kind).toBe('#1f2023');
+    }
   });
 });

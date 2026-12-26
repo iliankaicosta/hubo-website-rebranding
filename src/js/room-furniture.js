@@ -46,6 +46,16 @@ const POT = [
   { id: 'terracotta', label: 'Terracotta', hex: '#c4704f' },
   { id: 'zwart', label: 'Zwart', hex: '#26272a' },
 ];
+const CERAMIC = [
+  { id: 'wit', label: 'Wit', hex: '#f3f1ec' },
+  { id: 'beige', label: 'Beige', hex: '#cbbba0' },
+  { id: 'zwart', label: 'Zwart', hex: '#26272a' },
+];
+const DARK = [
+  { id: 'zwart', label: 'Zwart', hex: '#26272a' },
+  { id: 'inox', label: 'Zilver', hex: '#b9bdc1' },
+  { id: 'wit', label: 'Wit', hex: '#f3f1ec' },
+];
 const widths = (labels, list, rest) => list.map((w, i) => ({ label: labels[i], w, ...rest }));
 
 const APPLIANCE = [
@@ -62,7 +72,7 @@ export const CATALOG = [
   { id: 'hogekast', name: 'Hoge kast', group: 'Kasten', mount: 'wall', lift: 0, sizes: widths(['60 cm', '80 cm', '100 cm'], [0.6, 0.8, 1.0], { d: 0.6, h: 2.0 }), defaultSize: 1, colors: CABINET },
   { id: 'tvmeubel', name: 'Tv-meubel', article: 'het', group: 'Wonen', mount: 'wall', lift: 0, sizes: widths(['120 cm', '160 cm', '200 cm'], [1.2, 1.6, 2.0], { d: 0.4, h: 0.5 }), defaultSize: 1, colors: CABINET },
   {
-    id: 'tv', name: 'Tv aan de muur', group: 'Wonen', mount: 'freewall', lift: 1.0, defaultSize: 1,
+    id: 'tv', name: 'Tv aan de muur', group: 'Wonen', mount: 'freewall', lift: 1.0, defaultSize: 1, colors: DARK,
     sizes: [{ label: '43"', w: 0.97, d: 0.06, h: 0.56 }, { label: '55"', w: 1.23, d: 0.06, h: 0.71 }, { label: '65"', w: 1.45, d: 0.06, h: 0.83 }],
   },
   { id: 'zetel', name: 'Zetel', group: 'Wonen', mount: 'floor', place: 'center', rot: 180, sizes: widths(['2-zits', '3-zits', '4-zits'], [1.6, 2.0, 2.4], { d: 0.9, h: 0.85 }), defaultSize: 1, colors: FABRIC }, // faces the back wall
@@ -91,9 +101,9 @@ export const CATALOG = [
   { id: 'oven', name: 'Oven', group: 'Keuken', mount: 'wall', lift: 0, sizes: widths(['60 cm', '90 cm'], [0.6, 0.9], { d: 0.6, h: 0.6 }), defaultSize: 0, colors: APPLIANCE },
   { id: 'vaatwasser', name: 'Vaatwasser', group: 'Keuken', mount: 'wall', lift: 0, sizes: widths(['45 cm', '60 cm'], [0.45, 0.6], { d: 0.6, h: 0.85 }), defaultSize: 1, colors: APPLIANCE },
   { id: 'wasmachine', name: 'Wasmachine', group: 'Badkamer', mount: 'wall', lift: 0, sizes: [{ label: '60 cm', w: 0.6, d: 0.6, h: 0.85 }, { label: 'Smal', w: 0.4, d: 0.6, h: 0.85 }], defaultSize: 0, colors: APPLIANCE },
-  { id: 'lavabo', name: 'Lavabo', group: 'Badkamer', mount: 'wall', lift: 0, sizes: widths(['50 cm', '60 cm'], [0.5, 0.6], { d: 0.45, h: 0.85 }), defaultSize: 1 },
-  { id: 'toilet', name: 'Toilet', article: 'het', group: 'Badkamer', mount: 'wall', lift: 0, sizes: [{ label: 'Gewoon', w: 0.38, d: 0.65, h: 0.8 }, { label: 'Kort', w: 0.36, d: 0.54, h: 0.8 }], defaultSize: 0 },
-  { id: 'bad', name: 'Bad', article: 'het', group: 'Badkamer', mount: 'wall', lift: 0, sizes: widths(['160 cm', '170 cm', '180 cm'], [1.6, 1.7, 1.8], { d: 0.75, h: 0.57 }), defaultSize: 1 },
+  { id: 'lavabo', name: 'Lavabo', group: 'Badkamer', mount: 'wall', lift: 0, sizes: widths(['50 cm', '60 cm'], [0.5, 0.6], { d: 0.45, h: 0.85 }), defaultSize: 1, colors: CERAMIC },
+  { id: 'toilet', name: 'Toilet', article: 'het', group: 'Badkamer', mount: 'wall', lift: 0, sizes: [{ label: 'Gewoon', w: 0.38, d: 0.65, h: 0.8 }, { label: 'Kort', w: 0.36, d: 0.54, h: 0.8 }], defaultSize: 0, colors: CERAMIC },
+  { id: 'bad', name: 'Bad', article: 'het', group: 'Badkamer', mount: 'wall', lift: 0, sizes: widths(['160 cm', '170 cm', '180 cm'], [1.6, 1.7, 1.8], { d: 0.75, h: 0.57 }), defaultSize: 1, colors: CERAMIC },
   {
     id: 'plant', name: 'Plant', group: 'Decoratie', mount: 'floor', place: 'corner', defaultSize: 1, colors: POT,
     sizes: [{ label: 'Klein', w: 0.3, d: 0.3, h: 0.6 }, { label: 'Middel', w: 0.45, d: 0.45, h: 1.0 }, { label: 'Groot', w: 0.6, d: 0.6, h: 1.6 }],
@@ -101,8 +111,8 @@ export const CATALOG = [
 ];
 // Only a scan brings these: a hearth and stairs belong to the building, a mattress can lie on slats, and a block is something we do not know.
 const FOUND = [
-  { id: 'haard', name: 'Haard', sizes: widths(['Gewoon'], [1.2], { d: 0.4, h: 1.1 }) },
-  { id: 'trap', name: 'Trap', sizes: widths(['Gewoon'], [0.9], { d: 2.2, h: 2.4 }) },
+  { id: 'haard', name: 'Haard', sizes: widths(['Gewoon'], [1.2], { d: 0.4, h: 1.1 }), colors: CERAMIC },
+  { id: 'trap', name: 'Trap', sizes: widths(['Gewoon'], [0.9], { d: 2.2, h: 2.4 }), colors: WOOD },
   { id: 'matras', name: 'Matras', article: 'de', sizes: widths(['Gewoon'], [1.4], { d: 2, h: 0.3 }), colors: FABRIC },
   { id: 'blok', name: 'Meubel', article: 'het', sizes: widths(['Gewoon'], [0.6], { d: 0.6, h: 0.6 }), colors: WOOD },
 ].map((piece) => ({ mount: 'floor', defaultSize: 0, ...piece }));
@@ -375,6 +385,19 @@ function ridersOf(layout, item, dims) {
   return [...new Set([...riders, ...riders.flatMap((rider) => ridersOf(layout.filter((other) => other.uid !== item.uid), rider, dims))])];
 }
 
+// A piece that became smaller: what would stand next to it now moves in, as far as needed.
+function keptOn(carrier, rider, turned) {
+  const { w, d } = shapeOf(carrier);
+  const [s, c] = [Math.sin(turned), Math.cos(turned)];
+  const [dx, dz] = [rider.x - carrier.x, rider.z - carrier.z];
+  const [across, deeper] = [dx * c - dz * s, dx * s + dz * c];
+  if (Math.abs(across) <= w / 2 && Math.abs(deeper) <= d / 2) return {};
+  const { w: rw, d: rd } = shapeOf(rider);
+  const inside = (v, long, own) => { const reach = Math.max(0, long / 2 - own / 2); return Math.abs(v) <= long / 2 ? v : clamp(v, -reach, reach); };
+  const [a, b] = [inside(across, w, rw), inside(deeper, d, rd)];
+  return { x: mm(carrier.x + a * c + b * s), z: mm(carrier.z - a * s + b * c) };
+}
+
 // Puts a changed item in the layout, with all that stands on it; null when it cannot be there.
 // along: false when it only gets another size; then what stands on it goes up or down, not sideways.
 function put(layout, item, changed, dims, { along = true, touch } = {}) {
@@ -394,10 +417,24 @@ function put(layout, item, changed, dims, { along = true, touch } = {}) {
       const range = floorRange(shapeOf(moved), moved.rot, dims);
       moved.x = clamp(mm(now.x + dx * c + dz * s), ...range.x);
       moved.z = clamp(mm(now.z - dx * s + dz * c), ...range.z);
-    }
+    } else Object.assign(moved, keptOn(now, moved, angle(now)));
     const waiting = riders.slice(i + 1);
     if (!canStand(next.filter((other) => !waiting.includes(other)), moved, dims, rider)) return null;
     next = replace(next, rider.uid, moved);
+  }
+  return next;
+}
+// To a new spot with all that stands on it; what cannot come along comes down where it was.
+function relocate(layout, item, moved, dims) {
+  const next = put(layout, item, moved, dims);
+  return next ?? settle(replace(layout, item.uid, moved), ridersOf(layout, item, dims), dims);
+}
+function settle(layout, riders, dims) {
+  let next = layout;
+  for (const rider of [...riders].sort((a, b) => shapeOf(a).lift - shapeOf(b).lift)) {
+    const { lift } = shapeOf(rider);
+    const tops = beneath(next, rider, dims).map(topOf).filter((top) => top <= lift + TOUCH);
+    next = replace(next, rider.uid, { ...rider, lift: mm(Math.max(groundUnder(rider, dims, lift - 2 * RESTS), ...tops)) });
   }
   return next;
 }
@@ -419,6 +456,8 @@ function heightsAt(others, item, spot, dims) {
   return [...new Set([stands ? groundUnder(there, dims, lift) : lift, ...on.map(topOf).sort((a, b) => a - b)].map(mm))];
 }
 const lifted = (item, lift) => (lift === 0 && item.lift === undefined ? item : { ...item, lift });
+
+const without = (layout, item, dims) => { const riders = ridersOf(layout, item, dims); return layout.filter((other) => other.uid !== item.uid && !riders.includes(other)); };
 
 // --- Edges that click together (feedback Ilian, 26 Dec) ---
 // The two edges of a straight piece along x or z; null when it stands slanted.
@@ -532,17 +571,16 @@ export function moveOnWall(layout, uid, { along, lift }, dims) {
 // One press of a move button: a whole step, or as far as it can until it stands against something.
 function step(layout, item, key, by, dims) {
   const to = (v) => ({ ...item, [key]: mm((item[key] ?? 0) + v) });
-  if (shapeOf(item).mount === 'floor') {
-    const riders = ridersOf(layout, item, dims);
-    const others = layout.filter((other) => other.uid !== item.uid && !riders.includes(other));
-    for (const height of heightsAt(others, item, to(by), dims)) {
-      const next = put(layout, item, lifted(to(by), height), dims, { touch: EPS });
+  const riders = ridersOf(layout, item, dims);
+  const others = layout.filter((other) => other.uid !== item.uid && !riders.includes(other));
+  for (let mms = Math.round(Math.abs(by) * 1000); mms > 0; mms -= 1) {
+    const there = to((Math.sign(by) * mms) / 1000);
+    // Never at its old height with nothing under it.
+    const goals = shapeOf(item).mount === 'floor' ? heightsAt(others, item, there, dims).map((height) => lifted(there, height)) : [there];
+    for (const goal of goals) {
+      const next = put(layout, item, goal, dims, { touch: EPS });
       if (next) return next;
     }
-  }
-  for (let mms = Math.round(Math.abs(by) * 1000); mms > 0; mms -= 1) {
-    const next = put(layout, item, to((Math.sign(by) * mms) / 1000), dims, { touch: EPS });
-    if (next) return next;
   }
   return layout;
 }
@@ -596,16 +634,16 @@ export function nextWall(layout, uid, dims) {
   const all = wallsOf(dims).map((wall) => wall.id);
   const start = all.indexOf(item.wall);
   const walls = all.slice(1).map((_, i) => all[(start + 1 + i) % all.length]);
-  const moved = firstFreeOnWall(layout, item, walls, dims);
-  return moved ? replace(layout, uid, moved) : layout;
+  const moved = firstFreeOnWall(without(layout, item, dims), item, walls, dims);
+  return moved ? relocate(layout, item, moved, dims) : layout;
 }
 
 // To the first free spot on the chosen wall (frames and the tv keep their height). Floor pieces have no wall.
 export function moveToWall(layout, uid, wall, dims) {
   const item = find(layout, uid);
   if (!item || !onWall(shapeOf(item)) || item.wall === wall || !wallOf(dims, wall)) return layout;
-  const moved = firstFreeOnWall(layout, item, [wall], dims);
-  return moved ? replace(layout, uid, moved) : layout;
+  const moved = firstFreeOnWall(without(layout, item, dims), item, [wall], dims);
+  return moved ? relocate(layout, item, moved, dims) : layout;
 }
 
 // Another size: at the same spot when it fits, otherwise at the first free spot on the same wall or floor.
@@ -621,16 +659,15 @@ export function resize(layout, uid, size, dims) {
     const there = { ...changed, x: clamp(item.x, ...range.x), z: clamp(item.z, ...range.z) };
     const here = put(layout, item, there, dims, { along: false });
     if (here) return here;
-    const others = layout.filter((other) => other.uid !== uid);
-    const spot = firstFreeOnFloor(others, changed, dims);
-    return spot ? replace(layout, uid, spot) : layout;
+    const spot = firstFreeOnFloor(without(layout, item, dims), changed, dims);
+    return spot ? relocate(layout, item, spot, dims) : layout;
   }
   const there = { ...changed, along: clamp(item.along, ...alongRange(shape, item.wall, dims)) };
   if (item.lift !== undefined) there.lift = clamp(item.lift, ...liftRange(shape, dims));
   const here = put(layout, item, there, dims, { along: false });
   if (here) return here;
-  const moved = firstFreeOnWall(layout, there, [item.wall], dims);
-  return moved ? replace(layout, uid, moved) : layout;
+  const moved = firstFreeOnWall(without(layout, item, dims), there, [item.wall], dims);
+  return moved ? relocate(layout, item, moved, dims) : layout;
 }
 
 // Its own width, depth or height in meters (feedback Ilian, 26 Dec). It grows from its middle, or away from the wall or
@@ -678,14 +715,8 @@ export function recolor(layout, uid, color) {
 // Takes a piece out; what stood on it comes down to what is under it.
 export function removePiece(layout, uid, dims) {
   const item = find(layout, uid);
-  let next = layout.filter((other) => other.uid !== uid);
-  if (!item || !dims) return next;
-  for (const rider of ridersOf(layout, item, dims).sort((a, b) => shapeOf(a).lift - shapeOf(b).lift)) {
-    const { lift } = shapeOf(rider);
-    const tops = beneath(next, rider, dims).map(topOf).filter((top) => top <= lift - TOUCH);
-    next = replace(next, rider.uid, { ...rider, lift: mm(Math.max(groundUnder(rider, dims, lift - 2 * RESTS), ...tops)) });
-  }
-  return next;
+  const next = layout.filter((other) => other.uid !== uid);
+  return item && dims ? settle(next, ridersOf(layout, item, dims), dims) : next;
 }
 
 // What the scan saw standing on another piece, exactly on top of it: a scan is a few centimeters off.
@@ -749,6 +780,22 @@ function onWallHere(item, dims) {
 export const roomOf = (item) => item.scan ?? item.room;
 export const belongsIn = (item, room = '') => roomOf(item) === undefined || roomOf(item) === room;
 
+// The piece another one was put on, by where they both stood; in another room its wall may have moved since.
+const poseTurn = (item, dims) => (item.wall ? wallTurn(wallOf(dims, item.wall)) : ((item.rot ?? 0) * Math.PI) / 180);
+const carrierOf = (layout, rider, dims) => layout.find((other) => {
+  if (other.uid === rider.uid || !solid(other) || NO_TOP.includes(other.id) || (other.wall && !wallOf(dims, other.wall))) return false;
+  const { w, d } = shapeOf(other);
+  return Math.abs(topOf(other) - shapeOf(rider).lift) <= RESTS && over(corners(other, w, d, poseTurn(other, dims)), rider);
+});
+// Where a piece goes when the one under it moved along with its wall; without that one it stands on the floor.
+function alongWith(rider, carrier, standing, dims) {
+  if (!carrier) return rider;
+  const now = standing.get(carrier.uid);
+  if (!now) return { ...rider, lift: 0 };
+  const rise = topOf(now) - topOf(carrier);
+  return now.x === carrier.x && now.z === carrier.z && !rise ? rider : { ...rider, x: mm(rider.x + now.x - carrier.x), z: mm(rider.z + now.z - carrier.z), lift: mm(rider.lift + rise) };
+}
+
 // The pieces as they stand in a room of this size (feedback 22 dec). "wished" holds where you put each piece and
 // is never changed here, so a larger room brings everything back to exactly that spot. A piece that can stay
 // where it is stays; a pushed one moves along with the wall, or to the nearest free spot; a piece that really
@@ -756,11 +803,23 @@ export const belongsIn = (item, room = '') => roomOf(item) === undefined || room
 export function fitLayout(wished, dims) {
   const standing = new Map();
   const put = (item) => standing.set(item.uid, placed(item, dims));
-  const pushed = [];
-  // What the scan saw stands first; your own pieces make way for it.
-  for (const wish of [...wished.filter((item) => item.scan), ...wished.filter((item) => !item.scan)]) {
+  let pushed = [];
+  // What the scan saw stands first; your own pieces make way for it. What stands on a piece comes after that piece.
+  const here = wished.filter((item) => shapeOf(item) && belongsIn(item, dims.scan));
+  const carriers = new Map(here.filter((item) => !item.scan && shapeOf(item).mount === 'floor' && shapeOf(item).lift > RESTS).map((item) => [item.uid, carrierOf(here, item, dims)]));
+  const rank = (item) => (item.scan ? 0 : carriers.get(item.uid) ? 1 + shapeOf(item).lift : 1);
+  const placePushed = () => {
+    for (const { moved, piece } of pushed) {
+      const others = [...standing.values()];
+      const spot = canStand(others, moved, dims) ? moved : nearestFree(others, moved, piece, dims);
+      if (spot) put(spot);
+    }
+    pushed = [];
+  };
+  for (const asked of [...here].sort((a, b) => rank(a) - rank(b))) {
+    if (carriers.get(asked.uid)) placePushed();
+    const wish = alongWith(asked, carriers.get(asked.uid), standing, dims);
     const piece = shapeOf(wish);
-    if (!piece || !belongsIn(wish, dims.scan)) continue;
     if (wish.scan && standsScanned(wish, piece, dims)) {
       put(wish);
       continue;
@@ -772,11 +831,7 @@ export function fitLayout(wished, dims) {
     if (stays && canStand([...standing.values()], moved, dims)) put(moved);
     else pushed.push({ moved, piece });
   }
-  for (const { moved, piece } of pushed) {
-    const others = [...standing.values()];
-    const spot = canStand(others, moved, dims) ? moved : nearestFree(others, moved, piece, dims);
-    if (spot) put(spot);
-  }
+  placePushed();
   return wished.filter((item) => standing.has(item.uid)).map((item) => standing.get(item.uid));
 }
 

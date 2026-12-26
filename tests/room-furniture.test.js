@@ -285,10 +285,10 @@ describe('sizes and colours', () => {
     expect(cabinet.size).toBe(pieceOf('onderkast').defaultSize);
     expect(cabinet.color).toBe(pieceOf('onderkast').colors[0].id);
   });
-  it('the tv comes in 43, 55 and 65 inch, and has no colour choice', async () => {
+  it('the tv comes in 43, 55 and 65 inch, and is black until you choose another colour', async () => {
     const { pieceOf } = await load();
     expect(pieceOf('tv').sizes.map((s) => s.label)).toEqual(['43"', '55"', '65"']);
-    expect(pieceOf('tv').colors ?? []).toHaveLength(0);
+    expect(pieceOf('tv').colors[0].id).toBe('zwart');
   });
   it('a bigger tv is wider; when it does not fit there, it moves along the same wall', async () => {
     const { addPiece, resize, shapeOf } = await load();

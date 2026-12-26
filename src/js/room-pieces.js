@@ -175,35 +175,35 @@ const DRAW = {
     kit.add(kit.box(w * 0.34, 0.07, 0.004, kit.mats.black), w * 0.24, h - 0.08, d / 2 + 0.002);
     knob(kit, -w * 0.05, h - 0.08, d / 2 + 0.01, 0.03);
   },
-  lavabo({ add, box, mats }, { w, d, h }) {
+  lavabo({ add, box, main, mats }, { w, d, h }) {
     // Low ones stand on a foot; a flat one is the basin in a worktop.
     const deep = Math.min(0.17, h);
-    if (h > 0.5) add(cylinder(0.09, 0.12, h - deep, mats.ceramic), 0, (h - deep) / 2, -d / 2 + 0.16);
-    add(soft(w, deep, d, mats.ceramic, 0.09), 0, h - deep / 2, 0);
+    if (h > 0.5) add(cylinder(0.09, 0.12, h - deep, main), 0, (h - deep) / 2, -d / 2 + 0.16);
+    add(soft(w, deep, d, main, 0.09), 0, h - deep / 2, 0);
     add(cylinder(0.5, 0.42, 0.012, mats.groove, 48), 0, h, 0.04).scale.set(w * 0.72, 1, d * 0.62);
     add(cylinder(0.016, 0.016, 0.14, mats.chrome, 16), 0, h + 0.07, -d / 2 + 0.06);
     add(box(0.022, 0.022, 0.12, mats.chrome), 0, h + 0.13, -d / 2 + 0.11);
   },
-  toilet({ add, box, mats }, { w, d, h }) {
+  toilet({ add, box, main, mats }, { w, d, h }) {
     const sit = Math.min(0.42, h * 0.55);
     const tank = 0.17;
-    add(soft(w, h - sit, tank, mats.ceramic, 0.04), 0, sit + (h - sit) / 2, -d / 2 + tank / 2);
-    add(cylinder(0.5, 0.34, sit - 0.03, mats.ceramic, 48), 0, (sit - 0.03) / 2, tank / 2).scale.set(w * 0.94, 1, d - tank);
-    add(soft(w * 0.6, sit - 0.04, tank + 0.12, mats.ceramic, 0.04), 0, (sit - 0.04) / 2, -d / 2 + tank / 2 + 0.04);
+    add(soft(w, h - sit, tank, main, 0.04), 0, sit + (h - sit) / 2, -d / 2 + tank / 2);
+    add(cylinder(0.5, 0.34, sit - 0.03, main, 48), 0, (sit - 0.03) / 2, tank / 2).scale.set(w * 0.94, 1, d - tank);
+    add(soft(w * 0.6, sit - 0.04, tank + 0.12, main, 0.04), 0, (sit - 0.04) / 2, -d / 2 + tank / 2 + 0.04);
     add(cylinder(0.5, 0.5, 0.035, mats.paper, 48), 0, sit, tank / 2).scale.set(w * 0.98, 1, d - tank + 0.01);
     add(box(0.06, 0.012, 0.035, mats.chrome), 0, h + 0.006, -d / 2 + tank / 2);
   },
-  bad({ add, box, mats }, { w, d, h }) {
-    add(soft(w, h, d, mats.ceramic, 0.1), 0, h / 2, 0);
+  bad({ add, box, main, mats }, { w, d, h }) {
+    add(soft(w, h, d, main, 0.1), 0, h / 2, 0);
     add(soft(w - 0.14, 0.02, d - 0.14, mats.water, 0.2), 0, h + 0.002, 0);
     add(cylinder(0.018, 0.018, 0.14, mats.chrome, 16), -w / 2 + 0.05, h + 0.07, 0);
     add(box(0.14, 0.024, 0.024, mats.chrome), -w / 2 + 0.11, h + 0.13, 0);
   },
-  haard({ add, box, mats }, { w, d, h }) {
+  haard({ add, box, main, mats }, { w, d, h }) {
     add(box(w, 0.06, d, mats.wood), 0, h - 0.03, 0);
     const side = Math.min(0.24, w * 0.2);
-    for (const i of [-1, 1]) add(box(side, h - 0.06, d - 0.06, mats.white), i * (w / 2 - side / 2 - 0.02), (h - 0.06) / 2, -0.02);
-    add(box(w - 0.04, h * 0.28, d - 0.06, mats.white), 0, h - 0.06 - h * 0.14, -0.02);
+    for (const i of [-1, 1]) add(box(side, h - 0.06, d - 0.06, main), i * (w / 2 - side / 2 - 0.02), (h - 0.06) / 2, -0.02);
+    add(box(w - 0.04, h * 0.28, d - 0.06, main), 0, h - 0.06 - h * 0.14, -0.02);
     add(box(w - 2 * side, h * 0.66, 0.03, mats.black), 0, h * 0.33, -d / 2 + 0.05);
     for (const [x, y, turn] of [[-0.1, 0.06, 0.2], [0.1, 0.06, -0.2], [0, 0.15, 0.5]]) {
       const log = add(cylinder(0.045, 0.045, w * 0.35, mats.wood, 16), x * w, y, 0);
@@ -220,12 +220,12 @@ const DRAW = {
     const wide = (w - 0.12) / pillows;
     for (let i = 0; i < pillows; i += 1) add(soft(wide - 0.06, 0.12, 0.4, mats.linen, 0.05), -w / 2 + 0.06 + wide * (i + 0.5), h + 0.05, -d / 2 + 0.3);
   },
-  trap({ add, box, mats }, { w, d, h }) {
+  trap({ add, box, main, mats }, { w, d, h }) {
     // A steep stair to an extra floor: open treads between two wooden sides.
     if (h / d > 1.3) {
       const count = Math.max(2, Math.round(h / 0.27));
-      for (let i = 1; i < count; i += 1) add(box(w - 0.06, 0.035, 0.2, mats.wood), 0, (h * i) / count, d / 2 - (d * i) / count);
-      for (const i of [-1, 1]) add(box(0.035, Math.hypot(h, d), 0.14, mats.wood), i * (w / 2 - 0.018), h / 2, 0).rotation.x = -Math.atan2(d, h);
+      for (let i = 1; i < count; i += 1) add(box(w - 0.06, 0.035, 0.2, main), 0, (h * i) / count, d / 2 - (d * i) / count);
+      for (const i of [-1, 1]) add(box(0.035, Math.hypot(h, d), 0.14, main), i * (w / 2 - 0.018), h / 2, 0).rotation.x = -Math.atan2(d, h);
       return;
     }
     const steps = Math.max(2, Math.round(h / 0.19));
@@ -233,7 +233,7 @@ const DRAW = {
       const [high, deep] = [h / steps, d / steps];
       const z = d / 2 - deep * (i + 0.5);
       add(box(w - 0.04, high * (i + 1) - 0.03, deep, mats.white), 0, (high * (i + 1) - 0.03) / 2, z);
-      add(box(w, 0.03, deep + 0.02, mats.wood), 0, high * (i + 1) - 0.015, z);
+      add(box(w, 0.03, deep + 0.02, main), 0, high * (i + 1) - 0.015, z);
     }
   },
   blok({ add, main }, { w, d, h }) {
