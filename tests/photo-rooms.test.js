@@ -90,17 +90,18 @@ describe('the 3D room of a photo is only to look at', () => {
 });
 
 describe('the window "Bekijk in 3D"', () => {
-  async function open(id) {
+  async function open(id, { webgl: on = true, broken = false } = {}) {
     const w = new JSDOM(read('inspiratie.html'), { url: 'http://localhost/inspiratie.html', pretendToBeVisual: true }).window;
-    w.WebGLRenderingContext = function () {};
+    if (on) w.WebGLRenderingContext = function () {};
     w.HTMLCanvasElement.prototype.getContext = () => ({});
     w.matchMedia = () => ({ matches: false, addEventListener() {} });
     const render = vi.fn();
     const createWebglRoom = vi.fn(() => ({ render, dispose() {} }));
     const { initInspiratiePage } = await import('../src/js/inspiratie-page.js');
-    await initInspiratiePage({ document: w.document, data, roomLoader: async () => ({ createWebglRoom }) });
+    await initInspiratiePage({ document: w.document, data, roomLoader: async () => { if (broken) throw new Error('no room'); return { createWebglRoom }; } });
     w.document.querySelector(`[data-project="${id}"] .inspire-room-open`).click();
-    await vi.waitFor(() => expect(render).toHaveBeenCalled());
+    if (on && !broken) await vi.waitFor(() => expect(render).toHaveBeenCalled());
+    else await new Promise((done) => setTimeout(done, 20));
     return { w, render, createWebglRoom };
   }
   it.each(ids)('%s gives the room of its photo to the 3D view', async (id) => {
@@ -110,5 +111,19 @@ describe('the window "Bekijk in 3D"', () => {
     expect(state.room).toEqual(PHOTO_ROOMS[id].room);
     expect(scaledRoom(state.room, state.size)).toMatchObject({ width: dimsOf(id).width, depth: dimsOf(id).depth, height: dimsOf(id).height });
     expect(w.document.querySelector('.inspire-room-note').textContent).toMatch(/foto.*geschat/);
+  });
+  it('names the room of the photo only when that room really shows', async () => {
+    const label = (w) => w.document.querySelector('.inspire-image').getAttribute('aria-label');
+    const { w } = await open('muur-schilderen');
+    await vi.waitFor(() => expect(label(w)).toMatch(/gestreepte zetel/));
+    expect(w.document.querySelector('.inspire-room-note').hidden).toBe(false);
+    for (const plain of [{ webgl: false }, { broken: true }]) {
+      const { w: other } = await open('muur-schilderen', plain);
+      expect(label(other)).toBe('Kamer met pas geschilderde blauwe muren');
+      expect(other.document.querySelector('.inspire-room-note').hidden).toBe(true);
+    }
+  });
+  it('turns with the left and right arrow keys too', () => {
+    expect(webgl).toMatch(/const angles = keyAngles\(event\) \?\? \(photo && sideKeys\(event\)\)/);
   });
 });

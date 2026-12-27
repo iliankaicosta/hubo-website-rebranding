@@ -9,10 +9,10 @@ export const LOAD_TIMEOUT_MS = 10000;
 // Without WebGL, with reduced motion or when loading fails, the CSS room simply stays.
 // The furniture part goes into panelHost, a fixed place in the right-hand panel.
 // pageScroll: on a page that scrolls (klusplan) a swipe or the wheel over the room scrolls the page.
-// photo: the room of a photo (photo-rooms.js) instead of the plain room.
+// photo: the room of a photo (photo-rooms.js) instead of the plain room. onShown: called when the 3D room really shows.
 // load and timeout can be swapped in tests. exclusive: only one room is active; a page with several
 // rooms at once passes false, so they do not clean each other up. panelHost may be null (no furniture part).
-export function attachWebglRoom(win, search, roomPanel, panelHost, { load = () => import('./room-webgl.js'), timeout = LOAD_TIMEOUT_MS, exclusive = true, pageScroll = false, photo = null } = {}) {
+export function attachWebglRoom(win, search, roomPanel, panelHost, { load = () => import('./room-webgl.js'), timeout = LOAD_TIMEOUT_MS, exclusive = true, pageScroll = false, photo = null, onShown = () => {} } = {}) {
   // First clean up the room of the previous start (a profile switch), also when this start shows the CSS room
   // or fails, so there are never two WebGL connections at once.
   if (exclusive) keepOnly(null);
@@ -38,6 +38,7 @@ export function attachWebglRoom(win, search, roomPanel, panelHost, { load = () =
       if (exclusive) keepOnly(room); // remembered, so the next start can clean it up
       roomPanel.attachView(room);
       roomPanel.stage.removeAttribute('aria-busy');
+      onShown();
     })
     .catch(() => {
       win.clearTimeout(timer);

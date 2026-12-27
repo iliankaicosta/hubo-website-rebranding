@@ -1106,11 +1106,13 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage, photo 
     { passive: false }
   );
 
+  // The panel of a photo room does not turn by itself, so here left and right turn too.
+  const sideKeys = ({ key, altKey, ctrlKey, metaKey }) => (altKey || ctrlKey || metaKey ? null : { ArrowLeft: { yaw: -15, tilt: 0 }, ArrowRight: { yaw: 15, tilt: 0 } }[key] ?? null);
   // Keys: up and down tilt, + and - zoom; left and right stay with the panel (turning around the vertical axis).
   for (const area of new Set([stage, tools])) area.addEventListener(
     'keydown',
     (event) => {
-      const angles = keyAngles(event);
+      const angles = keyAngles(event) ?? (photo && sideKeys(event));
       const factor = keyZoomFactor(event);
       if (!angles && !factor) return;
       event.preventDefault();
