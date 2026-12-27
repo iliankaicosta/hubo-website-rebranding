@@ -120,12 +120,12 @@ export function scaledRoom(room, { width, second, isFloor }) {
   const outline = spots.map(([x, z]) => ({ x: mm(x - (left + right) / 2), z: mm(z - (back + front) / 2) }));
   const lengths = (list) => pairs(list).map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]));
   const [before, now] = [lengths(room.corners), lengths(spots)];
-  const openings = room.openings.map(({ kind, wall, at, width: wide, bottom, top }) => {
+  const openings = room.openings.map(({ kind, look, wall, at, width: wide, bottom, top }) => {
     const long = now[wall];
     const w = Math.min(wide, long);
     const high = Math.min(top, height);
     const reach = (long - w) / 2;
-    return { kind, wall: `w${wall}`, center: Math.max(-reach, Math.min(reach, (at * long) / before[wall] - long / 2)), width: w, bottom: Math.min(bottom, high - 0.1), top: high };
+    return { kind, wall: `w${wall}`, center: Math.max(-reach, Math.min(reach, (at * long) / before[wall] - long / 2)), width: w, bottom: Math.min(bottom, high - 0.1), top: high, ...(look && { look }) };
   });
   const dims = { width: mm(right - left), height, depth: mm(front - back), outline, openings, scan: room.id };
   if (!room.roof && !room.lofts) return dims;

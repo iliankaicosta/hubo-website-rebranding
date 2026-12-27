@@ -5,13 +5,16 @@ import { attachWebglRoom } from './room-attach.js';
 import { keepOnly } from './room-lifecycle.js';
 import { openDialog } from './dialog.js';
 import { showPage } from './show-page.js';
+import { PHOTO_ROOMS } from './photo-rooms.js';
+import { scannedSizes } from './room-shape.js';
+import { formatMeters, secondSizeName } from './planner-logic.js';
 
-// Example room per job: width and height of the wall or width and length of the floor, in meters.
+// Per job what the 3D room and the photo show; the room itself is in photo-rooms.js.
 const EXAMPLES = {
-  'muur-schilderen': { size: ['5', '3'], alt: 'Kamer met pas geschilderde blauwe muren', photoAlt: 'Woonkamer met blauw geschilderde muren' },
-  'laminaat-leggen': { size: ['5', '4'], alt: 'Kamer met een nieuwe laminaatvloer', photoAlt: 'Woonkamer met een lichte houten vloer' },
-  'badkamer-betegelen': { size: ['4', '2,6'], alt: 'Ruimte met pas betegelde lichte wanden', photoAlt: 'Badkamer met witte tegels' },
-  'rek-ophangen': { size: ['5', '3'], alt: 'Kamer met een vrije muur voor een wandrek', photoAlt: 'Houten wandrek met een plant en een glazen pot' },
+  'muur-schilderen': { alt: 'Blauwe woonkamer met een gestreepte zetel, een erker en openslaande deuren', photoAlt: 'Woonkamer met blauw geschilderde muren' },
+  'laminaat-leggen': { alt: 'Woonkamer met een lichte laminaatvloer, een donkere zetel en een zithoek erachter', photoAlt: 'Woonkamer met een lichte houten vloer' },
+  'badkamer-betegelen': { alt: 'Wit betegelde badkamer met een brede spiegel, een wastafel en een bad', photoAlt: 'Badkamer met witte tegels' },
+  'rek-ophangen': { alt: 'Lichte muur met een zwart wandrek, een plant, een glazen pot en een kom', photoAlt: 'Houten wandrek met een plant en een glazen pot' },
 };
 
 export async function initInspiratiePage({ document, data, search = '', roomLoader }) {
@@ -25,8 +28,11 @@ export async function initInspiratiePage({ document, data, search = '', roomLoad
   }
 
   function openRoom(project, opener) {
-    const { size, alt } = EXAMPLES[project.id];
+    const { alt } = EXAMPLES[project.id];
+    const photo = PHOTO_ROOMS[project.id];
+    const size = scannedSizes(photo.room, secondSizeName(project.id)).map(formatMeters);
     const panel = createRoomPanel(document, { final: true, descriptionId: `room-description-${project.id}` });
+    panel.setRoom(photo.room);
     panel.update(...size, project.id);
     // The room holds buttons, so this is a labelled group, not one image.
     const image = el('div', { className: 'inspire-image' }, panel.element);
@@ -34,9 +40,10 @@ export async function initInspiratiePage({ document, data, search = '', roomLoad
     image.setAttribute('aria-label', alt);
     image.setAttribute('data-repeat', ''); // tapping the zoom buttons quickly is meant
     const title = el('h2', { id: `kamer-${project.id}`, tabIndex: -1 }, project.name);
+    const note = el('p', { className: 'inspire-room-note' }, project.id === 'rek-ophangen' ? 'Het rek van de foto, nagebouwd in 3D. De maten zijn geschat.' : 'De kamer van de foto, nagebouwd in 3D. De maten zijn geschat.');
     const start = el('a', { className: 'btn-primary' }, 'Start deze klus');
     start.setAttribute('href', `klusplanner.html?project=${project.id}`);
-    const dialog = el('dialog', { className: 'inspire-room' }, title, image, start);
+    const dialog = el('dialog', { className: 'inspire-room' }, title, image, note, start);
     dialog.setAttribute('aria-labelledby', title.id);
     openDialog({
       document,
@@ -47,7 +54,7 @@ export async function initInspiratiePage({ document, data, search = '', roomLoad
         opener.focus({ preventScroll: true });
       },
     });
-    attachWebglRoom(document.defaultView, search, panel, null, roomLoader ? { load: roomLoader } : {});
+    attachWebglRoom(document.defaultView, search, panel, null, { photo, ...(roomLoader && { load: roomLoader }) });
   }
 
   function photoLink(project) {

@@ -8,7 +8,7 @@ import * as THREE from 'three';
 const cylinder = (top, bottom, h, material, sides = 40) => new THREE.Mesh(new THREE.CylinderGeometry(top, bottom, h, sides), material);
 
 // A soft block with rounded edges, for cushions, mattresses and a bath.
-function soft(w, h, d, material, radius = 0.05) {
+export function soft(w, h, d, material, radius = 0.05) {
   const r = Math.min(radius, w / 2 - 0.001, d / 2 - 0.001, h / 2 - 0.001);
   const [x, z] = [w / 2 - r, d / 2 - r];
   const shape = new THREE.Shape();

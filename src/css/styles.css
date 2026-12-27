@@ -1136,6 +1136,7 @@ body.has-appointment { overflow: hidden; }
 .inspire-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .inspire-room-open { min-height: 48px; padding: 0 8px; font: inherit; font-weight: 700; color: var(--color-blue); text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; border-radius: 6px; cursor: pointer; }
 .inspire-room.site-dialog { width: min(64rem, calc(100vw - 24px)); }
+.inspire-room-note { margin: 12px 0 0; }
 .inspire-room .btn-primary { margin-top: 16px; }
 @media (min-width: 48em) {
   .inspire-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

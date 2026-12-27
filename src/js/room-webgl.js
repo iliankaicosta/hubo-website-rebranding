@@ -8,6 +8,7 @@ import { loadFurniture, saveFurniture } from './furniture-store.js';
 import { wallsOf, wallTurn, fromWall, middleOf, mainWall, heightAt, ceilingAt, roomReach } from './room-shape.js';
 import { drawShell, sunSpot } from './room-shell.js';
 import { drawPiece } from './room-pieces.js';
+import { createPhotoRoom } from './room-photo.js';
 import { createPieceFan, barFits } from './room-fan.js';
 import { createFurniturePanel, createFurnishButton } from './room-furniture-ui.js';
 import { createResizer } from './room-lifecycle.js';
@@ -78,9 +79,9 @@ function grainLines(ctx, r, x, y, w, h, wobble) {
   }
 }
 
-function plankTextures(document, pattern) {
-  const tones = [token(document, '--color-product-plank-light', '#c58a55'), token(document, '--color-product-plank', '#b5733f'), token(document, '--color-product-plank-dark', '#a05f31')];
-  const grain = token(document, '--color-product-plank-grain', '#6b3615');
+function plankTextures(document, pattern, own = null) {
+  const tones = own?.tones ?? [token(document, '--color-product-plank-light', '#c58a55'), token(document, '--color-product-plank', '#b5733f'), token(document, '--color-product-plank-dark', '#a05f31')];
+  const grain = own?.grain ?? token(document, '--color-product-plank-grain', '#6b3615');
   const map = canvasTexture(document, 1024, (ctx, size) =>
     forEachPlank(pattern, size, (r, x, y, w, h) => {
       ctx.fillStyle = tones[r.tone];
@@ -249,7 +250,8 @@ function iconButton(document, label, path, onClick) {
 
 // tools: where the buttons of the room go (on the stage itself, or in a layer over it that scrolls with the page).
 // panelHost: where the furniture part goes, a fixed place in the right-hand planner panel (feedback 20 dec).
-export function createWebglRoom(stage, { panelHost = null, tools = stage } = {}) {
+// photo: the room of a photo (photo-rooms.js), with its own look and furniture, only to look at.
+export function createWebglRoom(stage, { panelHost = null, tools = stage, photo = null } = {}) {
   const document = stage.ownerDocument;
   const win = document.defaultView;
   const canvas = Object.assign(document.createElement('canvas'), { className: 'room-webgl' });
@@ -310,7 +312,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     shade: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe2b8, emissiveIntensity: 0.6, roughness: 0.6, side: THREE.DoubleSide }),
   };
   // Textures are drawn the first time a job needs them, then kept.
-  const makers = { recht: () => plankTextures(document, 'recht'), visgraat: () => plankTextures(document, 'visgraat'), 'tiles-wit': () => tileTextures(document, token(document, '--color-room-grout-wit', '#e9e7e2')), 'tiles-grijs': () => tileTextures(document, token(document, '--color-room-grout-grijs', '#85888c')), 'tiles-zwart': () => tileTextures(document, token(document, '--color-room-grout-zwart', '#26282b')), plain: () => plainFloorTextures(document) };
+  const makers = { recht: () => plankTextures(document, 'recht'), visgraat: () => plankTextures(document, 'visgraat'), 'tiles-wit': () => tileTextures(document, token(document, '--color-room-grout-wit', '#e9e7e2')), 'tiles-grijs': () => tileTextures(document, token(document, '--color-room-grout-grijs', '#85888c')), 'tiles-zwart': () => tileTextures(document, token(document, '--color-room-grout-zwart', '#26282b')), plain: () => plainFloorTextures(document), 'photo-planks': () => plankTextures(document, 'recht', photo.look.floor), 'photo-tiles': () => tileTextures(document, token(document, '--color-room-grout-grijs', '#85888c')) };
   const made = {};
   const lookOf = (name) => {
     if (!made[name]) {
@@ -341,7 +343,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
       meshes.forEach((mesh) => Object.assign(mesh.userData, { face }));
       parts.add(...meshes);
     };
-    if (dims.outline) drawShell(dims, { materials, box, on });
+    if (dims.outline) drawShell(dims, { materials, box, on, special: photoRoom?.opening });
     else drawPlainShell(dims, on);
     for (const material of [materials.wall, materials.ceiling]) material.bumpMap.repeat.set(2, 2);
 
@@ -353,7 +355,8 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     cord.position.set(middle.x, top - drop / 2, middle.z);
     const shade = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.18, 32, 1, true), materials.shade);
     shade.position.set(middle.x, top - drop - 0.05, middle.z);
-    on(ceilingAt(dims, middle), cord, shade);
+    if (photoRoom) for (const mesh of [cord, shade]) mesh.geometry.dispose(); // its own lamp
+    else on(ceilingAt(dims, middle), cord, shade);
     lamp.position.set(middle.x, top - drop - 0.15, middle.z);
 
     // The shelf (rek ophangen): a board on two consoles, on the back wall (after a scan: the longest wall, or the largest one under a roof).
@@ -380,6 +383,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.5, far: 20 });
     sun.shadow.camera.updateProjectionMatrix();
 
+    photoRoom?.build(dims, on);
     room.add(parts);
     centre = null; // another room: its middle at once, without gliding there
   }
@@ -485,12 +489,17 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
   let centre = null;
   function askedCentre() {
     if (carry && centre) return centre; // while you drag a piece the room stays still under your finger
+    if (photo) {
+      const [x, y, z] = photo.view.spot;
+      return [x - dims.width / 2, y, z - dims.depth / 2];
+    }
     const item = layout.find((other) => other.uid === selected);
     const piece = item && shapeOf(item);
     return turnCentre(dims, piece && { x: item.x, z: item.z, bottom: piece.lift, h: piece.h });
   }
   let baseDistance = 10;
-  const zoom = { asked: START_ZOOM, shown: START_ZOOM };
+  const first = photo?.view ?? { yaw: 0, tilt: TILT, zoom: START_ZOOM }; // the first look
+  const zoom = { asked: first.zoom, shown: first.zoom };
   const placeCamera = () => {
     camera.position.set(0, 0, baseDistance / zoom.shown);
     camera.lookAt(0, 0, 0);
@@ -503,8 +512,8 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
 
   // Turning keeps the floor level (feedback 20 dec): the room turns around its own vertical axis (the panel's
   // yaw from the left and right buttons and keys, plus your drags) and you look from higher or lower (tilt).
-  const asked = { yaw: 0, tilt: TILT }; // yaw here is the extra turn from dragging, in degrees
-  const shown = { yaw: 0, tilt: TILT };
+  const asked = { yaw: first.yaw, tilt: first.tilt }; // yaw here is the extra turn from dragging, in degrees
+  const shown = { ...asked };
   const yawTurn = new THREE.Quaternion();
   const tiltTurn = new THREE.Quaternion();
   const X_AXIS = new THREE.Vector3(1, 0, 0);
@@ -574,9 +583,13 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
   };
   const furniture = new THREE.Group();
   room.add(furniture);
+  const photoRoom = photo && createPhotoRoom(document, { photo, materials, mats: furnitureMaterials, box, environment: scene.environment });
+  if (photo?.look.light) lamp.color.set(photo.look.light);
+  if (photo?.look.ceiling) materials.ceiling.color.set(photo.look.ceiling);
   // wished: every piece at the spot where you put it (this is what is kept). layout: the pieces as they stand
   // in the room at its size now; a small room pushes or hides pieces, a larger one brings them back.
   const readFurniture = () => {
+    if (photo) return [];
     try {
       return loadFurniture(win.localStorage);
     } catch {
@@ -792,7 +805,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
 
   function setLayout(next, uid, message = '') {
     if (disposed) return;
-    if (next !== layout) {
+    if (next !== layout && !photo) {
       wished = keepWishes(wished, layout, next, dims.scan ?? '');
       // Kept per profile (feedback 20 dec).
       try {
@@ -842,6 +855,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     scene.updateMatrixWorld(); // a piece drawn since the last frame can be tapped at once
   };
   const pieceAt = (event) => {
+    if (photo) return null;
     aim(event);
     // Only solid parts count (not the blue outline lines), and not see-through pieces against the near wall:
     // they cover much of the view, and grabbing there should turn the room.
@@ -1119,9 +1133,9 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     iconButton(document, 'Standaard kijkhoek', 'M14 6l8 7h-3v8H9v-8H6z', () => {
       // Back to the first viewing angle and zoom, along the short way round (the panel's own turn stays).
       coaster.stop();
-      asked.yaw = Math.round(asked.yaw / 360) * 360;
-      asked.tilt = TILT;
-      zoom.asked = START_ZOOM;
+      asked.yaw = first.yaw + Math.round((asked.yaw - first.yaw) / 360) * 360;
+      asked.tilt = first.tilt;
+      zoom.asked = first.zoom;
       request();
     })
   );
@@ -1153,7 +1167,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     if (state.topSeq !== seenTopSeq) {
       seenTopSeq = state.topSeq;
       coaster.stop();
-      asked.tilt = state.top ? 90 : TILT;
+      asked.tilt = state.top ? 90 : first.tilt;
       request();
     }
     dims = roomDimensions(state.size, state.room);
@@ -1190,14 +1204,22 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
       envMap: walls.satin ? scene.environment : null,
       envMapIntensity: walls.satin ? SATIN.reflection : 1,
     });
-    materials.wall.color.set(walls.kind === 'paint' ? walls.color : tiles ? 0xffffff : wallColor);
-    if (tiles) setRepeat(tiles, dims.width / 1.2, dims.height / 1.2);
-    const floorLook = lookOf(look.floor.kind === 'planks' ? look.floor.pattern : 'plain');
-    setRepeat(floorLook, dims.width / (PLANK_CELLS * PLANK_WIDTH), dims.depth / (PLANK_CELLS * PLANK_WIDTH));
+    materials.wall.color.set(photo?.look.wall ?? (walls.kind === 'paint' ? walls.color : tiles ? 0xffffff : wallColor));
+    const four = 4 * (photo?.look.tile ?? 0.3); // a tile texture holds four tiles across
+    if (tiles) setRepeat(tiles, dims.width / four, dims.height / four);
+    const own = photo?.look.floor;
+    const floorLook = lookOf(own ? (own.tiles ? 'photo-tiles' : 'photo-planks') : look.floor.kind === 'planks' ? look.floor.pattern : 'plain');
+    const patch = own ? (own.tiles ? 4 * own.tiles : PLANK_CELLS * own.plank) : PLANK_CELLS * PLANK_WIDTH; // meters per texture
+    if (own?.long) {
+      // Planks as long as in the photo; they run from left to right, or away from you.
+      const [along, across] = own.away ? [dims.depth, dims.width] : [dims.width, dims.depth];
+      for (const texture of [floorLook.map, floorLook.bump]) texture.rotation = own.away ? Math.PI / 2 : 0;
+      setRepeat(floorLook, along / ((PLANK_CELLS / 4) * own.long), across / patch);
+    } else setRepeat(floorLook, dims.width / patch, dims.depth / patch);
     Object.assign(materials.floor, { map: floorLook.map, bumpMap: floorLook.bump, bumpScale: floorLook.bumpScale, roughness: floorLook.roughness });
     materials.wall.needsUpdate = true;
     materials.floor.needsUpdate = true;
-    shelfOn = look.shelf;
+    shelfOn = look.shelf && !photo;
     request();
   }
 
@@ -1224,6 +1246,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     });
     for (const material of [...Object.values(materials), ...Object.values(furnitureMaterials), ...colourMaterials.values()]) material.dispose();
     for (const texture of textures) texture?.dispose();
+    photoRoom?.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   }

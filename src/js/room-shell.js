@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { wallsOf, wallTurn, wallTop, wallEdge, heightAt, roofFaces, ceilingAt, upstairsOf } from './room-shape.js';
 
 // on(face, ...objects) puts objects on a face, so they hide together with it.
-export function drawShell(dims, { materials, box, on }) {
+// special(opening, put): draws a window or door with its own look (room-photo.js) and answers true.
+export function drawShell(dims, { materials, box, on, special = () => false }) {
   const { width: W, height: H, depth: D, outline, openings } = dims;
   // The textures of the room repeat from 0 to 1 over the full width and depth.
   const scaleUv = (geometry, u, v) => {
@@ -75,7 +76,9 @@ export function drawShell(dims, { materials, box, on }) {
       from = end[1];
     }
 
-    for (const { kind, center, width, bottom, top } of holes) {
+    for (const hole of holes) {
+      if (special(hole, put)) continue;
+      const { kind, center, width, bottom, top } = hole;
       const high = top - bottom;
       const middle = bottom + high / 2;
       const frame = (x, y, w, h, deep = 0.05) => put(box(w, h, deep, materials.white), x, y, deep / 2);
