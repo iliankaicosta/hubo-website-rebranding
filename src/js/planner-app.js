@@ -102,7 +102,7 @@ export function createAppScreen(document, { room, state, data, check, allowedSte
       ? `€ ${buildMaterials(current.project, parseMeters(current.width), parseMeters(current.height), data, current.level, current.room).total.toFixed(2).replace('.', ',')}`
       : '';
     const scan = room.element.querySelector('.room-scan');
-    if (scan) scan.hidden = current.step !== 2;
+    if (scan) scan.hidden = current.step !== 2 || room.element.hasAttribute('data-photo'); // the example has its own scan button
   }
 
   return { stage, rail, update };

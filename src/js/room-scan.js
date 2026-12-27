@@ -20,7 +20,7 @@ export function shareScan(win, room) {
   return app && room?.raw ? () => app.postMessage({ share: room.raw }) : null;
 }
 
-export function createScan(document, { figure, room, onDone }) {
+export function createScan(document, { figure, room, onDone, onBusy = () => {} }) {
   const win = document.defaultView;
   const make = (tag, props) => Object.assign(document.createElement(tag), props);
   const button = make('button', { type: 'button', className: 'btn-secondary room-scan', textContent: LABEL });
@@ -28,11 +28,16 @@ export function createScan(document, { figure, room, onDone }) {
   line.setAttribute('aria-hidden', 'true');
   const status = make('p', { className: 'room-status', role: 'status' });
   let timer = null;
+  // onBusy: another button that starts the same scan (the example room) waits along.
+  const setBusy = (busy) => {
+    button.disabled = busy;
+    onBusy(busy);
+  };
 
   function end() {
     win.clearTimeout(timer);
     figure.removeAttribute('data-scanning');
-    button.disabled = false;
+    setBusy(false);
     room.turnTo(START_YAW);
   }
 
@@ -57,7 +62,7 @@ export function createScan(document, { figure, room, onDone }) {
   }
 
   async function measure(app) {
-    button.disabled = true;
+    setBusy(true);
     status.textContent = '';
     try {
       const measured = await app.postMessage({});
@@ -68,7 +73,7 @@ export function createScan(document, { figure, room, onDone }) {
     } catch {
       status.textContent = 'Scannen lukt nu niet. Vul je maten zelf in.';
     }
-    button.disabled = false;
+    setBusy(false);
   }
 
   button.addEventListener('click', () => {
@@ -77,7 +82,7 @@ export function createScan(document, { figure, room, onDone }) {
     if (app) return measure(app);
     if (win.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return finish();
     figure.setAttribute('data-scanning', '');
-    button.disabled = true;
+    setBusy(true);
     run(0);
   });
 

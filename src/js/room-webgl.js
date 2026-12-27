@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { pieceOf, shapeOf, colourOf, topsFor, measure, noRoomMessage, openings, addPiece, moveTo, moveOnWall, moveToWall, resize as resizePiece, recolor, nudge, raise, shift, turn, nextWall, removePiece, fitLayout, keepWishes, belongsIn, wallBehind } from './room-furniture.js';
 import { loadFurniture, saveFurniture } from './furniture-store.js';
-import { wallsOf, wallTurn, fromWall, middleOf, mainWall, heightAt, ceilingAt, roomReach } from './room-shape.js';
+import { scaledRoom, wallsOf, wallTurn, fromWall, middleOf, mainWall, heightAt, ceilingAt, roomReach } from './room-shape.js';
 import { drawShell, sunSpot } from './room-shell.js';
 import { drawPiece } from './room-pieces.js';
 import { createPhotoRoom } from './room-photo.js';
@@ -20,6 +20,7 @@ import { roomDimensions, surfacesFor, plankRects, hiddenFaces, turnCentre, spanS
 const DEFAULT_SIZE = { width: 420, second: 260, isFloor: false };
 const TILT = 24; // degrees: the first view from above, as in the CSS room
 const FOV = 35;
+const LAMP_COLOR = 0xffd6a0;
 const PLANK_CELLS = 16; // cells per floor texture; a plank is 1 x 4 cells
 const PLANK_WIDTH = 0.2; // meters per cell
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -250,8 +251,10 @@ function iconButton(document, label, path, onClick) {
 
 // tools: where the buttons of the room go (on the stage itself, or in a layer over it that scrolls with the page).
 // panelHost: where the furniture part goes, a fixed place in the right-hand planner panel (feedback 20 dec).
-// photo: the room of a photo (photo-rooms.js), with its own look and furniture, only to look at.
-export function createWebglRoom(stage, { panelHost = null, tools = stage, photo = null } = {}) {
+// With state.photo it shows the room of a photo (photo-rooms.js), with its own look and furniture, only to look at.
+export function createWebglRoom(stage, { panelHost = null, tools = stage } = {}) {
+  let photo = null;
+  let photoRoom = null;
   const document = stage.ownerDocument;
   const win = document.defaultView;
   const canvas = Object.assign(document.createElement('canvas'), { className: 'room-webgl' });
@@ -291,7 +294,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage, photo 
   sun.shadow.normalBias = 0.02;
   sun.shadow.radius = 4;
   room.add(sun, sun.target);
-  const lamp = new THREE.PointLight(0xffd6a0, 5, 0, 2);
+  const lamp = new THREE.PointLight(LAMP_COLOR, 5, 0, 2);
   room.add(lamp);
 
   const wallColor = new THREE.Color(token(document, '--color-product-wall', '#f2efe9'));
@@ -334,7 +337,10 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage, photo 
     // Free the old shapes on the graphics card; otherwise every new size (a slider drag) leaks memory.
     if (parts) {
       room.remove(parts);
-      parts.traverse((mesh) => mesh.geometry?.dispose());
+      parts.traverse((mesh) => {
+        mesh.geometry?.dispose();
+        if (mesh.isInstancedMesh) mesh.dispose();
+      });
     }
     parts = new THREE.Group();
     const { width: W, height: H, depth: D } = dims;
@@ -498,7 +504,8 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage, photo 
     return turnCentre(dims, piece && { x: item.x, z: item.z, bottom: piece.lift, h: piece.h });
   }
   let baseDistance = 10;
-  const first = photo?.view ?? { yaw: 0, tilt: TILT, zoom: START_ZOOM }; // the first look
+  const PLAIN_VIEW = { yaw: 0, tilt: TILT, zoom: START_ZOOM };
+  let first = PLAIN_VIEW; // the first look
   const zoom = { asked: first.zoom, shown: first.zoom };
   const placeCamera = () => {
     camera.position.set(0, 0, baseDistance / zoom.shown);
@@ -583,9 +590,6 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage, photo 
   };
   const furniture = new THREE.Group();
   room.add(furniture);
-  const photoRoom = photo && createPhotoRoom(document, { photo, materials, mats: furnitureMaterials, box, environment: scene.environment });
-  if (photo?.look.light) lamp.color.set(photo.look.light);
-  if (photo?.look.ceiling) materials.ceiling.color.set(photo.look.ceiling);
   // wished: every piece at the spot where you put it (this is what is kept). layout: the pieces as they stand
   // in the room at its size now; a small room pushes or hides pieces, a larger one brings them back.
   const readFurniture = () => {
@@ -1112,7 +1116,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage, photo 
   for (const area of new Set([stage, tools])) area.addEventListener(
     'keydown',
     (event) => {
-      const angles = keyAngles(event) ?? (photo && sideKeys(event));
+      const angles = keyAngles(event) ?? (photo && !stage.classList.contains('is-turnable') && sideKeys(event));
       const factor = keyZoomFactor(event);
       if (!angles && !factor) return;
       event.preventDefault();
@@ -1155,6 +1159,30 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage, photo 
   }
   stage.setAttribute('aria-label', 'Draai de kamer: sleep, of gebruik de pijltoetsen (omhoog en omlaag kantelt). Zoom met + en -.');
 
+  // Another photo, or none: its own materials, lamp and first look. The furniture you placed stays kept, unseen.
+  function showPhoto(next) {
+    photoRoom?.dispose();
+    for (const name of ['photo-planks', 'photo-tiles']) {
+      made[name]?.map.dispose();
+      made[name]?.bump.dispose();
+      delete made[name];
+    }
+    photo = next;
+    photoRoom = photo && createPhotoRoom(document, { photo, materials, mats: furnitureMaterials, box, environment: scene.environment });
+    lamp.color.set(photo?.look.light ?? LAMP_COLOR);
+    materials.ceiling.color.set(photo?.look.ceiling ?? 0xffffff);
+    coaster.stop();
+    first = photo?.view ?? PLAIN_VIEW;
+    Object.assign(asked, { yaw: first.yaw, tilt: state.top ? 90 : first.tilt });
+    zoom.asked = first.zoom;
+    Object.assign(shown, asked);
+    zoom.shown = zoom.asked;
+    wished = readFurniture();
+    builtFor = '';
+    firstBuild = true; // draw the furniture again, or take it away
+    if (panelHost) for (const node of [panelHost, furnish]) node.hidden = Boolean(photo);
+  }
+
   // The panel calls render with the full state after every change.
   function render(next) {
     if (disposed) return; // a cleaned-up room draws and saves nothing any more
@@ -1165,6 +1193,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage, photo 
       next = { ...next, yaw: next.yaw + turns * 360 };
     }
     state = { ...state, ...next, size: next.size || state.size };
+    if ((state.photo ?? null) !== photo) showPhoto(state.photo ?? null);
     // "Boven": every request from the panel (topSeq) looks straight down, or back to the first angle.
     if (state.topSeq !== seenTopSeq) {
       seenTopSeq = state.topSeq;
@@ -1172,7 +1201,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage, photo 
       asked.tilt = state.top ? 90 : first.tilt;
       request();
     }
-    dims = roomDimensions(state.size, state.room);
+    dims = photo ? scaledRoom(photo.room, { width: photo.room.width * 100, second: photo.room.length * 100, isFloor: true }) : roomDimensions(state.size, state.room);
     const key = `${dims.width}x${dims.height}x${dims.depth} ${dims.scan ?? ''}`;
     // A new scan saved its furniture: read it again.
     const fresh = state.furnitureSeq !== seenFurnitureSeq;
@@ -1206,7 +1235,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage, photo 
       envMap: walls.satin ? scene.environment : null,
       envMapIntensity: walls.satin ? SATIN.reflection : 1,
     });
-    materials.wall.color.set(photo?.look.wall ?? (walls.kind === 'paint' ? walls.color : tiles ? 0xffffff : wallColor));
+    materials.wall.color.set((!state.painted && photo?.look.wall) || (walls.kind === 'paint' ? walls.color : tiles ? 0xffffff : wallColor));
     const four = 4 * (photo?.look.tile ?? 0.3); // a tile texture holds four tiles across
     if (tiles) setRepeat(tiles, dims.width / four, dims.height / four);
     const own = photo?.look.floor;

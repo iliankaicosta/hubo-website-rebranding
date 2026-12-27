@@ -105,9 +105,9 @@ describe('the window "Bekijk in 3D"', () => {
     return { w, render, createWebglRoom };
   }
   it.each(ids)('%s gives the room of its photo to the 3D view', async (id) => {
-    const { w, render, createWebglRoom } = await open(id);
-    expect(createWebglRoom.mock.calls[0][1].photo).toEqual(PHOTO_ROOMS[id]);
+    const { w, render } = await open(id);
     const state = render.mock.calls.at(-1)[0];
+    expect(state.photo).toEqual(PHOTO_ROOMS[id]);
     expect(state.room).toEqual(PHOTO_ROOMS[id].room);
     expect(scaledRoom(state.room, state.size)).toMatchObject({ width: dimsOf(id).width, depth: dimsOf(id).depth, height: dimsOf(id).height });
     expect(w.document.querySelector('.inspire-room-note').textContent).toMatch(/foto.*geschat/);
@@ -124,6 +124,6 @@ describe('the window "Bekijk in 3D"', () => {
     }
   });
   it('turns with the left and right arrow keys too', () => {
-    expect(webgl).toMatch(/const angles = keyAngles\(event\) \?\? \(photo && sideKeys\(event\)\)/);
+    expect(webgl).toMatch(/const angles = keyAngles\(event\) \?\? \(photo && .*sideKeys\(event\)\)/);
   });
 });

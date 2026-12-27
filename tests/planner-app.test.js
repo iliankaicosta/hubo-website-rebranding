@@ -69,6 +69,7 @@ describe('TC-03.13.a: the room is in view in every step', () => {
     expect(scan()).not.toBeNull();
     expect(scan().closest('[hidden]')).not.toBeNull();
     click(w, 'Volgende');
+    $(w, '#breedte').dispatchEvent(new w.Event('input', { bubbles: true })); // your own size: no example room any more
     expect(scan().closest('[hidden]')).toBeNull();
     click(w, 'Volgende');
     expect(scan().closest('[hidden]')).not.toBeNull();

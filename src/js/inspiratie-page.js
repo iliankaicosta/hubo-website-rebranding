@@ -32,6 +32,7 @@ export async function initInspiratiePage({ document, data, search = '', roomLoad
     const photo = PHOTO_ROOMS[project.id];
     const size = scannedSizes(photo.room, secondSizeName(project.id)).map(formatMeters);
     const panel = createRoomPanel(document, { final: true, descriptionId: `room-description-${project.id}` });
+    panel.setPhoto(photo);
     panel.setRoom(photo.room);
     panel.update(...size, project.id);
     // The room holds buttons, so this is a labelled group, not one image.
@@ -59,7 +60,7 @@ export async function initInspiratiePage({ document, data, search = '', roomLoad
         opener.focus({ preventScroll: true });
       },
     });
-    attachWebglRoom(document.defaultView, search, panel, null, { photo, onShown, ...(roomLoader && { load: roomLoader }) });
+    attachWebglRoom(document.defaultView, search, panel, null, { onShown, ...(roomLoader && { load: roomLoader }) });
   }
 
   function photoLink(project) {

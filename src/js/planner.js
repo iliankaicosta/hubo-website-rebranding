@@ -2,6 +2,7 @@
 import { matchProjects } from './match-projects.js';
 import { keepScanned, loadFurniture, saveFurniture } from './furniture-store.js';
 import { scannedSizes } from './room-shape.js';
+import { PHOTO_ROOMS } from './photo-rooms.js';
 import { shareScan } from './room-scan.js';
 import { editableRoom, finishRoom } from './room-edit.js';
 import { openRoomEditor } from './room-editor.js';
@@ -77,6 +78,7 @@ export function initPlanner({ document, data, search = '', container }) {
     level: '',
     color: isPaintColor(params.get('kleur')) ? params.get('kleur') : '',
     sizesStarted: false,
+    ownSizes: false, // you typed or scanned them; until then the room of the photo shows as an example
     room: null, // the shape from a real scan
     id: '', // a scan is a project of its own, with a name (feedback Ilian, 25 Dec)
     title: '',
@@ -102,7 +104,7 @@ export function initPlanner({ document, data, search = '', container }) {
   } catch { /* storage blocked: a fresh planner */ }
   if (saved) {
     const { project, answer3, answer4, level } = saved;
-    Object.assign(state, { project, answer3, answer4, level, color: saved.color ?? '', room: saved.room ?? null, id: saved.id ?? '', title: saved.title ?? '' }, { width: formatMeters(saved.width), height: formatMeters(saved.height), sizesStarted: true });
+    Object.assign(state, { project, answer3, answer4, level, color: saved.color ?? '', room: saved.room ?? null, id: saved.id ?? '', title: saved.title ?? '' }, { width: formatMeters(saved.width), height: formatMeters(saved.height), sizesStarted: true, ownSizes: true });
   }
 
   // A recognised job of a demo profile needs no project picker; the visitor can still open it.
@@ -387,6 +389,8 @@ export function initPlanner({ document, data, search = '', container }) {
       if (room) keepScanned(win.localStorage, pieces, roomsInUse());
     } catch { /* storage blocked: the room gets its shape, without the furniture */ }
     state.room = room;
+    state.ownSizes = true;
+    showExample();
     roomPanel.setRoom(room, { fresh: true });
     fillSizes(width, second);
   }
@@ -522,6 +526,7 @@ export function initPlanner({ document, data, search = '', container }) {
       syncAdvice();
     },
     onScanned: useScan,
+    onScanning: (busy) => { exampleScan.disabled = busy; },
   });
   roomPanel.tools.append(roomEdit);
   // One fixed place for the furniture of the WebGL room in the right-hand panel: render() moves this same
@@ -540,8 +545,33 @@ export function initPlanner({ document, data, search = '', container }) {
     roomPanel.setPattern(patternOf(state.answer4));
     roomPanel.setFinish(state.answer4);
   };
+  // Until you have sizes of your own the room of the photo shows as an example (feedback Ilian, 28 Dec). It is never
+  // part of the answers. The card with it asks to scan your own room.
+  const exampleRoom = () => (app && state.step <= 2 && !state.ownSizes && !state.room && PHOTO_ROOMS[state.project]) || null;
+  const exampleScan = button('Scan mijn kamer', () => {
+    if (state.step !== 2) {
+      state.preselected = false;
+      go(2);
+    }
+    roomPanel.element.querySelector('.room-scan').click();
+  }, 'btn-secondary btn-solid example-scan');
+  const exampleCard = el('section', { className: 'example-room' },
+    el('div', {}, el('strong', {}, 'Je kijkt nu in een voorbeeldkamer'), el('p', {}, 'Scan je eigen kamer en werk verder in jouw ruimte. Of ga verder en vul je maten zelf in.')),
+    exampleScan);
+  exampleCard.setAttribute('aria-label', 'Voorbeeldkamer');
+  function showExample() {
+    const photo = exampleRoom();
+    roomPanel.setPhoto(photo, { painted: Boolean(state.color) });
+    const focused = exampleCard.contains(document.activeElement);
+    exampleCard.hidden = !photo;
+    if (photo) root.querySelector('.planner-status')?.after(exampleCard);
+    else exampleCard.remove();
+    app?.update();
+    if (!photo && focused) roomPanel.element.querySelector('.room-scan:not([hidden])')?.focus({ preventScroll: true });
+  }
   function showRoom() {
     syncFinish();
+    showExample();
     roomPanel.setRoom(state.room);
     roomEdit.hidden = !state.room;
     const example = app && !state.sizesStarted;
@@ -735,12 +765,14 @@ export function initPlanner({ document, data, search = '', container }) {
         el('p', { className: 'size-intro' }, `Meet de breedte en de ${second} op. Vul ze in meter (m) in, ${sizeLimitsText()}.`),
         sizeField('breedte', 'Breedte in m', 'Breedte schuifje', state.width, (v) => {
           state.width = v;
+          state.ownSizes = true;
           syncAdvice();
           showRoom();
           app?.update();
         }),
         sizeField(second, `${secondName} in m`, `${secondName} schuifje`, state.height, (v) => {
           state.height = v;
+          state.ownSizes = true;
           syncAdvice();
           showRoom();
           app?.update();
@@ -809,6 +841,7 @@ export function initPlanner({ document, data, search = '', container }) {
   }
 
   function render(moveFocus = false) {
+    if (state.step > 2) state.ownSizes = true; // you went on with these sizes
     const { title, body, alert, nav, help, clearAlert } = stepContent();
     const heading = el('h2', { tabIndex: -1 }, title);
     const status = el('p', { className: 'planner-status', role: 'status' });
@@ -825,6 +858,7 @@ export function initPlanner({ document, data, search = '', container }) {
         ...(klus ? [el('div', { className: 'klus-card' }, el('p', { className: 'klus-card-label' }, 'Jouw klus'), el('p', {}, klus))] : []),
         heading,
         status,
+        ...(exampleRoom() ? [exampleCard] : []),
         ...body,
         alert,
         nav,

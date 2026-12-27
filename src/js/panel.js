@@ -178,13 +178,13 @@ function scanNote(room, pieces, second) {
 }
 
 // With final: a still image of the finished job, without animation or controls.
-export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT_COLOR, onColor = () => {}, onScanned = () => {}, descriptionId = 'room-description', toolLayer = false } = {}) {
+export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT_COLOR, onColor = () => {}, onScanned = () => {}, onScanning = () => {}, descriptionId = 'room-description', toolLayer = false } = {}) {
   const element = document.createElement('figure');
   element.className = 'room-panel';
   element.toggleAttribute('data-final', final);
   // A quick choice takes its colour from the tokens in styles.css; any other colour is set inline.
   // An optional extra view (the WebGL room) gets the full state after every change.
-  const view = { target: null, state: { yaw: 0, size: null, projectId: '', paintHex: null, pattern: 'recht', finish: '', room: null, furnitureSeq: 0, top: false, topSeq: 0 } };
+  const view = { target: null, state: { yaw: 0, size: null, projectId: '', paintHex: null, pattern: 'recht', finish: '', room: null, furnitureSeq: 0, photo: null, painted: false, top: false, topSeq: 0 } };
   const render = (change) => {
     Object.assign(view.state, change);
     view.target?.render({ ...view.state });
@@ -228,6 +228,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     scan = createScan(document, {
       figure: element,
       room,
+      onBusy: onScanning,
       onDone(measured) {
         const { room: scanned, pieces, doubt = false, guessed = [] } = measured ? roomFromScan(measured, `s${Date.now()}`) : { room: null, pieces: [] };
         const [width, other] = measured ? scannedSizes(scanned ?? measured, second).map(formatMeters) : [SCANNED.width, SCANNED[second]];
@@ -266,6 +267,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     else element.removeAttribute('data-finish');
   };
   const selectColor = (id) => {
+    render({ painted: true });
     applyColor(id);
     controls?.colors.sync(id);
     onColor(id);
@@ -331,6 +333,15 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     render({ room: room ?? null, furnitureSeq: view.state.furnitureSeq + (fresh ? 1 : 0) });
   }
 
+  // The room of a photo as an example (photo-rooms.js), or null for your own room. painted: the wall takes the chosen
+  // colour; else it keeps the colour of the photo and no colour is marked as chosen.
+  function setPhoto(photo = null, { painted = view.state.painted } = {}) {
+    if (photo === view.state.photo && painted === view.state.painted) return;
+    element.toggleAttribute('data-photo', Boolean(photo));
+    render({ photo, painted });
+    controls?.colors.sync(photo && !painted ? '' : element.getAttribute('data-paint'));
+  }
+
   // The CSS room stays as the fallback; with a view attached the stylesheet hides it.
   function attachView(target) {
     view.target = target;
@@ -341,7 +352,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   // Look at the room from above (the realistic room tilts all the way; the CSS room uses [data-top]).
   const setTop = (top) => render({ top: Boolean(top), topSeq: view.state.topSeq + 1 });
 
-  return { element, update, setRoom, setPattern, setFinish, setTop, turnTo: room.turnTo, cancelScan: () => scan?.cancel(), attachView, stage, tools };
+  return { element, update, setRoom, setPhoto, setPattern, setFinish, setTop, turnTo: room.turnTo, cancelScan: () => scan?.cancel(), attachView, stage, tools };
 }
 
 // Real herringbone: planks of 1 x PLANK_LENGTH cells, alternately horizontal and vertical in a staircase,

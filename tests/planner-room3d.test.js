@@ -388,7 +388,9 @@ describe('choosing the paint colour', () => {
   });
 
   it('Nachtblauw is chosen at the start', async () => {
-    expect(colorState(await step2())).toEqual(['nachtblauw', ['Nachtblauw']]);
+    const w = await step2();
+    w.document.getElementById('breedte').dispatchEvent(new w.Event('input', { bubbles: true })); // the example room has its own colour
+    expect(colorState(w)).toEqual(['nachtblauw', ['Nachtblauw']]);
   });
 
   it.each(COLORS)('choosing %s paints the room in that colour', async (name) => {

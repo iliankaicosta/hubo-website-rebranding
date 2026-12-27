@@ -1,0 +1,131 @@
+// Feedback Ilian 28 Dec: "Start deze klus" opens in the room of the photo, as an example, and asks to scan your own room.
+import { describe, it, expect, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { JSDOM } from 'jsdom';
+import { initPlanner } from '../src/js/planner.js';
+import { PHOTO_ROOMS } from '../src/js/photo-rooms.js';
+import { createRoomPanel } from '../src/js/panel.js';
+import { L_SCAN } from './l-scan.js';
+
+const read = (file) => readFileSync(resolve(process.cwd(), 'src', file), 'utf8');
+const data = JSON.parse(read('data/mockdata.json'));
+const ids = data.projects.map((p) => p.id);
+const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
+const $ = (w, sel) => w.document.querySelector(sel);
+const button = (w, name) => [...w.document.querySelectorAll('.planner-main button')].find((b) => flat(b.textContent) === name);
+const card = (w) => $(w, '.example-room');
+const isPhoto = (w) => $(w, '.room-panel').hasAttribute('data-photo');
+
+function open(search, answer) {
+  const w = new JSDOM(read('klusplanner.html'), { url: `http://localhost/klusplanner.html${search}` }).window;
+  const postMessage = vi.fn(answer);
+  if (answer) w.webkit = { messageHandlers: { huboScan: { postMessage } } };
+  initPlanner({ document: w.document, data, search });
+  return { w, postMessage };
+}
+const type = (w, id, value) => {
+  const input = w.document.getElementById(id);
+  input.value = value;
+  input.dispatchEvent(new w.Event('input', { bubbles: true }));
+};
+
+describe('starting a job shows the room of its photo as an example', () => {
+  it.each(ids)('%s', (id) => {
+    const { w } = open(`?project=${id}`);
+    expect(isPhoto(w)).toBe(true);
+    expect(flat(card(w).textContent)).toMatch(/voorbeeldkamer/);
+    expect(flat(card(w).querySelector('button').textContent)).toBe('Scan mijn kamer');
+  });
+  it('without a job there is no example', () => {
+    const { w } = open('?klus=iets');
+    if ($(w, '#project').value) return;
+    expect(isPhoto(w)).toBe(false);
+    expect(card(w)).toBeNull();
+  });
+  it('follows the job you pick', () => {
+    const { w } = open('?project=muur-schilderen');
+    const select = $(w, '#project');
+    select.value = 'laminaat-leggen';
+    select.dispatchEvent(new w.Event('change', { bubbles: true }));
+    expect(isPhoto(w)).toBe(true);
+    expect(card(w)).not.toBeNull();
+  });
+  it('stays in step 2 until you change a size: then it is your own room', () => {
+    const { w } = open('?project=laminaat-leggen');
+    button(w, 'Volgende').click();
+    expect(isPhoto(w)).toBe(true);
+    expect(card(w)).not.toBeNull();
+    expect($(w, '.room-scan').hidden).toBe(true); // one scan button at a time
+    type(w, 'breedte', '5,00');
+    expect(isPhoto(w)).toBe(false);
+    expect(card(w)).toBeNull();
+    expect($(w, '.room-scan').hidden).toBe(false);
+  });
+  it('is gone once you go on with the sizes', () => {
+    const { w } = open('?project=muur-schilderen');
+    button(w, 'Volgende').click();
+    button(w, 'Volgende').click();
+    expect(isPhoto(w)).toBe(false);
+    button(w, 'Terug').click();
+    expect(isPhoto(w)).toBe(false);
+    expect(card(w)).toBeNull();
+  });
+  it('is never kept with your work', () => {
+    const { w } = open('?project=muur-schilderen');
+    button(w, 'Volgende').click();
+    expect(JSON.stringify({ ...w.localStorage })).not.toMatch(/foto-/);
+  });
+});
+
+describe('the question to scan your own room', () => {
+  it('starts the real scan from step 1 and goes on in your own room', async () => {
+    const { w, postMessage } = open('?project=laminaat-leggen', async () => L_SCAN);
+    card(w).querySelector('button').click();
+    expect(postMessage).toHaveBeenCalledTimes(1);
+    expect(w.document.getElementById('breedte')).not.toBeNull();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(isPhoto(w)).toBe(false);
+    expect(card(w)).toBeNull();
+    expect(w.document.getElementById('breedte').value).toBe('5,00');
+  });
+  it('keeps the example when you stop the scan', async () => {
+    const { w } = open('?project=laminaat-leggen', async () => null);
+    card(w).querySelector('button').click();
+    expect(card(w).querySelector('button').disabled).toBe(true);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(isPhoto(w)).toBe(true);
+    expect(card(w).querySelector('button').disabled).toBe(false);
+  });
+});
+
+describe('the wall colour in the example', () => {
+  const panelWith = (color) => {
+    const { document } = new JSDOM('<main></main>').window;
+    const panel = createRoomPanel(document, { color });
+    document.body.append(panel.element);
+    const target = { render: vi.fn() };
+    panel.attachView(target);
+    panel.update('4,00', '3,00', 'muur-schilderen');
+    const pressed = () => [...panel.element.querySelectorAll('.paint-colors [aria-pressed="true"]')].map((b) => b.dataset.paint);
+    return { panel, last: () => target.render.mock.calls.at(-1)[0], pressed };
+  };
+  it('is the colour of the photo until you choose one', () => {
+    const { panel, last, pressed } = panelWith();
+    panel.setPhoto(PHOTO_ROOMS['muur-schilderen']);
+    expect(last()).toMatchObject({ photo: PHOTO_ROOMS['muur-schilderen'], painted: false });
+    expect(pressed()).toEqual([]);
+    panel.element.querySelector('[data-paint="oker"]').click();
+    expect(last().painted).toBe(true);
+    expect(pressed()).toEqual(['oker']);
+    panel.setPhoto(null);
+    expect(last().photo).toBeNull();
+    expect(pressed()).toEqual(['oker']);
+  });
+  it('is your own colour when the link already names one', () => {
+    const { panel, last, pressed } = panelWith('nachtblauw');
+    panel.setPhoto(PHOTO_ROOMS['muur-schilderen'], { painted: true });
+    expect(last().painted).toBe(true);
+    expect(pressed()).toEqual(['nachtblauw']);
+  });
+});
