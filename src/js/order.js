@@ -2,7 +2,6 @@
 import { getStoredProfileId } from './profile.js';
 import { confirmButton } from './confirm-button.js';
 import { takeOrder } from './cart-store.js';
-import { loadPlan } from './plan-store.js';
 import { toolCartId } from './tools-list.js';
 
 export const THANKS_PAGE = 'bedankt.html';
@@ -44,8 +43,8 @@ export function placeOrder({ document, storage, order, store, buttons, statuses,
     for (const status of statuses) status.textContent = `Je bestelling van ${total} staat klaar om af te halen${store ? ` in HUBO ${store.name}` : ' in de winkel'}.`;
     return;
   }
-  // From now on it is really in the cart. An example job next to your own plan has no cart of its own.
-  if (!order.example || !loadPlan(storage)) takeOrder(storage, [...new Set(order.lines.map(({ id, tool, days }) => (tool ? toolCartId(id, days !== undefined) : id)))]);
+  // From now on it is really in the cart. An example job is not yours, so it has no cart.
+  if (!order.example) takeOrder(storage, [...new Set(order.lines.map(({ id, tool, days }) => (tool ? toolCartId(id, days !== undefined) : id)))]);
   const go = navigate ?? ((url) => document.defaultView.location.assign(url));
   go(THANKS_PAGE);
 }

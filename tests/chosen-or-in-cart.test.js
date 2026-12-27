@@ -89,6 +89,45 @@ describe('an online order puts everything in the cart', () => {
   });
 });
 
+describe('what you took stays with its job', () => {
+  it('also when you add a tool or scan something for another job', async () => {
+    const { storage, cart, take } = await page('index.html');
+    const { savePlan, openPlan } = await load('plan-store.js');
+    take('p01');
+    take('p02');
+    savePlan(storage, floor);
+    cart.saveCart(storage, { ids: [...cart.loadCart(storage).ids, 'tool:hoekkwast'], total: 0 });
+    take('p06');
+    expect(cart.takenIds(cart.loadCart(storage))).toEqual(['p06']);
+    openPlan(storage, wall.project);
+    expect(cart.takenIds(cart.loadCart(storage))).toEqual(['p01', 'p02']);
+    expect(cart.loadCart(storage).ids).toContain('tool:hoekkwast');
+    cart.putBackInStore(storage, 'p01');
+    openPlan(storage, floor.project);
+    expect(cart.takenIds(cart.loadCart(storage))).toEqual(['p06']);
+    openPlan(storage, wall.project);
+    expect(cart.takenIds(cart.loadCart(storage))).toEqual(['p02']);
+  });
+  it('a loose product belongs to no job: once taken it is in the cart for all, once put back for none', async () => {
+    const { storage, cart, take } = await page('index.html');
+    const { savePlan, openPlan } = await load('plan-store.js');
+    (await load('loose-products.js')).setLoose(storage, 'p09', 1);
+    take('p09');
+    savePlan(storage, floor);
+    expect(cart.takenIds(cart.loadCart(storage))).toEqual(['p09']);
+    take('p06');
+    cart.putBackInStore(storage, 'p09');
+    openPlan(storage, wall.project);
+    expect(cart.takenIds(cart.loadCart(storage))).toEqual([]);
+  });
+  it('ordering an example job leaves your own cart alone', async () => {
+    const { storage, cart } = await page('index.html', { plan: null });
+    const { placeOrder } = await load('order.js');
+    placeOrder({ document: null, storage, order: { lines: [{ id: 'p09', name: 'x', quantity: 1, lineTotal: 1 }], total: 1, example: true }, navigate: () => {} });
+    expect(cart.loadCart(storage).ids).toEqual([]);
+  });
+});
+
 describe('the list at the bottom of Mijn klusplan', () => {
   it('has a title for the material and one for the tools, and the tools have a cross', async () => {
     const { w } = await page('klusplan.html', { tools: ['tool:hoekkwast'] });
