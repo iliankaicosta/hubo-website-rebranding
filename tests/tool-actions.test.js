@@ -1,6 +1,6 @@
 // Ronde 6 (T5), US-03.26: icon buttons per tool on "Mijn klusplan".
 // Changed: round 2, B7: words instead of icons. button.tool-have (aria-pressed, text "Heb ik al") and button.tool-cart
-// (text "In mandje", after adding "Zit in mandje"). Cart ids for tools: `tool:<id>` in the cart of cart-store.js.
+// (text "In mandje", after adding "Staat op je lijst"). Cart ids for tools: `tool:<id>` in the cart of cart-store.js.
 // "Heb ik al" keeps its storage (hubo-tools:<profile>:<job>). The old checkbox is gone.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -48,7 +48,7 @@ describe('TC-03.26.a: every tool has two buttons', () => {
         expect(b.getAttribute('aria-label').startsWith(flat(b.textContent)), 'the label starts with the words you see').toBe(true);
       }
       expect(have.getAttribute('aria-label')).toContain('Heb ik al');
-      expect(cart.getAttribute('aria-label')).toMatch(/in mandje/i);
+      expect(cart.getAttribute('aria-label')).toMatch(/^(Op mijn lijst|Koop): /);
       expect(li.querySelector('input[type="checkbox"]')).toBeNull();
     }
   });
@@ -71,17 +71,17 @@ describe('TC-03.26.a: every tool has two buttons', () => {
 });
 
 describe('TC-03.26.b: "Voeg toe aan winkelmandje" puts the tool in the cart', () => {
-  it('adds "tool:<id>" to the cart, changes to "Zit in mandje", and stays after a reload', async () => {
+  it('adds "tool:<id>" to the cart, changes to "Staat op je lijst", and stays after a reload', async () => {
     const { loadCart } = await load('cart-store.js');
     const w = await open();
     const { t, li } = await firstTool(w);
     li.querySelector('button.tool-cart').click();
     expect(loadCart(w.localStorage).ids).toContain(`tool:${t.id}`);
-    expect(li.querySelector('button.tool-cart').getAttribute('aria-label')).toContain('Zit in mandje');
+    expect(li.querySelector('button.tool-cart').getAttribute('aria-label')).toContain('Staat op je lijst');
     expect(li.querySelector('button.tool-cart').getAttribute('aria-pressed')).toBe('true');
     await open(w);
     const again = (await firstTool(w)).li.querySelector('button.tool-cart');
-    expect(again.getAttribute('aria-label')).toContain('Zit in mandje');
+    expect(again.getAttribute('aria-label')).toContain('Staat op je lijst');
     expect(loadCart(w.localStorage).ids).toContain(`tool:${t.id}`);
   });
 

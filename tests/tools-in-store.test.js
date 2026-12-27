@@ -56,7 +56,7 @@ describe('tools on the walking route', () => {
     expect(list).toHaveLength(5);
     expect(list.some((text) => text.startsWith('Hobbymes'))).toBe(true);
     expect(list.some((text) => text.startsWith('Vloerzaag (huur, 1 dag)'))).toBe(true);
-    expect(s.text('.route-progress')).toBe('0 van 5 in je kar'); // chosen is not yet taken
+    expect(s.text('.route-progress')).toBe('0 van 5 in je mandje'); // chosen is not yet taken
     expect(s.all('.route-list img[src="assets/images/tools/hobbymes.jpg"]')).toHaveLength(1);
   });
 
@@ -90,14 +90,14 @@ describe('scanning a tool', () => {
     s.type(await codeOf('hobbymes'));
     expect(s.text('.route-added')).toContain('Hobbymes');
     expect(s.all('.route-added img[src="assets/images/tools/hobbymes.jpg"]')).toHaveLength(1);
-    expect(s.text('.route-progress')).toBe('1 van 5 in je kar');
+    expect(s.text('.route-progress')).toBe('1 van 5 in je mandje');
     expect(s.cart()).toMatchObject({ ids: ['tool:hobbymes', 'tool:vloerzaag:rent'], picked: ['tool:hobbymes'] });
     s.button('Haal er weer uit').click();
     expect(s.cart().ids).toEqual(['tool:hobbymes', 'tool:vloerzaag:rent']);
     expect(s.cart().picked ?? []).toEqual([]);
     s.type(await codeOf('hobbymes'));
     s.type(await codeOf('hobbymes'));
-    expect(s.text('.scan-result h2')).toBe('Al in je kar');
+    expect(s.text('.scan-result h2')).toBe('Al in je mandje');
   });
 
   it('knows a rented tool, and names a tool that is not on your list', async () => {
@@ -117,7 +117,7 @@ describe('scanning a tool', () => {
     s.type(await codeOf('hobbymes'));
     expect(s.text('.route-done')).toBe('Je lijst is klaar');
     s.button('Begin opnieuw').click();
-    expect(s.text('.route-progress')).toBe('0 van 4 in je kar');
+    expect(s.text('.route-progress')).toBe('0 van 4 in je mandje');
     expect(s.cart().ids).toEqual(['tool:hobbymes']);
   });
 });
@@ -135,8 +135,8 @@ describe('what is taken stays right elsewhere', () => {
   it('the count at the cart button is that of the route', async () => {
     const s = await store([], { kept: { ids: ['p06', 'tool:hobbymes', 'tool:vloerzaag:rent'], total: 5, picked: ['tool:hobbymes'] } });
     (await load('store-menu.js')).initStoreMenu(s.w.document, s.w.localStorage, data);
-    expect(s.text('.route-progress')).toBe('2 van 5 in je kar');
-    expect(flat(s.w.document.querySelector('.store-progress').textContent)).toBe('2 van 5 in je kar');
+    expect(s.text('.route-progress')).toBe('2 van 5 in je mandje');
+    expect(flat(s.w.document.querySelector('.store-progress').textContent)).toBe('2 van 5 in je mandje');
   });
 
   it.each([['a guest with only tools', { plan: null }], ['an example job', { plan: null, profile: 'jeroen' }]])('the count at the cart button follows a tool you add later: %s', async (_, options) => {
@@ -161,7 +161,7 @@ describe('what is taken stays right elsewhere', () => {
 describe('the same tool more than once', () => {
   it('a tool chosen for two jobs can be scanned for both', async () => {
     const s = await store(['tool:waterpas', 'tool:tegelwaterpas'], { plan: null });
-    for (const count of ['1 van 2 in je kar', '2 van 2 in je kar']) {
+    for (const count of ['1 van 2 in je mandje', '2 van 2 in je mandje']) {
       s.type(await codeOf('waterpas'));
       expect(s.text('.route-progress')).toBe(count);
     }

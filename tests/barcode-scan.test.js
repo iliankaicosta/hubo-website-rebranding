@@ -177,7 +177,7 @@ describe('scanning in the store', () => {
       s.button('Scan dit product').click();
       s.sees(code(now));
     }
-    expect(s.text('.scan-result[data-result="double"]')).toContain('Al in je kar');
+    expect(s.text('.scan-result[data-result="double"]')).toContain('Al in je mandje');
     expect(s.button('Ja, in mijn kar')).toBeUndefined();
   });
 
@@ -354,7 +354,7 @@ describe('taking a scan back (review 25 Dec)', () => {
     const s = await store();
     scanIt(s, first);
     scanIt(s, first);
-    expect(s.text('.scan-result h2')).toBe('Al in je kar');
+    expect(s.text('.scan-result h2')).toBe('Al in je mandje');
     s.button('Haal er weer uit').click();
     expect(saved(s).ids).toEqual([]);
     expect(s.text('.route-next')).toContain(name(first));

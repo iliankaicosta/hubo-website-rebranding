@@ -3,6 +3,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const PATHS = {
   check: ['M5 12.5l4.5 4.5L19 7.5'],
   cross: ['M6 6l12 12M18 6L6 18'],
+  plus: ['M12 5v14M5 12h14'],
   less: ['M12 5v14', 'M6 13l6 6 6-6'],
   more: ['M12 19V5', 'M6 11l6-6 6 6'],
   cart: ['M3 4h2.5l2.2 10.5h9.6L19.5 8H6.4', 'M9.5 19.5h.01M16.5 19.5h.01'],

@@ -51,11 +51,11 @@ describe('the cart opens with a swipe up', () => {
   it('has a pill that tells it opens, and works with a click and the keyboard', async () => {
     const w = await open();
     expect(grip(w).tagName).toBe('BUTTON');
-    expect(grip(w).getAttribute('aria-label')).toBe('Toon heel je winkelmandje');
+    expect(grip(w).getAttribute('aria-label')).toBe('Toon heel je lijst');
     expect(isOpen(w)).toBe(false);
     grip(w).click();
     expect(isOpen(w)).toBe(true);
-    expect(grip(w).getAttribute('aria-label')).toBe('Maak je winkelmandje kleiner');
+    expect(grip(w).getAttribute('aria-label')).toBe('Maak je lijst kleiner');
     grip(w).dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await settled();
     expect(isOpen(w)).toBe(false);

@@ -56,8 +56,8 @@ describe('B7: one button with words per tool, and a quiet "Heb ik al"', () => {
       const name = flat(li.querySelector('.tool-name').textContent);
       const [cart, have, ...rest] = li.querySelectorAll('.tool-actions > button');
       expect(rest).toEqual([]);
-      expect(flat(cart.textContent)).toBe('In mandje');
-      expect(cart.getAttribute('aria-label')).toBe(`In mandje: ${name}`);
+      expect(flat(cart.textContent)).toBe('Op mijn lijst');
+      expect(cart.getAttribute('aria-label')).toBe(`Op mijn lijst: ${name}`);
       expect(flat(have.textContent)).toBe('Heb ik al');
       expect(have.getAttribute('aria-label')).toBe(`Heb ik al: ${name}`);
       expect(have.innerHTML).not.toContain('M6 6l12 12');
@@ -67,18 +67,18 @@ describe('B7: one button with words per tool, and a quiet "Heb ik al"', () => {
     const w = await open();
     const cart = $(w, 'li.tool-item:not(.is-big) .tool-cart');
     cart.click();
-    expect(flat(cart.textContent)).toBe('Zit in mandje');
-    expect(cart.getAttribute('aria-label')).toMatch(/^Zit in mandje: /);
+    expect(flat(cart.textContent)).toBe('Staat op je lijst');
+    expect(cart.getAttribute('aria-label')).toMatch(/^Staat op je lijst: /);
     cart.click();
-    expect(flat(cart.textContent)).toBe('In mandje');
+    expect(flat(cart.textContent)).toBe('Op mijn lijst');
   });
   it('a big tool says what the button does: rent (first) or buy', async () => {
     const w = await open({ plan: { ...floor, project: 'muur-schilderen' } });
     const li = item(w, 'Excentrische schuurmachine');
     const labels = () => [...li.querySelectorAll('.tool-actions > button')].map((b) => flat(b.textContent));
-    expect(labels()).toEqual(['Huur in mandje', 'Koop in mandje', 'Heb ik al']);
+    expect(labels()).toEqual(['Huur', 'Koop', 'Heb ik al']);
     li.querySelector('.tool-cart-rent').click();
-    expect(labels()).toEqual(['Huur zit in mandje', 'Koop in mandje', 'Heb ik al']);
+    expect(labels()).toEqual(['Huur staat op je lijst', 'Koop', 'Heb ik al']);
     for (const a of li.querySelectorAll('.tool-buttons a')) expect(a.classList.contains('btn-secondary')).toBe(false);
   });
   it('the text above no longer speaks of a cross', async () => {

@@ -356,6 +356,10 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .store-link-live { min-height: 80px; color: var(--color-white); background-color: var(--color-blue); }
 .store-link-live::before { background-color: var(--color-white); }
 .store-list-title { margin: 0 0 4px; font-weight: 700; color: var(--color-blue); }
+.store-list-note { margin: 0 0 6px; font-size: 0.875rem; }
+.store-group + .store-group { margin-top: 12px; }
+.store-group-taken { padding: 10px 12px; background: var(--color-blue-10); border-radius: 10px; }
+.store-group-taken .store-list-title::before { content: "\2713\A0"; content: "\2713\A0" / ""; }
 .store-list-items { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
 .store-list-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
 .store-item-price, .store-list-total { font-weight: 700; }
@@ -365,6 +369,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .store-empty p { margin: 0 0 4px; }
 .store-empty-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-blue); font-weight: 700; }
 .store-link-expert { min-height: 44px; padding-block: 4px; }
+/* The route and the expert are for in the store, with your phone. */
+@media (min-width: 48em) and (min-height: 30.01em) { :is(.store-title, .store-link) { display: none; } }
 .store-title { margin: 0 0 2px; font-size: 1.125rem; font-weight: 700; color: var(--color-blue); }
 
 /* A size in step 2, in the style of the iPhone timer: the tape on top, the name and the size large under it. */
@@ -1607,6 +1613,8 @@ body.has-dialog { overflow: hidden; }
 /* US-05.5: cart badge, progress line and list-ready screen */
 .store-toggle { position: relative; }
 .store-count { position: absolute; top: 0; right: 0; box-sizing: border-box; min-width: 22px; min-height: 22px; padding: 0 5px; display: grid; place-items: center; font-size: 0.875rem; font-weight: 900; line-height: 1; color: var(--color-white); background: var(--color-blue); border: 2px solid var(--color-white); border-radius: 999px; }
+/* Chosen, but not in the cart yet: an open circle. */
+.store-count.is-chosen { color: var(--color-blue); background: var(--color-white); border-color: var(--color-blue); }
 .store-count[hidden], .store-progress[hidden] { display: none; }
 .store-progress { margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--color-blue); }
 .route-progress-block { scroll-margin-top: 96px; display: flex; flex-direction: column; gap: 6px; }
@@ -1882,6 +1890,10 @@ body.has-dialog { overflow: hidden; }
 .plan-tool-tile { box-sizing: border-box; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 8px; align-content: center; min-height: 50px; padding: 4px 4px 4px 6px; background: var(--color-paper); border-radius: 10px; font-size: 0.875rem; line-height: 1.3; }
 .plan-tool-tile :is(.product-photo, .tool-photo) { box-sizing: border-box; grid-column: 1; grid-row: 1 / span 2; align-self: center; width: 36px; height: 36px; object-fit: contain; background: var(--color-white); border-radius: 6px; }
 .plan-tool-tile > :not(.product-photo, .tool-photo, .plan-tool-remove) { grid-column: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* What you added yourself is a bluer card with a cross; the material belongs to the plan. */
+.plan-tool-tile.is-extra { background: var(--color-blue-20); }
+.plan-tray-group { grid-column: 1 / -1; align-self: center; padding: 2px 4px 0; font-size: 0.875rem; font-weight: 700; color: var(--color-blue); }
+.plan-tool-cost svg { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
 .plan-tool-remove { grid-column: 3; grid-row: 1 / span 2; align-self: center; width: 44px; height: 44px; margin: -2px -4px -2px -8px; padding: 0; background: none; border: 0; color: var(--color-blue); font-size: 1.375rem; cursor: pointer; }
 @media (hover: hover) and (min-width: 40.01em) { .plan-tool-remove { width: 30px; } }
 .tray-grip { display: none; }
@@ -1910,6 +1922,7 @@ body.has-dialog { overflow: hidden; }
   .plan-tray-head h3 { font-size: 1rem; }
   .plan-tool-tiles { display: flex; overflow-x: auto; touch-action: pan-x; }
   .plan-tool-tile { flex: none; width: 13.5rem; }
+  .plan-tray-group { flex: none; }
   .plan-cart-tools > .plan-order { width: calc(100% - 2 * var(--tray-inset)); min-height: var(--dock-height); margin: 8px var(--tray-inset) var(--tray-inset); }
   /* The pill says: swipe up. The whole strip can be tapped. */
   .tray-grip { position: relative; display: grid; place-items: center; width: 100%; height: 20px; padding: 0; background: none; border: 0; cursor: pointer; }
@@ -1921,6 +1934,7 @@ body.has-dialog { overflow: hidden; }
   .plan-cart-tools.is-open .plan-tool-tiles { flex-direction: column; max-height: max(150px, min(26rem, 100svh - 330px)); overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; }
   .plan-cart-tools.is-open .plan-tool-tiles.is-fit { touch-action: none; }
   .plan-cart-tools.is-open .plan-tool-tile { width: auto; }
+  .plan-cart-tools.is-open .plan-tray-group { align-self: start; }
   .plan-cart-tools.is-moving .plan-tool-tiles { max-height: none; overflow: hidden; transition: height .32s cubic-bezier(.22, 1, .36, 1); }
   .plan-cart-tools.is-held .plan-tool-tiles { transition: none; }
 }
@@ -1988,6 +2002,10 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
 @media (hover: hover) { .amount button:hover:not([aria-disabled="true"]) { background: var(--color-blue-10); } }
 .amount .amount-input { box-sizing: border-box; width: 40px; height: 44px; padding: 0; color: var(--color-text); background: none; border: 0; font: inherit; font-size: 1.0625rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
 .amount-input::-webkit-inner-spin-button, .amount-input::-webkit-outer-spin-button { margin: 0; appearance: none; -webkit-appearance: none; }
+.cart-state { margin: 4px 0 16px; }
+.cart-taken { display: flex; align-items: center; gap: 4px; color: var(--color-blue); font-size: 0.875rem; font-weight: 700; }
+.cart-taken[hidden] { display: none; }
+.cart-taken svg { flex: none; width: 18px; height: 18px; }
 .cart-need { display: inline-flex; align-items: center; gap: 4px; margin: 0; color: var(--color-blue); font-size: 0.875rem; }
 .cart-need svg { flex: none; width: 18px; height: 18px; }
 .cart-need:is([data-state="less"], [data-state="more"]) { font-weight: 700; }

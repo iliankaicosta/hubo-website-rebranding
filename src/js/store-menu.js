@@ -2,6 +2,7 @@
 import { loadCart, takenIds } from './cart-store.js';
 import { loadPlan } from './plan-store.js';
 import { cartContents, daysText, storeLines } from './cart-contents.js';
+import { looseLines } from './loose-products.js';
 import { resolveMyStore, STORE_CHANGED } from './my-store.js';
 import { holdPanel } from './dismiss-outside.js';
 import { growFrom } from './grow-from.js';
@@ -20,6 +21,7 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
   const progress = Object.assign(document.createElement('p'), { className: 'store-progress', hidden: true });
   toggle.append(badge);
   panel.querySelector('.store-title')?.after(progress);
+  const looseIds = () => new Set(looseLines(storage, data).map((line) => line.id));
   const showCart = () => {
     // Count your list as it is now, the same one as on the walking route. Without a list the count of the last scan stands.
     const lines = data?.products ? storeLines(storage, data).lines : [];
@@ -27,11 +29,15 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
     const cart = loadCart(storage);
     const ids = takenIds(cart).filter((id) => !ownList || lines.some((line) => line.id === id));
     const total = ownList ? lines.length : cart.total;
-    const text = `${ids.length} van ${total} in je kar`;
-    badge.hidden = progress.hidden = ids.length === 0;
-    badge.textContent = ids.length ? String(ids.length) : '';
+    // Nothing taken yet: an open circle with what you chose. The tools of an example job count, its material is not yours.
+    const chosen = (loadPlan(storage) ? lines : lines.filter((line) => line.tool || looseIds().has(line.id))).length;
+    const text = ids.length ? `${ids.length} van ${total} in je mandje` : `${chosen} op je lijst`;
+    badge.hidden = !ids.length && !chosen;
+    badge.classList.toggle('is-chosen', !ids.length);
+    badge.textContent = ids.length ? `${ids.length}/${total}` : String(chosen);
+    progress.hidden = ids.length === 0;
     progress.textContent = ids.length ? text : '';
-    toggle.setAttribute('aria-label', ids.length ? `${baseLabel}, ${text}` : baseLabel);
+    toggle.setAttribute('aria-label', badge.hidden ? baseLabel : `${baseLabel}, ${text}`);
   };
   showCart();
   document.addEventListener('hubo-cart-changed', () => {
@@ -68,14 +74,15 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
     showStore();
     const plan = loadPlan(storage);
     const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
-    const item = (name, qty, price, className = '') => {
+    const taken = new Set(takenIds(loadCart(storage)));
+    const item = (id, name, qty, price, className = '') => {
       const li = el('li', `store-list-item ${className}`.trim());
       li.append(el('span', 'store-item-name', name), el('span', 'store-item-qty', qty), el('span', 'store-item-price', price));
-      return li;
+      return [id, li];
     };
     // Tools in the cart ("tool:<id>" to buy, "tool:<id>:rent" to rent) join the list with their price.
     const { materials, tools, loose, total } = cartContents(storage, data, data.products ? plan : null);
-    const toolItems = tools.map(({ tool, rent, days, quantity, lineTotal }) => item(rent ? `${tool.name} (huur, ${daysText(days)})` : tool.name, `${quantity}×`, `€ ${euro(lineTotal)}`, 'store-tool-item'));
+    const toolItems = tools.map(({ id, tool, rent, days, quantity, lineTotal }) => item(id, rent ? `${tool.name} (huur, ${daysText(days)})` : tool.name, `${quantity}×`, `€ ${euro(lineTotal)}`, 'store-tool-item'));
     const showEmpty = (text = 'Je hebt nog geen lijst. Maak eerst een klusplan, dan staat je materiaallijst hier.') => {
       const empty = el('div', 'store-empty');
       const link = el('a', 'store-empty-link', 'Start een project');
@@ -86,10 +93,21 @@ export function initStoreMenu(document, storage = defaultStorage(document), data
     if (plan && !data.products) { listBox.replaceChildren(); return; } // no product data: no list
     if (!plan && !toolItems.length && !loose.length) { listBox.replaceChildren(showEmpty()); return; }
     const list = el('div', 'store-list');
-    const items = el('ul', 'store-list-items');
-    for (const line of materials.filter((m) => m.quantity > 0)) items.append(item(line.name, `${line.quantity}×`, `€ ${euro(line.lineTotal)}`));
-    items.append(...toolItems, ...loose.map((line) => item(line.name, `${line.quantity}×`, `€ ${euro(line.lineTotal)}`)));
-    list.append(el('p', 'store-list-title', 'Jouw lijst'), items, el('p', 'store-list-total', `Totaal € ${euro(total)}`));
+    const row = (line) => item(line.id, line.name, `${line.quantity}×`, `€ ${euro(line.lineTotal)}`);
+    const items = [...materials.filter((m) => m.quantity > 0).map(row), ...toolItems, ...loose.map(row)];
+    // What is really in the cart stands apart from what is only on your list.
+    const group = (kind, title, rows, note) => {
+      if (!rows.length) return [];
+      const box = el('div', `store-group store-group-${kind}`);
+      const ul = el('ul', 'store-list-items');
+      ul.append(...rows.map(([, li]) => li));
+      box.append(el('p', 'store-list-title', `${title} (${rows.length})`), ...(note ? [el('p', 'store-list-note', note)] : []), ul);
+      return [box];
+    };
+    list.append(
+      ...group('taken', 'In je mandje', items.filter(([id]) => taken.has(id))),
+      ...group('chosen', 'Op je lijst', items.filter(([id]) => !taken.has(id)), 'Nog niet in je mandje. Scan het in de winkel of bestel het online.'),
+      el('p', 'store-list-total', `Totaal € ${euro(total)}`));
     listBox.replaceChildren(...(plan ? [] : [showEmpty('Je hebt nog geen klusplan. Maak er een, dan staat ook je materiaal hier.')]), list);
   };
 

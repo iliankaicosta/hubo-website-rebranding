@@ -39,9 +39,10 @@ describe('the cart panel list with tools', () => {
     const w = await open({ withPlan: false, cart: ['tool:hoekkwast'] });
     expect(items(w).join(' ')).toContain('Hoekkwast');
   });
-  it('a tool in the cart does not count as a product in the counter', async () => {
+  it('a chosen tool counts on the list, not as taken (Changed 27 Dec)', async () => {
     const w = await open({ cart: ['tool:verfroller', 'tool:schuurmachine:rent'] });
-    expect(w.document.querySelector('.store-count').hidden).toBe(true);
+    expect(w.document.querySelector('.store-count').classList.contains('is-chosen')).toBe(true);
+    expect(w.document.querySelector('.store-progress').hidden).toBe(true);
   });
 });
 

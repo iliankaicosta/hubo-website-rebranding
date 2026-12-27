@@ -197,7 +197,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
     const amount = item.quantity > 1 && !item.rent ? ` Neem er ${item.quantity}.` : '';
     return [el('div', { className: 'route-added' },
       photoOf(item),
-      el('p', { id: 'route-added' }, el('strong', {}, 'Klopt!'), ` ${item.name} ligt in je kar.${amount}`),
+      el('p', { id: 'route-added' }, el('strong', {}, 'Klopt!'), ` ${item.name} ligt in je mandje.${amount}`),
       scanButton('undo', 'scan-cancel', added.own ? 'Dit is een ander product' : 'Haal er weer uit', () => takeOut(added)))];
   }
 
@@ -344,7 +344,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
     const earlier = (isOwn) => ({ id: scanned.id, code, own: isOwn, before: lastId, from: Math.min(position, placeOf(scanned.id)) });
     const place = () => el('p', {}, 'Nu zoek je: ', el('strong', {}, line.name), `. Je vindt het in Gang ${line.aisle}, rek ${line.shelf}.`);
     if (scanned?.isListed) {
-      result.append(el('h2', {}, 'Al in je kar'), photoOf(scanned), el('p', {}, el('strong', {}, scanned.name)), place());
+      result.append(el('h2', {}, 'Al in je mandje'), photoOf(scanned), el('p', {}, el('strong', {}, scanned.name)), place());
     } else {
       result.append(
         el('h2', {}, scanned ? 'Klopt niet' : 'Barcode niet herkend'),
@@ -391,7 +391,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
     finished = !line;
     walking = { line, lines };
     const count = route.filter((item) => inCart.has(item.id)).length;
-    const counter = el('p', { className: 'route-progress' }, `${count} van ${route.length} in je kar`);
+    const counter = el('p', { className: 'route-progress' }, `${count} van ${route.length} in je mandje`);
     counter.setAttribute('aria-live', 'polite');
     const progress = el('div', { className: 'route-progress-block' },
       counter,
@@ -437,7 +437,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
       top = [
         ...addedNote(lines),
         done,
-        el('p', {}, 'Je hebt alles gehad. ', count === route.length ? 'Alles staat in je kar.' : `${count} van ${route.length} producten staan in je kar.`),
+        el('p', {}, 'Je hebt alles gehad. ', count === route.length ? 'Alles staat in je mandje.' : `${count} van ${route.length} producten staan in je mandje.`),
         ...(count > 0 ? [checkout] : []), status, reset];
     }
     return [

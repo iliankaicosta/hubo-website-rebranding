@@ -1,13 +1,13 @@
 // Page "Winkelmandje" (feedback 21 dec): everything you are going to buy, recommended tools, one (demo) order button.
 import { loadPlan, workId } from './plan-store.js';
-import { loadCart, saveCart } from './cart-store.js';
+import { loadCart, saveCart, takenIds } from './cart-store.js';
 import { getStoredProfileId } from './profile.js';
 import { missingEssentials, ownedTools } from './owned-tools.js';
 import { missingText, openOrderCheck } from './order-check.js';
 import { orderFrom, placeOrder } from './order.js';
 import { createStepper, DAYS } from './amount-stepper.js';
 import { toolsFor, toolCartId } from './tools-list.js';
-import { cartContents, daysText, removeLoose } from './cart-contents.js';
+import { cartContents, daysText, removeLoose, storeLines } from './cart-contents.js';
 import { setMaterialAmount, setToolAmount, maxAmount, MAX_RENT_DAYS } from './cart-amounts.js';
 import { setLoose } from './loose-products.js';
 import { actionIcon } from './action-icons.js';
@@ -75,17 +75,18 @@ export async function initCartPage({ document, data, storage, stores = [], navig
   // One line of the list. `update` shows new amounts in place, so buttons and focus stay where they are.
   function lineView({ photo, name, detail, price, controls = [], remove, update, className = '' }) {
     const cost = el('strong', { className: 'cart-price' }, price ?? '');
+    const mark = el('span', { className: 'cart-taken', hidden: true }, actionIcon(document, 'check'), 'In je mandje');
     const node = el('li', { className: `cart-line ${className}`.trim() },
       el('span', { className: 'cart-thumb' }, ...(photo ? [photo] : [])),
-      el('span', { className: 'cart-name' }, el('strong', {}, name), ...(detail ? [detail] : [])),
+      el('span', { className: 'cart-name' }, el('strong', {}, name), ...(detail ? [detail] : []), mark),
       ...(remove ? [remove] : []),
       ...(controls.length ? [el('div', { className: 'cart-controls' }, ...controls)] : []),
       cost);
-    return { node, update: (item) => { if (update) { cost.textContent = euro(item.lineTotal); update(item); } } };
+    return { node, update: (item, taken) => { mark.hidden = !taken.has(item.id) || item.quantity === 0; if (update) { cost.textContent = euro(item.lineTotal); update(item); } } };
   }
 
   function removeButton(name, onClick) {
-    const remove = labelled(el('button', { type: 'button', className: 'cart-remove', title: 'Verwijder' }, actionIcon(document, 'cross')), `Verwijder ${name} uit je mandje`);
+    const remove = labelled(el('button', { type: 'button', className: 'cart-remove', title: 'Verwijder' }, actionIcon(document, 'cross')), `Verwijder ${name} van je lijst`);
     remove.addEventListener('click', onClick);
     return remove;
   }
@@ -188,7 +189,7 @@ export async function initCartPage({ document, data, storage, stores = [], navig
       el('span', {}, tool.why),
       el('strong', { className: 'cart-price' }, euro(tool.price)),
       el('span', { className: 'cart-tip-buttons' },
-        addButton('cart-add', 'Voeg toe', `Voeg ${tool.name} toe aan je mandje`, false),
+        addButton('cart-add', 'Voeg toe', `Voeg ${tool.name} toe aan je lijst`, false),
         ...(tool.rentable ? [addButton('cart-add-rent', `Huur ${euro(tool.rent.price)} per ${tool.rent.per}`, `Huur ${tool.name} voor ${euro(tool.rent.price)} per ${tool.rent.per}`, true)] : [])));
   }
 
@@ -246,7 +247,7 @@ export async function initCartPage({ document, data, storage, stores = [], navig
   // What the phone does for you in the store. Not the main button: that one orders.
   const liveBlock = () => el('div', { className: 'cart-live' },
     el('h2', {}, 'Sta je in de winkel?'),
-    el('p', {}, 'Wij tonen je de kortste weg langs al je producten. Scan wat je pakt en het staat meteen in je kar.'),
+    el('p', {}, 'Wij tonen je de kortste weg langs al je producten. Scan wat je pakt en het staat meteen in je mandje.'),
     link('in-de-winkel.html#route', 'btn-secondary', 'Vind je producten'));
 
   // Builds the page and returns a function that shows new amounts in it.
@@ -284,6 +285,7 @@ export async function initCartPage({ document, data, storage, stores = [], navig
     const barStatus = el('p', { className: 'cart-bar-status', role: 'status' });
     const orders = [];
     for (const className of ['cart-order', 'cart-bar-order']) orders.push(orderButton(className));
+    const state = el('p', { className: 'cart-state' });
     const totalText = el('strong');
     const barTotal = el('strong');
     const sums = [['Materiaal', 'materials'], ['Gereedschap kopen', 'bought'], ['Huren', 'rented'], ['Losse producten', 'loose']]
@@ -297,6 +299,7 @@ export async function initCartPage({ document, data, storage, stores = [], navig
           ...(tools.length || loose.length || materials.some((m) => m.quantity > 0) ? [liveBlock()] : []),
           ...missingNotice(plan),
           el('h2', {}, 'Dit ga je kopen'),
+          state,
           el('p', { className: 'cart-announce visually-hidden', role: 'status' }),
           ...group('materials', 'Materiaal voor je klus', nodes(views.materials)),
           ...group('buy', 'Gereedschap dat je koopt', nodes(views.bought), 'Dit koop je extra en neem je mee naar huis.'),
@@ -322,8 +325,16 @@ export async function initCartPage({ document, data, storage, stores = [], navig
     );
 
     return (contents) => {
+      // Chosen is not the same as in the cart: that is what you scanned in the store or ordered.
+      const taken = new Set(takenIds(loadCart(storage)));
+      const { lines } = storeLines(storage, data);
+      const count = lines.filter((line) => taken.has(line.id)).length;
+      const one = lines.length === 1;
+      if (!lines.length) state.textContent = '';
+      else if (!count) state.textContent = `Nog niets in je mandje. ${one ? 'Dit staat' : `Deze ${lines.length} staan`} op je lijst. Scan ${one ? 'het' : 'ze'} in de winkel of bestel ${one ? 'het' : 'ze'} online.`;
+      else state.textContent = count === lines.length ? 'Alles zit in je mandje.' : `${count} van ${lines.length} in je mandje. De rest staat op je lijst. Scan het in de winkel of bestel het online.`;
       for (const [key, items] of Object.entries({ materials: contents.materials, bought: contents.bought, rented: contents.rented, loose: contents.loose })) {
-        views[key].forEach((view, i) => view.update(items[i]));
+        views[key].forEach((view, i) => view.update(items[i], taken));
       }
       for (const { key, amount } of sums) amount.textContent = euro(contents.totals[key]);
       if (contents.total !== total) {

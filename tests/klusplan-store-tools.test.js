@@ -145,7 +145,7 @@ describe('review points: buy or rent, and a clear total', () => {
   });
   it('the rent button says that it rents (Changed: round 2, B7)', async () => {
     const w = await open();
-    expect(flat($$(w, 'li.tool-item.is-big')[0].querySelector('button.tool-cart-rent').textContent)).toBe('Huur in mandje');
+    expect(flat($$(w, 'li.tool-item.is-big')[0].querySelector('button.tool-cart-rent').textContent)).toBe('Huur');
   });
 });
 
@@ -178,7 +178,7 @@ describe('tools as tiles in their own block (feedback 21 dec)', () => {
   it('the block sits below the tools, and the table holds materials only', async () => {
     const w = await open({ cart: ['tool:verfroller'] });
     const block = $(w, '.plan-cart-tools');
-    expect(flat(block.querySelector('h3').textContent)).toBe('Je winkelmandje');
+    expect(flat(block.querySelector('h3').textContent)).toBe('Jouw lijst');
     expect($(w, '.plan-shop').lastElementChild.contains(block)).toBe(true);
     expect(block.querySelector('a[href="winkelmandje.html"]')).not.toBeNull();
     expect(flat(table(w).textContent)).not.toContain('Verfroller met rolsteel');

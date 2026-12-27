@@ -37,7 +37,7 @@ export function attachTraySheet({ tray, sheet, grip, list, open, onChange }) {
   const markFit = () => list.classList.toggle('is-fit', open && fits());
   function label() {
     grip.setAttribute('aria-expanded', String(open));
-    grip.setAttribute('aria-label', open ? 'Maak je winkelmandje kleiner' : 'Toon heel je winkelmandje');
+    grip.setAttribute('aria-label', open ? 'Maak je lijst kleiner' : 'Toon heel je lijst');
   }
   function settle(next, from = list.offsetHeight) {
     win.clearTimeout(timer);

@@ -120,7 +120,7 @@ describe('in the store: the way to your products (feedback Ilian, 25 Dec)', () =
     const w = await open();
     const block = $(w, 'main .cart-live');
     expect(flat(block.querySelector('h2').textContent)).toBe('Sta je in de winkel?');
-    expect(flat(block.querySelector('p').textContent)).toBe('Wij tonen je de kortste weg langs al je producten. Scan wat je pakt en het staat meteen in je kar.');
+    expect(flat(block.querySelector('p').textContent)).toBe('Wij tonen je de kortste weg langs al je producten. Scan wat je pakt en het staat meteen in je mandje.');
     const button = block.querySelector('a');
     expect(flat(button.textContent)).toBe('Vind je producten');
     expect(button.getAttribute('href')).toBe('in-de-winkel.html#route');

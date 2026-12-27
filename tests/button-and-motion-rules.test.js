@@ -53,7 +53,7 @@ describe('the cart icon turns into a check', () => {
     expect(icon.querySelectorAll('svg')).toHaveLength(2);
     expect(css).toMatch(/\.icon-swap > svg \{[^}]*transition:[^}]*opacity[^}]*scale[^}]*filter/);
     expect(css).toMatch(/\[aria-pressed="true"\] > \.icon-swap > svg:last-child \{[^}]*opacity: 1/);
-    expect(read('js/klusplan.js')).toContain("swapIcon(document, 'cart', 'check')");
+    expect(read('js/klusplan.js')).toContain("swapIcon(document, 'plus', 'check')");
   });
 });
 

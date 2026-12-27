@@ -59,7 +59,7 @@ describe('the route says everything in plain words', () => {
     const s = await store();
     s.button('Scan dit product').click();
     s.sees('p03');
-    expect(s.text('.route-added p')).toBe('Klopt! Verfroller 18 cm met beugel ligt in je kar. Neem er 3.');
+    expect(s.text('.route-added p')).toBe('Klopt! Verfroller 18 cm met beugel ligt in je mandje. Neem er 3.');
     s.button('Volgend product').click();
     expect(s.all('.route-added')).toHaveLength(0);
   });
@@ -71,7 +71,7 @@ describe('starting again and other screens', () => {
     s.button('Scan dit product').click();
     s.sees('p03');
     s.button('Begin opnieuw').click();
-    expect(s.text('.route-progress')).toBe('0 van 5 in je kar');
+    expect(s.text('.route-progress')).toBe('0 van 5 in je mandje');
     expect(s.all('.route-added')).toHaveLength(0);
   });
 

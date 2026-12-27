@@ -1,4 +1,4 @@
-// Ronde 6, story 2 (US-05.5): "in je kar" progress, list-ready screen with a draft checkout, and a counter on the header cart button.
+// Ronde 6, story 2 (US-05.5): "in je mandje" progress, list-ready screen with a draft checkout, and a counter on the header cart button.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -136,20 +136,20 @@ describe('US-05.5: the cart store', () => {
 });
 
 describe('US-05.5: progress on the route screen', () => {
-  it('shows "0 van 3 in je kar" at the start', async () => {
+  it('shows "0 van 3 in je mandje" at the start', async () => {
     const w = await route();
-    expect(text(w, '.route-progress')).toBe('0 van 3 in je kar');
+    expect(text(w, '.route-progress')).toBe('0 van 3 in je mandje');
   });
 
   it('TC-05.5.a: reads "4 van 5" when 4 of the 5 products of the plan are in the cart', async () => {
     const w = await route({ profile: 'emma', cart: { ids: ['p01', 'p02', 'p03', 'p04'], total: 5 } });
-    expect(text(w, '.route-progress')).toBe('4 van 5 in je kar');
+    expect(text(w, '.route-progress')).toBe('4 van 5 in je mandje');
   });
 
   it('a right scan adds the product to the saved cart and the counter goes up', async () => {
     const w = await route();
     confirmRight(w);
-    expect(text(w, '.route-progress')).toBe('1 van 3 in je kar');
+    expect(text(w, '.route-progress')).toBe('1 van 3 in je mandje');
     const { loadCart } = await load('cart-store.js');
     expect(loadCart(w.storage).ids).toEqual(['p07']);
   });
@@ -158,7 +158,7 @@ describe('US-05.5: progress on the route screen', () => {
     const first = await route();
     confirmRight(first);
     const again = await route({ storage: first.storage });
-    expect(text(again, '.route-progress')).toBe('1 van 3 in je kar');
+    expect(text(again, '.route-progress')).toBe('1 van 3 in je mandje');
     expect(text(again, '.route-next')).toContain(product('p06').name);
     expect(text(again, '.route-next')).not.toContain(product('p07').name);
   });
@@ -167,14 +167,14 @@ describe('US-05.5: progress on the route screen', () => {
     const w = await route();
     skip(w);
     expect(text(w, '.route-next')).toContain(product('p06').name);
-    expect(text(w, '.route-progress')).toBe('0 van 3 in je kar');
+    expect(text(w, '.route-progress')).toBe('0 van 3 in je mandje');
   });
 
   it('a wrong scan adds nothing to the cart', async () => {
     const w = await route();
     click(w, '[data-scan="open"]');
     click(w, '[data-scan="wrong"]');
-    expect(text(w, '.route-progress')).toBe('0 van 3 in je kar');
+    expect(text(w, '.route-progress')).toBe('0 van 3 in je mandje');
   });
 
   it('makes "Scan dit product" the main button above "Volgend product" as secondary button', async () => {
@@ -190,11 +190,11 @@ describe('US-05.5: progress on the route screen', () => {
 
   it('shows the cart of the profile that is chosen', async () => {
     const w = await route({ cart: { ids: ['p07'], total: 3 } });
-    expect(text(w, '.route-progress')).toBe('1 van 3 in je kar');
+    expect(text(w, '.route-progress')).toBe('1 van 3 in je mandje');
     w.document.querySelector('header button[data-profile="karim"]').click();
-    expect(text(w, '.route-progress')).toBe('0 van 3 in je kar');
+    expect(text(w, '.route-progress')).toBe('0 van 3 in je mandje');
     w.document.querySelector('header button[data-profile="jeroen"]').click();
-    expect(text(w, '.route-progress')).toBe('1 van 3 in je kar');
+    expect(text(w, '.route-progress')).toBe('1 van 3 in je mandje');
   });
 
   it('announces a change of the cart on the document with "hubo-cart-changed"', async () => {
@@ -212,7 +212,7 @@ describe('US-05.5: the list is ready', () => {
   it('shows the list-ready screen with "Reken mijn lijst af" when every product is already in the cart', async () => {
     const w = await route({ cart: all });
     expect(text(w, '[data-cart="checkout"]')).toBe('Reken mijn lijst af');
-    expect(text(w, '.route-progress')).toBe('3 van 3 in je kar');
+    expect(text(w, '.route-progress')).toBe('3 van 3 in je mandje');
     expect(one(w, '.route-next')).toBeUndefined();
   });
 
@@ -220,7 +220,7 @@ describe('US-05.5: the list is ready', () => {
     const w = await route({ cart: { ids: ['p07', 'p06'], total: 3 } });
     expect(text(w, '.route-next')).toContain(product('p08').name);
     confirmRight(w);
-    expect(text(w, '.instore')).toMatch(/lijst is klaar|je lijst klaar|alles in je kar/i);
+    expect(text(w, '.instore')).toMatch(/lijst is klaar|je lijst klaar|alles in je mandje/i);
     expect(text(w, '[data-cart="checkout"]')).toBe('Reken mijn lijst af');
   });
 
@@ -243,7 +243,7 @@ describe('US-05.5: the list is ready', () => {
   it('"Begin opnieuw" empties the cart and starts the route again', async () => {
     const w = await route({ cart: all });
     click(w, '[data-cart="reset"]');
-    expect(text(w, '.route-progress')).toBe('0 van 3 in je kar');
+    expect(text(w, '.route-progress')).toBe('0 van 3 in je mandje');
     expect(text(w, '.route-next')).toContain(product('p07').name);
     const { loadCart } = await load('cart-store.js');
     expect(loadCart(w.storage).ids).toEqual([]);
@@ -276,31 +276,31 @@ describe('US-05.5: counter on the header cart button', () => {
 
   it('shows the number in the cart on load and names the progress in the label', async () => {
     const w = await header(undefined, { ids: ['p07', 'p06'], total: 3 });
-    expect(count(w)).toBe('2');
-    expect(toggle(w).getAttribute('aria-label')).toBe('Mee naar de winkel, 2 van 3 in je kar');
+    expect(count(w)).toBe('2/3');
+    expect(toggle(w).getAttribute('aria-label')).toBe('Mee naar de winkel, 2 van 3 in je mandje');
   });
 
-  it('shows "N van M in je kar" in the open panel', async () => {
+  it('shows "N van M in je mandje" in the open panel', async () => {
     const w = await header(undefined, { ids: ['p07'], total: 3 });
     toggle(w).click();
     const progress = w.document.querySelector('#store-panel .store-progress');
-    expect(flat(progress.textContent)).toBe('1 van 3 in je kar');
+    expect(flat(progress.textContent)).toBe('1 van 3 in je mandje');
   });
 
   it('updates directly on "hubo-cart-changed"', async () => {
     const w = await header();
     (await load('cart-store.js')).saveCart(w.storage, { ids: ['p07'], total: 3 });
     w.document.dispatchEvent(new w.CustomEvent('hubo-cart-changed'));
-    expect(count(w)).toBe('1');
-    expect(toggle(w).getAttribute('aria-label')).toBe('Mee naar de winkel, 1 van 3 in je kar');
+    expect(count(w)).toBe('1/3');
+    expect(toggle(w).getAttribute('aria-label')).toBe('Mee naar de winkel, 1 van 3 in je mandje');
   });
 
   it('is up to date when the panel is opened', async () => {
     const w = await header();
     (await load('cart-store.js')).saveCart(w.storage, { ids: ['p07', 'p06', 'p08'], total: 3 });
     toggle(w).click();
-    expect(count(w)).toBe('3');
-    expect(flat(w.document.querySelector('#store-panel .store-progress').textContent)).toBe('3 van 3 in je kar');
+    expect(count(w)).toBe('3/3');
+    expect(flat(w.document.querySelector('#store-panel .store-progress').textContent)).toBe('3 van 3 in je mandje');
   });
 
   it('goes away again when the cart is emptied', async () => {

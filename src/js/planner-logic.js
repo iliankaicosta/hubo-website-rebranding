@@ -102,6 +102,10 @@ export function buildPlan(projectId, widthCm, heightCm, mockdata, room = null) {
   };
 }
 
+const HERRINGBONE_OPTION = 'Schuin, in een visgraatpatroon';
+// How the floor is drawn, from the answer on the laying pattern.
+export const patternOf = (answer) => (answer === HERRINGBONE_OPTION ? 'visgraat' : 'recht');
+
 const QUESTIONS = {
   'muur-schilderen': {
     step3: { label: 'Ondergrond', title: 'Wat voor muur ga je schilderen?', options: ['Een gladde, gepleisterde muur', 'Een ruwe of beschadigde muur', 'Een muur met oude verf'] },
@@ -109,7 +113,7 @@ const QUESTIONS = {
   },
   'laminaat-leggen': {
     step3: { label: 'Vloer', title: 'Wat ligt er nu op de vloer?', options: ['Kale betonvloer', 'Oude vloerbekleding', 'Tegels'] },
-    step4: { label: 'Legpatroon', title: 'Hoe wil je het laminaat leggen?', options: ['Recht, evenwijdig aan de muur', 'Schuin, in een visgraatpatroon'] },
+    step4: { label: 'Legpatroon', title: 'Hoe wil je het laminaat leggen?', options: ['Recht, evenwijdig aan de muur', HERRINGBONE_OPTION] },
   },
   'rek-ophangen': {
     step3: { label: 'Muur', title: 'In wat voor muur komt het rek?', options: ['Bakstenen of betonnen muur', 'Gipsplaten muur', 'Houten wand'] },

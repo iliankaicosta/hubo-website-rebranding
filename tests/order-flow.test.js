@@ -188,7 +188,7 @@ describe('the tray shows the whole cart', () => {
     const { w } = await open('klusplan', { cart: ['tool:meetlint', 'tool:vloerzaag:rent'] });
     const { cartContents } = await load('cart-contents.js');
     const contents = cartContents(w.localStorage, data, plan);
-    expect(flat($(w, '.plan-tray h3').textContent)).toBe('Je winkelmandje');
+    expect(flat($(w, '.plan-tray h3').textContent)).toBe('Jouw lijst');
     expect($$(w, '.plan-tool-tile')).toHaveLength(contents.materials.length + 2);
     expect(flat($(w, '.plan-tray-count').textContent)).toBe(`${contents.materials.length + 2} · € ${contents.total.toFixed(2).replace('.', ',')}`);
     const text = flat($(w, '.plan-tool-tiles').textContent);

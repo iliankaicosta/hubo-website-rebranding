@@ -394,11 +394,11 @@ describe('In de winkel: focus and screen reader support', () => {
     expect(active.dataset.scan, `focus is on "${flat(active.textContent)}"`).toBe('open');
   });
 
-  it('the route progress is announced politely ("2 van 5 in je kar")', async () => {
+  it('the route progress is announced politely ("2 van 5 in je mandje")', async () => {
     const w = await route();
     const progress = w.document.querySelector('.route-progress');
     expect(progress.getAttribute('role') === 'status' || progress.getAttribute('aria-live') === 'polite' || progress.closest('[role="status"], [aria-live="polite"]') !== null).toBe(true);
-    expect(flat(progress.textContent)).toMatch(/^\d+ van \d+ in je kar$/);
+    expect(flat(progress.textContent)).toMatch(/^\d+ van \d+ in je mandje$/);
   });
 
   it('the scan result is a status message', async () => {
@@ -417,7 +417,7 @@ describe('In de winkel: focus and screen reader support', () => {
     const items = [...w.document.querySelectorAll('.route-list li')];
     const done = items.filter((li) => li.classList.contains('is-done'));
     expect(done.length).toBeGreaterThanOrEqual(1);
-    done.forEach((li) => expect(flat(li.textContent)).toMatch(/gehad|gepakt|in je kar/));
+    done.forEach((li) => expect(flat(li.textContent)).toMatch(/gehad|gepakt|in je mandje/));
     const now = items.filter((li) => li.getAttribute('aria-current') === 'step');
     expect(now).toHaveLength(1);
   });
@@ -445,7 +445,7 @@ describe('Cart badge in the header', () => {
 
   it('is updated after switching profile', async () => {
     const { w, saveCart } = await header();
-    expect(count(w)).toBe('2');
+    expect(count(w)).toBe('2/3');
     w.document.querySelector('button[data-profile="karim"]').click();
     expect(count(w), 'karim has no cart').toBeNull();
     saveCart(w.localStorage ?? { setItem() {} }, { ids: [], total: 0 });
@@ -458,14 +458,14 @@ describe('Cart badge in the header', () => {
     saveCart(storage, { ids: ['p01'], total: 4 });
     storage.setItem('hubo-profile', 'jeroen');
     w.document.querySelector('button[data-profile="karim"]').click();
-    expect(count(w)).toBe('1');
+    expect(count(w)).toBe('1/4');
   });
 
   it('is updated when another tab changes the stored cart (storage event)', async () => {
     const { w, storage, saveCart } = await header();
     saveCart(storage, { ids: ['p07', 'p06', 'p08'], total: 3 });
     w.dispatchEvent(new w.StorageEvent('storage', { key: 'hubo-kar:jeroen' }));
-    expect(count(w)).toBe('3');
+    expect(count(w)).toBe('3/3');
   });
 
   it('names the number of products in the label for screen readers', async () => {

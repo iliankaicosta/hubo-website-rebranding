@@ -20,7 +20,7 @@ import { isPaintColor } from './paint-colors.js';
 import { tipIcon } from './tip-icons.js';
 import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
 import { growFrom } from './grow-from.js';
-import { advisorTips, advisorTipCards, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, isForOneWall, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM } from './planner-logic.js';
+import { advisorTips, advisorTipCards, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, isForOneWall, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM, patternOf } from './planner-logic.js';
 import { showPage } from './show-page.js';
 
 const TOTAL_STEPS = 4;
@@ -37,7 +37,6 @@ export function resumeQuery(project, search) {
 
 export { attachWebglRoom, LOAD_TIMEOUT_MS } from './room-attach.js';
 const OTHER_OPTION = 'Iets anders';
-const HERRINGBONE_OPTION = 'Schuin, in een visgraatpatroon'; // fixed option of the laying pattern question
 const ALERT_ID = 'step-alert';
 const UNIT_TEXT = { liter: 'liter verf', pak: 'pakken laminaat', bevestiging: 'bevestigingen', m2: 'm² tegels' };
 
@@ -538,7 +537,7 @@ export function initPlanner({ document, data, search = '', container }) {
     main.append(app.rail);
   }
   const syncFinish = () => {
-    roomPanel.setPattern(state.answer4 === HERRINGBONE_OPTION ? 'visgraat' : 'recht');
+    roomPanel.setPattern(patternOf(state.answer4));
     roomPanel.setFinish(state.answer4);
   };
   function showRoom() {

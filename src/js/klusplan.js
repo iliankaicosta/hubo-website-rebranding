@@ -1,5 +1,5 @@
 // Page "Mijn klusplan" (US-03.5): summary of the answers and the material list.
-import { buildMaterials, levelPlan, formatMeters, areaLabel, isForOneWall } from './planner-logic.js';
+import { buildMaterials, levelPlan, formatMeters, areaLabel, isForOneWall, patternOf } from './planner-logic.js';
 import { loadPlan, openPlan, workId } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { createRoomPanel } from './panel.js';
@@ -12,7 +12,7 @@ import { resolveMyStore, setMyStore, STORE_CHANGED } from './my-store.js';
 import { stockAt } from './store-stock.js';
 import { openStatus } from './store-locator.js';
 import { actionIcon, swapIcon } from './action-icons.js';
-import { loadCart, saveCart } from './cart-store.js';
+import { loadCart, saveCart, takenIds } from './cart-store.js';
 import { cartTools, daysText, jobTools, planMaterials, removeLoose } from './cart-contents.js';
 import { looseLines } from './loose-products.js';
 import { MAX_RENT_DAYS, rentDays, setToolAmount } from './cart-amounts.js';
@@ -27,7 +27,7 @@ import { springKeyframes, SPRING_MS } from './spring.js';
 import { showPage } from './show-page.js';
 
 const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
-const IN_CART = 'Zit in mandje';
+const ON_LIST = 'Staat op je lijst';
 const COLUMNS = ['Product', 'Aantal', 'Prijs'];
 // Viewing angles of the finished room; without a yaw the room is seen from above.
 const ANGLES = [
@@ -80,18 +80,18 @@ export async function initKlusplan({ document, data, storage, search = '', store
   let toolShows = [];
 
   // One small card in the tray: photo, name, amount and price. Tools can be taken out here, materials belong to the plan.
-  function trayTile({ id, name, photo, amount, lineTotal, tool, loose }) {
+  function trayTile({ id, name, photo, amount, lineTotal, tool, loose, taken }) {
     const tile = el(
       'li',
-      { className: 'plan-tool-tile', title: name },
+      { className: `plan-tool-tile${tool || loose ? ' is-extra' : ''}${taken ? ' is-taken' : ''}`, title: name },
       photo,
       el('strong', { className: 'plan-product-name' }, name),
-      el('span', { className: 'plan-tool-cost' }, `${amount} · ${euro(lineTotal)}`)
+      el('span', { className: 'plan-tool-cost' }, ...(taken ? [actionIcon(document, 'check'), el('span', { className: 'visually-hidden' }, 'In je mandje. ')] : []), `${amount} · ${euro(lineTotal)}`)
     );
     tile.dataset.cartId = id;
     if (!tool && !loose) return tile;
     const remove = el('button', { type: 'button', className: 'plan-tool-remove', title: 'Verwijder' }, '×');
-    remove.setAttribute('aria-label', `Verwijder ${name} uit je mandje`);
+    remove.setAttribute('aria-label', `Verwijder ${name} van je lijst`);
     remove.addEventListener('click', () => {
       const cart = loadCart(storage);
       if (loose) removeLoose(storage, data, id);
@@ -118,6 +118,8 @@ export async function initKlusplan({ document, data, storage, search = '', store
       ...orderTools().map(({ id, tool, rent, days, quantity, lineTotal }) => ({ id, tool, name: rent ? `${tool.name} (huur)` : tool.name, photo: toolPhoto(document, tool.id), amount: rent ? daysText(days) : `${quantity}×`, lineTotal })),
       ...loose.map(({ id, name, quantity, lineTotal }) => ({ id, loose: true, name, photo: productPhoto(document, id), amount: `${quantity}×`, lineTotal })),
     ];
+    const groups = [['Materiaal', items.filter((i) => !i.tool && !i.loose)], ['Gereedschap', items.filter((i) => i.tool)], ['Losse producten', items.filter((i) => i.loose)]];
+    const taken = new Set(examplePlan() ? [] : takenIds(loadCart(storage)));
     trayCounter = { before: trayCounter.now, now: `${items.length} · ${euro(total)}` };
     if (!items.length) {
       trayOpen = false;
@@ -128,10 +130,10 @@ export async function initKlusplan({ document, data, storage, search = '', store
     overview[0]?.setAttribute('aria-label', 'Bekijk je winkelmandje');
     const grip = el('button', { type: 'button', className: 'tray-grip' });
     grip.setAttribute('aria-controls', 'plan-tray-list');
-    const list = el('ul', { id: 'plan-tray-list', className: 'plan-tool-tiles' }, ...items.map(trayTile));
+    const list = el('ul', { id: 'plan-tray-list', className: 'plan-tool-tiles' }, ...groups.flatMap(([title, tiles]) => (tiles.length ? [el('li', { className: 'plan-tray-group' }, title), ...tiles.map((tile) => trayTile({ ...tile, taken: taken.has(tile.id) }))] : [])));
     const sheet = el('div', { className: 'plan-cart-tools' },
       grip,
-      el('div', { className: 'plan-tray-head' }, el('h3', {}, 'Je winkelmandje'), el('span', { className: 'plan-tray-count' }, trayCounter.now), ...overview),
+      el('div', { className: 'plan-tray-head' }, el('h3', {}, 'Jouw lijst'), el('span', { className: 'plan-tray-count' }, trayCounter.now), ...overview),
       list,
       orderButton(),
       el('p', { className: 'plan-order-status', role: 'status' }));
@@ -252,7 +254,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
   }
 
   function toolItem(job, t) {
-    const actionButton = (className) => el('button', { type: 'button', className: `tool-action ${className}` }, swapIcon(document, 'cart', 'check'), el('span', { className: 'tool-action-text' }));
+    const actionButton = (className) => el('button', { type: 'button', className: `tool-action ${className}` }, swapIcon(document, 'plus', 'check'), el('span', { className: 'tool-action-text' }));
     const have = el('button', { type: 'button', className: 'tool-have' }, actionIcon(document, 'check'), 'Heb ik al');
     have.setAttribute('aria-label', `Heb ik al: ${t.name}`);
     // A small tool is bought; a big one can be rented or bought, each with its own cart button.
@@ -266,14 +268,14 @@ export async function initKlusplan({ document, data, storage, search = '', store
     };
     const shows = [];
     const showAll = () => shows.forEach((f) => f());
-    const cartToggle = (button, rent, addLabel, inLabel = IN_CART) => {
+    const cartToggle = (button, rent, addLabel, inLabel = ON_LIST) => {
       const show = () => {
         const on = loadCart(storage).ids.includes(toolCartId(t.id, rent));
         button.setAttribute('aria-pressed', String(on));
         const label = on ? inLabel : addLabel;
         button.querySelector('.tool-action-text').textContent = label;
         button.setAttribute('aria-label', `${label}: ${t.name}`);
-        button.title = on ? 'Klik om uit je mandje te halen' : '';
+        button.title = on ? 'Klik om van je lijst te halen' : '';
       };
       button.addEventListener('click', () => {
         const cart = loadCart(storage);
@@ -294,8 +296,8 @@ export async function initKlusplan({ document, data, storage, search = '', store
       toolShows.push(show);
       show();
     };
-    cartToggle(cartButton, false, t.big ? 'Koop in mandje' : 'In mandje');
-    if (rentButton) cartToggle(rentButton, true, 'Huur in mandje', 'Huur zit in mandje');
+    cartToggle(cartButton, false, t.big ? 'Koop' : 'Op mijn lijst');
+    if (rentButton) cartToggle(rentButton, true, 'Huur', 'Huur staat op je lijst');
     have.addEventListener('click', () => {
       const on = !ownedTools(storage, job).has(t.id);
       setOwned(storage, job, t.id, on);
@@ -377,10 +379,10 @@ export async function initKlusplan({ document, data, storage, search = '', store
       'section',
       { id: 'gereedschap', className: 'plan-section plan-tools' },
       el('h2', {}, 'Gereedschap en werkmateriaal'),
-      el('p', {}, `Dit heb je nodig om de klus goed uit te voeren, voor niveau ${level.toLowerCase()}. Leg in je mandje wat je nog niet hebt; grote machines kun je per dag huren of lenen.`),
+      el('p', {}, `Dit heb je nodig om de klus goed uit te voeren, voor niveau ${level.toLowerCase()}. Zet op je lijst wat je nog niet hebt; grote machines kun je per dag huren of lenen.`),
       ...(essential.length ? [el('div', { className: 'tool-essentials' },
         el('div', { className: 'essentials-head' }, el('h3', {}, 'Essentieel'), count),
-        el('p', { className: 'essentials-why' }, 'Zonder deze stukken lukt de klus niet goed. Kies bij elk: in je mandje, of je hebt het al.'),
+        el('p', { className: 'essentials-why' }, 'Zonder deze stukken lukt de klus niet goed. Kies bij elk: op je lijst, of je hebt het al.'),
         list(essential))] : []),
       ...(handy.length ? [el('h3', {}, 'Handig om te hebben'), list(handy)] : [])
     );
@@ -415,6 +417,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
     const panel = createRoomPanel(document, { final: true, color: plan.color });
     panel.setRoom(plan.room);
     panel.update(formatMeters(plan.width), formatMeters(plan.height), plan.project);
+    panel.setPattern(patternOf(plan.answer4));
     panel.setFinish(plan.answer4);
     const angles = el('div', { className: 'plan-angles', role: 'group' });
     angles.setAttribute('aria-label', 'Hoek');

@@ -85,7 +85,7 @@ describe('US-05.4: scanning the right product', () => {
     const w = await route();
     scan(w, 'right');
     expect(one(w, '.scan-panel')).toBeUndefined();
-    expect(text(w, '.route-added')).toContain(`Klopt! ${P.name} ligt in je kar.`);
+    expect(text(w, '.route-added')).toContain(`Klopt! ${P.name} ligt in je mandje.`);
     expect(one(w, '.route-added img[src="assets/images/products/p07.jpg"]')).toBeDefined();
     const done = visible(w, 'main .route-list li.is-done');
     expect(done).toHaveLength(1);
@@ -109,7 +109,7 @@ describe('US-05.4: scanning the right product', () => {
     expect(JSON.parse(w.localStorage.getItem('hubo-kar:jeroen')).ids).toEqual([]);
     expect(text(w, '.route-next')).toContain(P.name);
     expect(one(w, '.route-added')).toBeUndefined();
-    expect(text(w, '.route-progress')).toBe('0 van 3 in je kar');
+    expect(text(w, '.route-progress')).toBe('0 van 3 in je mandje');
     expect(one(w, '.route-place').textContent).toContain('Gang 2');
   });
 

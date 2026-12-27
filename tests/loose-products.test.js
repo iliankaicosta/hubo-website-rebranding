@@ -61,25 +61,25 @@ describe('keeping loose products', () => {
 });
 
 describe('the product card', () => {
-  it('"In mandje" adds one, says so on the card and tells the rest of the page', async () => {
+  it('"Op mijn lijst" adds one, says so on the card and tells the rest of the page', async () => {
     const w = await products();
     let told = 0;
     w.document.addEventListener('hubo-cart-changed', () => { told += 1; });
-    expect(flat(add(w, 'p11').textContent)).toBe('In mandje');
-    expect(add(w, 'p11').getAttribute('aria-label')).toBe(`In mandje: ${TILE.name}`);
+    expect(flat(add(w, 'p11').textContent)).toBe('Op mijn lijst');
+    expect(add(w, 'p11').getAttribute('aria-label')).toBe(`Op mijn lijst: ${TILE.name}`);
     expect(card(w, 'p11').querySelector('.product-in-cart').hidden).toBe(true);
     add(w, 'p11').click();
     add(w, 'p11').click();
     expect(told).toBe(2);
     expect(JSON.parse(w.localStorage.getItem('hubo-los:gast'))).toEqual({ p11: 2 });
     const note = card(w, 'p11').querySelector('.product-in-cart');
-    expect(flat(note.textContent)).toBe('2 in je mandje. Bekijk mandje');
+    expect(flat(note.textContent)).toBe('2 op je lijst. Bekijk lijst');
     expect(note.querySelector('a').getAttribute('href')).toBe('winkelmandje.html');
-    expect(flat($(w, '.product-announce').textContent)).toBe(`${TILE.name}: 2 in je mandje`);
+    expect(flat($(w, '.product-announce').textContent)).toBe(`${TILE.name}: 2 op je lijst`);
   });
   it('shows what was already in the cart, and follows a profile switch', async () => {
     const w = await products({ loose: { p11: 4 } });
-    expect(flat(card(w, 'p11').querySelector('.product-in-cart').textContent)).toMatch(/^4 in je mandje/);
+    expect(flat(card(w, 'p11').querySelector('.product-in-cart').textContent)).toMatch(/^4 op je lijst/);
     w.localStorage.setItem('hubo-profile', 'emma');
     $(w, 'header button[data-profile="emma"]').click();
     expect(card(w, 'p11').querySelector('.product-in-cart').hidden).toBe(true);
@@ -105,8 +105,8 @@ describe('the detail view', () => {
     for (const part of [euro(ROLLER.price), `Gang ${ROLLER.aisle}, rek ${ROLLER.shelf}`, 'op voorraad', 'Voor deze klussen']) expect(text).toContain(part);
     expect([...view.querySelectorAll('.product-jobs a')].map((a) => a.getAttribute('href'))).toEqual(['klusplanner.html?project=muur-schilderen']);
     view.querySelector('button.product-add').click();
-    expect(flat(view.querySelector('.product-in-cart').textContent)).toMatch(/^1 in je mandje/);
-    expect(flat(card(w, 'p03').querySelector('.product-in-cart').textContent)).toMatch(/^1 in je mandje/);
+    expect(flat(view.querySelector('.product-in-cart').textContent)).toMatch(/^1 op je lijst/);
+    expect(flat(card(w, 'p03').querySelector('.product-in-cart').textContent)).toMatch(/^1 op je lijst/);
     view.querySelector('button.dialog-close').click();
     expect($(w, 'dialog.product-detail')).toBeNull();
     expect(w.document.activeElement).toBe(opener);
@@ -195,7 +195,7 @@ describe('loose products on the plan page and the walking route', () => {
     expect(await scan({ loose: { p11: 1 } })).toContain('niet op je lijst');
     expect(await scan({ withPlan: true })).toContain('niet op je plan');
   });
-  it('taking a loose product out also takes it out of "in je kar", unless the plan needs it', async () => {
+  it('taking a loose product out also takes it out of "in je mandje", unless the plan needs it', async () => {
     const { loadCart, saveCart } = await load('cart-store.js');
     const { removeLoose } = await load('cart-contents.js');
     const { localStorage: s } = windowFor('winkelmandje', { withPlan: true, loose: { p11: 1, p03: 1 } });
@@ -204,33 +204,33 @@ describe('loose products on the plan page and the walking route', () => {
     removeLoose(s, data, 'p03');
     expect(loadCart(s)).toEqual({ ids: ['p03'], total: 5 });
   });
-  it('the count "in je kar" follows when a product you did not scan yet is taken out', async () => {
+  it('the count "in je mandje" follows when a product you did not scan yet is taken out', async () => {
     const { loadCart, saveCart } = await load('cart-store.js');
     const w = await cart({ loose: { p03: 1, p11: 1 } });
     saveCart(w.localStorage, { ids: ['p03'], total: 2 });
     (await load('store-menu.js')).initStoreMenu(w.document, w.localStorage, data, stores);
-    expect($(w, '.store-progress').textContent).toBe('1 van 2 in je kar');
+    expect($(w, '.store-progress').textContent).toBe('1 van 2 in je mandje');
     const line = $$(w, '.cart-group-loose .cart-line').find((l) => flat(l.textContent).includes(TILE.name));
     line.querySelector('.cart-remove').click();
     expect(loadCart(w.localStorage)).toEqual({ ids: ['p03'], total: 1 });
-    expect($(w, '.store-progress').textContent).toBe('1 van 1 in je kar');
+    expect($(w, '.store-progress').textContent).toBe('1 van 1 in je mandje');
   });
-  it('the count "in je kar" follows when you add a product after scanning', async () => {
+  it('the count "in je mandje" follows when you add a product after scanning', async () => {
     const { saveCart } = await load('cart-store.js');
     const w = await products({ loose: { p03: 1 } });
     saveCart(w.localStorage, { ids: ['p03'], total: 1 });
     (await load('store-menu.js')).initStoreMenu(w.document, w.localStorage, data, stores);
-    expect($(w, '.store-progress').textContent).toBe('1 van 1 in je kar');
+    expect($(w, '.store-progress').textContent).toBe('1 van 1 in je mandje');
     add(w, 'p11').click();
-    expect($(w, '.store-progress').textContent).toBe('1 van 2 in je kar');
+    expect($(w, '.store-progress').textContent).toBe('1 van 2 in je mandje');
   });
   it('the count never includes a scanned product that is not on your list', async () => {
     const { saveCart } = await load('cart-store.js');
     const w = windowFor('producten', { profile: 'emma', loose: { p11: 1 } });
     saveCart(w.localStorage, { ids: ['p01', 'p02', 'p11'], total: 5 });
     (await load('store-menu.js')).initStoreMenu(w.document, w.localStorage, data, stores);
-    expect($(w, '.store-progress').textContent).toBe('1 van 1 in je kar');
-    expect($(w, '.store-count').textContent).toBe('1');
+    expect($(w, '.store-progress').textContent).toBe('1 van 1 in je mandje');
+    expect($(w, '.store-count').textContent).toBe('1/1');
   });
   it('taking the last loose product out keeps the count of the example job', async () => {
     const { saveCart } = await load('cart-store.js');
@@ -238,7 +238,7 @@ describe('loose products on the plan page and the walking route', () => {
     saveCart(w.localStorage, { ids: ['p01'], total: 5 });
     (await load('store-menu.js')).initStoreMenu(w.document, w.localStorage, data, stores);
     looseLine(w).querySelector('.cart-remove').click();
-    expect($(w, '.store-progress').textContent).toBe('1 van 5 in je kar');
+    expect($(w, '.store-progress').textContent).toBe('1 van 5 in je mandje');
   });
   it('an own plan with every material taken out shows no count', async () => {
     const { saveCart } = await load('cart-store.js');
@@ -267,7 +267,7 @@ describe('loose products on the plan page and the walking route', () => {
     (await load('store-menu.js')).initStoreMenu(w.document, w.localStorage, data, stores);
     $(w, '.store-toggle').click();
     const text = flat($(w, '.store-list-box').textContent);
-    expect(text).toContain('Jouw lijst');
+    expect(text).toContain('Op je lijst (1)');
     expect(text).not.toContain('nog geen lijst');
     expect(text).toContain('Je hebt nog geen klusplan');
   });

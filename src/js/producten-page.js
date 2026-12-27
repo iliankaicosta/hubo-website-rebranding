@@ -36,23 +36,23 @@ export async function initProductenPage({ document, data, storage = { getItem: (
   announce.setAttribute('role', 'status');
   const jobsOf = (id) => JOBS.filter(([, projectId]) => buildMaterials(projectId, 100, 100, data).lines.some((line) => line.id === id));
 
-  // "In mandje" with the amount under it, on the card and in the detail view. They follow every change of the cart.
+  // "Op mijn lijst" with the amount under it, on the card and in the detail view. They follow every change of the cart.
   const buys = new Set();
   function buyBlock(product, className = 'btn-secondary') {
-    const add = el('button', { type: 'button', className: `product-add ${className}`, disabled: product.stock <= 0 }, 'In mandje');
-    add.setAttribute('aria-label', `In mandje: ${product.name}`);
+    const add = el('button', { type: 'button', className: `product-add ${className}`, disabled: product.stock <= 0 }, 'Op mijn lijst');
+    add.setAttribute('aria-label', `Op mijn lijst: ${product.name}`);
     add.dataset.repeat = '';
     add.addEventListener('click', () => {
       const n = setLoose(storage, product.id, looseAmount(storage, product.id) + 1);
-      announce.textContent = n ? `${product.name}: ${n} in je mandje` : 'Je mandje kan op dit toestel niet bewaard worden.';
+      announce.textContent = n ? `${product.name}: ${n} op je lijst` : 'Je lijst kan op dit toestel niet bewaard worden.';
       document.dispatchEvent(new document.defaultView.CustomEvent('hubo-cart-changed'));
     });
     const amount = el('span');
-    const note = el('p', { className: 'product-in-cart' }, amount, ' ', link('winkelmandje.html', '', 'Bekijk mandje'));
+    const note = el('p', { className: 'product-in-cart' }, amount, ' ', link('winkelmandje.html', '', 'Bekijk lijst'));
     const show = () => {
       const n = looseAmount(storage, product.id);
       note.hidden = n === 0;
-      amount.textContent = `${n} in je mandje.`;
+      amount.textContent = `${n} op je lijst.`;
     };
     buys.add(show);
     show();

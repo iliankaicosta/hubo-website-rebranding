@@ -24,11 +24,11 @@ async function open(withPlan) {
 afterEach(() => vi.resetModules());
 
 describe('TC-05.6.a: the panel shows the list of the saved plan', () => {
-  it('has a "Jouw lijst" heading above the links', async () => {
+  it('has an "Op je lijst" heading above the links', async () => {
     const w = await open(true);
     const list = w.document.querySelector('#store-panel .store-list');
     expect(list).not.toBeNull();
-    expect(flat(list.querySelector('.store-list-title')?.textContent)).toBe('Jouw lijst');
+    expect(flat(list.querySelector('.store-list-title')?.textContent)).toBe('Op je lijst (4)');
     const firstLink = w.document.querySelector('#store-panel a.store-link');
     expect(list.compareDocumentPosition(firstLink) & 4).toBeTruthy(); // list comes before the links
   });

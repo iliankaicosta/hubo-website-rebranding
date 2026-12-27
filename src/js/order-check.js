@@ -43,7 +43,7 @@ export function openOrderCheck({ document, storage, plan, doneText, anywayText, 
   function row(tool) {
     const options = [
       ...(tool.rent ? [['rent', 'Huur']] : []),
-      ['buy', tool.rent ? 'Koop' : 'In mandje'],
+      ['buy', tool.rent ? 'Koop' : 'Op mijn lijst'],
       ['own', 'Heb ik al'],
     ].map(([choice, text]) => [choice, button(`tool-action check-${choice}`, text, () => {
       choose(tool, choiceOf(tool) === choice ? null : choice);
@@ -63,7 +63,7 @@ export function openOrderCheck({ document, storage, plan, doneText, anywayText, 
 
   const title = el('h2', { id: 'order-check-title', tabIndex: -1, autofocus: true });
   const intro = el('p', { className: 'check-intro' });
-  const all = button('check-all btn-primary', 'Leg alles in mandje', () => {
+  const all = button('check-all btn-primary', 'Zet alles op mijn lijst', () => {
     for (const tool of missing) if (!choiceOf(tool)) choose(tool, tool.rent ? 'rent' : 'buy');
     changed();
     show();
@@ -86,7 +86,7 @@ export function openOrderCheck({ document, storage, plan, doneText, anywayText, 
   function show() {
     const left = missing.filter((tool) => !choiceOf(tool)).length;
     title.textContent = left ? missingText(left) : 'Je hebt alles wat je nodig hebt';
-    intro.textContent = left ? 'Zonder dit lukt de klus niet goed. Leg het in je mandje, of duid aan wat je al hebt of kunt lenen.' : 'Je kunt je keuzes hieronder nog aanpassen.';
+    intro.textContent = left ? 'Zonder dit lukt de klus niet goed. Zet het op je lijst, of duid aan wat je al hebt of kunt lenen.' : 'Je kunt je keuzes hieronder nog aanpassen.';
     all.hidden = anyway.hidden = left === 0;
     done.hidden = left > 0;
     for (const update of shows) update();
