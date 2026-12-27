@@ -99,6 +99,29 @@ describe('the question to scan your own room', () => {
   });
 });
 
+describe('the focus after a scan from the card', () => {
+  // A browser drops the focus of a button that is switched off; jsdom does not, so blur() stands for that.
+  async function scanFrom(answer) {
+    const { w } = open('?project=laminaat-leggen', answer);
+    button(w, 'Volgende').click();
+    const own = card(w).querySelector('button');
+    own.focus();
+    own.click();
+    own.blur();
+    await new Promise((r) => setTimeout(r, 0));
+    return { w, own };
+  }
+  it('goes to "Scan opnieuw" when only sizes came back', async () => {
+    const { w } = await scanFrom(async () => ({ width: 5, length: 4, wall: 5, height: 2.5 }));
+    expect(card(w)).toBeNull();
+    expect(w.document.activeElement).toBe($(w, '.room-scan'));
+  });
+  it('comes back to the card when you stop the scan', async () => {
+    const { w, own } = await scanFrom(async () => null);
+    expect(w.document.activeElement).toBe(own);
+  });
+});
+
 describe('the wall colour in the example', () => {
   const panelWith = (color) => {
     const { document } = new JSDOM('<main></main>').window;
@@ -121,6 +144,22 @@ describe('the wall colour in the example', () => {
     panel.setPhoto(null);
     expect(last().photo).toBeNull();
     expect(pressed()).toEqual(['oker']);
+  });
+  it('without the 3D room the chosen colour stays marked: that wall is drawn in it', () => {
+    const { document } = new JSDOM('<main></main>').window;
+    const panel = createRoomPanel(document);
+    panel.update('4,00', '3,00', 'muur-schilderen');
+    panel.setPhoto(PHOTO_ROOMS['muur-schilderen']);
+    const marked = () => panel.element.querySelectorAll('.paint-colors [aria-pressed="true"]').length;
+    const text = () => panel.element.querySelector('.room-description').textContent;
+    expect(marked()).toBe(1);
+    expect(text()).toMatch(/4,00 m breed/);
+    panel.attachView({ render() {} });
+    expect(marked()).toBe(0);
+    expect(text()).toMatch(/voorbeeldkamer/); // the sizes are not of this room
+    panel.setPhoto(null);
+    expect(marked()).toBe(1);
+    expect(text()).toMatch(/4,00 m breed/);
   });
   it('is your own colour when the link already names one', () => {
     const { panel, last, pressed } = panelWith('nachtblauw');

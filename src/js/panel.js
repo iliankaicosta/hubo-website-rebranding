@@ -222,6 +222,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
   element.append(stage, ...(toolLayer ? [tools] : []), caption, description);
 
   let second = null;
+  let sizesText = ''; // the description of the room of the size fields
   let scan = null;
   if (!final) {
     room.makeTurnable();
@@ -311,7 +312,8 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
       rect.remove();
       size.textContent = '';
       area.textContent = '';
-      description.textContent = `Vul geldige maten in om je ${surface} te zien.`;
+      sizesText = `Vul geldige maten in om je ${surface} te zien.`;
+      syncExample();
       return;
     }
     svg.setAttribute('data-surface', surface);
@@ -324,7 +326,8 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     const areaText = squareMeters(squares);
     size.textContent = `${formatMeters(width)} × ${formatMeters(height)} m`;
     area.textContent = areaLabel(projectId, squares);
-    description.textContent = `Je ${surface} is ${formatMeters(width)} m breed en ${formatMeters(height)} m ${isWall ? 'hoog' : 'lang'}. Dat is ${areaText}.${projectId === 'rek-ophangen' ? ' Op de muur hangt een houten rek op twee consoles.' : ''}`;
+    sizesText = `Je ${surface} is ${formatMeters(width)} m breed en ${formatMeters(height)} m ${isWall ? 'hoog' : 'lang'}. Dat is ${areaText}.${projectId === 'rek-ophangen' ? ' Op de muur hangt een houten rek op twee consoles.' : ''}`;
+    syncExample();
   }
 
   // The shape from a scan (saved with the plan), or null for a normal room. fresh: new furniture was saved too.
@@ -339,7 +342,14 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     if (photo === view.state.photo && painted === view.state.painted) return;
     element.toggleAttribute('data-photo', Boolean(photo));
     render({ photo, painted });
-    controls?.colors.sync(photo && !painted ? '' : element.getAttribute('data-paint'));
+    syncExample();
+  }
+  // Only when the 3D room really shows the photo: the CSS room has the chosen colour and the sizes of the fields.
+  function syncExample() {
+    const { photo, painted } = view.state;
+    const shows = Boolean(photo && view.target);
+    controls?.colors.sync(shows && !painted ? '' : element.getAttribute('data-paint'));
+    description.textContent = shows && !final ? 'Je ziet een voorbeeldkamer. Scan je eigen kamer of vul je maten in om jouw ruimte te zien.' : sizesText;
   }
 
   // The CSS room stays as the fallback; with a view attached the stylesheet hides it.
@@ -347,6 +357,7 @@ export function createRoomPanel(document, { final = false, color = DEFAULT_PAINT
     view.target = target;
     stage.setAttribute('data-view', 'webgl');
     render({});
+    syncExample();
   }
 
   // Look at the room from above (the realistic room tilts all the way; the CSS room uses [data-top]).

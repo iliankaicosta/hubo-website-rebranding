@@ -518,6 +518,7 @@ export function initPlanner({ document, data, search = '', container }) {
   let edits = 0;
   const roomEdit = button('Pas je kamer aan', () => editRoom(), 'btn-secondary room-edit');
   roomEdit.hidden = true;
+  let scanFromCard = false;
   const roomPanel = createRoomPanel(document, {
     toolLayer: true,
     color: state.color || undefined,
@@ -526,7 +527,12 @@ export function initPlanner({ document, data, search = '', container }) {
       syncAdvice();
     },
     onScanned: useScan,
-    onScanning: (busy) => { exampleScan.disabled = busy; },
+    onScanning: (busy) => {
+      if (busy) scanFromCard = document.activeElement === exampleScan;
+      exampleScan.disabled = busy;
+      // A button that is switched off loses the focus: give it back, unless you went on to something else.
+      if (!busy && scanFromCard && document.activeElement === document.body) exampleScan.focus({ preventScroll: true });
+    },
   });
   roomPanel.tools.append(roomEdit);
   // One fixed place for the furniture of the WebGL room in the right-hand panel: render() moves this same

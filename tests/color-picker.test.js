@@ -132,7 +132,6 @@ describe('opening and closing the colour dialog', () => {
 
   it('marks the current colour in the list as pressed', async () => {
     const w = await step2();
-    w.document.getElementById('breedte').dispatchEvent(new w.Event('input', { bubbles: true })); // the example room has its own colour
     more(w).click();
     const pressed = $$(w, '.paint-dialog .paint-list button[aria-pressed="true"]');
     expect(pressed).toHaveLength(1);
