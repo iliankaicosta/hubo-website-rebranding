@@ -165,7 +165,7 @@ export async function initProjectsPage({ document, data, storage }) {
       ...(item.status === 'vastgelopen' ? [el('p', { className: 'project-stuck-reason' }, item.stuckReason), el('a', { href: `winkel.html?klus=${job.id}`, className: 'project-help' }, 'Vraag hulp van een expert')] : []),
       el('div', { className: 'project-actions' }, ...(asking?.id === id
         ? question(id, title)
-        : [el('a', { href, className: primary ? 'btn-primary' : 'btn-secondary' }, label), moreMenu(title, moreActions(item))]))
+        : [el('a', { href, className: primary ? 'btn-primary' : 'btn-secondary btn-solid' }, label), moreMenu(title, moreActions(item))]))
     );
     node.dataset.status = key;
     node.dataset.project = id;

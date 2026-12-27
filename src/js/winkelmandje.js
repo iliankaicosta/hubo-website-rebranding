@@ -189,7 +189,7 @@ export async function initCartPage({ document, data, storage, stores = [], navig
       el('span', {}, tool.why),
       el('strong', { className: 'cart-price' }, euro(tool.price)),
       el('span', { className: 'cart-tip-buttons' },
-        addButton('cart-add', 'Voeg toe', `Voeg ${tool.name} toe aan je lijst`, false),
+        addButton('cart-add btn-solid', 'Voeg toe', `Voeg ${tool.name} toe aan je lijst`, false),
         ...(tool.rentable ? [addButton('cart-add-rent', `Huur ${euro(tool.rent.price)} per ${tool.rent.per}`, `Huur ${tool.name} voor ${euro(tool.rent.price)} per ${tool.rent.per}`, true)] : [])));
   }
 
@@ -239,7 +239,7 @@ export async function initCartPage({ document, data, storage, stores = [], navig
   function missingNotice(plan) {
     const missing = missingEssentials(storage, plan);
     if (!missing.length) return [];
-    const choose = el('button', { type: 'button', className: 'btn-secondary' }, 'Bekijk en kies');
+    const choose = el('button', { type: 'button', className: 'btn-secondary btn-solid' }, 'Bekijk en kies');
     choose.addEventListener('click', () => openOrderCheck({ document, storage, plan, doneText: 'Klaar', anywayText: 'Later kiezen', onDone: () => {}, onClose: () => focusFirst('.cart-missing button') }));
     return [el('div', { className: 'cart-missing' }, el('p', {}, el('strong', {}, `${missingText(missing.length)}.`), ` ${missing.map((t) => t.name).join(', ')}.`), choose)];
   }

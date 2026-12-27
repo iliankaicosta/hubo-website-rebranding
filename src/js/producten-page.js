@@ -38,7 +38,7 @@ export async function initProductenPage({ document, data, storage = { getItem: (
 
   // "Op mijn lijst" with the amount under it, on the card and in the detail view. They follow every change of the cart.
   const buys = new Set();
-  function buyBlock(product, className = 'btn-secondary') {
+  function buyBlock(product, className = 'btn-secondary btn-solid') {
     const add = el('button', { type: 'button', className: `product-add ${className}`, disabled: product.stock <= 0 }, 'Op mijn lijst');
     add.setAttribute('aria-label', `Op mijn lijst: ${product.name}`);
     add.dataset.repeat = '';

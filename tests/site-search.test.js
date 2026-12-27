@@ -106,7 +106,7 @@ describe('the search bar on the home page', () => {
   it('closes when the keyboard leaves the search bar', async () => {
     const s = await home();
     s.type('muurverf');
-    s.input.dispatchEvent(new s.w.FocusEvent('focusout', { bubbles: true, relatedTarget: s.w.document.querySelector('.hero a') }));
+    s.input.dispatchEvent(new s.w.FocusEvent('focusout', { bubbles: true, relatedTarget: s.w.document.querySelector('.hero textarea') }));
     expect(s.box().hidden).toBe(true);
   });
   it('never builds HTML from what you type', async () => {

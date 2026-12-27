@@ -361,7 +361,7 @@ export function initPlanner({ document, data, search = '', container }) {
       el('div', { className: 'advisor-popup-head' }, el('img', { alt: '' }), title),
       el('p', { className: 'advisor-popup-text' }),
       el('ul', { className: 'advisor-tips' }),
-      el('a', { href: 'winkel.html', className: 'btn-secondary' }, 'Laat je helpen in de winkel'),
+      el('a', { href: 'winkel.html', className: 'btn-secondary btn-solid' }, 'Laat je helpen in de winkel'),
       close
     );
     popup.setAttribute('role', 'dialog');

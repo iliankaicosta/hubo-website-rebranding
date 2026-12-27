@@ -128,7 +128,7 @@
 :where(a, button, label, summary, [role="button"], input, select, textarea) { touch-action: manipulation; }
 :where(button, [role="button"], .btn-start, .choice, .product-card, .plan-tool-tile, .klus-card, .project-card, .inspire-card) { transition: scale .1s ease-out; }
 @media (prefers-reduced-motion: no-preference) {
-  :is(button:not(:disabled), [role="button"], a.btn-primary, a.btn-secondary, a.btn-start, a.home-btn, .hero-chips a, .choice, a.product-card, .plan-tool-tile, a.klus-card, a.project-card, a.inspire-card):active { scale: .97; }
+  :is(button:not(:disabled), [role="button"], a.btn-primary, a.btn-secondary, a.btn-start, a.home-btn, .choice, a.product-card, .plan-tool-tile, a.klus-card, a.project-card, a.inspire-card):active { scale: .97; }
 }
 body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); font-optical-sizing: auto; }
 /* viewport-fit=cover: keep content clear of the notch and rounded corners in landscape. */
@@ -221,6 +221,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .btn-primary, .btn-secondary { display: block; box-sizing: border-box; min-height: 56px; padding: 16px 24px; font-family: var(--font-heading); font-weight: 900; font-size: 1.125rem; text-align: center; text-decoration: none; border: 3px solid var(--color-accent); border-radius: 4px; }
 .btn-primary { background: var(--color-accent); color: var(--color-white); }
 .btn-secondary { background: var(--color-white); color: var(--color-blue); border-color: var(--color-blue); }
+/* Alone in its block: full blue. The outline is for a second button beside a main one. */
+.btn-secondary.btn-solid { color: var(--color-white); background: var(--color-blue); }
 .hero-planner { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
 .hero-planner label { font-weight: 700; }
 .hero-planner textarea { box-sizing: border-box; width: 100%; min-height: 96px; padding: 12px; font: inherit; color: var(--color-text); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; resize: vertical; }
@@ -1346,7 +1348,7 @@ body.has-appointment { overflow: hidden; }
 .home-app .hero-grid { gap: 12px; max-width: none; margin: 0; align-items: stretch; }
 .home-app .hero-text { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 28px 20px; color: var(--color-white); background: var(--color-blue); border-radius: 16px; }
 .home-app .hero-text > * { box-sizing: border-box; width: 100%; max-width: 34rem; }
-.home-app .hero h1 { margin: 0 0 20px; color: var(--color-white); font-size: clamp(2.25rem, 9vw, 3.25rem); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+.home-app .hero h1 { margin: 0 0 20px; color: var(--color-white); max-width: none; font-size: clamp(1.75rem, 9vw, 3.25rem); line-height: 1.04; letter-spacing: -0.02em; white-space: nowrap; }
 .home-app .hero-baseline, .home-app .hero-greeting { color: var(--color-white); }
 .home-app .hero-sub { margin-bottom: 24px; font-size: 1.1875rem; }
 .home-app .hero-planner { gap: 6px; margin: 0 0 20px; padding: 8px; color: var(--color-text); background: var(--color-white); border-radius: 14px; }
@@ -1354,9 +1356,6 @@ body.has-appointment { overflow: hidden; }
 .home-app .hero-planner textarea { min-height: 84px; padding: 8px 12px; font-size: 1.0625rem; border: 0; border-radius: 8px; resize: none; }
 .home-app .hero-planner textarea:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 0; }
 .home-app .hero-planner button { display: block; min-height: 48px; padding: 10px 24px; font-size: 1.1875rem; border-width: 2px; border-radius: 8px; }
-.home-app .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.home-app .hero-chips a { box-sizing: border-box; display: flex; align-items: center; min-height: 44px; padding: 8px 16px; color: var(--color-white); text-decoration: none; border: 1px solid color-mix(in srgb, var(--color-white) 35%, transparent); border-radius: 8px; transition: background-color .2s, color .2s; }
-@media (hover: hover) { .home-app .hero-chips a:hover { color: var(--color-blue); background: var(--color-white); } }
 .home-app .hero-text a:focus-visible { outline-color: var(--color-white); }
 .home-app .hero-room { position: relative; min-width: 0; min-height: 340px; overflow: hidden; border-radius: 16px; background: color-mix(in srgb, var(--color-product-paint) 28%, var(--color-white)); transition: background-color .6s; }
 .home-app .hero-room .room-panel { position: absolute; inset: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
@@ -1395,7 +1394,7 @@ body.has-appointment { overflow: hidden; }
 .home-app .home-project img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 .home-app .home-project-body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 20px 22px 24px; }
 .home-app .home-project-meta { margin: 0; font-size: 0.9375rem; font-weight: 700; }
-.home-app .home-project .btn-secondary { align-self: flex-start; margin-top: auto; }
+.home-app .home-project .btn-secondary { align-self: flex-start; margin-top: auto; border-radius: 8px; }
 .home-app .home-advice { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 24px; margin: clamp(48px, 7vw, 104px) 12px 12px; padding: clamp(28px, 4.5vw, 64px) clamp(20px, 4.5vw, 64px); background: var(--color-blue-10); border-radius: 16px; }
 .home-app .home-advice p { margin: 14px 0 26px; max-width: 34rem; font-size: 1.125rem; }
 .home-app .home-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 24px; color: var(--color-white); background: var(--color-blue); font-family: var(--font-heading); font-weight: 900; font-size: 1.0625rem; text-decoration: none; border-radius: 8px; }
@@ -2053,6 +2052,7 @@ main[data-page="winkelmandje"] { box-sizing: border-box; max-width: 72rem; margi
 @media (hover: hover) {
   :is(.btn-primary, .btn-start, .home-btn):hover:not(:disabled, :active) { box-shadow: 0 4px 12px color-mix(in srgb, var(--color-black) 22%, transparent); }
   :is(.btn-secondary, .btn-route, .tool-action:not([aria-pressed="true"])):hover:not(:disabled) { background-color: var(--color-blue-10); text-decoration: none; }
+  .btn-secondary.btn-solid.btn-solid:hover:not(:disabled) { background-color: var(--color-blue); filter: brightness(1.15); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   :is(.btn-primary, .btn-start, .home-btn):hover:not(:disabled, :active) { translate: 0 -1px; }

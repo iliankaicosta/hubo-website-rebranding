@@ -240,7 +240,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       el('h2', {}, '1. Dit heb je nodig'),
       el('p', { className: 'plan-reason' }, 'Berekend op jouw maten.'),
       // The walking route is for in the store, on a phone. It is the route of your own plan.
-      ...(examplePlan() ? [] : [el('a', { className: 'plan-route-link btn-secondary', href: 'in-de-winkel.html#route' }, 'Vind je producten in de winkel')]),
+      ...(examplePlan() ? [] : [el('a', { className: 'plan-route-link btn-secondary btn-solid', href: 'in-de-winkel.html#route' }, 'Vind je producten in de winkel')]),
       ...storeChoice(),
       el(
         'table',
@@ -507,7 +507,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
           el('img', { src: advisor.image.src, alt: advisor.image.alt }),
           el('h3', {}, `Praat met ${advisor.name}`),
           el('p', {}, `${advisor.expertise}, in jouw winkel.`),
-          appointmentButton('btn-secondary', 'Plan een afspraak', advisor)
+          appointmentButton('btn-secondary btn-solid', 'Plan een afspraak', advisor)
         )
       )
     );

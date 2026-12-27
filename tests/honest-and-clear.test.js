@@ -176,8 +176,8 @@ describe('one red button (C1)', () => {
     expect([...w.document.querySelectorAll('main .btn-primary')].map((b) => flat(b.textContent))).toEqual(['Ik ga bestellen']);
   });
   it('repeated buttons on cards are secondary', () => {
-    expect(read('js/inspiratie-page.js')).toContain("className: 'btn-secondary', href: `klusplanner.html?project=");
-    expect(read('js/winkel-page.js')).toContain("button('btn-secondary', 'Maak een afspraak'");
+    expect(read('js/inspiratie-page.js')).toContain("className: 'btn-secondary btn-solid', href: `klusplanner.html?project=");
+    expect(read('js/winkel-page.js')).toContain("button('btn-secondary btn-solid', 'Maak een afspraak'");
   });
   it('Mijn projecten has one: the first running job', async () => {
     const w = new JSDOM(read('mijn-projecten.html'), { url: 'http://localhost/mijn-projecten.html' }).window;

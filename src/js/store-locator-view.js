@@ -164,7 +164,7 @@ export function createStoreLocator({ document, stores, partners, L, mineId: star
   // The info card on a marker: the essentials and the two actions. Built when the popup opens.
   function popupFor(store) {
     const status = openStatus(store, new Date());
-    const pick = button('store-pick btn-secondary', 'Kies deze winkel', () => {
+    const pick = button('store-pick btn-secondary btn-solid', 'Kies deze winkel', () => {
       markers.get(store.id)?.closePopup?.();
       select(store.id, { scroll: true, choose: true });
     });

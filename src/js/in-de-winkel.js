@@ -355,7 +355,7 @@ export async function initInStorePage({ document, data, storage, search = '', re
     return [
       result,
       ...(!scanned && barcodeFrom(code) ? [chooseProduct(lines, code)] : []),
-      scanButton('again', scanned ? 'btn-primary' : 'btn-secondary', 'Scan opnieuw', () => showScan({ step: 'aim' }, '.scan-panel h2')),
+      scanButton('again', scanned ? 'btn-primary' : 'btn-secondary btn-solid', 'Scan opnieuw', () => showScan({ step: 'aim' }, '.scan-panel h2')),
       ...(scanned?.isListed ? [scanButton('undo', 'scan-cancel', 'Haal er weer uit', () => takeOut(earlier(false)))] : []),
       ...(own ? [scanButton('forget', 'scan-cancel', 'Dit is een ander product', () => {
         if (scanned?.isListed) return takeOut(earlier(true));

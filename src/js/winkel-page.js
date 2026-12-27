@@ -30,7 +30,7 @@ export async function initWinkelPage({ document, data, storage, stores = [], par
   };
 
   function advisorCard(advisor, recommended) {
-    const open = button('btn-secondary', 'Maak een afspraak', () => openAppointment({ document, data, advisor, store: home(), opener: open }));
+    const open = button('btn-secondary btn-solid', 'Maak een afspraak', () => openAppointment({ document, data, advisor, store: home(), opener: open }));
     // The photo does the same as the button; the button stays the keyboard stop.
     const photo = button('advisor-photo', '', () => openAppointment({ document, data, advisor, store: home(), opener: photo, focusBack: open }));
     photo.tabIndex = -1;
