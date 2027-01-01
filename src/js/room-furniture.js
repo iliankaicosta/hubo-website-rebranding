@@ -116,7 +116,20 @@ const FOUND = [
   { id: 'matras', name: 'Matras', article: 'de', sizes: widths(['Gewoon'], [1.4], { d: 2, h: 0.3 }), colors: FABRIC },
   { id: 'blok', name: 'Meubel', article: 'het', sizes: widths(['Gewoon'], [0.6], { d: 0.6, h: 0.6 }), colors: WOOD },
 ].map((piece) => ({ mount: 'floor', defaultSize: 0, ...piece }));
-export const pieceOf = (id) => CATALOG.find((p) => p.id === id) ?? FOUND.find((p) => p.id === id);
+// The pieces on the photos of the example rooms (photo-furniture.js); they always have their own measures.
+// low: does not hop onto another piece; bare: nothing stands on it.
+const ON_PHOTOS = [
+  ['rug', 'Tapijt', { article: 'het', flat: true }], ['plainrug', 'Tapijt', { article: 'het', flat: true }],
+  ['camelback', 'Gestreepte zetel', { low: true, bare: true }], ['sofa', 'Zetel', { low: true, bare: true }], ['beigesofa', 'Zetel', { low: true, bare: true }],
+  ['wingchair', 'Oorfauteuil', { low: true, bare: true }], ['patternchair', 'Fauteuil', { low: true, bare: true }], ['splatchair', 'Stoel', { low: true, bare: true, tucks: true }],
+  ['turnedtable', 'Salontafel', { low: true, table: true }], ['crosstable', 'Salontafel', { low: true, table: true }], ['glasstable', 'Glazen tafel', { low: true, table: true }], ['chesstable', 'Schaaktafel', { low: true, table: true }],
+  ['floorlamp', 'Staande lamp', { bare: true }], ['glasscase', 'Vitrinekast', { low: true }],
+  ['ledge', 'Muurtje met spoelknop', { article: 'het', low: true }], ['tiledwall', 'Tegelmuurtje', { article: 'het', low: true }], ['vanity', 'Wastafelkast', { low: true, bare: true }],
+  ['toilet', 'Toilet', { article: 'het', low: true, bare: true }], ['bathtub', 'Bad', { article: 'het', low: true, bare: true }],
+  ...[['goldframe', 'Schilderij', 'het'], ['photoframe', 'Fotokader', 'het'], ['photostrip', 'Fotokader', 'het'], ['poster', 'Poster'], ['thermostat', 'Thermostaat'], ['curtain', 'Gordijn', 'het'], ['mirror', 'Spiegel'], ['towelrail', 'Handdoekrek', 'het'], ['framerack', 'Wandrek', 'het']]
+    .map(([what, name, article]) => [what, name, { mount: 'freewall', lift: 1, ...(article && { article }) }]),
+].map(([what, name, more]) => ({ id: `foto-${what}`, name, mount: 'floor', defaultSize: 0, sizes: widths(['Gewoon'], [0.6], { d: 0.6, h: 0.6 }), ...more }));
+export const pieceOf = (id) => CATALOG.find((p) => p.id === id) ?? FOUND.find((p) => p.id === id) ?? ON_PHOTOS.find((p) => p.id === id);
 
 // The measures of an item: its piece in the size it has (or the size it starts in).
 export function shapeOf(item) {
@@ -148,11 +161,12 @@ const FLOOR_STEP = 0.1; // spots tried when a floor piece is added
 const EPS = 1e-9;
 const CLICK = 0.06; // edges this close to each other click together
 const TOUCH = 0.01; // two pieces may be this far into each other: a measured room is never exact to the millimetre
+const SQUEEZE = 0.05; // or this far, when it fits nowhere closer: back between two others, as it stood before
 const RESTS = 0.05; // a piece this close to the top of another one stands on it
 // These never hop onto another piece by themselves; "Hoger" does lift them.
-const GROUNDED = ['zetel', 'hoekzetel', 'fauteuil', 'stoel', 'bureaustoel', 'tafel', 'eettafel', 'rondetafel', 'salontafel', 'bed', 'bad', 'toilet', 'haard', 'trap'];
+const GROUNDED = [...ON_PHOTOS.filter((p) => p.low).map((p) => p.id), 'zetel', 'hoekzetel', 'fauteuil', 'stoel', 'bureaustoel', 'tafel', 'eettafel', 'rondetafel', 'salontafel', 'bed', 'bad', 'toilet', 'haard', 'trap'];
 // And on these nothing stands: they have no flat top.
-const NO_TOP = ['zetel', 'hoekzetel', 'fauteuil', 'stoel', 'bureaustoel', 'tafel', 'bad', 'toilet', 'lavabo', 'trap', 'plant', 'tv', 'kader'];
+const NO_TOP = [...ON_PHOTOS.filter((p) => p.bare || p.mount === 'freewall').map((p) => p.id), 'zetel', 'hoekzetel', 'fauteuil', 'stoel', 'bureaustoel', 'tafel', 'bad', 'toilet', 'lavabo', 'trap', 'plant', 'tv', 'kader'];
 
 // Rounded to the millimetre, so grid positions have no floating point rest (0.30000000000000004).
 const mm = (v) => Math.round(v * 1000) / 1000;
@@ -235,28 +249,31 @@ function openingBoxes(dims) {
 // The boards of an extra floor: a piece stands under it or on it, not through it.
 const loftBoxes = ({ lofts = [] }) => lofts.map(({ x, z, width, depth, height }) => ({ floor: corners({ x, z }, width, depth, 0), y: [height - 0.1, height] }));
 
-// Two turned rectangles overlap unless there is a line between them, along a side of one of the two.
-function floorsOverlap(a, b, slack = EPS) {
+// How far two turned rectangles are into each other; 0 or less when there is a line between them, along a side of one of the two.
+function floorDepth(a, b) {
+  let least = Infinity;
   for (const shape of [a, b]) {
     for (const i of [0, 1]) {
       const [dx, dz] = [shape[i + 1].x - shape[i].x, shape[i + 1].z - shape[i].z];
       const long = Math.hypot(dx, dz);
       const reach = (points) => points.map((p) => (p.x * dx + p.z * dz) / long);
       const [pa, pb] = [reach(a), reach(b)];
-      if (Math.max(...pa) <= Math.min(...pb) + slack || Math.max(...pb) <= Math.min(...pa) + slack) return false;
+      least = Math.min(least, Math.max(...pa) - Math.min(...pb), Math.max(...pb) - Math.min(...pa));
+      if (least <= 0) return least;
     }
   }
-  return true;
+  return least;
 }
+const floorsOverlap = (a, b, slack = EPS) => floorDepth(a, b) > slack;
 const deep = (a, b) => Math.min(a.y[1], b.y[1]) - Math.max(a.y[0], b.y[0]); // how far two blocks share the same height
-const overlap = (a, b, slack = EPS) => deep(a, b) > slack && floorsOverlap(a.floor, b.floor, slack);
+const overlap = (a, b, slack = EPS) => deep(a, b) > Math.min(slack, TOUCH) && floorsOverlap(a.floor, b.floor, slack);
 const tucked = (a, b) => (a.tucks && b.table) || (b.tucks && a.table); // a chair under a table
 const within = (v, [lo, hi], slack = EPS) => v >= lo - slack && v <= hi + slack;
 const ROUNDED = 0.01; // the planner rounds a scanned room to whole cm, so a piece against a wall may stick out a few mm
 
 // Can this piece stand here: inside the room, under the ceiling, clear of the door, window and other pieces?
 // A rug is flat: other pieces stand on it, and it may lie where the door swings.
-// from: where a scanned piece stood before; what it touched there does not hold it back.
+// from: where the piece stood before. What a scanned one touched there does not hold it back; another one may not go deeper into it.
 // touch: how far two pieces may be into each other.
 export function canStand(layout, item, dims, from = null, touch = TOUCH) {
   const piece = shapeOf(item);
@@ -271,17 +288,21 @@ export function canStand(layout, item, dims, from = null, touch = TOUCH) {
   const box = boxOf(item, dims);
   if (!insideOutline(box.floor, dims, item.scan ? ROUNDED : undefined)) return false;
   if (piece.flat) return true;
-  const old = from?.scan ? boxOf(from, dims) : null;
+  const old = from ? boxOf(from, dims) : null;
   // Under a slope the lowest corner counts, but a scanned piece may stay as close to the roof as it was.
   const headroom = ({ floor, y }) => Math.min(...floor.map((spot) => heightAt(dims, spot))) - y[1];
-  if (headroom(box) < Math.min(-EPS, old ? headroom(old) : 0)) return false;
+  if (headroom(box) < Math.min(-EPS, from?.scan ? headroom(old) : 0)) return false;
   // What it touched before does not hold it back, unless it would sink into it from above.
-  const blocks = (other, slack) => overlap(box, other, slack) && !(old && overlap(old, other) && deep(box, other) <= deep(old, other) + RESTS);
-  if ([...openingBoxes(dims), ...loftBoxes(dims)].some((other) => blocks(other))) return false;
+  const blocks = (other, slack) => overlap(box, other, slack) && !(old && overlap(old, other) && deep(box, other) <= deep(old, other) + RESTS
+    && (from.scan || floorDepth(box.floor, other.floor) <= floorDepth(old.floor, other.floor) + EPS));
+  // A thin piece (a frame) gives less, or it would go right through.
+  const give = (...shapes) => Math.max(Math.min(touch, TOUCH), Math.min(touch, ...shapes.flatMap(({ w, d }) => [w / 4, d / 4])));
+  const near = Math.max(EPS, give(piece) - TOUCH);
+  if ([...openingBoxes(dims), ...loftBoxes(dims)].some((other) => blocks(other, near))) return false;
   return layout.every((other) => {
     if (other.uid === item.uid) return true;
     const shape = shapeOf(other);
-    return !shape || shape.flat || tucked(piece, shape) || !blocks(boxOf(other, dims), touch);
+    return !shape || shape.flat || tucked(piece, shape) || !blocks(boxOf(other, dims), give(piece, shape));
   });
 }
 
@@ -498,21 +519,39 @@ function slide(layout, item, { x, z }, dims) {
   const xs = [...dx.map((v) => spot.x + v), clamp(snap(x), ...range.x)];
   const zs = [...dz.map((v) => spot.z + v), clamp(snap(z), ...range.z)];
   const places = xs.flatMap((a) => zs.map((b) => ({ x: mm(clamp(a, ...range.x)), z: mm(clamp(b, ...range.z)) })));
-  for (const rank of [0, 1, 2, 3]) {
-    for (const place of places) {
-      const height = heightsAt(others, item, place, dims)[rank];
-      if (height === undefined) continue;
-      const changed = lifted({ ...item, ...place }, height);
-      if (same(item, changed)) return layout;
-      const next = put(layout, item, changed, dims);
+  const nowhere = Symbol('blocked');
+  const tryAll = (touch) => {
+    for (const rank of [0, 1, 2, 3]) {
+      for (const place of places) {
+        const height = heightsAt(others, item, place, dims)[rank];
+        if (height === undefined) continue;
+        const changed = lifted({ ...item, ...place }, height);
+        if (same(item, changed)) return layout;
+        const next = put(layout, item, changed, dims, { touch });
+        if (next) return next;
+      }
+    }
+    return nowhere;
+  };
+  for (const touch of [TOUCH, SQUEEZE]) {
+    const next = tryAll(touch);
+    if (next !== nowhere) return next;
+  }
+  // Something is in the way: the free spot closest to your finger. So it glides along it, and once you point past its
+  // middle it stands at the other side (feedback Ilian, 1 Jan).
+  const asked = places.at(-1);
+  const far = (place) => Math.hypot(place.x - asked.x, place.z - asked.z);
+  const half = floorSize(shapeOf(item), item.rot ?? 0).map((size) => size / 2);
+  const blocks = [...others.filter(solid).map((other) => footprint(other, dims)), ...[...openingBoxes(dims), ...loftBoxes(dims)].map((box) => box.floor)];
+  const edges = (k, i) => blocks.flatMap((floor) => [Math.min(...floor.map((p) => p[k])) - half[i], Math.max(...floor.map((p) => p[k])) + half[i]]);
+  const walls = (k, i) => wallsOf(dims).filter((wall) => Math.abs(wall.normal[i]) > 0.999).map((wall) => wall[k] + wall.normal[i] * half[i]);
+  const along = (k, i) => [...new Set([asked[k], item[k], ...edges(k, i), ...walls(k, i)].map((v) => mm(clamp(v, ...range[k]))))];
+  const free = along('x', 0).flatMap((a) => along('z', 1).map((b) => ({ x: a, z: b }))).filter((place) => far(place) < far(item) - EPS).sort((a, b) => far(a) - far(b));
+  for (const place of free) {
+    for (const height of heightsAt(others, item, place, dims)) {
+      const next = put(layout, item, lifted({ ...item, ...place }, height), dims);
       if (next) return next;
     }
-  }
-  // Something is in the way: glide along it in one direction, instead of standing still under your finger.
-  const glides = [{ x: places.at(-1).x, z: item.z }, { x: item.x, z: places.at(-1).z }].filter((place) => place.x !== item.x || place.z !== item.z);
-  for (const place of glides.sort((a, b) => Math.hypot(b.x - item.x, b.z - item.z) - Math.hypot(a.x - item.x, a.z - item.z))) {
-    const next = put(layout, item, lifted({ ...item, ...place }, heightsAt(others, item, place, dims)[0]), dims);
-    if (next) return next;
   }
   return layout;
 }
@@ -527,10 +566,24 @@ function slideAlong(layout, item, wall, along, rest, dims) {
     return [Math.min(...spots.map((spot) => spot.along)), Math.max(...spots.map((spot) => spot.along))];
   });
   const clicks = nearestShifts(edgeShifts([along - piece.w / 2, along + piece.w / 2], lines)).map((v) => along + v);
-  for (const place of [...clicks, snap(along)]) {
-    const changed = { ...item, ...rest, wall: wall.id, along: mm(clamp(place, lo, hi)) };
-    if (same(item, { ...changed, x: item.x, z: item.z })) return layout;
-    const next = put(layout, item, changed, dims);
+  for (const touch of [TOUCH, SQUEEZE]) {
+    for (const place of [...clicks, snap(along)]) {
+      const changed = { ...item, ...rest, wall: wall.id, along: mm(clamp(place, lo, hi)) };
+      if (same(item, { ...changed, x: item.x, z: item.z })) return layout;
+      const next = put(layout, item, changed, dims, { touch });
+      if (next) return next;
+    }
+  }
+  // Something is in the way: the free spot on this wall closest to your finger, on either side of it.
+  const asked = clamp(snap(along), lo, hi);
+  const blocks = [...layout.filter((other) => other.uid !== item.uid && solid(other)).map((other) => footprint(other, dims)), ...openingBoxes(dims).map((box) => box.floor)];
+  const free = blocks.flatMap((floor) => {
+    const reach = floor.map((corner) => fromWall(wall, corner).along);
+    return [Math.min(...reach) - piece.w / 2, Math.max(...reach) + piece.w / 2];
+  }).map((place) => mm(clamp(place, lo, hi))).sort((a, b) => Math.abs(a - asked) - Math.abs(b - asked));
+  for (const place of free) {
+    if (item.wall === wall.id && Math.abs(place - asked) >= Math.abs(item.along - asked) - EPS) break;
+    const next = put(layout, item, { ...item, ...rest, wall: wall.id, along: place }, dims);
     if (next) return next;
   }
   return layout;
@@ -828,7 +881,7 @@ export function fitLayout(wished, dims) {
     if ((item.lift === undefined ? piece.lift : 0) + piece.h > dims.height + EPS) continue; // the ceiling is too low
     const moved = clampedInto(item, piece, dims);
     const stays = ['x', 'z', 'along', 'lift'].every((k) => (piece.mount !== 'floor' && (k === 'x' || k === 'z')) || moved[k] === item[k]);
-    if (stays && canStand([...standing.values()], moved, dims)) put(moved);
+    if (stays && canStand([...standing.values()], moved, dims, null, SQUEEZE)) put(moved);
     else pushed.push({ moved, piece });
   }
   placePushed();
@@ -859,9 +912,10 @@ export function keepWishes(wished, before, after, room) {
 }
 
 // The wall behind a tall scanned piece: it turns see-through when that wall stands between you and the room.
-export function wallBehind(item, dims) {
+// tall: from which height it counts.
+export function wallBehind(item, dims, tall = 1.2) {
   const piece = shapeOf(item);
-  if (item.wall || !item.scan || piece.lift + piece.h < 1.2) return item.wall;
+  if (item.wall || !item.scan || piece.lift + piece.h < tall) return item.wall;
   const [a, b] = footprint(item, dims);
   const back = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
   return wallsOf(dims).find((wall) => distanceToWall(wall, back) < 0.25)?.id;

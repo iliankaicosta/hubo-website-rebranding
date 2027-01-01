@@ -562,6 +562,7 @@ export function initPlanner({ document, data, search = '', container }) {
   const exampleScan = button('Scan mijn kamer', () => roomPanel.element.querySelector('.room-scan').click(), 'btn-secondary btn-solid example-scan');
   const exampleCard = el('section', { className: 'example-room' },
     el('strong', {}, 'Je kijkt nu in een voorbeeldkamer'),
+    el('p', {}, 'Tik op een meubel en sleep het waar je wilt.'),
     // A phone scans by itself; a computer has no scanner and points to the app (the stylesheet shows one of the two).
     el('div', { className: 'example-here' }, el('p', {}, 'Scan je eigen kamer en werk verder in jouw ruimte. Of ga verder en vul je maten zelf in.'), exampleScan),
     el('div', { className: 'example-away' },

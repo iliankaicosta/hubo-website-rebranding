@@ -26,6 +26,7 @@ export function createPieceFan(document, { onWall, onSize, onColor, onTurn, onRa
   element.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
     event.stopPropagation();
+    event.preventDefault(); // in a window (Inspiratie) Escape closes the options first
     onClose();
   });
   // A press on the fan must not start turning the room or picking another piece.

@@ -9,6 +9,7 @@ import { scaledRoom, wallsOf, wallTurn, fromWall, middleOf, mainWall, heightAt, 
 import { drawShell, sunSpot } from './room-shell.js';
 import { drawPiece } from './room-pieces.js';
 import { createPhotoRoom } from './room-photo.js';
+import { photoFurniture } from './photo-furniture.js';
 import { createPieceFan, barFits } from './room-fan.js';
 import { createFurniturePanel, createFurnishButton } from './room-furniture-ui.js';
 import { createResizer } from './room-lifecycle.js';
@@ -251,7 +252,7 @@ function iconButton(document, label, path, onClick) {
 
 // tools: where the buttons of the room go (on the stage itself, or in a layer over it that scrolls with the page).
 // panelHost: where the furniture part goes, a fixed place in the right-hand planner panel (feedback 20 dec).
-// With state.photo it shows the room of a photo (photo-rooms.js), with its own look and furniture, only to look at.
+// With state.photo it shows the room of a photo (photo-rooms.js), with its own look and furniture. You can move that too; nothing of it is kept.
 export function createWebglRoom(stage, { panelHost = null, tools = stage } = {}) {
   let photo = null;
   let photoRoom = null;
@@ -558,6 +559,10 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
       const ghost = hidden.includes(group.userData.wall);
       if (group.userData.ghost === ghost) continue;
       group.userData.ghost = ghost;
+      if (photo) {
+        group.visible = !ghost; // in a photo room it goes away together with its wall
+        continue;
+      }
       group.traverse((mesh) => {
         if (!mesh.isMesh) return;
         mesh.userData.solid ??= mesh.material;
@@ -593,7 +598,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
   // wished: every piece at the spot where you put it (this is what is kept). layout: the pieces as they stand
   // in the room at its size now; a small room pushes or hides pieces, a larger one brings them back.
   const readFurniture = () => {
-    if (photo) return [];
+    if (photo) return photoFurniture(photo, dims);
     try {
       return loadFurniture(win.localStorage);
     } catch {
@@ -621,6 +626,13 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
   const SMALLEST = { w: 0.3, d: 0.2, h: 0.3 };
   const DETAILED = ['onderkast', 'hangkast', 'wastafelkast', 'hogekast', 'tvmeubel', 'zetel', 'tafel'];
   function pieceMesh(item) {
+    if (photo) {
+      // Of the photo, in its own size or stretched to the one you chose.
+      const { group, size: [pw, ph, pd] } = photoRoom.piece(item.from);
+      group.scale.set(item.w / pw, item.h / ph, item.d / pd);
+      group.userData.kept = true;
+      return group;
+    }
     const measured = shapeOf(item);
     const piece = { ...measured, ...(item.w && STRETCHED[item.id]) };
     if (item.w && DETAILED.includes(item.id)) for (const k of ['w', 'd', 'h']) piece[k] = Math.max(piece[k], SMALLEST[k]);
@@ -725,6 +737,8 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     }
     for (const group of [...furniture.children]) {
       furniture.remove(group);
+      // What is drawn once (a piece of a photo) goes along into its next group; its shapes stay.
+      for (const child of [...group.children]) if (child.userData.kept) group.remove(child);
       group.traverse((mesh) => mesh.geometry?.dispose());
     }
     for (const item of layout) {
@@ -738,7 +752,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
         group.position.set(item.x, piece.lift, item.z);
         group.rotation.y = wallTurn(wallsOf(dims).find((wall) => wall.id === item.wall));
       }
-      Object.assign(group.userData, { uid: item.uid, wall: wallBehind(item, dims) });
+      Object.assign(group.userData, { uid: item.uid, wall: wallBehind(item, dims, photo ? 0.8 : undefined) });
       if (item.uid === selected) {
         // A blue outline around the chosen piece.
         const outlineBox = new THREE.BoxGeometry(piece.w + 0.03, piece.h + 0.03, piece.d + 0.03);
@@ -859,7 +873,6 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     scene.updateMatrixWorld(); // a piece drawn since the last frame can be tapped at once
   };
   const pieceAt = (event) => {
-    if (photo) return null;
     aim(event);
     // Only solid parts count (not the blue outline lines), and not see-through pieces against the near wall:
     // they cover much of the view, and grabbing there should turn the room.
@@ -1177,7 +1190,6 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     zoom.asked = first.zoom;
     Object.assign(shown, asked);
     zoom.shown = zoom.asked;
-    wished = readFurniture();
     builtFor = '';
     firstBuild = true; // draw the furniture again, or take it away
     if (panelHost) for (const node of [panelHost, furnish]) node.hidden = Boolean(photo);
@@ -1193,7 +1205,8 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
       next = { ...next, yaw: next.yaw + turns * 360 };
     }
     state = { ...state, ...next, size: next.size || state.size };
-    if ((state.photo ?? null) !== photo) showPhoto(state.photo ?? null);
+    const otherPhoto = (state.photo ?? null) !== photo;
+    if (otherPhoto) showPhoto(state.photo ?? null);
     // "Boven": every request from the panel (topSeq) looks straight down, or back to the first angle.
     if (state.topSeq !== seenTopSeq) {
       seenTopSeq = state.topSeq;
@@ -1205,10 +1218,8 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     const key = `${dims.width}x${dims.height}x${dims.depth} ${dims.scan ?? ''}`;
     // A new scan saved its furniture: read it again.
     const fresh = state.furnitureSeq !== seenFurnitureSeq;
-    if (fresh) {
-      seenFurnitureSeq = state.furnitureSeq;
-      wished = readFurniture();
-    }
+    seenFurnitureSeq = state.furnitureSeq;
+    if (fresh || otherPhoto) wished = readFurniture();
     if (key !== builtFor || fresh) {
       build(dims);
       builtFor = key;

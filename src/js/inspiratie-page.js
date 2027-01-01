@@ -41,7 +41,7 @@ export async function initInspiratiePage({ document, data, search = '', roomLoad
     image.setAttribute('aria-label', plainAlt);
     image.setAttribute('data-repeat', ''); // tapping the zoom buttons quickly is meant
     const title = el('h2', { id: `kamer-${project.id}`, tabIndex: -1 }, project.name);
-    const note = el('p', { className: 'inspire-room-note' }, project.id === 'rek-ophangen' ? 'Het rek van de foto, nagebouwd in 3D. De maten zijn geschat.' : 'De kamer van de foto, nagebouwd in 3D. De maten zijn geschat.');
+    const note = el('p', { className: 'inspire-room-note' }, project.id === 'rek-ophangen' ? 'Het rek van de foto, nagebouwd in 3D. De maten zijn geschat. Tik op het rek en sleep het waar je wilt.' : 'De kamer van de foto, nagebouwd in 3D. De maten zijn geschat. Tik op een meubel en sleep het waar je wilt.');
     note.hidden = true; // only when the room of the photo really shows
     const onShown = () => {
       note.hidden = false;

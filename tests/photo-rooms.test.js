@@ -81,11 +81,14 @@ describe('the rooms of the photos', () => {
   });
 });
 
-describe('the 3D room of a photo is only to look at', () => {
-  it('never reads or saves your own furniture and has nothing to pick up', () => {
-    expect(webgl).toMatch(/const readFurniture = \(\) => \{\s*if \(photo\) return \[\];/);
+// Changed 1 Jan (feedback Ilian): the pieces of the photo can be moved, see furniture-free.test.js.
+describe('the 3D room of a photo', () => {
+  it('never reads or saves your own furniture', () => {
+    expect(webgl).toMatch(/const readFurniture = \(\) => \{\s*if \(photo\) return photoFurniture\(photo, dims\);/);
     expect(webgl).toMatch(/if \(next !== layout && !photo\)/);
-    expect(webgl).toMatch(/const pieceAt = \(event\) => \{\s*if \(photo\) return null;/);
+  });
+  it('the window tells you that you can move things', () => {
+    expect(read('js/inspiratie-page.js')).toMatch(/Tik op een meubel en sleep het/);
   });
 });
 

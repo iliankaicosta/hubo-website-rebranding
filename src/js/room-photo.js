@@ -628,25 +628,6 @@ export function createPhotoRoom(document, { photo, materials, mats, box, environ
       part(w + 0.24, 0.12, d + 0.05, materials.white, cx, top + 0.06, cz);
       for (const [i, x] of [[-1, a.x], [1, b.x]]) part(0.13, top, d + 0.05, materials.white, x + i * 0.055, top / 2, cz);
     }
-    for (const piece of photo.pieces) {
-      const group = new THREE.Group();
-      const add = (mesh, x, y, z) => { mesh.position.set(x, y, z); group.add(mesh); return mesh; };
-      DRAW[piece.what](add, piece);
-      group.traverse((mesh) => {
-        if (!mesh.isMesh) return;
-        mesh.receiveShadow = true;
-        mesh.castShadow = mesh.material !== glass && !mesh.userData.flat;
-      });
-      if (piece.wall !== undefined) {
-        const wall = walls[piece.wall];
-        onWall(wall)(group, piece.at - wall.length / 2, piece.lift, piece.d / 2);
-        continue;
-      }
-      const { x, z } = place(piece.x, piece.z);
-      group.position.set(x, 0, z);
-      group.rotation.y = (piece.rot ?? 0) * DEG;
-      on(piece.behind === undefined ? 'floor' : `w${piece.behind}`, group);
-    }
     if (photo.lamp) {
       const group = new THREE.Group();
       if (photo.lamp.x !== undefined) {
@@ -658,5 +639,23 @@ export function createPhotoRoom(document, { photo, materials, mats, box, environ
     }
   }
 
-  return { build, opening, dispose: () => { for (const material of kept.values()) { material.map?.dispose(); material.dispose(); } } };
+  // One piece of the photo, drawn once: dragging another one must not draw them all again.
+  const drawnPieces = new Map();
+  function piece(index) {
+    if (!drawnPieces.has(index)) {
+      const group = new THREE.Group();
+      const add = (mesh, x, y, z) => { mesh.position.set(x, y, z); group.add(mesh); return mesh; };
+      const from = photo.pieces[index];
+      DRAW[from.what](add, from);
+      group.traverse((mesh) => {
+        if (!mesh.isMesh) return;
+        mesh.receiveShadow = true;
+        mesh.castShadow = mesh.material !== glass && !mesh.userData.flat;
+      });
+      drawnPieces.set(index, { group, size: [from.w, from.h, from.d] });
+    }
+    return drawnPieces.get(index);
+  }
+
+  return { build, opening, piece, dispose: () => { for (const { group } of drawnPieces.values()) group.traverse((mesh) => mesh.geometry?.dispose()); for (const material of kept.values()) { material.map?.dispose(); material.dispose(); } } };
 }

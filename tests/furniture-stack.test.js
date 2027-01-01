@@ -125,11 +125,11 @@ describe('edges click together', () => {
     const x = a.x + 0.83 / 2 + 0.61 / 2;
     expect(moveTo([a, b], b.uid, { x: x - 0.05, z: a.z }, dims)[1].x).toBeCloseTo(x, 3);
   });
-  it('pushed deep into another one, it glides along it instead of standing still', () => {
+  it('pushed deep into another one, it glides along it, right against it', () => {
     const pieces = scan(object('sofa', 1.5, 2, { width: 2, depth: 0.9 }), object('sofa', 1.5, 0.8, { width: 1.6, depth: 0.8 })).pieces;
     const moved = moveTo(pieces, pieces[1].uid, { x: pieces[1].x + 0.4, z: pieces[1].z + 0.6 }, dims)[1];
     expect(moved.x).toBeCloseTo(pieces[1].x + 0.4, 1);
-    expect(moved.z).toBeCloseTo(pieces[1].z, 1);
+    expect(moved.z).toBeCloseTo(pieces[1].z + 0.35, 2); // changed 1 Jan: up to the edge, not only sideways
   });
   it('and against the wall', () => {
     const [, b] = pair();
