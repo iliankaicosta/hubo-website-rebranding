@@ -6,6 +6,7 @@ import { JSDOM } from 'jsdom';
 import { initPlanner } from '../src/js/planner.js';
 import { PHOTO_ROOMS } from '../src/js/photo-rooms.js';
 import { createRoomPanel } from '../src/js/panel.js';
+import { loadWorks } from '../src/js/plan-store.js';
 import { L_SCAN } from './l-scan.js';
 
 const read = (file) => readFileSync(resolve(process.cwd(), 'src', file), 'utf8');
@@ -79,15 +80,56 @@ describe('starting a job shows the room of its photo as an example', () => {
 });
 
 describe('the question to scan your own room', () => {
-  it('starts the real scan from step 1 and goes on in your own room', async () => {
+  // Changed 1 Jan (feedback Ilian): you stay on step 1, so you see which level to choose.
+  it('starts the real scan from step 1, in your own room, and brings you to the levels', async () => {
     const { w, postMessage } = open('?project=laminaat-leggen', async () => L_SCAN);
+    const scrolled = [];
+    w.Element.prototype.scrollIntoView = function into() { scrolled.push(this); };
     card(w).querySelector('button').click();
     expect(postMessage).toHaveBeenCalledTimes(1);
-    expect(w.document.getElementById('breedte')).not.toBeNull();
     await new Promise((r) => setTimeout(r, 0));
     expect(isPhoto(w)).toBe(false);
     expect(card(w)).toBeNull();
+    const click = (name) => [...w.document.querySelectorAll('button')].find((b) => flat(b.textContent) === name).click();
+    click('Klaar');
+    click('Bewaar project');
+    const levels = $(w, '.planner-main fieldset');
+    expect(levels.textContent).toMatch(/Wat is jouw niveau/);
+    expect(levels.contains(w.document.activeElement)).toBe(true);
+    expect(levels.contains(scrolled.at(-1))).toBe(true);
+    button(w, 'Volgende').click();
     expect(w.document.getElementById('breedte').value).toBe('5,00');
+    expect(card(w)).toBeNull();
+  });
+  it('keeps the scan at once, also on step 1', async () => {
+    const { w } = open('?project=laminaat-leggen', async () => L_SCAN);
+    card(w).querySelector('button').click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(loadWorks(w.localStorage)).toMatchObject([{ project: 'laminaat-leggen', step: 1, width: 500 }]);
+  });
+  it('with only sizes you also stay on step 1, with the card gone on every step', async () => {
+    const { w } = open('?project=laminaat-leggen', async () => ({ width: 5, length: 4, wall: 5, height: 2.5 }));
+    card(w).querySelector('button').click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect($(w, '.planner-main fieldset').contains(w.document.activeElement)).toBe(true);
+    for (let step = 1; step <= 3; step += 1) {
+      expect(card(w), `step ${step}`).toBeNull();
+      button(w, 'Volgende').click();
+      if (step === 2) expect($(w, '[name="antwoord3"]')).not.toBeNull();
+    }
+  });
+  it('a computer has no scanner: there the card points to the app on your phone, and says what works best', () => {
+    const { w } = open('?project=laminaat-leggen');
+    const away = card(w).querySelector('.example-away');
+    expect(flat(away.textContent)).toMatch(/HUBO-app op je gsm/);
+    expect(flat(away.textContent)).toMatch(/werkt het best met .*LiDAR/i);
+    const here = card(w).querySelector('.example-here');
+    expect(here.contains(card(w).querySelector('button'))).toBe(true);
+    const css = read('css/styles.css');
+    const mouse = /@media \(min-width: 900px\) and \(hover: hover\) and \(pointer: fine\) \{([\s\S]*?)\n\}/.exec(css)[1];
+    expect(css).toMatch(/\n\.example-away \{ display: none; \}/);
+    expect(mouse).toMatch(/\.example-here,[^{]*\.room-scan[^{]*\{ display: none; \}/);
+    expect(mouse).toMatch(/\.example-away \{ display: block; \}/);
   });
   it('keeps the example when you stop the scan', async () => {
     const { w } = open('?project=laminaat-leggen', async () => null);

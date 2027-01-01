@@ -28,7 +28,7 @@ describe('the planner takes the job from the active profile', () => {
     const w = await planner('', id);
     expect(select(w).value).toBe(project);
     expect(picker(w).hidden).toBe(true);
-    expect(w.document.querySelector('.klus-card').textContent).toContain(data.profiles.find((p) => p.id === id).klus);
+    expect(w.document.querySelector('.klus-card')).toBeNull();
   });
 
   it('without a profile the visitor still chooses', async () => {

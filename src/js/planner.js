@@ -399,6 +399,7 @@ export function initPlanner({ document, data, search = '', container }) {
       // Only sizes: another job than the scanned room you were in, which stays as it is.
       if (state.id) Object.assign(state, { id: newId(), title: '' });
       useRoom(width, second, room, pieces);
+      if (state.step === 1) toLevels();
       return;
     }
     const before = state.room && { id: state.id, title: state.title, room: state.room };
@@ -455,9 +456,16 @@ export function initPlanner({ document, data, search = '', container }) {
       },
       onClose() {
         try { if (isKept()) tell(`${state.title} staat bij Mijn projecten.`); } catch { /* storage blocked: nothing to tell */ }
-        roomEdit.focus({ preventScroll: true });
+        if (state.step === 1) toLevels();
+        else roomEdit.focus({ preventScroll: true });
       },
     });
+  }
+  // After a scan on step 1 the next question is your level (feedback Ilian, 1 Jan).
+  function toLevels() {
+    const title = root.querySelector('.level-title');
+    title.focus({ preventScroll: true });
+    title.scrollIntoView?.({ block: 'center', behavior: win.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   // The bare room in 3D, to correct sizes, corners and slopes. What comes back takes the place of the scan.
   // then: what comes after it, also when you change nothing.
@@ -493,20 +501,17 @@ export function initPlanner({ document, data, search = '', container }) {
       const own = new Map(moved.filter((piece) => !isOf(piece)).map((piece) => [piece.uid, piece]));
       try { saveFurniture(win.localStorage, kept.map((piece) => own.get(piece.uid) ?? piece)); } catch { /* storage blocked */ }
       const [width, other] = scannedSizes(room, second).map(formatMeters);
-      if (state.step === 2) {
-        useRoom(width, other, room, pieces);
-        keepRoom();
-        return;
-      }
-      Object.assign(state, { width, height: other });
       useRoom(width, other, room, pieces);
-      render();
       keepRoom();
-      roomEdit.focus({ preventScroll: true });
+      if (state.step !== 2) roomEdit.focus({ preventScroll: true });
     }
   }
   function fillSizes(width, second) {
-    if (state.step !== 2) return;
+    if (state.step !== 2) {
+      Object.assign(state, { width, height: second, sizesStarted: true, preselected: false });
+      render();
+      return;
+    }
     const values = { breedte: width, [secondSizeName(state.project)]: second };
     for (const [id, value] of Object.entries(values)) {
       const input = root.querySelector(`#${id}`);
@@ -554,16 +559,14 @@ export function initPlanner({ document, data, search = '', container }) {
   // Until you have sizes of your own the room of the photo shows as an example (feedback Ilian, 28 Dec). It is never
   // part of the answers. The card with it asks to scan your own room.
   const exampleRoom = () => (app && state.step <= 2 && !state.ownSizes && !state.room && PHOTO_ROOMS[state.project]) || null;
-  const exampleScan = button('Scan mijn kamer', () => {
-    if (state.step !== 2) {
-      state.preselected = false;
-      go(2);
-    }
-    roomPanel.element.querySelector('.room-scan').click();
-  }, 'btn-secondary btn-solid example-scan');
+  const exampleScan = button('Scan mijn kamer', () => roomPanel.element.querySelector('.room-scan').click(), 'btn-secondary btn-solid example-scan');
   const exampleCard = el('section', { className: 'example-room' },
-    el('div', {}, el('strong', {}, 'Je kijkt nu in een voorbeeldkamer'), el('p', {}, 'Scan je eigen kamer en werk verder in jouw ruimte. Of ga verder en vul je maten zelf in.')),
-    exampleScan);
+    el('strong', {}, 'Je kijkt nu in een voorbeeldkamer'),
+    // A phone scans by itself; a computer has no scanner and points to the app (the stylesheet shows one of the two).
+    el('div', { className: 'example-here' }, el('p', {}, 'Scan je eigen kamer en werk verder in jouw ruimte. Of ga verder en vul je maten zelf in.'), exampleScan),
+    el('div', { className: 'example-away' },
+      el('p', {}, 'Wil je je eigen kamer zien? Open de HUBO-app op je gsm, kies deze klus en tik op "Scan mijn kamer". Of ga hier verder en vul je maten zelf in.'),
+      el('p', { className: 'example-note' }, 'Scannen werkt het best met een gsm met LiDAR. Dat is een sensor die afstanden meet, zoals in een iPhone Pro.')));
   exampleCard.setAttribute('aria-label', 'Voorbeeldkamer');
   function showExample() {
     const photo = exampleRoom();
@@ -642,7 +645,7 @@ export function initPlanner({ document, data, search = '', container }) {
   }
 
   function keepDraft() {
-    if (state.step < 2 || check(2)) return;
+    if ((state.step < 2 && !state.room) || check(2)) return; // a scan is kept from step 1 on
     try {
       saveDraftHere();
     } catch {
@@ -745,7 +748,7 @@ export function initPlanner({ document, data, search = '', container }) {
         }
       });
       showSummary();
-      const levelSet = el('fieldset', {}, el('legend', {}, 'Wat is jouw niveau?'), el('ul', { className: 'level-compare' }, ...levels.map(({ li }) => li)));
+      const levelSet = el('fieldset', {}, el('legend', { className: 'level-title', tabIndex: -1 }, 'Wat is jouw niveau?'), el('ul', { className: 'level-compare' }, ...levels.map(({ li }) => li)));
       const field = el('div', { className: 'field', hidden: !pickProject }, el('label', { htmlFor: 'project' }, 'Mijn project'), el('span', { className: 'select-wrap' }, select));
       body = [field, levelSet, summary];
       if (!pickProject) {
@@ -861,7 +864,6 @@ export function initPlanner({ document, data, search = '', container }) {
       el('div', { className: `planner-columns${app ? ' planner-panel' : ''}${state.step === 2 ? ' is-sizes' : ''}` }, el(
         'div',
         { className: 'planner-main' },
-        ...(klus ? [el('div', { className: 'klus-card' }, el('p', { className: 'klus-card-label' }, 'Jouw klus'), el('p', {}, klus))] : []),
         heading,
         status,
         ...(exampleRoom() ? [exampleCard] : []),

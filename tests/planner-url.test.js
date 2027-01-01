@@ -9,7 +9,7 @@
 // - A requested step is only opened when all earlier steps are valid, otherwise the first invalid
 //   step is shown. Unknown or broken hashes fall back to step 1 without an error.
 // - Focus goes to the h2 on every step change.
-// - ?klus=<text> shows a card "Jouw klus" with that text (as text, not HTML) on every step.
+// - ?klus=<text> picks the job that fits; the text itself is not repeated in the planner.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -130,27 +130,20 @@ describe('US-03.9 step in the URL', () => {
   });
 });
 
-describe('US-03.9 "Jouw klus" card from ?klus=', () => {
-  it('shows the text as a card "Jouw klus" on every step', async () => {
+// Changed 1 Jan (feedback Ilian): the card with your own words is gone on every step; it pushed the scan question away.
+describe('US-03.9 the wish from ?klus=', () => {
+  it('picks the job but is not repeated on any step', async () => {
     const w = await open('?project=muur-schilderen&klus=' + encodeURIComponent('slaapkamer een nieuwe kleur'));
-    expect(text(w)).toMatch(/Jouw klus/);
-    expect(text(w)).toContain('slaapkamer een nieuwe kleur');
-    button(w, 'Volgende').click();
-    expect(text(w)).toMatch(/Jouw klus/);
-    expect(text(w)).toContain('slaapkamer een nieuwe kleur');
-  });
-
-  it('shows no card when the text is empty or missing', async () => {
-    for (const search of ['', '?klus=', '?klus=%20%20']) {
-      const w = await open(search);
-      expect(text(w)).not.toMatch(/Jouw klus/);
+    for (const step of [1, 2, 3]) {
+      expect(text(w), `step ${step}`).not.toMatch(/Jouw klus/);
+      expect(text(w), `step ${step}`).not.toContain('slaapkamer een nieuwe kleur');
+      if (step < 3) button(w, 'Volgende').click();
     }
   });
 
-  it('shows the text as plain text, not as HTML', async () => {
+  it('never becomes HTML', async () => {
     const w = await open('?klus=' + encodeURIComponent('<b id="x">vet</b>'));
     expect($(w, '#x')).toBeNull();
-    expect(text(w)).toContain('<b id="x">vet</b>');
   });
 });
 

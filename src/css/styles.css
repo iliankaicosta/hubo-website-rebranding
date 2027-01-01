@@ -126,9 +126,9 @@
 }
 /* Press feedback (Apple design): the control answers a tap at once, and touch screens get no sticky hover. */
 :where(a, button, label, summary, [role="button"], input, select, textarea) { touch-action: manipulation; }
-:where(button, [role="button"], .btn-start, .choice, .product-card, .plan-tool-tile, .klus-card, .project-card, .inspire-card) { transition: scale .1s ease-out; }
+:where(button, [role="button"], .btn-start, .choice, .product-card, .plan-tool-tile, .project-card, .inspire-card) { transition: scale .1s ease-out; }
 @media (prefers-reduced-motion: no-preference) {
-  :is(button:not(:disabled), [role="button"], a.btn-primary, a.btn-secondary, a.btn-start, a.home-btn, .choice, a.product-card, .plan-tool-tile, a.klus-card, a.project-card, a.inspire-card):active { scale: .97; }
+  :is(button:not(:disabled), [role="button"], a.btn-primary, a.btn-secondary, a.btn-start, a.home-btn, .choice, a.product-card, .plan-tool-tile, a.project-card, a.inspire-card):active { scale: .97; }
 }
 body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); font-optical-sizing: auto; }
 /* viewport-fit=cover: keep content clear of the notch and rounded corners in landscape. */
@@ -228,9 +228,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--color-blue); ou
 .hero-planner textarea { box-sizing: border-box; width: 100%; min-height: 96px; padding: 12px; font: inherit; color: var(--color-text); background: var(--color-white); border: 2px solid var(--color-blue); border-radius: 4px; resize: vertical; }
 .hero-planner textarea:focus-visible, .hero-planner button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .hero-planner button { font-size: 1.25rem; cursor: pointer; }
-.klus-card { margin: 8px 0; padding: 8px 12px; background: var(--color-blue-10); border-radius: 4px; }
-.klus-card p { margin: 0; }
-.klus-card-label { font-size: 0.875rem; font-weight: 700; color: var(--color-blue); }
 .hero [hidden] { display: none; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .hero-greeting { margin: 0 0 8px; font-size: 1.25rem; font-weight: 700; color: var(--color-blue); }
@@ -932,7 +929,7 @@ button.project-help { min-height: 44px; padding: 0; font: inherit; font-weight: 
   .planner-columns.is-sizes { gap: 8px; }
   .is-sizes .planner-main, .is-sizes .planner-side, .is-sizes .room-panel { display: contents; }
   .is-sizes .planner-main > * { order: 0; }
-  .is-sizes .klus-card, .is-sizes .size-intro { display: none; }
+  .is-sizes .size-intro { display: none; }
   .is-sizes .planner-main h2 { margin: 0; }
   .is-sizes .room-stage { order: 1; min-height: 200px; aspect-ratio: 3 / 2; }
   .is-sizes .size-row { order: 2; margin: 0; }
@@ -1196,8 +1193,7 @@ body.has-appointment { overflow: hidden; }
 .planner-app .choice:has(input:focus-visible) { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .planner-app .choice input { flex: none; width: 22px; height: 22px; margin: 0; }
 .planner-app .choice label { flex: 1; align-self: stretch; display: flex; align-items: center; padding: 10px 0; cursor: pointer; }
-.planner-app .planner :is(.field select, .klus-card, .form-alert, .plan-result) { border-radius: 8px; }
-.planner-app .planner .klus-card { margin: 0 0 16px; }
+.planner-app .planner :is(.field select, .form-alert, .plan-result) { border-radius: 8px; }
 .planner-app .planner .plan-result { background: var(--color-paper); border: 0; border-radius: 10px; }
 .planner-app .size-row { margin-bottom: 16px; }
 .planner-app .size-intro { margin: 0 0 20px; }
@@ -1779,10 +1775,20 @@ body.has-dialog { overflow: hidden; }
 
 /* Furniture part of the WebGL room (step 3), in the right-hand planner panel (feedback 20 dec). */
 /* The room of the photo as an example, with the question to scan your own room. */
-.example-room { display: grid; gap: 12px; margin: 0 0 20px; padding: 16px; background: var(--color-blue-10); border-radius: 8px; }
+.example-room { margin: 0 0 20px; padding: 16px; background: var(--color-blue-10); border-radius: 8px; }
 .example-room strong { color: var(--color-blue); }
 .example-room p { margin: 4px 0 0; }
+.example-scan { width: 100%; margin-top: 12px; }
 .example-scan:disabled { opacity: 0.6; cursor: default; }
+.example-away { display: none; }
+.example-note { padding-top: 8px; border-top: 1px solid var(--color-blue-20); font-size: 0.875rem; }
+.example-room .example-note { margin-top: 8px; }
+/* A computer with a mouse cannot scan: the app on the phone does. */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .example-here, .planner-app .planner-stage .room-scan.room-scan { display: none; }
+  .example-away { display: block; }
+}
+.level-title:focus { outline: none; }
 .room-furnish[hidden] { display: none; }
 .planner-app .planner-stage .room-panel[data-photo]:has([data-view="webgl"]) .room-caption { display: none; } /* those sizes are not of this room */
 .planner-furniture { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--color-blue-20); }
