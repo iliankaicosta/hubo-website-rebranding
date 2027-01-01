@@ -106,6 +106,25 @@ async function initFooter() {
   }
 }
 
+// "Maak een afspraak" with one of the experts on the home page: the window is loaded when somebody asks for it.
+// The buttons are links to the store page, so they still lead somewhere when that fails.
+function initExperts() {
+  document.querySelector('.home-experts')?.addEventListener('click', async (event) => {
+    const link = event.target.closest('.expert-ask');
+    if (!link) return;
+    event.preventDefault();
+    try {
+      const { askExpert } = await import('./home-experts.js');
+      let storage = { getItem: () => null };
+      try { storage = window.localStorage; } catch { /* storage blocked: the appointment is in Wilrijk */ }
+      const stores = await fetch('data/stores.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+      askExpert({ document, data: await loadData(), storage, stores, link });
+    } catch {
+      window.location.href = link.href;
+    }
+  });
+}
+
 async function showHome() {
   const { showPage } = await import('./show-page.js');
   await profileReady.finally(() => showPage(document));
@@ -124,7 +143,10 @@ let profileReady;
 document.addEventListener('DOMContentLoaded', () => {
   profileReady = initProfile();
   // The home page has no script of its own: it is complete when the greeting is there.
-  if (document.body.classList.contains('home-app')) showHome().catch(() => {});
+  if (document.body.classList.contains('home-app')) {
+    showHome().catch(() => {});
+    initExperts();
+  }
   window.addEventListener('load', () => setTimeout(warmNextPages, 1500));
   initStore();
   initFooter();

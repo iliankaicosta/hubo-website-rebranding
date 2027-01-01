@@ -285,9 +285,9 @@ export function initPlanner({ document, data, search = '', container }) {
     if (state.step === 1 && state.level) return `Hoi, ik ben ${name}. ${LEVEL_SENTENCE[state.level]}`;
     return [
       `Hoi, ik ben ${name}. ${pickProject ? 'Kies je project en ik' : 'Ik'} help je op weg.`,
-      `${name} hier. Met de juiste maten weet ik precies hoeveel je nodig hebt.`,
-      `${name} vraagt: nog twee vragen en je lijstje is klaar.`,
-      `${name} zegt: je lijstje staat klaar. Bekijk je klusplan.`,
+      'Met de juiste maten weet ik precies hoeveel je nodig hebt.',
+      'Ik heb nog twee vragen. Dan is je lijstje klaar.',
+      'Ik heb je lijstje klaargezet. Bekijk je klusplan.',
     ][state.step - 1];
   }
 

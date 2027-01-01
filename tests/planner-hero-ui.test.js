@@ -303,7 +303,7 @@ describe('US-03.9 adviseur met ballon (C)', () => {
     const seen = new Set();
     for (const step of [1, 2, 3, 4]) {
       const w = await toStep('muur-schilderen', step);
-      expect(bubble(w)).toContain('Sofie');
+      if (step === 1) expect(bubble(w)).toContain('Sofie'); // Changed 1 Jan: after that she just speaks, in the first person
       seen.add(bubble(w));
     }
     expect(seen.size).toBe(4);

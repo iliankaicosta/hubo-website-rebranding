@@ -20,7 +20,7 @@ function graph(file, seen = new Set()) {
   for (const [, from] of read(file).matchAll(/^(?:import|export)[^;]*?from '(\.[^']+)'/gm)) graph(join(dirname(file), from), seen);
   return seen;
 }
-const headerParts = [...read('js/main.js').matchAll(/import\('\.\/([^']+)'\)/g)].map((m) => `js/${m[1]}`).filter((f) => f !== 'js/warm-pages.js');
+const headerParts = [...read('js/main.js').matchAll(/import\('\.\/([^']+)'\)/g)].map((m) => `js/${m[1]}`).filter((f) => !['js/warm-pages.js', 'js/home-experts.js'].includes(f)); // only when asked for
 
 describe.each(pages)('%s', (page) => {
   const html = read(page);

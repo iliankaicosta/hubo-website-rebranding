@@ -37,7 +37,7 @@ describe('where there is no curve to follow', () => {
     expect(narrow).toMatch(/^@media[^{]*\{\s*[^{]*\.plan-result \+ \.btn-primary\) \{ padding: 0 4px; font-size: \.9375rem; \}/);
   });
   it('a phone on its side has the round order button in the tray too', () => {
-    expect(css).toMatch(/\}\n\.site-app \.plan-cart-tools > \.plan-order\.btn-primary \{/);
+    expect(css).toMatch(/\}\n\.site-app \.plan-tray-actions > :is\(\.btn-primary, \.btn-secondary\) \{/);
   });
 });
 
@@ -94,7 +94,7 @@ describe('bars and sheets', () => {
   it('the tray of Mijn klusplan is as far from the bottom as from the sides', () => {
     expect(rule('.plan-tray')).toMatch(/padding-bottom: min\(16px, var\(--screen-edge\)\)/);
     expect(rule('.plan-cart-tools')).toMatch(/border-radius: 14px 14px var\(--tray-radius\) var\(--tray-radius\)/);
-    expect(rule('.site-app .plan-cart-tools > .plan-order.btn-primary')).toMatch(/border-radius: var\(--dock-radius\)/);
-    expect(rule('.plan-cart-tools > .plan-order')).toMatch(/margin: 8px var\(--tray-inset\) var\(--tray-inset\)/);
+    expect(rule('.site-app .plan-tray-actions > :is(.btn-primary, .btn-secondary)')).toMatch(/border-radius: var\(--dock-radius\)/);
+    expect(rule('.plan-tray-actions')).toMatch(/margin: 8px var\(--tray-inset\) var\(--tray-inset\)/);
   });
 });

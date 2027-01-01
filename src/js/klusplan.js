@@ -135,7 +135,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       grip,
       el('div', { className: 'plan-tray-head' }, el('h3', {}, 'Jouw lijst'), el('span', { className: 'plan-tray-count' }, trayCounter.now), ...overview),
       list,
-      orderButton(),
+      el('div', { className: 'plan-tray-actions' }, ...routeButton(), orderButton()),
       el('p', { className: 'plan-order-status', role: 'status' }));
     const tray = el('div', { className: 'plan-tray' }, sheet);
     traySheet = attachTraySheet({ tray, sheet, grip, list, open: trayOpen, onChange: (open) => { trayOpen = open; } });
@@ -197,6 +197,9 @@ export async function initKlusplan({ document, data, storage, search = '', store
     select.addEventListener('change', () => setMyStore(storage, select.value, document));
     return [el('p', { className: 'plan-store-pick' }, el('label', { htmlFor: 'plan-store-select' }, 'Winkel: '), el('span', { className: 'select-wrap' }, select), el('span', { className: 'plan-store-note' }, ' De voorraad hieronder is die van deze winkel.'))];
   }
+
+  // In the tray, next to ordering: fetch everything yourself (feedback Ilian, 1 Jan). Only for your own plan, like the route itself.
+  const routeButton = () => (examplePlan() ? [] : [el('a', { className: 'plan-tray-route btn-secondary', href: 'in-de-winkel.html#route' }, actionIcon(document, 'route'), el('span', {}, 'Vind je producten in de winkel'))]);
 
   // Demo: nothing is really ordered. The order is the cart: amounts the visitor changed there count here too.
   function orderButton() {
@@ -458,15 +461,15 @@ export async function initKlusplan({ document, data, storage, search = '', store
       el(
         'div',
         { className: 'plan-actions' },
-        el('a', { className: 'plan-instore btn-secondary', href: 'in-de-winkel.html' }, 'Toon in de winkel'),
-        appointmentButton('btn-secondary', 'Vraag advies', advisor)
+        el('a', { className: 'plan-instore btn-secondary btn-solid', href: 'in-de-winkel.html' }, 'Toon in de winkel')
       ),
       el(
         'div',
         { className: 'planner-advisor' },
         el('img', { src: advisor.image.src, alt: advisor.image.alt }),
-        el('p', { className: 'advisor-bubble' }, `${advisor.name} zegt: je klusplan staat klaar. Twijfel je over iets? Kom langs, ik help je graag.`)
-      )
+        el('p', { className: 'advisor-bubble' }, `Hoi, ik ben ${advisor.name}. Je klusplan staat klaar. Twijfel je over iets? Kom langs, ik help je graag.`)
+      ),
+      appointmentButton('plan-ask btn-secondary btn-solid', 'Vraag advies', advisor)
     );
   }
 

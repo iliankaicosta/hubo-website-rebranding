@@ -1417,6 +1417,7 @@ body.has-appointment { overflow: hidden; }
 .home-app .home-experts img { grid-row: 1 / 3; display: block; width: 72px; height: 72px; object-fit: cover; background: var(--color-blue-10); border-radius: 50%; }
 .home-app .home-experts strong { align-self: end; color: var(--color-blue); font-family: var(--font-heading); font-size: 1.125rem; }
 .home-app .home-experts span { align-self: start; font-size: 0.9375rem; }
+.home-app .home-experts .expert-ask { grid-column: 1 / -1; justify-self: stretch; margin-top: 12px; }
 @media (min-width: 40em) {
   .home-app .home-experts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .home-app .home-experts li { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 20px 12px; }
@@ -1466,6 +1467,7 @@ body.has-appointment { overflow: hidden; }
 .plan-app :is(.btn-primary, .btn-secondary) { box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 24px; border-width: 2px; border-radius: 8px; cursor: pointer; }
 .plan-app .btn-primary { font-size: 1.1875rem; color: var(--color-white); }
 .plan-app .btn-secondary { font-size: 1.0625rem; }
+.plan-app .plan-side .plan-ask { width: 100%; margin-top: 12px; }
 .plan-app .plan-actions { flex-direction: column; flex-wrap: nowrap; gap: 10px; }
 .plan-app .plan-side .planner-advisor { flex-direction: row; align-items: center; margin-top: 16px; }
 .plan-app .plan-side .planner-advisor img { align-self: center; width: 80px; height: 80px; border-radius: 10px; }
@@ -1926,6 +1928,16 @@ body.has-dialog { overflow: hidden; }
 .plan-tool-remove { grid-column: 3; grid-row: 1 / span 2; align-self: center; width: 44px; height: 44px; margin: -2px -4px -2px -8px; padding: 0; background: none; border: 0; color: var(--color-blue); font-size: 1.375rem; cursor: pointer; }
 @media (hover: hover) and (min-width: 40.01em) { .plan-tool-remove { width: 30px; } }
 .tray-grip { display: none; }
+/* Fetch it yourself or order it: two buttons next to each other. */
+.plan-tray-actions { display: flex; gap: 8px; }
+.plan-tray-actions > * { box-sizing: border-box; margin: 0; }
+.plan-app .plan-tray-route { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 4px 14px; font-size: 0.875rem; line-height: 1.2; text-align: left; }
+.plan-tray-route svg { flex: none; }
+.plan-tray-route span { max-width: 8.5rem; text-wrap: balance; }
+@media (max-width: 359px) { .plan-tray-route svg { display: none; } }
+@media (min-width: 48em) {
+  .plan-app .plan-tray-route { display: none; }
+}
 @media (min-width: 40.01em) {
   .plan-cart-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; align-items: end; }
   .plan-cart-tools > :is(.plan-tray-head, .plan-order-status) { grid-column: 1 / -1; }
@@ -1952,7 +1964,8 @@ body.has-dialog { overflow: hidden; }
   .plan-tool-tiles { display: flex; overflow-x: auto; touch-action: pan-x; }
   .plan-tool-tile { flex: none; width: 13.5rem; }
   .plan-tray-group { flex: none; }
-  .plan-cart-tools > .plan-order { width: calc(100% - 2 * var(--tray-inset)); min-height: var(--dock-height); margin: 8px var(--tray-inset) var(--tray-inset); }
+  .plan-tray-actions { margin: 8px var(--tray-inset) var(--tray-inset); }
+  .plan-tray-actions > * { flex: 1 1 auto; min-height: var(--dock-height); }
   /* The pill says: swipe up. The whole strip can be tapped. */
   .tray-grip { position: relative; display: grid; place-items: center; width: 100%; height: 20px; padding: 0; background: none; border: 0; cursor: pointer; }
   .tray-grip::before { content: ""; width: 40px; height: 5px; background: color-mix(in srgb, var(--color-blue) 35%, transparent); border-radius: 999px; }
@@ -1967,7 +1980,7 @@ body.has-dialog { overflow: hidden; }
   .plan-cart-tools.is-moving .plan-tool-tiles { max-height: none; overflow: hidden; transition: height .32s cubic-bezier(.22, 1, .36, 1); }
   .plan-cart-tools.is-held .plan-tool-tiles { transition: none; }
 }
-.site-app .plan-cart-tools > .plan-order.btn-primary { border-radius: var(--dock-radius); }
+.site-app .plan-tray-actions > :is(.btn-primary, .btn-secondary) { border-radius: var(--dock-radius); }
 @media (prefers-reduced-motion: reduce) { .plan-cart-tools.is-moving .plan-tool-tiles { transition: none; } }
 /* Cart page: materials, tools to buy and tools to rent apart. */
 .cart-group + .cart-group { margin-top: 24px; }
