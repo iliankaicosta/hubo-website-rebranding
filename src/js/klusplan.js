@@ -1,5 +1,5 @@
 // Page "Mijn klusplan" (US-03.5): summary of the answers and the material list.
-import { buildMaterials, levelPlan, formatMeters, areaLabel, isForOneWall, patternOf } from './planner-logic.js';
+import { buildMaterials, levelPlan, formatMeters, areaLabel, patternOf, stepsFor, wallText } from './planner-logic.js';
 import { loadPlan, openPlan, workId } from './plan-store.js';
 import { findProfile, getStoredProfileId } from './profile.js';
 import { createRoomPanel } from './panel.js';
@@ -446,7 +446,8 @@ export async function initKlusplan({ document, data, storage, search = '', store
   }
 
   const priceNote = (price) => {
-    const material = isForOneWall(view.plan.project) ? 'Materiaal voor 1 muur' : 'Materiaal';
+    const wall = wallText(view.plan.project, view.plan);
+    const material = wall ? `Materiaal voor ${wall}` : 'Materiaal';
     return price.tools ? `${material} ${euro(price.materials)} · gereedschap ${euro(price.tools)}` : `${material}, zonder gereedschap`;
   };
 
@@ -577,7 +578,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
       el('div', { className: 'plan-overview' }, visual(plan), side(price, advisor)),
       contents(),
       el('div', { className: 'plan-shop' }, materialsSection(price), toolsSection(plan, level), trayBlock(price)),
-      stepsSection(project.steps, level, advisor),
+      stepsSection(stepsFor(project, plan), level, advisor),
       helpSection(advisor),
       storeSection(store),
       plannerLink('Terug naar de klusplanner'),

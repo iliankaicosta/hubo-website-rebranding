@@ -15,7 +15,7 @@ const TOOLS = {
     tool('afdekfolie', 'Afdekfolie', 'Houdt vloer en meubels vrij van spatten.', 'essentieel', NOBODY),
     tool('schuurblok', 'Schuurblok met schuurpapier', 'Een licht opgeruwde muur laat de verf beter hechten.', 'essentieel', 'BGV'),
     tool('afplaktape', 'Schilderstape', 'Voor scherpe randen bij plinten, stopcontacten en het plafond.', 'essentieel', NOBODY),
-    tool('vulmes', 'Vulmes en plamuur', 'Maak gaatjes en barsten dicht voor je schildert.', 'essentieel', 'BG'),
+    tool('vulmes', 'Vulmes', 'Strijk er vuller mee glad en krab losse verf weg.', 'essentieel', 'BG'),
     tool('trapladder', 'Trapladder', 'Zo kom je veilig en zonder te rekken bij de bovenkant.', 'nice', 'BG'),
     tool('verflat', 'Verfroerder en roerhoutjes', 'Goed roeren zorgt voor dezelfde kleur over de hele muur.', 'nice', 'B'),
     tool('verlengsteel', 'Verlengsteel voor de roller', 'Je schildert plafondrand en bovenkant zonder ladder.', 'nice', 'BGV'),

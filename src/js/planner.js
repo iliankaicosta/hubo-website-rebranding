@@ -21,7 +21,7 @@ import { isPaintColor } from './paint-colors.js';
 import { tipIcon } from './tip-icons.js';
 import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
 import { growFrom } from './grow-from.js';
-import { advisorTips, advisorTipCards, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, isForOneWall, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM, patternOf } from './planner-logic.js';
+import { advisorTips, advisorTipCards, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, wallText, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM, patternOf } from './planner-logic.js';
 import { showPage } from './show-page.js';
 import { productPhoto } from './product-photo.js';
 
@@ -226,7 +226,8 @@ export function initPlanner({ document, data, search = '', container }) {
     box.append(el('h3', {}, 'Dit heb je nodig'), size, why, list, total);
     const show = () => {
       const plan = buildPlan(state.project, parseMeters(state.width), parseMeters(state.height), data, state.room, state);
-      size.textContent = `Voor ${isForOneWall(state.project) ? '1 muur van ' : ''}${plan.areaM2.toFixed(1).replace('.', ',')} m²: ${plan.quantity} ${UNIT_TEXT[plan.unit]}`;
+      const wall = wallText(state.project, state);
+      size.textContent = `Voor ${wall ? '1 muur van ' : ''}${plan.areaM2.toFixed(1).replace('.', ',')} m²${wall.includes('vloer') ? ' en de vloer' : ''}: ${plan.quantity} ${UNIT_TEXT[plan.unit]}`;
       const basic = materialWith({ answer3: '', answer4: '' }).lines;
       const now = materialWith();
       list.replaceChildren(...now.lines.map((line) => {

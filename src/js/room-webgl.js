@@ -162,7 +162,7 @@ const PAINTS = {
   zijdeglans: { roughness: 0.3, bumpScale: 0.06, reflection: 0.6 },
   hoogglans: { roughness: 0.05, bumpScale: 0.01, reflection: 1.1 },
   kalkverf: { roughness: 1, bumpScale: 0.3, look: 'kalkverf', towards: ['#ffffff', 0.045] },
-  betonlook: { roughness: 0.5, bumpScale: 0.15, reflection: 0.35, look: 'betonlook', towards: ['#c6c7c6', 0.85] },
+  betonlook: { roughness: 0.5, bumpScale: 0.15, reflection: 0.35, look: 'betonlook', towards: ['#c6c7c6', 0.85, '--color-product-concrete'] },
 };
 const LOOK_METERS = 2.4; // what one drawing of lime paint or concrete look covers
 
@@ -1335,7 +1335,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     });
     if (drawnPaint) setRepeat(drawnPaint, dims.width / LOOK_METERS, dims.height / LOOK_METERS);
     materials.wall.color.set((!state.painted && photo?.look.wall) || (walls.kind === 'paint' ? walls.color : tiles ? 0xffffff : wallColor));
-    if (paint.towards) materials.wall.color.lerp(new THREE.Color(paint.towards[0]), paint.towards[1]);
+    if (paint.towards) materials.wall.color.lerp(new THREE.Color(token(document, paint.towards[2] ?? '', paint.towards[0])), paint.towards[1]);
     const four = 4 * (photo?.look.tile ?? 0.3); // a tile texture holds four tiles across
     if (tiles) setRepeat(tiles, dims.width / four, dims.height / four);
     const own = photo?.look.floor;

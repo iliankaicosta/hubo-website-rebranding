@@ -87,6 +87,15 @@ export function surfaceArea(projectId, widthCm, heightCm, room = null) {
   return ((widthCm * heightCm) / 10000) * (room?.wallShare ?? 1);
 }
 
+// What somebody says they have or want: "geen gips" and "niet zwaar" do not count, up to the comma or "maar".
+export const wantedWords = (answer) => String(answer ?? '').replace(/\b(geen|niet|nooit|zonder)\b.*?(?=[,.;]|\bmaar\b|\bwel\b|$)/gi, ' ');
+
+// What a job for one wall covers, in words; a bathroom can have the floor too.
+export function wallText(projectId, answers) {
+  if (!isForOneWall(projectId)) return '';
+  return projectId === 'badkamer-betegelen' && /vloer/i.test(wantedWords(answers?.answer3)) ? '1 muur en de vloer' : '1 muur';
+}
+
 // The amount in one sentence; some finishes go by another measure.
 const RULES_BY_ANSWER = [
   { when: /betonlook/i, project: 'muur-schilderen', unit: 'kg', quantity: ({ area }) => roundUp(area / 15) * 10 },
@@ -94,7 +103,7 @@ const RULES_BY_ANSWER = [
 ];
 export function buildPlan(projectId, widthCm, heightCm, mockdata, room = null, answers = null) {
   const known = mockdata?.projects?.some((p) => p.id === projectId);
-  const rule = RULES_BY_ANSWER.find(({ when, project }) => project === projectId && when.test(answers?.answer4 ?? '')) ?? RULES[projectId];
+  const rule = RULES_BY_ANSWER.find(({ when, project }) => project === projectId && when.test(wantedWords(answers?.answer4))) ?? RULES[projectId];
   if (!known || !rule) throw new Error(`Onbekend project: ${projectId}`);
   const width = Number(String(widthCm).replace(',', '.'));
   const height = Number(String(heightCm).replace(',', '.'));
@@ -102,14 +111,13 @@ export function buildPlan(projectId, widthCm, heightCm, mockdata, room = null, a
   return {
     projectId,
     unit: rule.unit,
-    quantity: rule.quantity({ area, widthCm: width }),
+    quantity: rule.quantity({ area, widthCm: width }) + (wallText(projectId, answers).includes('vloer') ? roundUp(bathFloor({ widthCm: width, floor: wallJobFloor(projectId, room) }) * 1.1) : 0),
     areaM2: area,
   };
 }
 
-const HERRINGBONE_OPTION = 'Schuin, in een visgraatpatroon';
 // How the floor is drawn, from the answer on the laying pattern.
-export const patternOf = (answer) => (answer === HERRINGBONE_OPTION ? 'visgraat' : 'recht');
+export const patternOf = (answer) => (/visgraat/i.test(wantedWords(answer)) ? 'visgraat' : 'recht');
 
 const QUESTIONS = {
   'muur-schilderen': {
@@ -118,7 +126,7 @@ const QUESTIONS = {
   },
   'laminaat-leggen': {
     step3: { label: 'Vloer', title: 'Wat ligt er nu op de vloer?', options: ['Kale betonvloer', 'Oude vloerbekleding', 'Tegels'] },
-    step4: { label: 'Legpatroon', title: 'Hoe wil je het laminaat leggen?', options: ['Recht, evenwijdig aan de muur', HERRINGBONE_OPTION] },
+    step4: { label: 'Legpatroon', title: 'Hoe wil je het laminaat leggen?', options: ['Recht, evenwijdig aan de muur', 'Schuin, in een visgraatpatroon'] },
   },
   'rek-ophangen': {
     step3: { label: 'Muur', title: 'In wat voor muur komt het rek?', options: ['Bakstenen of betonnen muur', 'Gipsplaten muur', 'Houten wand'] },
@@ -166,11 +174,13 @@ const MATERIAL_RULES = {
 // What an answer in step 3 or 4 changes in that list (feedback Ilian, 1 Jan). Your own words count too: "when" looks for them.
 // add: products on top of the list, swap: another product in the place of one, set: another amount,
 // more: what comes on top of an amount, drop: not needed, unless the other answer keeps it.
+// A scan knows the real floor; without one the bathroom is taken as 2 m deep.
+const wallJobFloor = (projectId, room) => (room && secondSizeName(projectId) !== 'lengte' ? floorArea(room, room.width * 100, room.length * 100) : null);
 const bathFloor = ({ widthCm, floor }) => floor ?? (widthCm / 100) * 2;
 const ANSWER_MATERIALS = {
   'muur-schilderen': {
     answer3: [
-      { when: /ruw|beschadigd|barst|gaten/i, add: { p15: ({ area }) => roundUp(area / 15) }, more: { p02: () => 1 }, why: 'Je muur is ruw of beschadigd. Je vult ze eerst, en ze zuigt meer voorstrijk op.' },
+      { when: /ruw|beschadigd|barst|gaten/i, add: { p15: ({ area }) => roundUp(area / 15) }, more: { p02: () => 1 }, keep: ['p02'], why: 'Je muur is ruw of beschadigd. Je vult ze eerst, en ze zuigt meer voorstrijk op.' },
       { when: /oude verf|geverfd|geschilderd/i, add: { p16: ({ area }) => roundUp(area / 30) }, drop: ['p02'], why: (size, kept) => `Je maakt je oude verf eerst vetvrij.${kept.includes('p02') ? '' : ' Dan heb je geen voorstrijk nodig.'}` },
     ],
     answer4: [
@@ -183,7 +193,7 @@ const ANSWER_MATERIALS = {
   'laminaat-leggen': {
     answer3: [
       { when: /bekleding|tapijt|vinyl/i, add: { p23: ({ area }) => roundUp(area / 25) }, why: 'Je oude vloerbekleding moet eerst weg. Daarvoor heb je stevige zakken nodig.' },
-      { when: /tegel/i, add: { p24: ({ area }) => roundUp(area / 10) }, why: 'Je vult eerst de voegen van je tegels, zodat de vloer vlak is.' },
+      { when: /\btegel/i, add: { p24: ({ area }) => roundUp(area / 10) }, why: 'Je vult eerst de voegen van je tegels, zodat de vloer vlak is.' },
     ],
     answer4: [
       { when: /visgraat/i, swap: { p06: ['p25', ({ area }) => roundUp((area * 1.15) / 1.2)] }, why: 'Voor een visgraat neem je kortere planken. Je zaagt meer, dus we rekenen 15% extra.' },
@@ -191,7 +201,7 @@ const ANSWER_MATERIALS = {
   },
   'rek-ophangen': {
     answer3: [
-      { when: /gips|holle/i, swap: { p10: ['p26', () => 1] }, why: 'In een gipsplaten muur houden gewone pluggen niet. Je neemt hollewandpluggen.' },
+      { when: /gips|holle/i, swap: { p10: ['p26', () => 1] }, why: (size, kept, skipped) => `In een gipsplaten muur houden gewone pluggen niet. ${skipped.includes('p10') ? 'Neem je eigen hollewandpluggen mee.' : 'Je neemt hollewandpluggen.'}` },
       { when: /hout/i, swap: { p10: ['p27', () => 1] }, why: 'In hout schroef je zonder pluggen.' },
     ],
     answer4: [
@@ -214,7 +224,52 @@ const ANSWER_MATERIALS = {
     ],
   },
 };
-const changesFor = (projectId, answers) => ['answer3', 'answer4'].map((key) => ANSWER_MATERIALS[projectId][key].find(({ when }) => when.test(answers?.[key] ?? ''))).filter(Boolean);
+// In step 3 two things can be true at once ("oude verf met barsten"); there is only one finish.
+// Two that change the same product ("gipsplaat op hout"): the first one counts.
+function changesFor(projectId, answers) {
+  const found = (key) => ANSWER_MATERIALS[projectId][key].filter(({ when }) => when.test(wantedWords(answers?.[key])));
+  const taken = new Set();
+  return [...found('answer3'), ...found('answer4').slice(0, 1)].filter(({ swap = {} }) => {
+    if (Object.keys(swap).some((id) => taken.has(id))) return false;
+    Object.keys(swap).forEach((id) => taken.add(id));
+    return true;
+  });
+}
+
+// The steps of the job, with the ones your answers change. In STEP_TEXTS a step has its place in the list (from 0).
+const STEP_TEXTS = {
+  p02: { // old paint, and no primer on the list
+    2: { title: 'Muur voorbereiden', explanation: 'Was de muur met verfreiniger en laat ze drogen. Vul gaatjes en schuur de oude verf licht op, zodat de nieuwe laag hecht.', short: 'Vetvrij maken, gaatjes vullen en licht opschuren.', tip: 'Wrijf met je hand over de muur. Komt er poeder af, was ze dan nog een keer.' },
+  },
+  p19: {
+    3: { title: 'Eerste laag kalkverf aanbrengen', explanation: 'Roer de kalkverf goed door. Breng ze aan met de blokkwast, in korte streken die elkaar kruisen.', short: 'Met de blokkwast, in korte gekruiste streken.', tip: 'Werk een hele muur in een keer af, anders zie je waar je gestopt bent.' },
+    4: { title: 'Tweede laag kalkverf aanbrengen', explanation: 'Laat de eerste laag helemaal drogen, de droogtijd staat op het blik. Breng een dunne tweede laag aan met dezelfde streken. Zo krijg je de wolken.', short: 'Laten drogen en een dunne tweede laag met de blokkwast.', tip: 'Natte kalkverf is donkerder. De echte kleur zie je pas als ze droog is.' },
+  },
+  p21: {
+    3: { title: 'Eerste laag betonlook uitstrijken', explanation: 'Roer de betonlook goed door. Strijk met de spaan een dunne laag uit, in verschillende richtingen.', short: 'Dunne laag uitstrijken met de spaan.', tip: 'Hou de spaan bijna plat, dan krijg je geen strepen.' },
+    4: { title: 'Tweede laag betonlook uitstrijken', explanation: 'Laat de eerste laag drogen en schuur bobbels weg. Strijk een tweede dunne laag uit en maak ze glad met de spaan.', short: 'Drogen, licht schuren en een tweede dunne laag.', tip: 'Kleine verschillen mogen: die maken het net echt beton.' },
+  },
+  p23: {
+    0: { title: 'Oude vloer weghalen en laminaat laten wennen', explanation: 'Snijd je oude vloerbekleding in stroken en haal ze weg, met nietjes en lijmresten. Leg de gesloten pakken laminaat in de kamer, zo lang als op de verpakking staat.', short: 'Oude bekleding weg en de pakken laten wennen.', tip: 'Smalle stroken passen makkelijker in een puinzak.' },
+  },
+  p24: {
+    0: { title: 'Voegen vullen en laminaat laten wennen', explanation: 'Maak je tegels schoon en vul de voegen met egaliseermiddel. Laat alles drogen. Leg intussen de gesloten pakken laminaat in de kamer, zo lang als op de verpakking staat.', short: 'Voegen vullen, laten drogen en de pakken laten wennen.', tip: 'Zit er een tegel los? Zet die eerst vast.' },
+  },
+  p25: {
+    2: { title: 'De eerste rijen leggen', explanation: 'Teken een rechte lijn in het midden van de kamer. Leg daar de eerste planken schuin tegen elkaar, in een V.', short: 'Start in het midden, langs een rechte lijn.', tip: 'Leg eerst een paar rijen los, dan zie je of het patroon recht loopt.' },
+    3: { title: 'Het patroon verder leggen', explanation: 'Werk van het midden naar de muren en klik elke plank schuin tegen de vorige. Zaag de planken aan de rand op maat en zet er afstandsblokjes tussen.', short: 'Van het midden naar de muren klikken.', tip: 'Kijk om de paar rijen of de punten nog op een rechte lijn liggen.' },
+  },
+  p27: {
+    2: { title: 'Voorboren', explanation: 'Boor met een houtboor die dunner is dan je schroef. Zo splijt het hout niet.', short: 'Dun voorboren met een houtboor.' },
+    3: { title: 'Schroeven plaatsen', explanation: 'Draai de schroeven of de steunen recht in het hout tot ze stevig vastzitten. Je hebt geen pluggen nodig.', short: 'Schroeven recht in het hout, zonder plug.', tip: 'Schroef in de balken achter de wand, daar houdt het rek het best.' },
+  },
+};
+export function stepsFor(project, answers) {
+  const changes = changesFor(project.id, answers);
+  const kept = changes.flatMap(({ keep = [] }) => keep);
+  const ids = changes.flatMap(({ add = {}, swap = {}, drop = [] }) => [...Object.keys(add), ...Object.values(swap).map(([id]) => id), ...drop.filter((id) => !kept.includes(id))]);
+  return project.steps.map((step, index) => Object.assign({}, step, ...ids.map((id) => STEP_TEXTS[id]?.[index])));
+}
 
 // Every product this job can need, whatever you answer.
 export function productsOf(projectId) {
@@ -235,7 +290,7 @@ const LEVEL_MATERIALS = {
 const LEVEL_PLANS = {
   'muur-schilderen': {
     Beginner: { time: '5 tot 7 uur', note: 'Extra afplaktape, afdekfolie en een tweede roller, en meer tijd om rustig af te plakken.' },
-    Gemiddeld: { time: '3 tot 5 uur', note: 'De basislijst: verf, voorstrijk, roller, afplaktape en afdekfolie.' },
+    Gemiddeld: { time: '3 tot 5 uur', note: 'De basislijst: verf, roller, afplaktape, afdekfolie en wat jouw muur nodig heeft.' },
     Gevorderd: { time: '2 tot 4 uur', note: 'Zonder afplaktape en afdekfolie: je werkt met een vaste hand.' },
   },
   'laminaat-leggen': {
@@ -244,8 +299,8 @@ const LEVEL_PLANS = {
     Gevorderd: { time: '5 tot 7 uur', note: 'Zonder nieuwe plinten: je hergebruikt de bestaande.' },
   },
   'rek-ophangen': {
-    Beginner: { time: '2 tot 3 uur', note: 'Een tweede set schroeven en pluggen voor als een gat mislukt.' },
-    Gemiddeld: { time: '1 tot 2 uur', note: 'De basislijst: wandrek en een set schroeven en pluggen.' },
+    Beginner: { time: '2 tot 3 uur', note: 'Een tweede set om het vast te maken, voor als een gat mislukt.' },
+    Gemiddeld: { time: '1 tot 2 uur', note: 'De basislijst: wandrek en een set om het vast te maken.' },
     Gevorderd: { time: '45 tot 60 minuten', note: 'Alleen het rek: je gebruikt je eigen schroeven en pluggen.' },
   },
   'badkamer-betegelen': {
@@ -276,7 +331,7 @@ export function buildMaterials(projectId, widthCm, heightCm, mockdata, level, ro
   const isFloor = secondSizeName(projectId) === 'lengte';
   const size = {
     widthCm, heightCm, area: surfaceArea(projectId, widthCm, heightCm, room), room: isFloor ? room : null,
-    floor: room && !isFloor ? floorArea(room, room.width * 100, room.length * 100) : null,
+    floor: wallJobFloor(projectId, room),
   };
   const changes = changesFor(projectId, answers);
   const merged = (key) => Object.assign({}, ...changes.map((change) => change[key]));
@@ -288,7 +343,7 @@ export function buildMaterials(projectId, widthCm, heightCm, mockdata, level, ro
     return { id, name, quantity, unitPrice: price, lineTotal: toCents(quantity * price), aisle, shelf, stock };
   };
   // The preparation (step 3) comes first, what the finish adds (step 4) comes last.
-  const first = Object.keys(changes[0]?.add ?? {}).filter(() => ANSWER_MATERIALS[projectId].answer3.includes(changes[0]));
+  const first = changes.filter((change) => ANSWER_MATERIALS[projectId].answer3.includes(change)).flatMap((change) => Object.keys(change.add ?? {}));
   const added = (ids) => ids.map((id) => line(id, add[id](size)));
   const lines = [
     ...added(first),
@@ -298,7 +353,7 @@ export function buildMaterials(projectId, widthCm, heightCm, mockdata, level, ro
     }),
     ...added(Object.keys(add).filter((id) => !first.includes(id))),
   ];
-  const reasons = changes.map(({ why }) => (typeof why === 'function' ? why(size, kept) : why)).filter(Boolean);
+  const reasons = changes.map(({ why }) => (typeof why === 'function' ? why(size, kept, skipped) : why)).filter(Boolean);
   return { lines, total: toCents(lines.reduce((sum, { lineTotal }) => sum + lineTotal, 0)), areaM2: size.area, reasons };
 }
 

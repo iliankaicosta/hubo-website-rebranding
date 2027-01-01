@@ -1,5 +1,6 @@
 // Pure logic for the room, shared by the CSS room and the WebGL room (plan-3d-kamer.md, step 1).
 // No DOM and no three.js here, so it can be tested in Node.
+import { wantedWords } from './planner-logic.js';
 import { scaledRoom, wallsOf, roofFaces, upstairsOf, roomReach } from './room-shape.js';
 
 // Reference sizes in meters: a wall job has a fixed room depth, a floor job a fixed ceiling height.
@@ -28,7 +29,7 @@ export function hiddenWalls(yaw) {
 // finish: the answer of step 4; paint can be matt, satin, high gloss, lime paint or a concrete look, tiles have a colour for the joints.
 // People may also type their own answer ("zwarte voegen"), so the word itself counts.
 const FINISHES = ['zijdeglans', 'hoogglans', 'kalkverf', 'betonlook', 'mat', 'wit', 'grijs', 'zwart'];
-export const finishOf = (answer) => FINISHES.find((name) => new RegExp(`\\b${name}`, 'i').test(answer ?? '')) ?? '';
+export const finishOf = (answer) => FINISHES.find((name) => new RegExp(`\\b${name}`, 'i').test(wantedWords(answer))) ?? '';
 const PAINT_FINISHES = ['zijdeglans', 'hoogglans', 'kalkverf', 'betonlook'];
 const GROUTS = ['wit', 'grijs', 'zwart'];
 export function surfacesFor({ projectId, paintHex = null, pattern = 'recht', finish = '' }) {
