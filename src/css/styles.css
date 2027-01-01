@@ -1931,9 +1931,11 @@ body.has-dialog { overflow: hidden; }
 /* Fetch it yourself or order it: two buttons next to each other. */
 .plan-tray-actions { display: flex; gap: 8px; }
 .plan-tray-actions > * { box-sizing: border-box; margin: 0; }
-.plan-app .plan-tray-route { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 4px 14px; font-size: 0.875rem; line-height: 1.2; text-align: left; }
+.plan-app .plan-tray-route { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 4px 10px; font-size: 0.875rem; line-height: 1.2; text-align: left; }
+.plan-app .plan-tray-actions .plan-order { padding-inline: 12px; font-size: 1rem; white-space: nowrap; }
+@media (max-width: 47.99em) { .plan-tray-route > span { width: min-content; } }
 .plan-tray-route svg { flex: none; }
-.plan-tray-route span { max-width: 8.5rem; text-wrap: balance; }
+.plan-tray-route span span { display: inline-block; white-space: nowrap; }
 @media (max-width: 359px) { .plan-tray-route svg { display: none; } }
 @media (min-width: 48em) {
   .plan-app .plan-tray-route { display: none; }

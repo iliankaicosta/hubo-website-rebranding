@@ -199,7 +199,7 @@ export async function initKlusplan({ document, data, storage, search = '', store
   }
 
   // In the tray, next to ordering: fetch everything yourself (feedback Ilian, 1 Jan). Only for your own plan, like the route itself.
-  const routeButton = () => (examplePlan() ? [] : [el('a', { className: 'plan-tray-route btn-secondary', href: 'in-de-winkel.html#route' }, actionIcon(document, 'route'), el('span', {}, 'Vind je producten in de winkel'))]);
+  const routeButton = () => (examplePlan() ? [] : [el('a', { className: 'plan-tray-route btn-secondary', href: 'in-de-winkel.html#route' }, actionIcon(document, 'route'), el('span', {}, el('span', {}, 'Vind je producten'), ' ', el('span', {}, 'in de winkel')))]);
 
   // Demo: nothing is really ordered. The order is the cart: amounts the visitor changed there count here too.
   function orderButton() {
