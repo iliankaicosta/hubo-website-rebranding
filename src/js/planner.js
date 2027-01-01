@@ -23,6 +23,7 @@ import { closeOnOutsideClick, showScrim } from './dismiss-outside.js';
 import { growFrom } from './grow-from.js';
 import { advisorTips, advisorTipCards, levelPlan, buildMaterials, validateDimensions, sizeLimitsText, buildPlan, getStepQuestions, secondSizeName, isForOneWall, parseMeters, formatMeters, SLIDER_MIN_CM, SLIDER_MAX_CM, patternOf } from './planner-logic.js';
 import { showPage } from './show-page.js';
+import { productPhoto } from './product-photo.js';
 
 const TOTAL_STEPS = 4;
 
@@ -39,7 +40,7 @@ export function resumeQuery(project, search) {
 export { attachWebglRoom, LOAD_TIMEOUT_MS } from './room-attach.js';
 const OTHER_OPTION = 'Iets anders';
 const ALERT_ID = 'step-alert';
-const UNIT_TEXT = { liter: 'liter verf', pak: 'pakken laminaat', bevestiging: 'bevestigingen', m2: 'm² tegels' };
+const UNIT_TEXT = { liter: 'liter verf', pak: 'pakken laminaat', bevestiging: 'bevestigingen', m2: 'm² tegels', kg: 'kg betonlook' };
 
 const PHASES = ['Beschrijf', 'Plan', 'Haal op'];
 const PHASE_OF_STEP = [0, 1, 1, 2];
@@ -171,7 +172,12 @@ export function initPlanner({ document, data, search = '', container }) {
     );
   }
 
-  function radios(name, step, selected, onPick) {
+  const euro = (amount) => `€ ${amount.toFixed(2).replace('.', ',')}`;
+  // The material with these answers instead of the ones so far.
+  const materialWith = (answers = {}) => buildMaterials(state.project, parseMeters(state.width), parseMeters(state.height), data, state.level, state.room, { ...state, ...answers });
+
+  // costs(option): what the material costs with that option.
+  function radios(name, step, selected, onPick, costs) {
     const legend = el('legend', { className: 'visually-hidden' }, step.title);
     const set = el('fieldset', {}, legend);
     // "Iets anders": an own answer in a text field; a saved text that is no fixed option comes back here.
@@ -188,7 +194,9 @@ export function initPlanner({ document, data, search = '', container }) {
         onPick(option);
         app?.update();
       });
-      set.append(el('div', { className: 'choice' }, radio, el('label', { htmlFor: id }, option)));
+      const cost = el('span', { className: 'choice-cost', id: `${id}-prijs` }, euro(costs(option)));
+      radio.setAttribute('aria-describedby', cost.id);
+      set.append(el('div', { className: 'choice' }, radio, el('label', { htmlFor: id }, option), cost));
     });
     otherRadio.addEventListener('change', () => {
       fieldRow.hidden = false;
@@ -205,6 +213,32 @@ export function initPlanner({ document, data, search = '', container }) {
     });
     set.append(el('div', { className: 'choice' }, otherRadio, el('label', { htmlFor: otherId }, OTHER_OPTION)), fieldRow);
     return set;
+  }
+
+  // What you need, as it follows from your answers (feedback Ilian, 1 Jan). What the answers changed is marked.
+  function needsList() {
+    const box = el('div', { id: 'plan-result', className: 'plan-result' });
+    const list = el('ul', { className: 'needs-list' });
+    const size = el('p');
+    const total = el('p', { className: 'needs-total' });
+    const why = el('p', { className: 'needs-why' });
+    for (const part of [why, total]) part.setAttribute('aria-live', 'polite');
+    box.append(el('h3', {}, 'Dit heb je nodig'), size, why, list, total);
+    const show = () => {
+      const plan = buildPlan(state.project, parseMeters(state.width), parseMeters(state.height), data, state.room, state);
+      size.textContent = `Voor ${isForOneWall(state.project) ? '1 muur van ' : ''}${plan.areaM2.toFixed(1).replace('.', ',')} m²: ${plan.quantity} ${UNIT_TEXT[plan.unit]}`;
+      const basic = materialWith({ answer3: '', answer4: '' }).lines;
+      const now = materialWith();
+      list.replaceChildren(...now.lines.map((line) => {
+        const changed = basic.find((other) => other.id === line.id)?.quantity !== line.quantity;
+        return el('li', { className: changed ? 'is-yours' : '' }, productPhoto(document, line.id), el('span', {}, `${line.quantity} × ${line.name}`), el('span', { className: 'needs-cost' }, euro(line.lineTotal)));
+      }));
+      why.textContent = now.reasons.join(' ');
+      why.hidden = !now.reasons.length;
+      total.textContent = `Samen ${euro(now.total)}`;
+    };
+    show();
+    return { box, show };
   }
 
   const button = (label, onClick, className = 'btn-primary') => {
@@ -717,7 +751,7 @@ export function initPlanner({ document, data, search = '', container }) {
           const { time, minutes } = levelPlan(id, level);
           const bar = el('span', { className: 'level-bar' });
           bar.style.setProperty('--bar', `${Math.round((minutes / longest) * 100)}%`);
-          facts.append(el('span', { className: 'level-time' }, time), bar, el('span', {}, `${buildMaterials(id, w, h, data, level, state.room).lines.length} producten`));
+          facts.append(el('span', { className: 'level-time' }, time), bar, el('span', {}, `${buildMaterials(id, w, h, data, level, state.room, state).lines.length} producten`));
         }
       };
       const showSummary = () => {
@@ -732,8 +766,8 @@ export function initPlanner({ document, data, search = '', container }) {
         }
       };
       select.addEventListener('change', () => {
-        // The saved answers belong to the saved job.
-        if (saved && select.value !== state.project) Object.assign(state, { answer3: '', answer4: '' });
+        // The answers belong to the job they were given for.
+        if (select.value !== state.project) Object.assign(state, { answer3: '', answer4: '' });
         const measures = state.project && secondSizeName(state.project);
         state.project = select.value;
         // From a wall to a floor (or back): the scan knows those sizes too.
@@ -791,22 +825,25 @@ export function initPlanner({ document, data, search = '', container }) {
     } else if (state.step === 3) {
       const q = getStepQuestions(state.project).step3;
       title = q.title;
-      body = [radios('antwoord3', q, state.answer3, (v) => (state.answer3 = v))];
+      const needs = needsList();
+      body = [
+        radios('antwoord3', q, state.answer3, (v) => {
+          state.answer3 = v;
+          needs.show();
+        }, (answer3) => materialWith({ answer3 }).total),
+        needs.box,
+      ];
     } else {
       const q = getStepQuestions(state.project).step4;
       title = q.title;
-      const plan = buildPlan(state.project, parseMeters(state.width), parseMeters(state.height), data, state.room);
+      const needs = needsList();
       body = [
         radios('antwoord4', q, state.answer4, (v) => {
           state.answer4 = v;
           syncFinish();
-        }),
-        el(
-          'div',
-          { id: 'plan-result', className: 'plan-result' },
-          el('h3', {}, 'Dit heb je nodig'),
-          el('p', {}, `Voor ${isForOneWall(state.project) ? '1 muur van ' : ''}${plan.areaM2.toFixed(1).replace('.', ',')} m²: ${plan.quantity} ${UNIT_TEXT[plan.unit]}`)
-        ),
+          needs.show();
+        }, (answer4) => materialWith({ answer4 }).total),
+        needs.box,
         planLink(),
       ];
       helpText = 'Liever hulp? Praat met een adviseur';

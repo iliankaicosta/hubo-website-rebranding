@@ -433,6 +433,186 @@
       "aisle": "6",
       "shelf": "F6",
       "stock": 75
+    },
+    {
+      "id": "p15",
+      "name": "Muurvuller 1,5 kg",
+      "why": "Vult gaten en barsten in een ruwe muur, zodat je verf vlak ligt.",
+      "barcode": "5400902000019",
+      "price": 12.95,
+      "aisle": "3",
+      "shelf": "A1",
+      "stock": 32
+    },
+    {
+      "id": "p16",
+      "name": "Verfreiniger 1 L",
+      "why": "Haalt vet en stof van oude verf. Zo hecht de nieuwe laag goed.",
+      "barcode": "5400902000026",
+      "price": 7.95,
+      "aisle": "3",
+      "shelf": "A2",
+      "stock": 46
+    },
+    {
+      "id": "p17",
+      "name": "Muurverf zijdeglans wit 10 L",
+      "why": "Verf met een zachte glans. Je veegt vlekken er makkelijk af.",
+      "barcode": "5400902000033",
+      "price": 64.95,
+      "aisle": "3",
+      "shelf": "B3",
+      "stock": 21
+    },
+    {
+      "id": "p18",
+      "name": "Muurverf hoogglans wit 10 L",
+      "why": "Verf die blinkt en het licht weerkaatst. Sterk en goed afwasbaar.",
+      "barcode": "5400902000040",
+      "price": 74.95,
+      "aisle": "3",
+      "shelf": "B4",
+      "stock": 12
+    },
+    {
+      "id": "p19",
+      "name": "Kalkverf 5 L",
+      "why": "Matte verf met zachte wolken. Je brengt ze kruiselings aan met een blokkwast.",
+      "barcode": "5400902000057",
+      "price": 49.95,
+      "aisle": "3",
+      "shelf": "B5",
+      "stock": 14
+    },
+    {
+      "id": "p20",
+      "name": "Blokkwast 15 cm",
+      "why": "De brede kwast voor kalkverf. Die geeft de typische wolken.",
+      "barcode": "5400902000064",
+      "price": 12.95,
+      "aisle": "3",
+      "shelf": "C5",
+      "stock": 28
+    },
+    {
+      "id": "p21",
+      "name": "Betonlook 10 kg",
+      "why": "Een fijne laag die je muur op gepolijst beton laat lijken.",
+      "barcode": "5400902000071",
+      "price": 69.95,
+      "aisle": "3",
+      "shelf": "D1",
+      "stock": 9
+    },
+    {
+      "id": "p22",
+      "name": "Inox spaan 28 cm",
+      "why": "Hiermee strijk je de betonlook dun en glad uit.",
+      "barcode": "5400902000088",
+      "price": 14.95,
+      "aisle": "3",
+      "shelf": "D2",
+      "stock": 17
+    },
+    {
+      "id": "p23",
+      "name": "Puinzakken 10 stuks",
+      "why": "Stevige zakken om je oude vloerbekleding in af te voeren.",
+      "barcode": "5400902000095",
+      "price": 6.95,
+      "aisle": "5",
+      "shelf": "B1",
+      "stock": 55
+    },
+    {
+      "id": "p24",
+      "name": "Egaliseermiddel 20 kg",
+      "why": "Vult de voegen tussen je oude tegels, zodat je vloer vlak is.",
+      "barcode": "5400902000101",
+      "price": 22.95,
+      "aisle": "5",
+      "shelf": "B2",
+      "stock": 26
+    },
+    {
+      "id": "p25",
+      "name": "Laminaat visgraat eiken 1,2 m² per pak",
+      "why": "Kortere planken die je schuin tegen elkaar klikt, in een visgraat.",
+      "barcode": "5400902000118",
+      "price": 24.95,
+      "aisle": "5",
+      "shelf": "A4",
+      "stock": 64
+    },
+    {
+      "id": "p26",
+      "name": "Hollewandpluggen met schroeven 20 stuks",
+      "why": "Klappen open achter de gipsplaat. Gewone pluggen houden daar niet.",
+      "barcode": "5400902000125",
+      "price": 10.95,
+      "aisle": "7",
+      "shelf": "E2",
+      "stock": 38
+    },
+    {
+      "id": "p27",
+      "name": "Houtschroeven 5 x 60 mm 50 stuks",
+      "why": "Draai je rechtstreeks in de houten wand, zonder plug.",
+      "barcode": "5400902000132",
+      "price": 6.5,
+      "aisle": "7",
+      "shelf": "E3",
+      "stock": 44
+    },
+    {
+      "id": "p28",
+      "name": "Zware steunen voor wandrek set van 2",
+      "why": "Extra steunen onder je rek, voor zware spullen.",
+      "barcode": "5400902000149",
+      "price": 14.95,
+      "aisle": "7",
+      "shelf": "D3",
+      "stock": 19
+    },
+    {
+      "id": "p29",
+      "name": "Vloertegel grijs antislip 30 x 30 cm per m²",
+      "why": "Tegels voor de vloer. Ruw genoeg om niet uit te glijden.",
+      "barcode": "5400902000156",
+      "price": 27.5,
+      "aisle": "6",
+      "shelf": "F1",
+      "stock": 90
+    },
+    {
+      "id": "p30",
+      "name": "Afdichtset voor de douche 6 m²",
+      "why": "Een waterdichte laag en band voor achter je tegels.",
+      "barcode": "5400902000163",
+      "price": 44.95,
+      "aisle": "6",
+      "shelf": "F3",
+      "stock": 11
+    },
+    {
+      "id": "p31",
+      "name": "Voegmortel wit 5 kg",
+      "why": "Vult de kieren tussen de tegels. Wit, voor een rustige muur.",
+      "barcode": "5400902000170",
+      "price": 12.95,
+      "aisle": "6",
+      "shelf": "E1",
+      "stock": 33
+    },
+    {
+      "id": "p32",
+      "name": "Voegmortel zwart 5 kg",
+      "why": "Vult de kieren tussen de tegels. Zwart, zodat elke tegel opvalt.",
+      "barcode": "5400902000187",
+      "price": 13.95,
+      "aisle": "6",
+      "shelf": "E2",
+      "stock": 23
     }
   ],
   "stores": [
@@ -500,7 +680,7 @@
           "title": "Slaapkamermuur schilderen",
           "progress": 60,
           "photo": "assets/images/projects/slaapkamer-muur.jpg",
-          "cost": 121.7,
+          "cost": 99.7,
           "leftover": [
             "Halve bus verf, 0,5 l",
             "2 rollen afplaktape"

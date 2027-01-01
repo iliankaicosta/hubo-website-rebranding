@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
-import { buildMaterials } from '../src/js/planner-logic.js';
+import { productsOf } from '../src/js/planner-logic.js';
 
 const src = resolve(process.cwd(), 'src');
 const read = (file) => readFileSync(resolve(src, file), 'utf8');
@@ -40,7 +40,7 @@ const jobs = [
   ['Tegelen', 'badkamer-betegelen'],
   ['Wandrek', 'rek-ophangen'],
 ];
-const materialIds = (projectId) => buildMaterials(projectId, 400, 250, data).lines.map((l) => l.id).sort();
+const materialIds = (projectId) => productsOf(projectId).sort(); // Changed 1 Jan: with the products of every answer
 const allIds = data.products.map((p) => p.id).sort();
 
 afterEach(() => {

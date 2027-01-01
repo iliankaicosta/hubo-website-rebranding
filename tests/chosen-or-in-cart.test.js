@@ -13,7 +13,7 @@ const load = (file) => import(/* @vite-ignore */ resolve(root, 'src/js', file));
 const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
 const $ = (w, sel) => w.document.querySelector(sel);
 const $$ = (w, sel) => [...w.document.querySelectorAll(sel)];
-const wall = { project: 'muur-schilderen', width: 400, height: 300, answer3: 'Een muur met oude verf', answer4: 'Mat', level: 'Beginner' };
+const wall = { project: 'muur-schilderen', width: 400, height: 300, answer3: 'Een gladde, gepleisterde muur', answer4: 'Mat', level: 'Beginner' };
 const floor = { project: 'laminaat-leggen', width: 400, height: 300, answer3: 'Kale betonvloer', answer4: 'Schuin, in een visgraatpatroon', level: 'Beginner' };
 
 async function page(file, { plan = wall, tools = [], navigate = () => {} } = {}) {

@@ -239,6 +239,8 @@ export async function initKlusplan({ document, data, storage, search = '', store
       { id: 'materiaal', className: 'plan-section plan-materials-section' },
       el('h2', {}, '1. Dit heb je nodig'),
       el('p', { className: 'plan-reason' }, 'Berekend op jouw maten.'),
+      // Why your answers changed the list.
+      ...view.reasons.map((why) => el('p', { className: 'plan-why' }, why)),
       // The walking route is for in the store, on a phone. It is the route of your own plan.
       ...(examplePlan() ? [] : [el('a', { className: 'plan-route-link btn-secondary btn-solid', href: 'in-de-winkel.html#route' }, 'Vind je producten in de winkel')]),
       ...storeChoice(),
@@ -559,8 +561,8 @@ export async function initKlusplan({ document, data, storage, search = '', store
     const project = data.projects.find((p) => p.id === plan.project);
     const advisor = data.advisors.find((a) => a.id === project.advisorId);
     const store = data.stores.find((s) => s.id === advisor.storeId);
-    const { lines, areaM2 } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level, plan.room);
-    view = { plan, lines, store };
+    const { lines, areaM2, reasons } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level, plan.room, plan);
+    view = { plan, lines, reasons, store };
     const price = currentPrice();
     const level = plan.level || 'Beginner';
     const chips = [plan.title, areaLabel(plan.project, areaM2), plan.answer3, plan.answer4, level, plan.level && levelPlan(plan.project, plan.level).time].filter(Boolean);

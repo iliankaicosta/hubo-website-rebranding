@@ -25,15 +25,16 @@ export function hiddenWalls(yaw) {
 }
 
 // What the job changes in the room: all four walls, the floor and an optional shelf.
-// finish: the answer of step 4; paint can be satin, tiles have a colour for the joints.
+// finish: the answer of step 4; paint can be matt, satin, high gloss, lime paint or a concrete look, tiles have a colour for the joints.
 // People may also type their own answer ("zwarte voegen"), so the word itself counts.
-const FINISHES = ['zijdeglans', 'mat', 'wit', 'grijs', 'zwart'];
+const FINISHES = ['zijdeglans', 'hoogglans', 'kalkverf', 'betonlook', 'mat', 'wit', 'grijs', 'zwart'];
 export const finishOf = (answer) => FINISHES.find((name) => new RegExp(`\\b${name}`, 'i').test(answer ?? '')) ?? '';
+const PAINT_FINISHES = ['zijdeglans', 'hoogglans', 'kalkverf', 'betonlook'];
 const GROUTS = ['wit', 'grijs', 'zwart'];
 export function surfacesFor({ projectId, paintHex = null, pattern = 'recht', finish = '' }) {
   const chosen = finishOf(finish);
   const walls = () => {
-    if (projectId === 'muur-schilderen' && paintHex) return { kind: 'paint', color: paintHex, satin: chosen === 'zijdeglans' };
+    if (projectId === 'muur-schilderen' && paintHex) return { kind: 'paint', color: paintHex, finish: PAINT_FINISHES.includes(chosen) ? chosen : 'mat' };
     if (projectId === 'badkamer-betegelen') return { kind: 'tiles', grout: GROUTS.includes(chosen) ? chosen : 'grijs' };
     return { kind: 'wall' };
   };

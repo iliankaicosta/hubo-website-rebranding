@@ -156,8 +156,95 @@ function tileTextures(document, groutColor) {
 }
 
 // Paint on the walls: how rough, how much plaster you see and how much of the room it reflects.
-const MATT = { roughness: 0.95, bumpScale: 0.35 };
-const SATIN = { roughness: 0.3, bumpScale: 0.06, reflection: 0.6 };
+// look: a drawing of its own under the colour; grey: how far the colour goes towards bare concrete.
+const PAINTS = {
+  mat: { roughness: 0.95, bumpScale: 0.35 },
+  zijdeglans: { roughness: 0.3, bumpScale: 0.06, reflection: 0.6 },
+  hoogglans: { roughness: 0.05, bumpScale: 0.01, reflection: 1.1 },
+  kalkverf: { roughness: 1, bumpScale: 0.3, look: 'kalkverf' },
+  betonlook: { roughness: 0.5, bumpScale: 0.15, reflection: 0.35, look: 'betonlook', grey: 0.85 },
+};
+const CONCRETE = '#c6c7c6'; // --color-product-concrete
+const LOOK_METERS = 2.4; // what one drawing of lime paint or concrete look covers
+
+// Strokes that run on over the edges, so the drawing repeats without seams.
+function wrapped(size, draw) {
+  for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) draw(dx, dy);
+}
+// Lime paint: crossing strokes of a wide brush, that dry into soft clouds.
+function limeTextures(document) {
+  const strokes = (ctx, size, { seed, count, alpha, tones }) => {
+    const rnd = random(seed);
+    for (let i = 0; i < count; i += 1) {
+      const [x, y, turn, long] = [rnd() * size, rnd() * size, (i % 2 ? 0.8 : -0.8) + (rnd() - 0.5) * 0.9, 50 + rnd() * 90];
+      const tone = tones[Math.floor(rnd() * tones.length)];
+      const wide = 26 + rnd() * 34;
+      wrapped(size, (dx, dy) => {
+        if (Math.hypot(x + dx - size / 2, y + dy - size / 2) > size) return;
+        ctx.save();
+        ctx.translate(x + dx, y + dy);
+        ctx.rotate(turn);
+        const soft = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        soft.addColorStop(0, `rgba(${tone}, ${tone}, ${tone}, ${alpha})`);
+        soft.addColorStop(1, `rgba(${tone}, ${tone}, ${tone}, 0)`);
+        ctx.scale(long, wide);
+        ctx.fillStyle = soft;
+        ctx.fillRect(-1, -1, 2, 2);
+        ctx.restore();
+      });
+    }
+  };
+  const map = canvasTexture(document, 512, (ctx, size) => {
+    ctx.fillStyle = 'rgb(244, 244, 244)';
+    ctx.fillRect(0, 0, size, size);
+    strokes(ctx, size, { seed: 23, count: 300, alpha: 0.3, tones: [255, 255, 250, 222, 210] });
+  });
+  const bump = canvasTexture(document, 512, (ctx, size) => {
+    ctx.fillStyle = 'rgb(128, 128, 128)';
+    ctx.fillRect(0, 0, size, size);
+    strokes(ctx, size, { seed: 23, count: 320, alpha: 0.3, tones: [90, 170] });
+  }, { data: true });
+  return { map, bump };
+}
+// Concrete look: grey clouds, long flat strokes of the trowel and small holes.
+function concreteTextures(document) {
+  const draw = (ctx, size, { base, clouds, strokes, holes }) => {
+    const rnd = random(41);
+    ctx.fillStyle = `rgb(${base}, ${base}, ${base})`;
+    ctx.fillRect(0, 0, size, size);
+    for (let i = 0; i < 70; i += 1) {
+      const [x, y, r, tone] = [rnd() * size, rnd() * size, 40 + rnd() * 110, rnd() < 0.5 ? 0 : 255];
+      wrapped(size, (dx, dy) => {
+        const soft = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+        soft.addColorStop(0, `rgba(${tone}, ${tone}, ${tone}, ${clouds})`);
+        soft.addColorStop(1, `rgba(${tone}, ${tone}, ${tone}, 0)`);
+        ctx.fillStyle = soft;
+        ctx.fillRect(x + dx - r, y + dy - r, 2 * r, 2 * r);
+      });
+    }
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 90; i += 1) {
+      const [x, y, turn, long, tone] = [rnd() * size, rnd() * size, rnd() * Math.PI, 40 + rnd() * 120, rnd() < 0.6 ? 255 : 0];
+      ctx.strokeStyle = `rgba(${tone}, ${tone}, ${tone}, ${strokes})`;
+      ctx.lineWidth = 1 + rnd() * 5;
+      wrapped(size, (dx, dy) => {
+        ctx.beginPath();
+        ctx.arc(x + dx, y + dy, long, turn, turn + 0.7);
+        ctx.stroke();
+      });
+    }
+    for (let i = 0; i < 130; i += 1) {
+      ctx.fillStyle = `rgba(0, 0, 0, ${holes * (0.4 + rnd() * 0.6)})`;
+      ctx.beginPath();
+      ctx.arc(rnd() * size, rnd() * size, 0.6 + rnd() * 1.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+  return {
+    map: canvasTexture(document, 512, (ctx, size) => draw(ctx, size, { base: 244, clouds: 0.05, strokes: 0.035, holes: 0.3 })),
+    bump: canvasTexture(document, 512, (ctx, size) => draw(ctx, size, { base: 170, clouds: 0, strokes: 0.03, holes: 0.7 }), { data: true }),
+  };
+}
 
 // Fine plaster for walls and ceiling: no colour (the paint gives that), only a soft, uneven surface.
 function plasterBump(document) {
@@ -316,7 +403,7 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     shade: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe2b8, emissiveIntensity: 0.6, roughness: 0.6, side: THREE.DoubleSide }),
   };
   // Textures are drawn the first time a job needs them, then kept.
-  const makers = { recht: () => plankTextures(document, 'recht'), visgraat: () => plankTextures(document, 'visgraat'), 'tiles-wit': () => tileTextures(document, token(document, '--color-room-grout-wit', '#e9e7e2')), 'tiles-grijs': () => tileTextures(document, token(document, '--color-room-grout-grijs', '#85888c')), 'tiles-zwart': () => tileTextures(document, token(document, '--color-room-grout-zwart', '#26282b')), plain: () => plainFloorTextures(document), 'photo-planks': () => plankTextures(document, 'recht', photo.look.floor), 'photo-tiles': () => tileTextures(document, token(document, '--color-room-grout-grijs', '#85888c')) };
+  const makers = { kalkverf: () => limeTextures(document), betonlook: () => concreteTextures(document), recht: () => plankTextures(document, 'recht'), visgraat: () => plankTextures(document, 'visgraat'), 'tiles-wit': () => tileTextures(document, token(document, '--color-room-grout-wit', '#e9e7e2')), 'tiles-grijs': () => tileTextures(document, token(document, '--color-room-grout-grijs', '#85888c')), 'tiles-zwart': () => tileTextures(document, token(document, '--color-room-grout-zwart', '#26282b')), plain: () => plainFloorTextures(document), 'photo-planks': () => plankTextures(document, 'recht', photo.look.floor), 'photo-tiles': () => tileTextures(document, token(document, '--color-room-grout-grijs', '#85888c')) };
   const made = {};
   const lookOf = (name) => {
     if (!made[name]) {
@@ -1236,17 +1323,20 @@ export function createWebglRoom(stage, { panelHost = null, tools = stage } = {})
     const look = surfacesFor(state);
     const { walls } = look;
     const tiles = walls.kind === 'tiles' ? lookOf(`tiles-${walls.grout}`) : null;
-    // Matt paint swallows the light and shows the plaster; satin is smoother and reflects the window and the lamp.
-    const plain = walls.satin ? SATIN : MATT;
+    // Matt paint swallows the light and shows the plaster; the more gloss, the more it reflects the window and the lamp.
+    const paint = PAINTS[walls.finish] ?? PAINTS.mat;
+    const drawnPaint = paint.look ? lookOf(paint.look) : null;
     Object.assign(materials.wall, {
-      map: tiles?.map ?? null,
-      bumpMap: tiles?.bump ?? plaster,
-      bumpScale: tiles?.bumpScale ?? plain.bumpScale,
-      roughness: tiles?.roughness ?? plain.roughness,
-      envMap: walls.satin ? scene.environment : null,
-      envMapIntensity: walls.satin ? SATIN.reflection : 1,
+      map: tiles?.map ?? drawnPaint?.map ?? null,
+      bumpMap: tiles?.bump ?? drawnPaint?.bump ?? plaster,
+      bumpScale: tiles?.bumpScale ?? paint.bumpScale,
+      roughness: tiles?.roughness ?? paint.roughness,
+      envMap: paint.reflection ? scene.environment : null,
+      envMapIntensity: paint.reflection ?? 1,
     });
+    if (drawnPaint) setRepeat(drawnPaint, dims.width / LOOK_METERS, dims.height / LOOK_METERS);
     materials.wall.color.set((!state.painted && photo?.look.wall) || (walls.kind === 'paint' ? walls.color : tiles ? 0xffffff : wallColor));
+    if (paint.grey) materials.wall.color.lerp(new THREE.Color(CONCRETE), paint.grey);
     const four = 4 * (photo?.look.tile ?? 0.3); // a tile texture holds four tiles across
     if (tiles) setRepeat(tiles, dims.width / four, dims.height / four);
     const own = photo?.look.floor;

@@ -10,7 +10,7 @@ const htmlOf = (file) => readFileSync(resolve(root, 'src', file), 'utf8');
 const data = JSON.parse(readFileSync(resolve(root, 'src/data/mockdata.json'), 'utf8'));
 const load = (file) => import(/* @vite-ignore */ resolve(root, 'src/js', file));
 
-const emmaPlan = { project: 'muur-schilderen', width: 400, height: 300, answer3: 'Een muur met oude verf', answer4: 'Mat', level: 'Gemiddeld' };
+const emmaPlan = { project: 'muur-schilderen', width: 400, height: 300, answer3: 'Een gladde, gepleisterde muur', answer4: 'Mat', level: 'Gemiddeld' };
 const karimPlan = { project: 'badkamer-betegelen', width: 300, height: 240, answer3: 'Alleen de wand', answer4: 'Grijs', level: 'Gevorderd' };
 
 const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
@@ -51,7 +51,7 @@ describe('Mijn klusplan with a saved plan', () => {
 
   it.each([
     ['the area', '12,0 m²'],
-    ['the answer of step 3', 'Een muur met oude verf'],
+    ['the answer of step 3', 'Een gladde, gepleisterde muur'],
     ['the answer of step 4', 'Mat'],
     ['the chosen level', 'Gemiddeld'],
   ])('the summary shows %s', async (_what, text) => {

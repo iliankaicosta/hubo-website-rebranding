@@ -138,7 +138,7 @@ describe('planner step 1: level comparison', () => {
   });
 });
 
-const planOf = (level) => ({ project: 'muur-schilderen', width: 500, height: 250, answer3: 'Een muur met oude verf', answer4: 'Mat', level });
+const planOf = (level) => ({ project: 'muur-schilderen', width: 500, height: 250, answer3: 'Een gladde, gepleisterde muur', answer4: 'Mat', level });
 
 describe('the price at the top of the planner follows the level', () => {
   const price = (w) => $(w, '.planner-price').textContent;

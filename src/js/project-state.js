@@ -84,7 +84,7 @@ export function costOf(item, data, storage) {
     const { total, totals } = cartContents(storage, data, item.plan);
     return Math.round((total - totals.loose) * 100) / 100;
   }
-  const materials = buildMaterials(item.projectId, answers.width, answers.height, data, answers.level, answers.room).total;
+  const materials = buildMaterials(item.projectId, answers.width, answers.height, data, answers.level, answers.room, answers).total;
   // An example job counts the tools you chose for it, the same as on its plan page. A draft has no tools yet,
   // and a finished example no longer changes with what you pick now.
   const tools = item.draft || item.status === 'afgerond' ? [] : jobTools(storage, { project: item.projectId, level: answers.level });

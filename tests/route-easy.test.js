@@ -67,7 +67,7 @@ describe('the route says everything in plain words', () => {
 
 describe('starting again and other screens', () => {
   it('forgets what you put in the cart last when you begin again', async () => {
-    const s = await store({ cart: { ids: ['p01', 'p02', 'p04', 'p05'], total: 5 } });
+    const s = await store({ cart: { ids: ['p01', 'p16', 'p04', 'p05'], total: 5 } });
     s.button('Scan dit product').click();
     s.sees('p03');
     s.button('Begin opnieuw').click();
@@ -103,7 +103,7 @@ describe('the scan page explains itself', () => {
 
   it('says that every other product of the list may be scanned too', async () => {
     expect((await store({ hash: '#scan' })).text('.scan-panel')).toContain('Heb je iets anders van je lijst vast? Dat mag je ook scannen.');
-    const last = await store({ hash: '#scan', cart: { ids: ['p01', 'p02', 'p04', 'p05'], total: 5 } });
+    const last = await store({ hash: '#scan', cart: { ids: ['p01', 'p16', 'p04', 'p05'], total: 5 } });
     expect(last.text('.scan-panel')).not.toContain('iets anders van je lijst');
   });
 

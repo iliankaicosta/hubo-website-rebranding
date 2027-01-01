@@ -142,7 +142,7 @@ describe('US-05.5: progress on the route screen', () => {
   });
 
   it('TC-05.5.a: reads "4 van 5" when 4 of the 5 products of the plan are in the cart', async () => {
-    const w = await route({ profile: 'emma', cart: { ids: ['p01', 'p02', 'p03', 'p04'], total: 5 } });
+    const w = await route({ profile: 'emma', cart: { ids: ['p01', 'p16', 'p03', 'p04'], total: 5 } });
     expect(text(w, '.route-progress')).toBe('4 van 5 in je mandje');
   });
 

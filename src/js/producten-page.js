@@ -1,5 +1,5 @@
 // Page "Producten" (US-02.5): all products from the mockdata, with a filter per job.
-import { buildMaterials } from './planner-logic.js';
+import { productsOf } from './planner-logic.js';
 import { productPhoto } from './product-photo.js';
 import { looseAmount, setLoose } from './loose-products.js';
 import { openDialog } from './dialog.js';
@@ -34,7 +34,7 @@ export async function initProductenPage({ document, data, storage = { getItem: (
   };
   const announce = el('p', { className: 'product-announce visually-hidden' });
   announce.setAttribute('role', 'status');
-  const jobsOf = (id) => JOBS.filter(([, projectId]) => buildMaterials(projectId, 100, 100, data).lines.some((line) => line.id === id));
+  const jobsOf = (id) => JOBS.filter(([, projectId]) => productsOf(projectId).includes(id));
 
   // "Op mijn lijst" with the amount under it, on the card and in the detail view. They follow every change of the cart.
   const buys = new Set();
@@ -106,8 +106,7 @@ export async function initProductenPage({ document, data, storage = { getItem: (
   status.setAttribute('role', 'status');
 
   function show(projectId, active) {
-    // The material of a job does not depend on the size, so any size gives the right ids.
-    const ids = projectId && new Set(buildMaterials(projectId, 100, 100, data).lines.map((line) => line.id));
+    const ids = projectId && new Set(productsOf(projectId));
     cards.forEach((card) => { card.hidden = Boolean(ids) && !ids.has(card.dataset.product); });
     buttons.forEach((button) => button.setAttribute('aria-pressed', String(button === active)));
     planLink.setAttribute('href', projectId ? `klusplanner.html?project=${projectId}` : 'klusplanner.html');

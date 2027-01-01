@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom';
 const read = (f) => readFileSync(resolve(process.cwd(), 'src', f), 'utf8');
 const data = JSON.parse(read('data/mockdata.json'));
 const load = (f) => import(/* @vite-ignore */ resolve(process.cwd(), 'src/js', f));
-const plan = { project: 'muur-schilderen', width: 400, height: 300, answer3: 'Een muur met oude verf', answer4: 'Mat', level: 'Gemiddeld', color: 'oker' };
+const plan = { project: 'muur-schilderen', width: 400, height: 300, answer3: 'Een gladde, gepleisterde muur', answer4: 'Mat', level: 'Gemiddeld', color: 'oker' };
 
 async function open() {
   const w = new JSDOM(read('klusplan.html'), { url: 'http://localhost/klusplan.html' }).window;

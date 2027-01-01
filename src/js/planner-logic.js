@@ -87,9 +87,14 @@ export function surfaceArea(projectId, widthCm, heightCm, room = null) {
   return ((widthCm * heightCm) / 10000) * (room?.wallShare ?? 1);
 }
 
-export function buildPlan(projectId, widthCm, heightCm, mockdata, room = null) {
+// The amount in one sentence; some finishes go by another measure.
+const RULES_BY_ANSWER = [
+  { when: /betonlook/i, project: 'muur-schilderen', unit: 'kg', quantity: ({ area }) => roundUp(area / 15) * 10 },
+  { when: /visgraat/i, project: 'laminaat-leggen', unit: 'pak', quantity: ({ area }) => roundUp((area * 1.15) / 1.2) },
+];
+export function buildPlan(projectId, widthCm, heightCm, mockdata, room = null, answers = null) {
   const known = mockdata?.projects?.some((p) => p.id === projectId);
-  const rule = RULES[projectId];
+  const rule = RULES_BY_ANSWER.find(({ when, project }) => project === projectId && when.test(answers?.answer4 ?? '')) ?? RULES[projectId];
   if (!known || !rule) throw new Error(`Onbekend project: ${projectId}`);
   const width = Number(String(widthCm).replace(',', '.'));
   const height = Number(String(heightCm).replace(',', '.'));
@@ -109,7 +114,7 @@ export const patternOf = (answer) => (answer === HERRINGBONE_OPTION ? 'visgraat'
 const QUESTIONS = {
   'muur-schilderen': {
     step3: { label: 'Ondergrond', title: 'Wat voor muur ga je schilderen?', options: ['Een gladde, gepleisterde muur', 'Een ruwe of beschadigde muur', 'Een muur met oude verf'] },
-    step4: { label: 'Afwerking', title: 'Welke afwerking wil je?', options: ['Mat', 'Zijdeglans'] },
+    step4: { label: 'Afwerking', title: 'Welke afwerking wil je?', options: ['Mat', 'Zijdeglans', 'Hoogglans', 'Kalkverf', 'Betonlook'] },
   },
   'laminaat-leggen': {
     step3: { label: 'Vloer', title: 'Wat ligt er nu op de vloer?', options: ['Kale betonvloer', 'Oude vloerbekleding', 'Tegels'] },
@@ -158,6 +163,65 @@ const MATERIAL_RULES = {
   },
 };
 
+// What an answer in step 3 or 4 changes in that list (feedback Ilian, 1 Jan). Your own words count too: "when" looks for them.
+// add: products on top of the list, swap: another product in the place of one, set: another amount,
+// more: what comes on top of an amount, drop: not needed, unless the other answer keeps it.
+const bathFloor = ({ widthCm, floor }) => floor ?? (widthCm / 100) * 2;
+const ANSWER_MATERIALS = {
+  'muur-schilderen': {
+    answer3: [
+      { when: /ruw|beschadigd|barst|gaten/i, add: { p15: ({ area }) => roundUp(area / 15) }, more: { p02: () => 1 }, why: 'Je muur is ruw of beschadigd. Je vult ze eerst, en ze zuigt meer voorstrijk op.' },
+      { when: /oude verf|geverfd|geschilderd/i, add: { p16: ({ area }) => roundUp(area / 30) }, drop: ['p02'], why: (size, kept) => `Je maakt je oude verf eerst vetvrij.${kept.includes('p02') ? '' : ' Dan heb je geen voorstrijk nodig.'}` },
+    ],
+    answer4: [
+      { when: /zijdeglans/i, swap: { p01: ['p17', ({ area }) => roundUp(area / 50)] }, why: 'Zijdeglans glanst zacht en kan tegen een vochtige doek.' },
+      { when: /hoogglans/i, swap: { p01: ['p18', ({ area }) => roundUp(area / 50)] }, why: 'Hoogglans blinkt en weerkaatst het licht. Elk putje valt op, dus werk je muur goed glad af.' },
+      { when: /kalkverf/i, swap: { p01: ['p19', ({ area }) => roundUp(area / 25)] }, add: { p20: () => 1 }, set: { p03: () => 1 }, keep: ['p02'], why: 'Kalkverf breng je aan met een blokkwast, altijd op een laag voorstrijk. De roller is voor de voorstrijk.' },
+      { when: /betonlook/i, swap: { p01: ['p21', ({ area }) => roundUp(area / 15)] }, add: { p22: () => 1 }, set: { p03: () => 1 }, keep: ['p02'], why: 'Betonlook strijk je uit met een spaan, altijd op een laag voorstrijk. De roller is voor de voorstrijk.' },
+    ],
+  },
+  'laminaat-leggen': {
+    answer3: [
+      { when: /bekleding|tapijt|vinyl/i, add: { p23: ({ area }) => roundUp(area / 25) }, why: 'Je oude vloerbekleding moet eerst weg. Daarvoor heb je stevige zakken nodig.' },
+      { when: /tegel/i, add: { p24: ({ area }) => roundUp(area / 10) }, why: 'Je vult eerst de voegen van je tegels, zodat de vloer vlak is.' },
+    ],
+    answer4: [
+      { when: /visgraat/i, swap: { p06: ['p25', ({ area }) => roundUp((area * 1.15) / 1.2)] }, why: 'Voor een visgraat neem je kortere planken. Je zaagt meer, dus we rekenen 15% extra.' },
+    ],
+  },
+  'rek-ophangen': {
+    answer3: [
+      { when: /gips|holle/i, swap: { p10: ['p26', () => 1] }, why: 'In een gipsplaten muur houden gewone pluggen niet. Je neemt hollewandpluggen.' },
+      { when: /hout/i, swap: { p10: ['p27', () => 1] }, why: 'In hout schroef je zonder pluggen.' },
+    ],
+    answer4: [
+      { when: /zwa/i, add: { p28: ({ widthCm }) => Math.max(1, roundUp(widthCm / 80)) }, why: 'Voor zware spullen komen er extra steunen onder je rek.' },
+    ],
+  },
+  'badkamer-betegelen': {
+    answer3: [
+      {
+        when: /vloer/i,
+        add: { p29: (size) => roundUp(bathFloor(size) * 1.1) },
+        more: { p12: (size) => roundUp(bathFloor(size) / 5), p13: (size) => roundUp(bathFloor(size) / 10), p14: (size) => roundUp(bathFloor(size) / 10) },
+        why: ({ widthCm, floor }) => (floor ? `Je vloer van ${floor.toFixed(1).replace('.', ',')} m² telt mee, met lijm en voegmortel.` : `We rekenen je vloer als ${formatMeters(widthCm)} × 2,00 m. Is ze groter, pas dan het aantal aan op je lijst.`),
+      },
+      { when: /douche/i, add: { p30: ({ area }) => roundUp(area / 6) }, why: 'Rond de douche maak je de muur eerst waterdicht.' },
+    ],
+    answer4: [
+      { when: /wit/i, swap: { p13: ['p31', ({ area }) => roundUp(area / 10)] } },
+      { when: /zwart/i, swap: { p13: ['p32', ({ area }) => roundUp(area / 10)] } },
+    ],
+  },
+};
+const changesFor = (projectId, answers) => ['answer3', 'answer4'].map((key) => ANSWER_MATERIALS[projectId][key].find(({ when }) => when.test(answers?.[key] ?? ''))).filter(Boolean);
+
+// Every product this job can need, whatever you answer.
+export function productsOf(projectId) {
+  const changes = Object.values(ANSWER_MATERIALS[projectId]).flat();
+  return [...new Set([...Object.keys(MATERIAL_RULES[projectId]), ...changes.flatMap(({ add = {}, swap = {} }) => [...Object.keys(add), ...Object.values(swap).map(([id]) => id)])])];
+}
+
 const toCents = (amount) => Math.round(amount * 100) / 100;
 
 // Per level: Beginner buys extra of some products, Gevorderd skips some. Gemiddeld is the basic list.
@@ -204,17 +268,38 @@ function minutesOf(time) {
   return middle * (unit === 'uur' ? 60 : unit === 'minuten' ? 1 : 480);
 }
 
-export function buildMaterials(projectId, widthCm, heightCm, mockdata, level, room = null) {
+// answers: { answer3, answer4 } of step 3 and 4. reasons: why they change the list, in one sentence each.
+export function buildMaterials(projectId, widthCm, heightCm, mockdata, level, room = null, answers = null) {
   const rules = MATERIAL_RULES[projectId];
   if (!rules) throw new Error(`Onbekend project: ${projectId}`);
   const { extra = {}, drop = [] } = LEVEL_MATERIALS[projectId][level] ?? {};
-  const size = { widthCm, heightCm, area: surfaceArea(projectId, widthCm, heightCm, room), room: secondSizeName(projectId) === 'lengte' ? room : null };
-  const lines = Object.entries(rules).filter(([id]) => !drop.includes(id)).map(([id, rule]) => {
+  const isFloor = secondSizeName(projectId) === 'lengte';
+  const size = {
+    widthCm, heightCm, area: surfaceArea(projectId, widthCm, heightCm, room), room: isFloor ? room : null,
+    floor: room && !isFloor ? floorArea(room, room.width * 100, room.length * 100) : null,
+  };
+  const changes = changesFor(projectId, answers);
+  const merged = (key) => Object.assign({}, ...changes.map((change) => change[key]));
+  const [add, swap, set, more] = ['add', 'swap', 'set', 'more'].map(merged);
+  const kept = changes.flatMap((change) => change.keep ?? []);
+  const skipped = [...drop, ...changes.flatMap((change) => change.drop ?? []).filter((id) => !kept.includes(id))];
+  const line = (id, quantity) => {
     const { name, price, aisle, shelf, stock } = mockdata.products.find((p) => p.id === id);
-    const quantity = rule(size) + (extra[id] ?? 0);
     return { id, name, quantity, unitPrice: price, lineTotal: toCents(quantity * price), aisle, shelf, stock };
-  });
-  return { lines, total: toCents(lines.reduce((sum, line) => sum + line.lineTotal, 0)), areaM2: size.area };
+  };
+  // The preparation (step 3) comes first, what the finish adds (step 4) comes last.
+  const first = Object.keys(changes[0]?.add ?? {}).filter(() => ANSWER_MATERIALS[projectId].answer3.includes(changes[0]));
+  const added = (ids) => ids.map((id) => line(id, add[id](size)));
+  const lines = [
+    ...added(first),
+    ...Object.entries(rules).filter(([id]) => !skipped.includes(id)).map(([id, rule]) => {
+      const [product, amount] = swap[id] ?? [id, set[id] ?? rule];
+      return line(product, amount(size) + (more[id]?.(size) ?? 0) + (extra[id] ?? 0));
+    }),
+    ...added(Object.keys(add).filter((id) => !first.includes(id))),
+  ];
+  const reasons = changes.map(({ why }) => (typeof why === 'function' ? why(size, kept) : why)).filter(Boolean);
+  return { lines, total: toCents(lines.reduce((sum, { lineTotal }) => sum + lineTotal, 0)), areaM2: size.area, reasons };
 }
 
 // Personal advice (US-02.11): 2 to 4 tips that follow the visitor's choices. Sizes in cm.

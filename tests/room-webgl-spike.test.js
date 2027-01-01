@@ -35,7 +35,7 @@ describe('what each job shows in the room', () => {
   it('painting colours every wall with the chosen paint (Ilian, 22 dec)', async () => {
     const { surfacesFor } = await scene();
     const s = surfacesFor({ projectId: 'muur-schilderen', paintHex: '#8fa88b', pattern: 'recht' });
-    expect(s.walls).toEqual({ kind: 'paint', color: '#8fa88b', satin: false });
+    expect(s.walls).toEqual({ kind: 'paint', color: '#8fa88b', finish: 'mat' });
     expect(s.floor.kind).toBe('floor');
   });
   it('laminate shows planks in the chosen pattern', async () => {
@@ -46,8 +46,8 @@ describe('what each job shows in the room', () => {
   it('a satin finish is another paint than matt', async () => {
     const { surfacesFor } = await scene();
     const walls = (finish) => surfacesFor({ projectId: 'muur-schilderen', paintHex: '#8fa88b', finish }).walls;
-    expect(walls('Mat').satin).toBe(false);
-    expect(walls('Zijdeglans').satin).toBe(true);
+    expect(walls('Mat').finish).toBe('mat');
+    expect(walls('Zijdeglans').finish).toBe('zijdeglans');
   });
   it('the joints get the chosen colour', async () => {
     const { surfacesFor } = await scene();

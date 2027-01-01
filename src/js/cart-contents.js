@@ -12,7 +12,7 @@ const sum = (lines) => cents(lines.reduce((total, line) => total + line.lineTota
 
 // Every material of the plan; `need` is the plan's number, `quantity` what the visitor orders (0 = taken out).
 export function planMaterials(storage, data, plan) {
-  const { lines } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level, plan.room);
+  const { lines } = buildMaterials(plan.project, plan.width, plan.height, data, plan.level, plan.room, plan);
   return lines.map((line) => {
     const quantity = materialAmount(storage, workId(plan), line.id, line.quantity);
     return { ...line, need: line.quantity, quantity, lineTotal: cents(quantity * line.unitPrice) };

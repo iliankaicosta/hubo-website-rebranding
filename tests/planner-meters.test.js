@@ -41,6 +41,13 @@ async function step2(project = 'muur-schilderen') {
 }
 const stepValue = (w) => flat($$(w, '.your-steps ol > li')[1].querySelector('.step-value').textContent);
 
+// A product can have cm in its name ("Verfroller 18 cm"); your own sizes are in meters.
+function ownWords(w) {
+  const main = $(w, 'main').cloneNode(true);
+  main.querySelectorAll('.needs-list').forEach((list) => list.remove());
+  return main.textContent;
+}
+
 describe('parseMeters and formatMeters', () => {
   it.each([
     ['5,5', 550], ['5.5', 550], ['5', 500], ['5,45', 545], ['2,0', 200], ['8', 800], [' 4,0 ', 400], ['3,46', 346],
@@ -128,7 +135,7 @@ describe('stap 2 in meters (feedback demo T2)', () => {
     $(w, 'input[type="radio"]').click();
     next(w);
     expect($(w, '#plan-result').textContent).toContain('12,0 m²');
-    expect(flat($(w, 'main').textContent)).not.toMatch(/\bcm\b/);
+    expect(flat(ownWords(w))).not.toMatch(/\bcm\b/);
   });
 
   it('nowhere in step 2 does the visible text still say cm', async () => {
@@ -158,7 +165,7 @@ describe('grenzen van het typen (feedback demo T2)', () => {
     expect(result).toContain('180,0 m²');
     expect(result).not.toMatch(/NaN/);
     expect(result).toMatch(/\d+ (liter|pakken|bevestigingen|m²)/);
-    expect(flat($(w, 'main').textContent)).not.toMatch(/\bcm\b|NaN/);
+    expect(flat(ownWords(w))).not.toMatch(/\bcm\b|NaN/);
   });
 });
 

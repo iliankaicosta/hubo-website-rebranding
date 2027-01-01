@@ -16,7 +16,7 @@ const visible = (w, sel) => [...w.document.querySelectorAll(sel)].filter((el) =>
 const find = (w, sel, text) => visible(w, sel).find((el) => flat(el.textContent) === text);
 const main = (w) => w.document.querySelector('main');
 
-const savedPlan = { project: 'muur-schilderen', width: 500, height: 250, answer3: 'Een muur met oude verf', answer4: 'Mat', level: 'Beginner' };
+const savedPlan = { project: 'muur-schilderen', width: 500, height: 250, answer3: 'Een gladde, gepleisterde muur', answer4: 'Mat', level: 'Beginner' };
 
 function go(w, hash) {
   w.history.replaceState(null, '', `${w.location.pathname}${hash}`);
@@ -96,7 +96,7 @@ describe('which plan is shown', () => {
   it('uses the answers of a draft when the first project is not finished', async () => {
     const w = await open({ profile: 'emma' });
     expect(flat(main(w).textContent)).toMatch(/schilderen/i);
-    expect(flat(main(w).textContent)).toContain(total('muur-schilderen', 460, 260, 'Beginner'));
+    expect(flat(main(w).textContent)).toContain(buildMaterials('muur-schilderen', 460, 260, data, 'Beginner', null, { answer3: 'Een muur met oude verf' }).total.toFixed(2).replace('.', ','));
   });
 
   it('ignores an unknown profile id in the link', async () => {
